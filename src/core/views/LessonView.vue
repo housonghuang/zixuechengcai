@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { marked } from 'marked'
 import { getChapter, getLesson, getSubject } from '../registry'
 import AnimHost from '../components/AnimHost.vue'
+import ExerciseList from '../components/ExerciseList.vue'
 
 const route = useRoute()
 const subjectId = computed(() => String(route.params.subjectId))
@@ -13,6 +14,10 @@ const lesson = computed(() =>
   getLesson(subjectId.value, String(route.params.chapterId), String(route.params.lessonId))
 )
 const html = computed(() => (lesson.value ? (marked.parse(lesson.value.body) as string) : ''))
+const exercises = computed(() => {
+  const id = String(route.params.lessonId)
+  return getSubject(subjectId.value)?.exercises?.[id] ?? []
+})
 </script>
 
 <template>
@@ -30,6 +35,8 @@ const html = computed(() => (lesson.value ? (marked.parse(lesson.value.body) as 
     <article class="md" v-html="html"></article>
 
     <AnimHost v-for="a in lesson.anims" :key="a" :subject-id="subjectId" :name="a" />
+
+    <ExerciseList v-if="exercises.length" :exercises="exercises" />
   </div>
   <div v-else class="empty">没有找到该内容。</div>
 </template>

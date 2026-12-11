@@ -2,6 +2,7 @@ import { defineAsyncComponent } from 'vue'
 import type { Subject } from '../../core/types'
 import { chapters } from './content'
 import { reactions } from './reactions'
+import { exercises } from './exercises'
 
 const ReactionPlayer = defineAsyncComponent(() => import('./anim/ReactionPlayer.vue'))
 const ColorChange = defineAsyncComponent(() => import('./anim/ColorChange.vue'))
@@ -26,5 +27,6 @@ export const chemistry: Subject = {
     'iron-triangle': {
       component: IronTriangle
     }
-  }
+  },
+  exercises
 }

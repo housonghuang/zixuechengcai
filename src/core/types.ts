@@ -20,6 +20,20 @@ export interface AnimDef {
   props?: Record<string, unknown>
 }
 
+export type ExerciseType = 'single' | 'multiple' | 'judge' | 'fill'
+
+export interface Exercise {
+  id: string
+  type: ExerciseType
+  stem: string
+  options?: string[]
+  /** 单选/多选用字母，如 'A'、'AC'；判断用 '对'/'错'；填空用文本 */
+  answer: string
+  /** 填空题可接受的其它写法 */
+  accept?: string[]
+  analysis?: string
+}
+
 export interface Subject {
   id: string
   /** 学科名，如「化学」 */
@@ -34,4 +48,6 @@ export interface Subject {
   chapters: Chapter[]
   /** 该学科可用的动画注册表 */
   anims?: Record<string, AnimDef>
+  /** 按 lessonId 组织的练习题 */
+  exercises?: Record<string, Exercise[]>
 }

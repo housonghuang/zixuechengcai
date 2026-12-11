@@ -4,14 +4,35 @@ import { chapters } from './content'
 import { reactions } from './reactions'
 import { exercises } from './exercises'
 import { mindmaps } from './mindmaps'
-
-const chaptersWithMindmap = chapters.map((c) =>
-  mindmaps[c.id] ? { ...c, mindmap: mindmaps[c.id] } : c
-)
+import { lessonMindmaps } from './lessonMindmaps'
 
 const ReactionPlayer = defineAsyncComponent(() => import('./anim/ReactionPlayer.vue'))
 const ColorChange = defineAsyncComponent(() => import('./anim/ColorChange.vue'))
 const IronTriangle = defineAsyncComponent(() => import('./anim/IronTriangle.vue'))
+const TyndallEffect = defineAsyncComponent(() => import('./anim/TyndallEffect.vue'))
+const SodiumWater = defineAsyncComponent(() => import('./anim/SodiumWater.vue'))
+const ChlorinePrep = defineAsyncComponent(() => import('./anim/ChlorinePrep.vue'))
+const SolutionPrep = defineAsyncComponent(() => import('./anim/SolutionPrep.vue'))
+const PeriodicTrend = defineAsyncComponent(() => import('./anim/PeriodicTrend.vue'))
+
+/** 不写在 content.ts 里的附加动画，按 lessonId 挂载 */
+const extraAnims: Record<string, string[]> = {
+  classification: ['tyndall'],
+  sodium: ['sodium-water'],
+  chlorine: ['chlorine-prep'],
+  'solution-prep': ['solution-prep'],
+  'periodic-law': ['periodic-trend']
+}
+
+const chaptersWithExtras = chapters.map((c) => ({
+  ...c,
+  mindmap: mindmaps[c.id],
+  lessons: c.lessons.map((l) => ({
+    ...l,
+    mindmap: lessonMindmaps[l.id],
+    anims: [...(l.anims ?? []), ...(extraAnims[l.id] ?? [])]
+  }))
+}))
 
 export const chemistry: Subject = {
   id: 'chemistry',
@@ -20,7 +41,7 @@ export const chemistry: Subject = {
   icon: '🧪',
   color: '#3b82f6',
   description: '必修第一册：物质变化、钠和氯、铁、元素周期律',
-  chapters: chaptersWithMindmap,
+  chapters: chaptersWithExtras,
   anims: {
     'electron-transfer': {
       component: ReactionPlayer,
@@ -31,6 +52,21 @@ export const chemistry: Subject = {
     },
     'iron-triangle': {
       component: IronTriangle
+    },
+    tyndall: {
+      component: TyndallEffect
+    },
+    'sodium-water': {
+      component: SodiumWater
+    },
+    'chlorine-prep': {
+      component: ChlorinePrep
+    },
+    'solution-prep': {
+      component: SolutionPrep
+    },
+    'periodic-trend': {
+      component: PeriodicTrend
     }
   },
   exercises

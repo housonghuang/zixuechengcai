@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
 import { marked } from 'marked'
 import { getChapter, getLesson, getSubject } from '../registry'
 import AnimHost from '../components/AnimHost.vue'
 import ExerciseList from '../components/ExerciseList.vue'
+
+const MindMap = defineAsyncComponent(() => import('../components/MindMap.vue'))
 
 const route = useRoute()
 const subjectId = computed(() => String(route.params.subjectId))
@@ -31,6 +33,13 @@ const exercises = computed(() => {
     </div>
 
     <h1 class="page-title">{{ lesson.title }}</h1>
+
+    <MindMap
+      v-if="lesson.mindmap"
+      :markdown="lesson.mindmap"
+      :height="360"
+      title="🧠 本节思维导图"
+    />
 
     <article class="md" v-html="html"></article>
 

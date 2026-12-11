@@ -6,6 +6,8 @@ export interface Lesson {
   body: string
   /** 该小节需要渲染的动画 id（对应学科模块 anims 中的 key） */
   anims?: string[]
+  /** 小节思维导图（Markdown 大纲） */
+  mindmap?: string
 }
 
 export interface Chapter {

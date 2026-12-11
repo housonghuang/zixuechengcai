@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Transformer } from 'markmap-lib'
 import { Markmap } from 'markmap-view'
 
-const props = defineProps<{ markdown: string; height?: number }>()
+const props = defineProps<{ markdown: string; height?: number; title?: string }>()
 
 const wrapRef = ref<HTMLDivElement | null>(null)
 const svgRef = ref<SVGSVGElement | null>(null)
@@ -70,7 +70,7 @@ onBeforeUnmount(() => {
 <template>
   <div ref="wrapRef" class="mindmap markmap-dark">
     <div class="mm-head">
-      <span class="mm-title">🧠 章节思维导图</span>
+      <span class="mm-title">{{ title ?? '🧠 章节思维导图' }}</span>
       <button class="mm-btn" @click="fit">适应视图</button>
     </div>
     <svg ref="svgRef" :style="{ height: (height ?? 520) + 'px' }"></svg>

@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
 import { getChapter, getSubject } from '../registry'
+
+const MindMap = defineAsyncComponent(() => import('../components/MindMap.vue'))
 
 const route = useRoute()
 const subject = computed(() => getSubject(String(route.params.subjectId)))
@@ -18,6 +20,8 @@ const chapter = computed(() => getChapter(String(route.params.subjectId), String
 
     <h1 class="page-title">{{ chapter.title }}</h1>
     <p class="page-sub">{{ chapter.summary }}</p>
+
+    <MindMap v-if="chapter.mindmap" :markdown="chapter.mindmap" />
 
     <ul class="lessons">
       <li v-for="l in chapter.lessons" :key="l.id" class="li-anim">

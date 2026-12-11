@@ -13,6 +13,8 @@ export interface Chapter {
   title: string
   summary: string
   lessons: Lesson[]
+  /** 章节思维导图（Markdown 大纲） */
+  mindmap?: string
 }
 
 export interface AnimDef {

@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "marked": "^18.4.1",
+    "markmap-lib": "^0.18.13",
+    "markmap-view": "^0.18.13",
     "vue": "^3.5.47",
     "vue-router": "^5.7.1"
   },

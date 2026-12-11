@@ -19,6 +19,9 @@ const RedoxBridge = defineAsyncComponent(() => import('./anim/RedoxBridge.vue'))
 const IronNitric = defineAsyncComponent(() => import('./anim/IronNitric.vue'))
 const AtomicShells = defineAsyncComponent(() => import('./anim/AtomicShells.vue'))
 const BondFormation = defineAsyncComponent(() => import('./anim/BondFormation.vue'))
+const MoleConcept = defineAsyncComponent(() => import('./anim/MoleConcept.vue'))
+const ValenceGrid = defineAsyncComponent(() => import('./anim/ValenceGrid.vue'))
+const Thermite = defineAsyncComponent(() => import('./anim/Thermite.vue'))
 
 /** 不写在 content.ts 里的附加动画，按 lessonId 挂载 */
 const extraAnims: Record<string, string[]> = {
@@ -27,11 +30,14 @@ const extraAnims: Record<string, string[]> = {
   redox: ['redox-bridge'],
   sodium: ['sodium-water'],
   chlorine: ['chlorine-prep'],
+  mol: ['mole-concept'],
   'solution-prep': ['solution-prep'],
   'iron-triangle': ['iron-nitric'],
+  'iron-acid-base': ['valence-grid'],
   'periodic-law': ['periodic-trend'],
   atom: ['atomic-shells'],
-  bond: ['bond-formation']
+  bond: ['bond-formation'],
+  metals: ['thermite']
 }
 
 const chaptersWithExtras = chapters.map((c) => ({
@@ -92,6 +98,15 @@ export const chemistry: Subject = {
     },
     'bond-formation': {
       component: BondFormation
+    },
+    'mole-concept': {
+      component: MoleConcept
+    },
+    'valence-grid': {
+      component: ValenceGrid
+    },
+    thermite: {
+      component: Thermite
     }
   },
   exercises

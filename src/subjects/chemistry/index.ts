@@ -14,14 +14,24 @@ const SodiumWater = defineAsyncComponent(() => import('./anim/SodiumWater.vue'))
 const ChlorinePrep = defineAsyncComponent(() => import('./anim/ChlorinePrep.vue'))
 const SolutionPrep = defineAsyncComponent(() => import('./anim/SolutionPrep.vue'))
 const PeriodicTrend = defineAsyncComponent(() => import('./anim/PeriodicTrend.vue'))
+const IonSplit = defineAsyncComponent(() => import('./anim/IonSplit.vue'))
+const RedoxBridge = defineAsyncComponent(() => import('./anim/RedoxBridge.vue'))
+const IronNitric = defineAsyncComponent(() => import('./anim/IronNitric.vue'))
+const AtomicShells = defineAsyncComponent(() => import('./anim/AtomicShells.vue'))
+const BondFormation = defineAsyncComponent(() => import('./anim/BondFormation.vue'))
 
 /** 不写在 content.ts 里的附加动画，按 lessonId 挂载 */
 const extraAnims: Record<string, string[]> = {
   classification: ['tyndall'],
+  ions: ['ion-split'],
+  redox: ['redox-bridge'],
   sodium: ['sodium-water'],
   chlorine: ['chlorine-prep'],
   'solution-prep': ['solution-prep'],
-  'periodic-law': ['periodic-trend']
+  'iron-triangle': ['iron-nitric'],
+  'periodic-law': ['periodic-trend'],
+  atom: ['atomic-shells'],
+  bond: ['bond-formation']
 }
 
 const chaptersWithExtras = chapters.map((c) => ({
@@ -67,6 +77,21 @@ export const chemistry: Subject = {
     },
     'periodic-trend': {
       component: PeriodicTrend
+    },
+    'ion-split': {
+      component: IonSplit
+    },
+    'redox-bridge': {
+      component: RedoxBridge
+    },
+    'iron-nitric': {
+      component: IronNitric
+    },
+    'atomic-shells': {
+      component: AtomicShells
+    },
+    'bond-formation': {
+      component: BondFormation
     }
   },
   exercises

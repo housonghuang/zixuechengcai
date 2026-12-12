@@ -24,6 +24,11 @@ const MonotonicityDemo = defineAsyncComponent(() => import('./anim/MonotonicityD
 const ArcLength = defineAsyncComponent(() => import('./anim/ArcLength.vue'))
 const CompositeFunction = defineAsyncComponent(() => import('./anim/CompositeFunction.vue'))
 const IntervalContainment = defineAsyncComponent(() => import('./anim/IntervalContainment.vue'))
+const FunctionDomain = defineAsyncComponent(() => import('./anim/FunctionDomain.vue'))
+const ExponentLaws = defineAsyncComponent(() => import('./anim/ExponentLaws.vue'))
+const LogLaws = defineAsyncComponent(() => import('./anim/LogLaws.vue'))
+const TrigSigns = defineAsyncComponent(() => import('./anim/TrigSigns.vue'))
+const FunctionZero = defineAsyncComponent(() => import('./anim/FunctionZero.vue'))
 
 const GRADE = 'g1s1'
 
@@ -35,16 +40,16 @@ const lessonAnims: Record<string, string[]> = {
   'inequality-application': ['inequality-line'],
   'quadratic-inequality': ['parabola', 'inequality-line', 'quadratic-roots'],
   'quadratic-function': ['parabola', 'quadratic-roots'],
-  'function-concept': ['function-explorer'],
+  'function-concept': ['function-explorer', 'function-domain'],
   'function-representation': ['function-explorer'],
   monotonicity: ['monotonicity'],
   parity: ['parity'],
   'power-function': ['function-explorer'],
-  exponential: ['function-explorer', 'exp-log-compare'],
-  logarithm: ['function-explorer', 'exp-log-compare'],
-  'function-application': ['function-explorer'],
+  exponential: ['function-explorer', 'exp-log-compare', 'exponent-laws'],
+  logarithm: ['function-explorer', 'exp-log-compare', 'log-laws'],
+  'function-application': ['function-explorer', 'function-zero'],
   'angle-radian': ['unit-circle', 'arc-length'],
-  'trig-concept': ['unit-circle'],
+  'trig-concept': ['unit-circle', 'trig-signs'],
   induction: ['unit-circle'],
   'trig-graph': ['unit-circle', 'function-explorer'],
   'trig-transform': ['trig-transform', 'function-explorer'],
@@ -150,7 +155,12 @@ export const math: Subject = {
     monotonicity: { component: MonotonicityDemo },
     'arc-length': { component: ArcLength },
     'composite-function': { component: CompositeFunction },
-    'interval-containment': { component: IntervalContainment }
+    'interval-containment': { component: IntervalContainment },
+    'function-domain': { component: FunctionDomain },
+    'exponent-laws': { component: ExponentLaws },
+    'log-laws': { component: LogLaws },
+    'trig-signs': { component: TrigSigns },
+    'function-zero': { component: FunctionZero }
   },
   exercises: allExercises
 }

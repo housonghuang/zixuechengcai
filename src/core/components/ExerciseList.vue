@@ -367,28 +367,30 @@ function fillClass(ex: Exercise) {
           提交
         </button>
 
-        <div v-else-if="ex.type === 'short' && !ex.autoGradable" class="feedback ref">
-          <div class="verdict">参考答案</div>
-          <div class="analysis">{{ ex.answer }}</div>
-          <div v-if="ex.analysis" class="analysis sub">{{ ex.analysis }}</div>
-          <button
-            v-if="context && !addedShort[ex.id]"
-            class="add-wrong"
-            @click="addShortToWrong(ex)"
-          >
-            加入错题本
-          </button>
-          <span v-else-if="addedShort[ex.id]" class="added-hint">✓ 已加入错题本</span>
-        </div>
-
-        <div v-else class="feedback" :class="results[ex.id] ? 'ok' : 'bad'">
-          <div class="verdict">
-            {{ results[ex.id] ? '✓ 回答正确' : '✗ 回答错误' }}
-            <span class="ans">正确答案：{{ ex.answer }}</span>
+        <template v-else-if="submitted[ex.id]">
+          <div v-if="ex.type === 'short' && !ex.autoGradable" class="feedback ref">
+            <div class="verdict">参考答案</div>
+            <div class="analysis">{{ ex.answer }}</div>
+            <div v-if="ex.analysis" class="analysis sub">{{ ex.analysis }}</div>
+            <button
+              v-if="context && !addedShort[ex.id]"
+              class="add-wrong"
+              @click="addShortToWrong(ex)"
+            >
+              加入错题本
+            </button>
+            <span v-else-if="addedShort[ex.id]" class="added-hint">✓ 已加入错题本</span>
           </div>
-          <div v-if="ex.analysis" class="analysis">{{ ex.analysis }}</div>
-          <div v-if="!results[ex.id] && context" class="wrong-hint">已自动加入错题本</div>
-        </div>
+
+          <div v-else class="feedback" :class="results[ex.id] ? 'ok' : 'bad'">
+            <div class="verdict">
+              {{ results[ex.id] ? '✓ 回答正确' : '✗ 回答错误' }}
+              <span class="ans">正确答案：{{ ex.answer }}</span>
+            </div>
+            <div v-if="ex.analysis" class="analysis">{{ ex.analysis }}</div>
+            <div v-if="!results[ex.id] && context" class="wrong-hint">已自动加入错题本</div>
+          </div>
+        </template>
       </div>
     </div>
 

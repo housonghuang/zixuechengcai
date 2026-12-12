@@ -73,6 +73,32 @@ const exercises = computed(() => {
   const id = String(route.params.lessonId)
   return getSubject(subjectId.value)?.exercises?.[id] ?? []
 })
+
+const flatLessons = computed(() => {
+  const s = subject.value
+  if (!s) return []
+  return s.chapters.flatMap((ch) =>
+    ch.lessons.map((l) => ({ chapterId: ch.id, lessonId: l.id, title: l.title }))
+  )
+})
+
+const currentIndex = computed(() =>
+  flatLessons.value.findIndex(
+    (x) =>
+      x.chapterId === String(route.params.chapterId) &&
+      x.lessonId === String(route.params.lessonId)
+  )
+)
+
+const prevLesson = computed(() =>
+  currentIndex.value > 0 ? flatLessons.value[currentIndex.value - 1] : null
+)
+
+const nextLesson = computed(() =>
+  currentIndex.value >= 0 && currentIndex.value < flatLessons.value.length - 1
+    ? flatLessons.value[currentIndex.value + 1]
+    : null
+)
 </script>
 
 <template>
@@ -106,6 +132,38 @@ const exercises = computed(() => {
     <AnimHost v-for="a in lesson.anims" :key="a" :subject-id="subjectId" :name="a" />
 
     <ExerciseList v-if="exercises.length" :exercises="exercises" />
+
+    <nav class="lesson-nav">
+      <RouterLink
+        v-if="prevLesson"
+        class="nav-item prev"
+        :to="`/${subject.id}/${prevLesson.chapterId}/${prevLesson.lessonId}`"
+      >
+        <span class="nav-dir">← 上一节</span>
+        <span class="nav-title">{{ prevLesson.title }}</span>
+      </RouterLink>
+      <span v-else class="nav-item prev disabled">
+        <span class="nav-dir">← 上一节</span>
+        <span class="nav-title">已经是最开始</span>
+      </span>
+
+      <RouterLink class="nav-item dir" :to="`/${subject.id}/${chapter.id}`">
+        <span class="nav-dir">目录</span>
+      </RouterLink>
+
+      <RouterLink
+        v-if="nextLesson"
+        class="nav-item next"
+        :to="`/${subject.id}/${nextLesson.chapterId}/${nextLesson.lessonId}`"
+      >
+        <span class="nav-dir">下一节 →</span>
+        <span class="nav-title">{{ nextLesson.title }}</span>
+      </RouterLink>
+      <span v-else class="nav-item next disabled">
+        <span class="nav-dir">下一节 →</span>
+        <span class="nav-title">已经是最后一节</span>
+      </span>
+    </nav>
   </div>
   <div v-else class="empty">没有找到该内容。</div>
 </template>
@@ -155,5 +213,66 @@ const exercises = computed(() => {
 }
 .empty {
   color: #94a3b8;
+}
+.lesson-nav {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: stretch;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-decoration: none;
+  color: #e2e8f0;
+  transition: 0.2s;
+  min-width: 0;
+}
+.nav-item:hover {
+  border-color: #3b82f6;
+}
+.nav-item.next {
+  text-align: right;
+  align-items: flex-end;
+}
+.nav-item.dir {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.nav-item.disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.nav-item.disabled:hover {
+  border-color: #334155;
+}
+.nav-dir {
+  font-size: 12px;
+  color: #60a5fa;
+  font-weight: 700;
+}
+.nav-title {
+  font-size: 13px;
+  color: #cbd5e1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  .lesson-nav {
+    grid-template-columns: 1fr;
+  }
+  .nav-item.next {
+    text-align: left;
+    align-items: flex-start;
+  }
 }
 </style>

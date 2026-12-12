@@ -512,6 +512,133 @@ html.theme-light body {
 .app-root.theme-light .player .normal {
   fill: #334155 !important;
 }
+/* 化学习题动画中的面板与 SVG 底色 */
+.app-root.theme-light .player .eqbox,
+.app-root.theme-light .player .info,
+.app-root.theme-light .player .eqs,
+.app-root.theme-light .player .eq,
+.app-root.theme-light .player .caption,
+.app-root.theme-light .player .box,
+.app-root.theme-light .player .desc,
+.app-root.theme-light .player .step,
+.app-root.theme-light .player .detail {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player .eqbox,
+.app-root.theme-light .player .eqs,
+.app-root.theme-light .player .eq {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player .eqbox .net {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player .box.hub {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+}
+.app-root.theme-light .player .box b {
+  color: #0f766e !important;
+}
+.app-root.theme-light .player .box small,
+.app-root.theme-light .player .k,
+.app-root.theme-light .player .p-label,
+.app-root.theme-light .player .legend,
+.app-root.theme-light .player .flabel,
+.app-root.theme-light .player .d-meta,
+.app-root.theme-light .player .d-pos {
+  color: #64748b !important;
+}
+.app-root.theme-light .player .arrow,
+.app-root.theme-light .player .slider {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player .step .n {
+  background: #e2e8f0 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player .step.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player .step.on .n {
+  background: #3b82f6 !important;
+  color: #ffffff !important;
+}
+.app-root.theme-light .player .picks button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player .picks button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player .glass {
+  color: #334155 !important;
+}
+.app-root.theme-light .player .particles .dot {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player .particles .dot.on {
+  background: #38bdf8 !important;
+  border-color: #0ea5e9 !important;
+  box-shadow: none;
+}
+.app-root.theme-light .player .stage-label {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player .d-name {
+  color: #1f2937 !important;
+}
+.app-root.theme-light .player .fmarker {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #64748b !important;
+}
+.app-root.theme-light .player .grid thead th {
+  background: #f1f5f9 !important;
+  color: #1f2937 !important;
+}
+.app-root.theme-light .player .grid td {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player .grid td.empty {
+  color: #94a3b8 !important;
+}
+.app-root.theme-light .player svg rect[fill='#1e293b'],
+.app-root.theme-light .player svg path[fill='#1e293b'] {
+  fill: #f1f5f9 !important;
+}
+.app-root.theme-light .player svg circle[fill='#1e293b'] {
+  fill: #f1f5f9 !important;
+}
+.app-root.theme-light .player svg circle[fill='#334155'] {
+  fill: #e2e8f0 !important;
+}
+.app-root.theme-light .player svg rect[fill='#475569'],
+.app-root.theme-light .player svg circle[fill='#475569'] {
+  fill: #cbd5e1 !important;
+}
+.app-root.theme-light .player svg line[stroke='#e2e8f0'] {
+  stroke: #475569 !important;
+}
+.app-root.theme-light .player svg circle[fill='#e2e8f0'] {
+  fill: #94a3b8 !important;
+}
+.app-root.theme-light .player svg .node text,
+.app-root.theme-light .player svg circle[fill='#1d4ed8'] + text,
+.app-root.theme-light .player svg circle[fill='#9a3412'] + text,
+.app-root.theme-light .player svg circle[fill='#16a34a'] + text,
+.app-root.theme-light .player svg circle[fill='#d97706'] + text {
+  fill: #ffffff !important;
+}
 .app-root.theme-light .player svg text {
   fill: #334155 !important;
 }

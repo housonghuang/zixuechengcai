@@ -305,6 +305,7 @@ function clearAll() {
   font-size: 14.5px;
   color: #e2e8f0;
   line-height: 1.8;
+  white-space: pre-wrap;
 }
 .answers {
   margin-top: 10px;
@@ -325,6 +326,7 @@ function clearAll() {
 }
 .ans-right {
   color: #86efac;
+  white-space: pre-wrap;
 }
 .analysis {
   margin-top: 10px;
@@ -334,6 +336,7 @@ function clearAll() {
   font-size: 13px;
   color: #cbd5e1;
   line-height: 1.8;
+  white-space: pre-wrap;
 }
 .meta {
   margin-top: 10px;

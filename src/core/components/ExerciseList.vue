@@ -646,6 +646,7 @@ function fillClass(ex: Exercise) {
   font-size: 14.5px;
   color: #e2e8f0;
   line-height: 1.8;
+  white-space: pre-wrap;
 }
 .idx {
   color: #60a5fa;
@@ -891,6 +892,7 @@ function fillClass(ex: Exercise) {
   margin-top: 6px;
   color: #cbd5e1;
   font-weight: 400;
+  white-space: pre-wrap;
 }
 .analysis.sub {
   color: #94a3b8;

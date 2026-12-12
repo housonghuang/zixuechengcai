@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useViewport } from './useViewport'
 import GraphZoomBar from './GraphZoomBar.vue'
+import { fmtPi, makePiTicks } from './graphTicks'
 
 type Mode = 'quadratic' | 'exponential' | 'log' | 'power' | 'hook' | 'sine' | 'cosine' | 'tangent'
 
@@ -179,12 +180,24 @@ function makeTicks(min: number, max: number) {
   return arr
 }
 
-const xTicks = computed(() => makeTicks(xMin.value, xMax.value))
+const isTrig = computed(
+  () => mode.value === 'sine' || mode.value === 'cosine' || mode.value === 'tangent'
+)
+const xTicks = computed(() =>
+  isTrig.value ? makePiTicks(xMin.value, xMax.value, 2) : makeTicks(xMin.value, xMax.value)
+)
 const yTicks = computed(() => makeTicks(yMin.value, yMax.value))
 
 function fmt(v: number) {
   if (Math.abs(v) >= 100) return v.toFixed(0)
   return v.toFixed(2).replace(/\.?0+$/, '')
+}
+
+function fmtX(v: number) {
+  if (mode.value === 'sine' || mode.value === 'cosine' || mode.value === 'tangent') {
+    return fmtPi(v)
+  }
+  return fmt(v)
 }
 
 interface Pt {
@@ -243,7 +256,7 @@ const points = computed<Pt[]>(() => {
         const x = (n * Math.PI - phi.value) / w
         if (x >= xMin.value && x <= xMax.value) zeros.push(x)
       }
-      pickBoth(zeros, 6).forEach((x, i) => push(x, 0, i === 0 ? '零点/对称中心' : '零点'))
+      pickBoth(zeros, 6).forEach((x, i) => push(x, 0, `零点/对称中心(${fmtX(x)},0)`))
     } else {
       const zeroOffset = mode.value === 'sine' ? 0 : Math.PI / 2
       const extremeOffset = mode.value === 'sine' ? Math.PI / 2 : 0
@@ -255,10 +268,12 @@ const points = computed<Pt[]>(() => {
         const ex = (n * Math.PI + extremeOffset - phi.value) / w
         if (ex >= xMin.value && ex <= xMax.value) extrema.push(ex)
       }
-      pickBoth(zeros, 6).forEach((x, i) => push(x, 0, i === 0 ? '对称中心' : '零点'))
+      pickBoth(zeros, 6).forEach((x, i) =>
+        push(x, 0, i === 0 ? `对称中心(${fmtX(x)},0)` : `零点(${fmtX(x)},0)`)
+      )
       pickBoth(extrema, 6).forEach((x) => {
         const y = valueAt(x)
-        push(x, y, '极值点')
+        push(x, y, `极值点(${fmtX(x)},${fmt(y)})`)
       })
     }
   } else if (mode.value === 'hook') {
@@ -298,7 +313,7 @@ const vGuides = computed<VGuide[]>(() => {
       if (inX(x)) {
         arr.push({
           x,
-          label: mode.value === 'tangent' ? `渐近线 x=${fmt(x)}` : `对称轴 x=${fmt(x)}`
+          label: mode.value === 'tangent' ? `渐近线 x=${fmtX(x)}` : `对称轴 x=${fmtX(x)}`
         })
       }
     }
@@ -358,11 +373,11 @@ const summary = computed(() => {
     case 'power':
       return alpha.value > 0 ? '在第一象限单调递增' : '在第一象限单调递减；渐近线 x=0、y=0'
     case 'sine':
-      return `振幅 ${amp.value}，周期 ${fmt((2 * Math.PI) / Math.abs(omega.value || 1))}；零点为对称中心，极值点为对称轴`
+      return `振幅 ${amp.value}，周期 ${fmtPi((2 * Math.PI) / Math.abs(omega.value || 1))}；零点为对称中心，极值点为对称轴`
     case 'cosine':
-      return `振幅 ${amp.value}，周期 ${fmt((2 * Math.PI) / Math.abs(omega.value || 1))}；零点为对称中心，极值点为对称轴`
+      return `振幅 ${amp.value}，周期 ${fmtPi((2 * Math.PI) / Math.abs(omega.value || 1))}；零点为对称中心，极值点为对称轴`
     case 'tangent':
-      return `周期 ${fmt(Math.PI / Math.abs(omega.value || 1))}；渐近线 ωx+φ=π/2+kπ，零点为对称中心`
+      return `周期 ${fmtPi(Math.PI / Math.abs(omega.value || 1))}；渐近线 ωx+φ=π/2+kπ，零点为对称中心`
     case 'hook':
       return `k>0：x>0 时最小值 ${fmt(2 * Math.sqrt(k.value))}，渐近线 x=0、y=x`
   }
@@ -401,7 +416,7 @@ function preset(m: Mode) {
       <line :x1="axisScreenX" :y1="PLOT.top" :x2="axisScreenX" :y2="PLOT.bottom" stroke="#64748b" stroke-width="1.5" />
 
       <g font-size="10" fill="#94a3b8">
-        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(PLOT.bottom - 2, axisScreenY + 14)" text-anchor="middle">{{ fmt(t) }}</text>
+        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(PLOT.bottom - 2, axisScreenY + 14)" text-anchor="middle">{{ fmtX(t) }}</text>
         <text v-for="t in yTicks" :key="'yt' + t" :x="yLabelX" :y="py(t) + 3" :text-anchor="yLabelAnchor">{{ fmt(t) }}</text>
       </g>
 

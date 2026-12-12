@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useViewport } from './useViewport'
 import GraphZoomBar from './GraphZoomBar.vue'
-import { makeTicks, fmt } from './graphTicks'
+import { makeTicks, makePiTicks, fmt, fmtPi } from './graphTicks'
 
 const amp = ref(2)
 const omega = ref(1)
@@ -61,7 +61,7 @@ const transformedPath = computed(() =>
 const axisScreenY = computed(() => Math.min(BOTTOM, Math.max(TOP, py(0))))
 const axisScreenX = computed(() => Math.min(RIGHT, Math.max(LEFT, px(0))))
 
-const xTicks = computed(() => makeTicks(xMin.value, xMax.value))
+const xTicks = computed(() => makePiTicks(xMin.value, xMax.value, 2))
 const yTicks = computed(() => makeTicks(yMin.value, yMax.value))
 
 interface Pt {
@@ -102,12 +102,12 @@ const points = computed<Pt[]>(() => {
   }
 
   pickBoth(zeros, 6).forEach((x) => {
-    push(x, 0, `零点(${fmt(x)},0)`, `零点：(${fmt(x)}, 0)`)
+    push(x, 0, `零点(${fmtPi(x)},0)`, `零点：(${fmtPi(x)}, 0)`)
   })
   if (Math.abs(A) > 1e-6) {
     pickBoth(extrema, 6).forEach((x) => {
       const y = A * Math.sin(w * x + phi.value)
-      push(x, y, `极值(${fmt(x)},${fmt(y)})`, `极值点：(${fmt(x)}, ${fmt(y)})`)
+      push(x, y, `极值(${fmtPi(x)},${fmt(y)})`, `极值点：(${fmtPi(x)}, ${fmt(y)})`)
     })
   }
   return out
@@ -130,7 +130,7 @@ const vGuides = computed<VGuide[]>(() => {
   for (let n = -30; n <= 30; n++) {
     const x = (Math.PI / 2 + n * Math.PI - phi.value) / w
     if (x >= xMin.value && x <= xMax.value) {
-      arr.push({ x, label: `对称轴 x=${fmt(x)}`, tip: `对称轴：x = ${fmt(x)}` })
+      arr.push({ x, label: `对称轴 x=${fmtPi(x)}`, tip: `对称轴：x = ${fmtPi(x)}` })
     }
   }
   if (arr.length <= 6) return arr
@@ -156,7 +156,7 @@ const formula = computed(
 )
 const summary = computed(
   () =>
-    `振幅 ${fmt(amp.value)}，周期 ${fmt((2 * Math.PI) / Math.abs(omega.value || 1))}，初相 ${fmt(phi.value)}`
+    `振幅 ${fmt(amp.value)}，周期 ${fmtPi((2 * Math.PI) / Math.abs(omega.value || 1))}，初相 ${fmt(phi.value)}`
 )
 </script>
 
@@ -177,7 +177,7 @@ const summary = computed(
       <line :x1="axisScreenX" :y1="TOP" :x2="axisScreenX" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
 
       <g font-size="10" fill="#94a3b8">
-        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(BOTTOM - 2, axisScreenY + 14)" text-anchor="middle">{{ fmt(t) }}</text>
+        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(BOTTOM - 2, axisScreenY + 14)" text-anchor="middle">{{ fmtPi(t) }}</text>
         <text v-for="t in yTicks" :key="'yt' + t" :x="axisScreenX - 6" :y="py(t) + 3" text-anchor="end">{{ fmt(t) }}</text>
       </g>
 

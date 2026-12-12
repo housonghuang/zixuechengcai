@@ -133,6 +133,20 @@ html.theme-light body {
   border-color: #cbd5e1 !important;
   color: #475569 !important;
 }
+.app-root.theme-light .theme-ctrl {
+  color: #64748b !important;
+}
+.app-root.theme-light .theme-ctrl button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .theme-ctrl button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+  box-shadow: none;
+}
 .app-root.theme-light .side-search input {
   background: #ffffff !important;
   border-color: #cbd5e1 !important;

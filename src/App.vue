@@ -6,7 +6,7 @@ import { getSubject, getSubjectsForGrade, getChaptersForGrade, getAvailableGrade
 import { DEFAULT_GRADE, isGrade } from './core/grades'
 import { getLastGrade, setLastGrade, setLastSubject } from './core/storage/prefs'
 import { useWrongBook } from './core/storage/wrongbook'
-import { useTheme, applyThemeToDocument } from './core/storage/theme'
+import { useTheme, applyThemeToDocument, type ThemeChoice } from './core/storage/theme'
 
 const route = useRoute()
 const router = useRouter()
@@ -33,7 +33,12 @@ function setFont(delta: number) {
   }
 }
 
-const { resolved: resolvedTheme } = useTheme()
+const { choice: themeChoice, resolved: resolvedTheme, setTheme } = useTheme()
+const themeOptions: { id: ThemeChoice; icon: string; label: string }[] = [
+  { id: 'dark', icon: '🌙', label: '深色' },
+  { id: 'light', icon: '☀️', label: '浅色' },
+  { id: 'system', icon: '💻', label: '跟随系统' }
+]
 watch(resolvedTheme, () => applyThemeToDocument(), { immediate: true })
 
 const wrongBook = useWrongBook()
@@ -200,6 +205,21 @@ function toggle(id: string) {
         <span>字号</span>
         <button :disabled="fontLevel <= 0" @click="setFont(-1)">A-</button>
         <button :disabled="fontLevel >= 2" @click="setFont(1)">A+</button>
+      </div>
+
+      <div class="theme-ctrl">
+        <span>主题</span>
+        <button
+          v-for="t in themeOptions"
+          :key="t.id"
+          :class="{ on: themeChoice === t.id }"
+          :title="t.label"
+          :aria-label="t.label"
+          :aria-pressed="themeChoice === t.id"
+          @click="setTheme(t.id)"
+        >
+          {{ t.icon }}
+        </button>
       </div>
     </aside>
 
@@ -378,6 +398,32 @@ function toggle(id: string) {
 .font-ctrl button:disabled {
   opacity: 0.4;
   cursor: default;
+}
+.theme-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 6px 16px;
+  font-size: 12px;
+  color: #64748b;
+}
+.theme-ctrl button {
+  width: 32px;
+  height: 28px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  border-radius: 7px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.theme-ctrl button:hover {
+  border-color: #3b82f6;
+}
+.theme-ctrl button.on {
+  background: #172554;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 1px #3b82f6 inset;
 }
 .app-root {
   min-height: 100vh;

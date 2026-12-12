@@ -18,14 +18,20 @@ function py(y: number) {
 }
 
 const path = computed(() => {
-  const pts: string[] = []
+  let d = ''
+  let pen = false
   for (let i = 0; i <= 240; i++) {
     const x = X_MIN + (i / 240) * (X_MAX - X_MIN)
-    let y = a.value * x * x + b.value * x + c.value
-    y = Math.max(Y_MIN, Math.min(Y_MAX, y))
-    pts.push(`${i === 0 ? 'M' : 'L'} ${px(x).toFixed(1)} ${py(y).toFixed(1)}`)
+    const y = a.value * x * x + b.value * x + c.value
+    // 超出纵轴范围时断开曲线，避免在上下边界被截断成多余横线
+    if (y < Y_MIN || y > Y_MAX) {
+      pen = false
+      continue
+    }
+    d += `${pen ? 'L' : 'M'} ${px(x).toFixed(1)} ${py(y).toFixed(1)} `
+    pen = true
   }
-  return pts.join(' ')
+  return d
 })
 
 const axisX = computed(() => py(0))

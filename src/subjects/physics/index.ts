@@ -9,6 +9,7 @@ import { exercisesMore2 } from './exercisesMore2'
 import { exercisesMore3 } from './exercisesMore3'
 import { exercisesMore4 } from './exercisesMore4'
 import { exercisesMore5 } from './exercisesMore5'
+import { exercisesMore6 } from './exercisesMore6'
 import { unitExercises } from './unitExercises'
 
 const MotionGraph = defineAsyncComponent(() => import('./anim/MotionGraph.vue'))
@@ -52,6 +53,9 @@ for (const [key, list] of Object.entries(exercisesMore4)) {
   allExercises[key] = [...(allExercises[key] ?? []), ...list]
 }
 for (const [key, list] of Object.entries(exercisesMore5)) {
+  allExercises[key] = [...(allExercises[key] ?? []), ...list]
+}
+for (const [key, list] of Object.entries(exercisesMore6)) {
   allExercises[key] = [...(allExercises[key] ?? []), ...list]
 }
 

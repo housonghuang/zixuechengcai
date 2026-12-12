@@ -5,6 +5,7 @@ import { reactions } from './reactions'
 import { exercises } from './exercises'
 import { exercisesExtra } from './exercisesExtra'
 import { exercisesHard } from './exercisesHard'
+import { exercisesComprehensive } from './exercisesComprehensive'
 import { exercisesMore } from './exercisesMore'
 import { mindmaps } from './mindmaps'
 import { lessonMindmaps } from './lessonMindmaps'
@@ -91,6 +92,9 @@ for (const [key, list] of Object.entries(exercisesMore)) {
   allExercises[key] = [...(allExercises[key] ?? []), ...withDifficulty(list, 2)]
 }
 for (const [key, list] of Object.entries(exercisesHard)) {
+  allExercises[key] = [...(allExercises[key] ?? []), ...withDifficulty(list, 3)]
+}
+for (const [key, list] of Object.entries(exercisesComprehensive)) {
   allExercises[key] = [...(allExercises[key] ?? []), ...withDifficulty(list, 3)]
 }
 

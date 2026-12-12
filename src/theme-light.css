@@ -432,7 +432,56 @@ html.theme-light body {
   color: #b45309 !important;
 }
 .app-root.theme-light .player svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player svg rect[fill='#0b1220'],
+.app-root.theme-light .player svg circle[fill='#0b1220'] {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player .track {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player .row button {
   background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player .row button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player .label {
+  color: #334155 !important;
+}
+.app-root.theme-light .player .result.up {
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+  color: #166534 !important;
+}
+.app-root.theme-light .player .result.down {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+  color: #991b1b !important;
+}
+.app-root.theme-light .player .quad.pos {
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+  color: #166534 !important;
+}
+.app-root.theme-light .player .quad.neg {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+  color: #991b1b !important;
+}
+.app-root.theme-light .player .signs .neg {
+  background: #fee2e2 !important;
+  color: #991b1b !important;
+}
+.app-root.theme-light .player .signs .pos {
+  background: #dcfce7 !important;
+  color: #166534 !important;
 }
 .app-root.theme-light .player svg text {
   fill: #334155 !important;

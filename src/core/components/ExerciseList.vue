@@ -307,6 +307,12 @@ function fillClass(ex: Exercise) {
 
       <!-- 解答 -->
       <div v-else-if="ex.type === 'short'" class="short">
+        <div class="short-head">
+          <span class="short-tip">写下你的思路（可选），或直接查看参考答案</span>
+          <button v-if="!submitted[ex.id]" class="submit inline" @click="submit(ex)">
+            查看参考答案
+          </button>
+        </div>
         <textarea
           :ref="(el) => setInputEl(el, ex.id)"
           v-model="answers[ex.id]"
@@ -338,12 +344,12 @@ function fillClass(ex: Exercise) {
 
       <div class="actions">
         <button
-          v-if="!submitted[ex.id] && ex.type !== 'fill'"
+          v-if="!submitted[ex.id] && ex.type !== 'fill' && ex.type !== 'short'"
           class="submit"
-          :disabled="ex.type !== 'short' && !answers[ex.id]"
+          :disabled="!answers[ex.id]"
           @click="submit(ex)"
         >
-          {{ ex.type === 'short' ? '查看参考答案' : '提交' }}
+          提交
         </button>
 
         <div v-else-if="ex.type === 'short'" class="feedback ref">
@@ -619,6 +625,25 @@ function fillClass(ex: Exercise) {
   flex: 0 0 auto;
   align-self: stretch;
   white-space: nowrap;
+}
+.short-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.short-tip {
+  font-size: 12px;
+  color: #64748b;
+}
+.short-head .submit.inline {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.short textarea {
+  margin-top: 8px;
 }
 .fill input.correct {
   border-color: #16a34a;

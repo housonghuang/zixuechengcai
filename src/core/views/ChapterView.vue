@@ -1,22 +1,47 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, defineAsyncComponent, nextTick, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { getChapter, getSubject } from '../registry'
 import ExerciseList from '../components/ExerciseList.vue'
 
 const MindMap = defineAsyncComponent(() => import('../components/MindMap.vue'))
 
 const route = useRoute()
+const router = useRouter()
 const subject = computed(() => getSubject(String(route.params.subjectId)))
 const chapter = computed(() => getChapter(String(route.params.subjectId), String(route.params.chapterId)))
 
-const showUnit = ref(false)
+const showUnit = ref(route.query.unit === '1')
+
+function scrollToUnit() {
+  nextTick(() => {
+    document.querySelector('.unit')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  })
+}
+
+function toggleUnit() {
+  const next = !showUnit.value
+  showUnit.value = next
+  const query = { ...route.query }
+  if (next) {
+    query.unit = '1'
+  } else {
+    delete query.unit
+  }
+  router.replace({ query })
+}
+
 watch(
-  () => route.params.chapterId,
-  () => {
-    showUnit.value = false
+  () => route.query.unit,
+  (v) => {
+    showUnit.value = v === '1'
+    if (v === '1') scrollToUnit()
   }
 )
+
+onMounted(() => {
+  if (route.query.unit === '1') scrollToUnit()
+})
 </script>
 
 <template>
@@ -49,7 +74,7 @@ watch(
           <h2>单元过关练习</h2>
           <p>{{ chapter.exercises.length }} 道题 · 建议正确率 80% 以上</p>
         </div>
-        <button class="unit-btn" @click="showUnit = !showUnit">
+        <button class="unit-btn" @click="toggleUnit">
           {{ showUnit ? '收起' : '开始过关' }}
         </button>
       </div>

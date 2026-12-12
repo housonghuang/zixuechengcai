@@ -85,6 +85,9 @@ function toggle(id: string) {
             <li v-for="l in ch.lessons" :key="l.id">
               <RouterLink :to="`/${active.id}/${ch.id}/${l.id}`">{{ l.title }}</RouterLink>
             </li>
+            <li v-if="ch.exercises?.length" class="unit-item">
+              <RouterLink :to="`/${active.id}/${ch.id}?unit=1`">📝 单元过关练习</RouterLink>
+            </li>
           </ul>
         </div>
       </nav>
@@ -247,6 +250,22 @@ function toggle(id: string) {
   color: #60a5fa;
   background: #172554;
   border-left-color: #3b82f6;
+}
+.unit-item {
+  margin-top: 6px;
+}
+.unit-item a {
+  color: #fbbf24;
+  font-weight: 700;
+}
+.unit-item a:hover {
+  background: #451a03;
+  color: #fde68a;
+}
+.unit-item a.router-link-active {
+  color: #fbbf24;
+  background: #451a03;
+  border-left-color: #f59e0b;
 }
 .hint {
   color: #64748b;

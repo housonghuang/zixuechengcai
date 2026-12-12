@@ -112,5 +112,15 @@ export const exercisesMore2: Record<string, Exercise[]> = {
     { id: 'zero-parameter-m3', type: 'short', stem: '解关于 x 的不等式 x²−(a+1)x+a<0。', answer: 'a>1 时 1<x<a；a<1 时 a<x<1；a=1 时解集为 ∅。', analysis: '(x−1)(x−a)<0，按 a 与 1 的大小分类讨论。', difficulty: 3 },
     { id: 'zero-parameter-m4', type: 'single', stem: '函数 f(x)=x³+x−1 的零点所在区间是：', options: ['(−1,0)', '(0,1)', '(1,2)', '(2,3)'], answer: 'B', analysis: 'f(0)=−1<0，f(1)=1>0，故零点在 (0,1)。', difficulty: 2 },
     { id: 'zero-parameter-m5', type: 'short', stem: '已知 f(x)=x²−2ax+3 在 [0,2] 上的最小值为 2，求 a。', answer: 'a=1。', analysis: 'a<0 时最小值 3；0≤a≤2 时 3−a²=2，得 a=1；a>2 时 7−4a=2，a=5/4 不合。', difficulty: 3 }
+  ],
+  'function-symmetry': [
+    { id: 'function-symmetry-m1', type: 'single', stem: '函数 f(x)=(x−3)²+1 的对称轴是：', options: ['x=−3', 'x=3', 'x=1', 'y=3'], answer: 'B', analysis: '顶点式 y=(x−3)²+1，对称轴 x=3。', difficulty: 1 },
+    { id: 'function-symmetry-m2', type: 'single', stem: '函数 f(x)=(x+1)³−2 的对称中心是：', options: ['(1,−2)', '(−1,−2)', '(−1,2)', '(1,2)'], answer: 'B', analysis: 'y=(x+1)³−2 由 y=x³ 左移 1、下移 2 得到，中心为 (−1,−2)。', difficulty: 2 },
+    { id: 'function-symmetry-m3', type: 'fill', stem: '若 f(x+2) 是偶函数，则 f(x) 的图像关于直线____对称。', answer: 'x=2', analysis: 'f(2+x)=f(2−x)，对称轴 x=2。', difficulty: 2 },
+    { id: 'function-symmetry-m4', type: 'single', stem: '把 y=f(x) 向右平移 1 个单位、向下平移 2 个单位，得到：', options: ['y=f(x−1)−2', 'y=f(x+1)−2', 'y=f(x−1)+2', 'y=f(x+1)+2'], answer: 'A', analysis: '左加右减、上加下减。', difficulty: 1 },
+    { id: 'function-symmetry-m5', type: 'short', stem: '若 f(1+x)=f(3−x)，求 f(x) 的对称轴。', answer: 'x=2。', analysis: '对称轴 x=(1+3)/2=2。', difficulty: 2 },
+    { id: 'function-symmetry-m6', type: 'short', stem: '若 f(2+x)+f(2−x)=4，求 f(x) 的对称中心。', answer: '(2,2)。', analysis: '中心横坐标 (2+2)/2=2，纵坐标 4/2=2。', difficulty: 3 },
+    { id: 'function-symmetry-m7', type: 'judge', stem: '把 y=f(x) 向左平移 1 个单位，得到 y=f(x+1)。', answer: '对', analysis: '左加右减，对 x 加 1。', difficulty: 1 },
+    { id: 'function-symmetry-m8', type: 'multiple', stem: '关于函数图像的对称性，下列说法正确的是：', options: ['f(a+x)=f(a−x) 表示图像关于直线 x=a 对称', 'f(a+x)+f(a−x)=2b 表示图像关于点 (a,b) 中心对称', '奇函数的图像关于原点对称', '偶函数的图像关于直线 x=1 对称'], answer: 'ABC', analysis: '偶函数关于 y 轴对称，即 x=0，不是 x=1。', difficulty: 2 }
   ]
 }

@@ -29,6 +29,7 @@ const ExponentLaws = defineAsyncComponent(() => import('./anim/ExponentLaws.vue'
 const LogLaws = defineAsyncComponent(() => import('./anim/LogLaws.vue'))
 const TrigSigns = defineAsyncComponent(() => import('./anim/TrigSigns.vue'))
 const FunctionZero = defineAsyncComponent(() => import('./anim/FunctionZero.vue'))
+const SymmetryTranslation = defineAsyncComponent(() => import('./anim/SymmetryTranslation.vue'))
 
 const GRADE = 'g1s1'
 
@@ -58,7 +59,8 @@ const lessonAnims: Record<string, string[]> = {
   'function-comprehensive': ['function-explorer', 'parity', 'monotonicity', 'composite-function'],
   'exp-log-compare': ['exp-log-compare', 'composite-function'],
   'trig-comprehensive': ['trig-transform', 'unit-circle'],
-  'zero-parameter': ['function-zero', 'quadratic-roots', 'function-explorer']
+  'zero-parameter': ['function-zero', 'quadratic-roots', 'function-explorer'],
+  'function-symmetry': ['symmetry-translation', 'parity', 'function-explorer']
 }
 
 function withMeta(list: Exercise[], fallback: 1 | 2 | 3, tags: string[]): Exercise[] {
@@ -127,7 +129,8 @@ const comp2LessonById: Record<string, string> = {
   'induction-c1': 'induction',
   'trig-graph-c2': 'trig-graph',
   'trig-transform-c2': 'trig-transform',
-  'zero-parameter-c1': 'zero-parameter'
+  'zero-parameter-c1': 'zero-parameter',
+  'function-symmetry-c1': 'function-symmetry'
 }
 for (const e of Object.values(exercisesComprehensive2).flat()) {
   const key = comp2LessonById[e.id] ?? 'sets'
@@ -163,7 +166,8 @@ export const math: Subject = {
     'exponent-laws': { component: ExponentLaws },
     'log-laws': { component: LogLaws },
     'trig-signs': { component: TrigSigns },
-    'function-zero': { component: FunctionZero }
+    'function-zero': { component: FunctionZero },
+    'symmetry-translation': { component: SymmetryTranslation }
   },
   exercises: allExercises
 }

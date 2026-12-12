@@ -250,5 +250,19 @@ export const exercisesComprehensive2: Record<string, Exercise[]> = {
       source: '高考题型改编',
       difficulty: 3
     }
+  ],
+  'function-symmetry': [
+    {
+      id: 'function-symmetry-c1',
+      type: 'short',
+      stem:
+        '已知 f(x)=x²−4x+5，g(x)=(x−1)³，h(x) 满足 h(x+1) 是偶函数。\n（1）求 f(x) 的对称轴；\n（2）求 g(x) 的对称中心；\n（3）将 f(x) 向右平移 2 个单位、向上平移 1 个单位，求所得函数解析式；\n（4）求 h(x) 的对称轴。',
+      answer:
+        '（1）x=2；\n（2）(1,0)；\n（3）y=(x−4)²+2；\n（4）x=1。',
+      analysis:
+        '（1）f(x)=(x−2)²+1，对称轴 x=2。\n（2）g(x)=(x−1)³ 由 y=x³ 右移 1 得到，对称中心 (1,0)。\n（3）f(x−2)+1=((x−2)−2)²+1+1=(x−4)²+2。\n（4）h(x+1) 是偶函数，所以 h(1+x)=h(1−x)，h(x) 关于 x=1 对称。',
+      source: '高考题型改编',
+      difficulty: 3
+    }
   ]
 }

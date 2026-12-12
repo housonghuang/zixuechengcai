@@ -30,7 +30,8 @@ export const lessonTags: Record<string, string[]> = {
   'trig-graph': ['三角函数图像', '周期', '单调区间', '对称轴'],
   'trig-transform': ['Asin(ωx+φ)', '图像变换', '振幅', '初相'],
   'trig-comprehensive': ['三角函数综合', '求解析式', '对称轴', '单调区间'],
-  'zero-parameter': ['函数零点', '恒成立', '分离参数', '含参讨论', '分类讨论']
+  'zero-parameter': ['函数零点', '恒成立', '分离参数', '含参讨论', '分类讨论'],
+  'function-symmetry': ['轴对称', '中心对称', '图像平移', '对称轴', '对称中心']
 }
 
 export const chapterTags: Record<string, string[]> = {

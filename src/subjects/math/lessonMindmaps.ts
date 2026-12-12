@@ -361,5 +361,21 @@ export const lessonMindmaps: Record<string, string> = {
 - 端点
 ## 易错
 - 等号取舍
-- 分类遗漏`
+- 分类遗漏`,
+  'function-symmetry': `# 轴对称、中心对称与平移
+## 轴对称
+- f(a+x)=f(a−x)
+- 对称轴 x=a
+- 偶函数 a=0
+## 中心对称
+- f(a+x)+f(a−x)=2b
+- 对称中心 (a,b)
+- 奇函数 (0,0)
+## 平移
+- 左加右减
+- 上加下减
+- y=f(x−h)+k
+## 常见结论
+- 对称轴 (a+b)/2
+- 对称中心 ((a+b)/2,c/2)`
 }

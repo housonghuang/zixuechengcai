@@ -133,8 +133,10 @@ src/
 │  ├─ math/                     # 数学（示例：二次函数）
 │  └─ physics/
 │     ├─ index.ts               # 学科元信息 + 章节 + 动画/题库注册
-│     ├─ content.ts             # 4 章 16 节正文
+│     ├─ content.ts             # 4 章 21 节正文
 │     ├─ exercises.ts           # 基础题库
+│     ├─ exercisesMore.ts       # 中高难度
+│     ├─ exercisesMore2.ts      # 第二批高考改编
 │     ├─ unitExercises.ts       # 单元过关
 │     ├─ mindmaps.ts            # 章节导图
 │     ├─ lessonMindmaps.ts      # 小节导图
@@ -359,7 +361,7 @@ anims: { 'my-anim': { component: MyAnim } }
 
 数学目前是占位实现，可参考 `math/index.ts` 与 `math/anim/ParabolaPlot.vue`。
 
-物理已按完整学科实现，可作为新增学科的主要参考：`physics/index.ts`、`content.ts`、`exercises.ts`、`unitExercises.ts`、`mindmaps.ts`、`lessonMindmaps.ts`。
+物理已按完整学科实现，可作为新增学科的主要参考：`physics/index.ts`、`content.ts`、`exercises.ts`、`exercisesMore.ts`、`exercisesMore2.ts`、`unitExercises.ts`、`mindmaps.ts`、`lessonMindmaps.ts`。
 
 ### 7.6 错题本
 

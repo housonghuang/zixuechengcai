@@ -131,7 +131,14 @@ src/
 │  │  ├─ types.ts               # 化学专用类型（Species / Transfer / Reaction）
 │  │  └─ anim/                  # 化学动画组件
 │  ├─ math/                     # 数学（示例：二次函数）
-│  └─ physics/                  # 物理（占位）
+│  └─ physics/
+│     ├─ index.ts               # 学科元信息 + 章节 + 动画/题库注册
+│     ├─ content.ts             # 4 章 16 节正文
+│     ├─ exercises.ts           # 基础题库
+│     ├─ unitExercises.ts       # 单元过关
+│     ├─ mindmaps.ts            # 章节导图
+│     ├─ lessonMindmaps.ts      # 小节导图
+│     └─ anim/                  # 物理动画
 ├─ router/index.ts
 ├─ App.vue                      # 侧边栏 + 主内容
 ├─ main.ts
@@ -161,7 +168,7 @@ src/
 
 ---
 
-## 6. 内容规范（化学）
+## 6. 内容规范（化学 / 物理）
 
 ### 6.1 内容定位
 
@@ -220,6 +227,25 @@ src/
 | `appendix` | `periodic-table`、`element-names`、`atomic-mass`（无练习） |
 
 若确需改名，必须同步更新：`exercises.ts`、`lessonMindmaps.ts`、`chemistry/index.ts` 中的 `extraAnims`。
+
+### 6.5 物理章节与 lessonId
+
+| chapterId | lessonId |
+|---|---|
+| `p1` | `particle`、`time-displacement`、`velocity`、`acceleration` |
+| `p2` | `paper-tape`、`velocity-time`、`displacement-time`、`free-fall` |
+| `p3` | `gravity-elastic`、`friction`、`force-composition`、`equilibrium` |
+| `p4` | `newton-first`、`newton-second`、`newton-third`、`weightlessness` |
+
+### 6.6 物理内容规范
+
+- 使用 Unicode 符号：`v₀`、`m/s²`、`Δx`、`θ`、`μ`，不引入 LaTeX。
+- 区分**矢量与标量**，涉及方向时必须写明（如“竖直向下”）。
+- 公式要注明适用条件：匀变速直线运动、自由落体、共点力平衡等。
+- `g` 默认 9.8 m/s²；题目指定取 10 时按题目。
+- 计算题先写公式，再代入数据，最后带单位。
+- 重点、易错、高考考点用 `> ⚠️` / `> 🎯` 标出。
+- 物理动画用 SVG/CSS，按物理规律实现，不做与规律矛盾的“好看效果”。
 
 ---
 
@@ -319,7 +345,9 @@ anims: { 'my-anim': { component: MyAnim } }
 2. 在 `src/core/registry.ts` 的 `subjects` 数组中注册；
 3. 需要动画时，在学科自己的 `anims` 中注册。
 
-数学/物理目前是占位实现，可参考 `math/index.ts` 与 `math/anim/ParabolaPlot.vue`。
+数学目前是占位实现，可参考 `math/index.ts` 与 `math/anim/ParabolaPlot.vue`。
+
+物理已按完整学科实现，可作为新增学科的主要参考：`physics/index.ts`、`content.ts`、`exercises.ts`、`unitExercises.ts`、`mindmaps.ts`、`lessonMindmaps.ts`。
 
 ### 7.6 错题本
 
@@ -448,23 +476,26 @@ anims: { 'my-anim': { component: MyAnim } }
 ## 11. 当前状态
 
 - 化学必修第一册 + 附录：**5 章 21 节**。
+- 物理必修第一册：**4 章 16 节**，80 道题，4 个动画。
 - 年级：默认 **高一上（g1s1）**，界面只显示有内容的年级；自动记住上次年级与科目。
 - 小节结构：思维导图 + 正文（含易错/高考考点）+ 练习；多数小节配动画；附录 3 节为纯查阅资料。
 - 练习题：**160 道**（含 **15 道多选**），单元过关 **43 道**。
 - 难度分布：基础 42、中档 147、拔高 14。
 - 化学动画：**18 个**。
-- 思维导图：章节 4 张 + 小节 17 张。
+- 物理动画：**4 个**（v-t 图像、自由落体、力的合成、超重失重）。
+- 思维导图：化学章节 4 张 + 小节 17 张；物理章节 4 张 + 小节 16 张。
 - 错题本：答错自动收录，支持筛选、标记掌握、去重做、导出/导入备份。
-- 单元过关：随机抽 10 道、计时、80% 通过、成绩记录在本地。
+- 单元过关：随机抽最多 10 道、计时、80% 通过、成绩记录在本地。
 - 学习体验：搜索、本节目录、字号调节、最近学习、回到顶部。
-- 数学：二次函数示例（导图/动画）；物理：占位内容。
+- 数学：二次函数示例（导图/动画）。
 - 部署：GitHub Pages 自动部署正常。
 
 ---
 
 ## 12. Backlog（待办）
 
-- [ ] 给数学、物理补内容、导图与动画。
+- [ ] 给数学补内容、导图与动画。
+- [ ] 物理继续补拔高题、实验题与更多动画。
 - [x] 错题本（localStorage，版本化 + 导出/导入）。
 - [x] 单元过关（随机 10 题、80% 通过、成绩记录）。
 - [x] 搜索、最近学习、页内目录、字号、回到顶部。

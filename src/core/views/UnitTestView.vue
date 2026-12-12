@@ -40,7 +40,7 @@ function onFinish(r: { score: number; passed: boolean }) {
 
     <h1 class="page-title">📝 单元过关练习</h1>
     <p class="page-sub">
-      {{ chapter.title }} · 随机抽取 10 道 · 建议正确率 80% 以上
+      {{ chapter.title }} · 随机抽取最多 10 道 · 建议正确率 80% 以上
     </p>
 
     <div v-if="record" class="record">

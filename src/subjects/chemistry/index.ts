@@ -25,6 +25,7 @@ const BondFormation = defineAsyncComponent(() => import('./anim/BondFormation.vu
 const MoleConcept = defineAsyncComponent(() => import('./anim/MoleConcept.vue'))
 const ValenceGrid = defineAsyncComponent(() => import('./anim/ValenceGrid.vue'))
 const Thermite = defineAsyncComponent(() => import('./anim/Thermite.vue'))
+const PeriodicTableWidget = defineAsyncComponent(() => import('./anim/PeriodicTable.vue'))
 
 /** 不写在 content.ts 里的附加动画，按 lessonId 挂载 */
 const extraAnims: Record<string, string[]> = {
@@ -117,6 +118,9 @@ export const chemistry: Subject = {
     },
     thermite: {
       component: Thermite
+    },
+    'periodic-table': {
+      component: PeriodicTableWidget
     }
   },
   exercises: allExercises

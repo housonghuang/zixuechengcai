@@ -205,6 +205,7 @@ src/
 | `ch2` | `sodium`、`sodium-amount`、`chlorine`、`mol`、`solution-prep` |
 | `ch3` | `iron-triangle`、`iron-acid-base`、`feoh2`、`metals` |
 | `ch4` | `atom`、`periodic-law`、`bond` |
+| `appendix` | `periodic-table`、`element-names`、`atomic-mass`（无练习） |
 
 若确需改名，必须同步更新：`exercises.ts`、`lessonMindmaps.ts`、`chemistry/index.ts` 中的 `extraAnims`。
 
@@ -389,7 +390,7 @@ anims: { 'my-anim': { component: MyAnim } }
 
 ## 11. 当前状态
 
-- 化学必修第一册：**4 章 15 节**，内容完整。
+- 化学必修第一册 + 附录：**5 章 18 节**，内容完整。附录含元素周期表、常用元素符号中英文对照、相对原子质量表。
 - 每节包含：思维导图 + 正文（含易错/高考考点）+ 至少 1 个动画 + 3 道随堂练习。
 - 练习题：**92 道**（单选 / 多选 / 判断 / 填空 / 解答），含答案解析与高考来源标注；每次展示 3 道，可换一批或加载更多。
 - 单元过关：**4 套，共 40 道**，在每章页面底部与侧边栏入口。

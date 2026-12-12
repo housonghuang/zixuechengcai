@@ -30,12 +30,17 @@ function regenerate() {
 
 regenerate()
 
-function onFinish(r: { score: number; passed: boolean }) {
-  recordUnitResult(resultKey.value, r.score, r.passed)
+function normalize(r: { score: number; maxScore?: number }) {
+  const max = r.maxScore ?? totalPoints.value ?? 100
+  return max ? Math.round((r.score / max) * 100) : r.score
 }
 
-function onUpdate(r: { score: number; passed: boolean }) {
-  updateUnitScore(resultKey.value, r.score, r.passed)
+function onFinish(r: { score: number; passed: boolean; maxScore?: number }) {
+  recordUnitResult(resultKey.value, normalize(r), r.passed)
+}
+
+function onUpdate(r: { score: number; passed: boolean; maxScore?: number }) {
+  updateUnitScore(resultKey.value, normalize(r), r.passed)
 }
 
 const allExercises = computed<Exercise[]>(() =>
@@ -47,17 +52,31 @@ const sectionMap = computed<
 >(() => {
   const map: Record<string, { title: string; instruction?: string; pointsPer?: number }> = {}
   for (const s of paper.value?.sections ?? []) {
-    for (const ex of s.exercises) {
-      map[ex.id] = { title: s.title, instruction: s.instruction, pointsPer: s.pointsPer }
-    }
+    s.exercises.forEach((ex, i) => {
+      map[ex.id] = {
+        title: s.title,
+        instruction: s.instruction,
+        pointsPer: s.points?.[i] ?? s.pointsPer
+      }
+    })
   }
   return map
 })
 
 const totalPoints = computed(
   () =>
-    paper.value?.sections.reduce((sum, s) => sum + s.exercises.length * s.pointsPer, 0) ?? 0
+    paper.value?.sections.reduce(
+      (sum, s) =>
+        sum +
+        s.exercises.reduce((n, _ex, i) => n + (s.points?.[i] ?? s.pointsPer), 0),
+      0
+    ) ?? 0
 )
+const passScore = computed(() => Math.round(totalPoints.value * 0.6))
+
+function sectionPoints(s: { exercises: unknown[]; points?: number[]; pointsPer: number }) {
+  return s.exercises.reduce((n, _ex, i) => n + (s.points?.[i] ?? s.pointsPer), 0)
+}
 const minutes = computed(() => Math.round(spec.value.durationSec / 60))
 const patternNote = computed(() => {
   if (subjectId.value === 'math') return '数学为“单选 → 多选 → 填空 → 解答”'
@@ -88,7 +107,7 @@ const objectiveCount = computed(() => allExercises.value.length - shortCount.val
     </p>
 
     <div class="blueprint">
-      <span class="bp-title">难度配比（约 3:5:2）</span>
+      <span class="bp-title">难度配比</span>
       <span class="bp d1">基础 {{ spec.basic }}</span>
       <span class="bp d2">中档 {{ spec.medium }}</span>
       <span class="bp d3">拔高 {{ spec.hard }}</span>
@@ -97,7 +116,7 @@ const objectiveCount = computed(() => allExercises.value.length - shortCount.val
 
     <div class="section-plan">
       <span v-for="s in paper.sections" :key="s.id" class="plan-item">
-        {{ s.title }} {{ s.exercises.length }} 题 × {{ s.pointsPer }} 分
+        {{ s.title }} {{ s.exercises.length }} 题 · {{ sectionPoints(s) }} 分
       </span>
     </div>
 
@@ -124,7 +143,7 @@ const objectiveCount = computed(() => allExercises.value.length - shortCount.val
       paper-mode
       :exam-count="allExercises.length"
       :duration-sec="spec.durationSec"
-      :pass-score="60"
+      :pass-score="passScore"
       :section-map="sectionMap"
       :context="{
         gradeId,

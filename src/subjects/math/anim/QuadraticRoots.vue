@@ -1,0 +1,97 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+
+const a = ref(1)
+const b = ref(-2)
+const c = ref(-3)
+
+const LEFT = 60
+const RIGHT = 600
+const TOP = 28
+const BOTTOM = 280
+const X_MIN = -5
+const X_MAX = 5
+
+const delta = computed(() => b.value * b.value - 4 * a.value * c.value)
+const roots = computed(() => {
+  if (delta.value < 0 || a.value === 0) return []
+  if (delta.value === 0) return [-b.value / (2 * a.value)]
+  return [
+    (-b.value - Math.sqrt(delta.value)) / (2 * a.value),
+    (-b.value + Math.sqrt(delta.value)) / (2 * a.value)
+  ].sort((x, y) => x - y)
+})
+
+const ys = computed(() => {
+  const arr: number[] = []
+  for (let i = 0; i <= 300; i++) {
+    const x = X_MIN + ((X_MAX - X_MIN) * i) / 300
+    arr.push(a.value * x * x + b.value * x + c.value)
+  }
+  return arr
+})
+const yMin = computed(() => Math.min(-2, ...ys.value) - 1)
+const yMax = computed(() => Math.max(2, ...ys.value) + 1)
+
+function px(x: number) {
+  return LEFT + ((x - X_MIN) / (X_MAX - X_MIN)) * (RIGHT - LEFT)
+}
+function py(y: number) {
+  return BOTTOM - ((y - yMin.value) / (yMax.value - yMin.value)) * (BOTTOM - TOP)
+}
+
+const path = computed(() => {
+  let d = ''
+  for (let i = 0; i <= 300; i++) {
+    const x = X_MIN + ((X_MAX - X_MIN) * i) / 300
+    const y = a.value * x * x + b.value * x + c.value
+    d += `${i === 0 ? 'M' : 'L'} ${px(x).toFixed(1)} ${py(y).toFixed(1)} `
+  }
+  return d
+})
+</script>
+
+<template>
+  <div class="player">
+    <div class="head">
+      <span class="title">二次函数与判别式</span>
+      <span class="sub">观察图像与 x 轴的交点</span>
+    </div>
+
+    <svg viewBox="0 0 640 310" role="img" aria-label="二次函数判别式">
+      <line :x1="LEFT" :y1="py(0)" :x2="RIGHT" :y2="py(0)" stroke="#64748b" stroke-width="1.5" />
+      <line :x1="px(0)" :y1="TOP" :x2="px(0)" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
+      <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3" />
+      <circle v-for="r in roots" :key="r" :cx="px(r)" :cy="py(0)" r="5" fill="#fbbf24" />
+    </svg>
+
+    <div class="summary">
+      Δ = b²−4ac = {{ delta }} ·
+      {{ roots.length === 0 ? '无实根' : roots.length === 1 ? '两个相等实根' : '两个不等实根' }}
+      <span v-if="roots.length"> · x = {{ roots.map((r) => r.toFixed(2)).join('，') }}</span>
+    </div>
+
+    <div class="sliders">
+      <label><span>a = {{ a }}</span><input v-model.number="a" type="range" min="-2" max="2" step="0.1" /></label>
+      <label><span>b = {{ b }}</span><input v-model.number="b" type="range" min="-5" max="5" step="0.5" /></label>
+      <label><span>c = {{ c }}</span><input v-model.number="c" type="range" min="-5" max="5" step="0.5" /></label>
+    </div>
+
+    <div class="note">
+      Δ>0：两个交点；Δ=0：一个交点；Δ<0：没有交点。a 决定开口方向。
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.player { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 16px; margin: 20px 0; }
+.head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.title { font-weight: 700; color: #93c5fd; font-size: 15px; }
+.sub { font-size: 12px; color: #94a3b8; }
+svg { width: 100%; height: auto; display: block; background: #0b1220; border-radius: 12px; }
+.summary { margin-top: 10px; font-size: 12.5px; color: #fbbf24; font-family: Consolas, 'Courier New', monospace; }
+.sliders { display: grid; gap: 8px; margin-top: 10px; }
+.sliders label { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; font-size: 12.5px; color: #cbd5e1; font-family: Consolas, 'Courier New', monospace; }
+input[type='range'] { accent-color: #3b82f6; }
+.note { margin-top: 10px; font-size: 12.5px; color: #94a3b8; }
+</style>

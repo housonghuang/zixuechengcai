@@ -1,0 +1,87 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+
+type Mode = 'odd' | 'even'
+const mode = ref<Mode>('odd')
+
+const LEFT = 60
+const RIGHT = 600
+const TOP = 30
+const BOTTOM = 290
+const X_MIN = -3
+const X_MAX = 3
+const Y_MIN = -10
+const Y_MAX = 10
+
+function px(x: number) {
+  return LEFT + ((x - X_MIN) / (X_MAX - X_MIN)) * (RIGHT - LEFT)
+}
+function py(y: number) {
+  return BOTTOM - ((y - Y_MIN) / (Y_MAX - Y_MIN)) * (BOTTOM - TOP)
+}
+
+function pathOf(fn: (x: number) => number) {
+  let d = ''
+  for (let i = 0; i <= 400; i++) {
+    const x = X_MIN + ((X_MAX - X_MIN) * i) / 400
+    const y = fn(x)
+    d += `${i === 0 ? 'M' : 'L'} ${px(x).toFixed(1)} ${py(y).toFixed(1)} `
+  }
+  return d
+}
+
+const path = computed(() => (mode.value === 'odd' ? pathOf((x) => x * x * x) : pathOf((x) => x * x)))
+const title = computed(() => (mode.value === 'odd' ? '奇函数：f(−x)=−f(x)' : '偶函数：f(−x)=f(x)'))
+const example = computed(() => (mode.value === 'odd' ? 'y = x³' : 'y = x²'))
+</script>
+
+<template>
+  <div class="player">
+    <div class="head">
+      <span class="title">奇偶性与图像对称</span>
+      <span class="sub">{{ title }}</span>
+    </div>
+
+    <div class="tabs">
+      <button :class="{ on: mode === 'odd' }" @click="mode = 'odd'">奇函数 y=x³</button>
+      <button :class="{ on: mode === 'even' }" @click="mode = 'even'">偶函数 y=x²</button>
+    </div>
+
+    <svg viewBox="0 0 640 320" role="img" aria-label="奇偶性图像">
+      <line :x1="LEFT" :y1="py(0)" :x2="RIGHT" :y2="py(0)" stroke="#64748b" stroke-width="1.5" />
+      <line :x1="px(0)" :y1="TOP" :x2="px(0)" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
+      <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3" />
+
+      <g v-if="mode === 'odd'">
+        <line :x1="px(1)" :y1="py(1)" :x2="px(-1)" :y2="py(-1)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 4" />
+        <circle :cx="px(1)" :cy="py(1)" r="4" fill="#fbbf24" />
+        <circle :cx="px(-1)" :cy="py(-1)" r="4" fill="#fbbf24" />
+        <text :x="px(1) + 6" :y="py(1) - 6" font-size="11" fill="#fbbf24">(1,1)</text>
+        <text :x="px(-1) - 52" :y="py(-1) - 6" font-size="11" fill="#fbbf24">(−1,−1)</text>
+      </g>
+      <g v-else>
+        <line :x1="px(1)" :y1="py(1)" :x2="px(-1)" :y2="py(1)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 4" />
+        <circle :cx="px(1)" :cy="py(1)" r="4" fill="#fbbf24" />
+        <circle :cx="px(-1)" :cy="py(1)" r="4" fill="#fbbf24" />
+        <text :x="px(1) + 6" :y="py(1) - 6" font-size="11" fill="#fbbf24">(1,1)</text>
+        <text :x="px(-1) - 52" :y="py(1) - 6" font-size="11" fill="#fbbf24">(−1,1)</text>
+      </g>
+    </svg>
+
+    <div class="note">
+      {{ example }}：{{ mode === 'odd' ? '图像关于原点对称' : '图像关于 y 轴对称' }}。判断前先看定义域是否关于原点对称。
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.player { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 16px; margin: 20px 0; }
+.head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.title { font-weight: 700; color: #93c5fd; font-size: 15px; }
+.sub { font-size: 12.5px; color: #fbbf24; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.tabs button { background: #0b1220; border: 1px solid #334155; color: #94a3b8; border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+.tabs button.on { background: #172554; border-color: #3b82f6; color: #bfdbfe; font-weight: 700; }
+svg { width: 100%; height: auto; display: block; background: #0b1220; border-radius: 12px; }
+.note { margin-top: 10px; font-size: 12.5px; color: #94a3b8; line-height: 1.7; }
+</style>

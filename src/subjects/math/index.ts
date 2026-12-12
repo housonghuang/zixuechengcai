@@ -4,7 +4,10 @@ import { chapters } from './content'
 import { mindmaps } from './mindmaps'
 import { lessonMindmaps } from './lessonMindmaps'
 import { exercises } from './exercises'
+import { exercisesMore } from './exercisesMore'
+import { exercisesMore2 } from './exercisesMore2'
 import { exercisesComprehensive } from './exercisesComprehensive'
+import { exercisesComprehensive2 } from './exercisesComprehensive2'
 import { unitExercises } from './unitExercises'
 import { lessonTags, chapterTags } from './tags'
 
@@ -12,6 +15,15 @@ const ParabolaPlot = defineAsyncComponent(() => import('./anim/ParabolaPlot.vue'
 const FunctionExplorer = defineAsyncComponent(() => import('./anim/FunctionExplorer.vue'))
 const SetVenn = defineAsyncComponent(() => import('./anim/SetVenn.vue'))
 const UnitCircle = defineAsyncComponent(() => import('./anim/UnitCircle.vue'))
+const InequalityLine = defineAsyncComponent(() => import('./anim/InequalityLine.vue'))
+const ExpLogCompare = defineAsyncComponent(() => import('./anim/ExpLogCompare.vue'))
+const TrigTransform = defineAsyncComponent(() => import('./anim/TrigTransform.vue'))
+const ParityDemo = defineAsyncComponent(() => import('./anim/ParityDemo.vue'))
+const QuadraticRoots = defineAsyncComponent(() => import('./anim/QuadraticRoots.vue'))
+const MonotonicityDemo = defineAsyncComponent(() => import('./anim/MonotonicityDemo.vue'))
+const ArcLength = defineAsyncComponent(() => import('./anim/ArcLength.vue'))
+const CompositeFunction = defineAsyncComponent(() => import('./anim/CompositeFunction.vue'))
+const IntervalContainment = defineAsyncComponent(() => import('./anim/IntervalContainment.vue'))
 
 const GRADE = 'g1s1'
 
@@ -20,21 +32,26 @@ const lessonAnims: Record<string, string[]> = {
   'set-relations': ['set-venn'],
   'set-operations': ['set-venn'],
   inequality: ['function-explorer'],
-  'quadratic-inequality': ['parabola'],
-  'quadratic-function': ['parabola'],
+  'inequality-application': ['inequality-line'],
+  'quadratic-inequality': ['parabola', 'inequality-line', 'quadratic-roots'],
+  'quadratic-function': ['parabola', 'quadratic-roots'],
   'function-concept': ['function-explorer'],
   'function-representation': ['function-explorer'],
-  monotonicity: ['function-explorer'],
-  parity: ['function-explorer'],
+  monotonicity: ['monotonicity'],
+  parity: ['parity'],
   'power-function': ['function-explorer'],
-  exponential: ['function-explorer'],
-  logarithm: ['function-explorer'],
+  exponential: ['function-explorer', 'exp-log-compare'],
+  logarithm: ['function-explorer', 'exp-log-compare'],
   'function-application': ['function-explorer'],
-  'angle-radian': ['unit-circle'],
+  'angle-radian': ['unit-circle', 'arc-length'],
   'trig-concept': ['unit-circle'],
   induction: ['unit-circle'],
   'trig-graph': ['unit-circle', 'function-explorer'],
-  'trig-transform': ['function-explorer']
+  'trig-transform': ['trig-transform', 'function-explorer'],
+  'set-parameter': ['set-venn', 'interval-containment'],
+  'function-comprehensive': ['function-explorer', 'parity', 'monotonicity', 'composite-function'],
+  'exp-log-compare': ['exp-log-compare', 'composite-function'],
+  'trig-comprehensive': ['trig-transform', 'unit-circle']
 }
 
 function withMeta(list: Exercise[], fallback: 1 | 2 | 3, tags: string[]): Exercise[] {
@@ -63,10 +80,52 @@ const allExercises: Record<string, Exercise[]> = {}
 for (const [key, list] of Object.entries(exercises)) {
   allExercises[key] = withMeta(list, 1, lessonTags[key] ?? [])
 }
+for (const [key, list] of Object.entries(exercisesMore)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withMeta(list, 2, lessonTags[key] ?? [])
+  ]
+}
+for (const [key, list] of Object.entries(exercisesMore2)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withMeta(list, 3, lessonTags[key] ?? [])
+  ]
+}
 for (const [key, list] of Object.entries(exercisesComprehensive)) {
   allExercises[key] = [
     ...(allExercises[key] ?? []),
     ...withMeta(list, 3, lessonTags[key] ?? [])
+  ]
+}
+
+const comp2LessonById: Record<string, string> = {
+  'set-parameter-c1': 'set-parameter',
+  'set-relations-c1': 'set-relations',
+  'set-operations-c1': 'set-operations',
+  'logic-c2': 'logic',
+  'quadratic-function-c1': 'quadratic-function',
+  'inequality-c1': 'basic-inequality',
+  'basic-inequality-c2': 'basic-inequality',
+  'quadratic-inequality-c2': 'quadratic-inequality',
+  'function-concept-c2': 'function-concept',
+  'monotonicity-c2': 'monotonicity',
+  'parity-c1': 'parity',
+  'function-comprehensive-c2': 'function-comprehensive',
+  'exponential-c2': 'exponential',
+  'logarithm-c2': 'logarithm',
+  'function-application-c2': 'function-application',
+  'exp-log-compare-c1': 'exp-log-compare',
+  'trig-concept-c2': 'trig-concept',
+  'induction-c1': 'induction',
+  'trig-graph-c2': 'trig-graph',
+  'trig-transform-c2': 'trig-transform'
+}
+for (const e of Object.values(exercisesComprehensive2).flat()) {
+  const key = comp2LessonById[e.id] ?? 'sets'
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withMeta([e], 3, lessonTags[key] ?? [])
   ]
 }
 
@@ -82,7 +141,16 @@ export const math: Subject = {
     parabola: { component: ParabolaPlot },
     'function-explorer': { component: FunctionExplorer },
     'set-venn': { component: SetVenn },
-    'unit-circle': { component: UnitCircle }
+    'unit-circle': { component: UnitCircle },
+    'inequality-line': { component: InequalityLine },
+    'exp-log-compare': { component: ExpLogCompare },
+    'trig-transform': { component: TrigTransform },
+    parity: { component: ParityDemo },
+    'quadratic-roots': { component: QuadraticRoots },
+    monotonicity: { component: MonotonicityDemo },
+    'arc-length': { component: ArcLength },
+    'composite-function': { component: CompositeFunction },
+    'interval-containment': { component: IntervalContainment }
   },
   exercises: allExercises
 }

@@ -20,8 +20,10 @@ export interface PaperSection {
   id: string
   title: string
   instruction: string
-  /** 每题分值 */
+  /** 每题分值（若 points 未给出，则统一使用该值） */
   pointsPer: number
+  /** 逐题分值，优先于 pointsPer */
+  points?: number[]
   /** 本区题目 */
   exercises: Exercise[]
 }
@@ -44,7 +46,7 @@ export interface FullPaper extends Paper {
 export const PAPER_SPECS: Record<string, PaperSpec> = {
   physics: { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 90 * 60 },
   chemistry: { total: 15, basic: 5, medium: 7, hard: 3, shorts: 3, durationSec: 75 * 60 },
-  math: { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 120 * 60 }
+  math: { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 }
 }
 
 export const DEFAULT_PAPER_SPEC: PaperSpec = {
@@ -216,7 +218,7 @@ function buildMathPaper(all: Tagged[]): FullPaper {
   const multipleHard = pick(all, used, (t) => isMultiple(t) && byDiff(t, 3), 1)
   const fillBasic = pick(all, used, (t) => isFill(t) && byDiff(t, 1), 1)
   const fillMedium = pick(all, used, (t) => isFill(t) && byDiff(t, 2), 2)
-  const short = pick(all, used, (t) => isMultiPartShort(t) && byDiff(t, 3), 3)
+  const short = pick(all, used, (t) => isMultiPartShort(t) && byDiff(t, 3), 5)
 
   const sections: PaperSection[] = [
     {
@@ -243,8 +245,9 @@ function buildMathPaper(all: Tagged[]): FullPaper {
     {
       id: 'short',
       title: '四、解答题',
-      instruction: `共 ${short.length} 题，每题 9 分，共 ${short.length * 9} 分`,
-      pointsPer: 9,
+      instruction: `共 ${short.length} 题，共 ${[13, 15, 15, 17, 17].slice(0, short.length).reduce((a, b) => a + b, 0)} 分`,
+      pointsPer: 15,
+      points: [13, 15, 15, 17, 17],
       exercises: short
     }
   ]

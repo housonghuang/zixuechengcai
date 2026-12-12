@@ -6,6 +6,7 @@ import { getSubject, getSubjectsForGrade, getChaptersForGrade, getAvailableGrade
 import { DEFAULT_GRADE, isGrade } from './core/grades'
 import { getLastGrade, setLastGrade, setLastSubject } from './core/storage/prefs'
 import { useWrongBook } from './core/storage/wrongbook'
+import { useTheme, applyThemeToDocument } from './core/storage/theme'
 
 const route = useRoute()
 const router = useRouter()
@@ -31,6 +32,9 @@ function setFont(delta: number) {
     /* ignore */
   }
 }
+
+const { resolved: resolvedTheme } = useTheme()
+watch(resolvedTheme, () => applyThemeToDocument(), { immediate: true })
 
 const wrongBook = useWrongBook()
 const unmasteredCount = computed(() => wrongBook.items.filter((i) => !i.mastered).length)
@@ -117,7 +121,7 @@ function toggle(id: string) {
 </script>
 
 <template>
-  <div class="app-root" :class="'font-' + fontLevel">
+  <div class="app-root" :class="['font-' + fontLevel, 'theme-' + resolvedTheme]">
   <div v-if="needRefresh" class="update-banner">
     <span class="ub-text">🔄 发现新版本</span>
     <button class="ub-btn" @click="refreshApp">点击刷新</button>

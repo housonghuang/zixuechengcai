@@ -106,6 +106,7 @@ src/
 │  │  ├─ wrongbook.ts           # 错题本 localStorage（版本化 + 导入导出）
 │  │  ├─ unitResults.ts         # 单元过关 / 整卷成绩记录
 │  │  ├─ recent.ts              # 最近学习记录
+│  │  ├─ theme.ts               # 主题选择（深色/浅色/跟随系统）
 │  │  └─ prefs.ts               # 上次年级 / 科目
 │  └─ views/
 │     ├─ Home.vue               # 学科选择
@@ -166,7 +167,8 @@ src/
 ├─ router/index.ts
 ├─ App.vue                      # 侧边栏 + 主内容
 ├─ main.ts
-└─ style.css
+├─ style.css
+└─ theme-light.css             # 浅色主题覆盖样式
 ```
 
 **设计原则**：`core` 不知道任何具体学科；`subjects/*` 只提供数据与动画组件。新增学科不得修改 `core` 的路由/布局逻辑。
@@ -422,6 +424,7 @@ anims: { 'my-anim': { component: MyAnim } }
 | `zixue:v1:unit-results` | 单元过关历史最佳、是否通过、次数 |
 | `zixue:v1:recent` | 最近学习的小节 |
 | `zixue:v1:font` | 字号档位（0/1/2） |
+| `zixue:v1:theme` | 主题选择：`dark` / `light` / `system`，默认 `dark` |
 | `zixue:v1:grade` | 上次选择的年级 |
 | `zixue:v1:subject` | 上次选择的学科 |
 
@@ -485,6 +488,7 @@ anims: { 'my-anim': { component: MyAnim } }
   - 侧边栏搜索框，跳转 `/search?q=关键词`，搜索小节正文与题目；
   - 小节页自动生成本节目录（`##` / `###`），点击平滑滚动；
   - 字号 A- / A+（三档），写入 `localStorage` 的 `zixue:v1:font`；
+- 主题：深色 / 浅色 / 跟随系统，首页选择，写入 `zixue:v1:theme`；浅色覆盖样式集中在 `theme-light.css`；
   - 首页显示最近学习的 5 个小节；
   - 长页面右下角「回到顶部」。
 - 动画卡片、练习卡片、导图容器风格保持一致（圆角 16px、内边距 16px）。
@@ -565,6 +569,7 @@ anims: { 'my-anim': { component: MyAnim } }
 - 知识点总览：按章节/小节列出知识点和题量；点击知识点搜题，点击错题数直达错题本筛选。
 - 使用说明：首页与侧边栏入口；说明本机存储、数据丢失场景、错题本导出、iPad/安卓/桌面安装到主屏幕、学习流程与常见问题。
 - 学习体验：搜索、本节目录、字号调节、最近学习、回到顶部。
+- 主题：首页可选深色 / 浅色 / 跟随系统；默认深色，选择写入 `zixue:v1:theme`，下次进入自动恢复；浅色主题通过 `html.theme-light` + `theme-light.css` 覆盖。
 - 学科顺序：数学 → 物理 → 化学（首页、侧边栏一致）。
 - 部署：GitHub Pages 自动部署正常。
 

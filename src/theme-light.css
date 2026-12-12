@@ -1,0 +1,458 @@
+/* 浅色主题：通过 html.theme-light 与 .app-root.theme-light 覆盖深色硬编码样式 */
+
+html.theme-light {
+  color-scheme: light;
+  --bg: #f4f6fb;
+  --panel: #ffffff;
+  --text: #1f2937;
+  --muted: #64748b;
+  --accent: #2563eb;
+}
+
+html.theme-light body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.app-root.theme-light {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* 基础文字 */
+.app-root.theme-light .page-title {
+  color: #0f172a !important;
+}
+.app-root.theme-light .page-sub,
+.app-root.theme-light .crumb,
+.app-root.theme-light .hint,
+.app-root.theme-light .desc,
+.app-root.theme-light .s,
+.app-root.theme-light .r-meta,
+.app-root.theme-light .note,
+.app-root.theme-light .summary,
+.app-root.theme-light .fill-hint,
+.app-root.theme-light .short-tip,
+.app-root.theme-light .exam-hint,
+.app-root.theme-light .record,
+.app-root.theme-light .count,
+.app-root.theme-light .score,
+.app-root.theme-light .hit-text,
+.app-root.theme-light .hit-path,
+.app-root.theme-light .chapter-meta,
+.app-root.theme-light .kp-count,
+.app-root.theme-light .install-note,
+.app-root.theme-light .paper-note,
+.app-root.theme-light .hint {
+  color: #64748b !important;
+}
+.app-root.theme-light .stem,
+.app-root.theme-light .opt .text,
+.app-root.theme-light .t,
+.app-root.theme-light .name,
+.app-root.theme-light .hit-title,
+.app-root.theme-light .analysis,
+.app-root.theme-light .verdict,
+.app-root.theme-light .kp-name,
+.app-root.theme-light .step b,
+.app-root.theme-light .help-title,
+.app-root.theme-light .r-title,
+.app-root.theme-light .stat b,
+.app-root.theme-light .ans-right,
+.app-root.theme-light .ans-user {
+  color: #1f2937 !important;
+}
+
+/* 侧边栏 */
+.app-root.theme-light .sidebar {
+  background: #ffffff !important;
+  border-right-color: #e2e8f0 !important;
+}
+.app-root.theme-light .brand {
+  color: #0f172a !important;
+}
+.app-root.theme-light .wrong-link {
+  background: #fffbeb !important;
+  border-color: #fcd34d !important;
+  color: #b45309 !important;
+}
+.app-root.theme-light .help-link {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .pill {
+  background: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .pill.on {
+  background: #dbeafe !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .ch-btn {
+  color: #334155 !important;
+}
+.app-root.theme-light .lessons a {
+  color: #475569 !important;
+}
+.app-root.theme-light .lessons a:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+.app-root.theme-light .lessons a.router-link-active {
+  background: #dbeafe !important;
+  color: #1d4ed8 !important;
+  border-left-color: #3b82f6 !important;
+}
+.app-root.theme-light .paper-side {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .paper-side.router-link-active {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .knowledge-side {
+  background: #f5f3ff !important;
+  border-color: #c4b5fd !important;
+  color: #6d28d9 !important;
+}
+.app-root.theme-light .knowledge-side.router-link-active {
+  background: #ede9fe !important;
+  border-color: #8b5cf6 !important;
+}
+.app-root.theme-light .font-ctrl {
+  color: #64748b !important;
+}
+.app-root.theme-light .font-ctrl button {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .side-search input {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1f2937 !important;
+}
+.app-root.theme-light .grade-select {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1f2937 !important;
+}
+
+/* 通用卡片与容器 */
+.app-root.theme-light .subject,
+.app-root.theme-light .chapter,
+.app-root.theme-light .q,
+.app-root.theme-light .player,
+.app-root.theme-light .card,
+.app-root.theme-light .chapter-block,
+.app-root.theme-light .help-card,
+.app-root.theme-light .recent-list a,
+.app-root.theme-light .kp,
+.app-root.theme-light .weak,
+.app-root.theme-light .stat,
+.app-root.theme-light .results a,
+.app-root.theme-light .install-card,
+.app-root.theme-light .empty {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .subject:hover,
+.app-root.theme-light .chapter:hover {
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+.app-root.theme-light .paper-link {
+  background: #fffbeb !important;
+  border-color: #f59e0b !important;
+  color: #b45309 !important;
+}
+.app-root.theme-light .knowledge-link {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .unit-link {
+  background: #fffbeb !important;
+  border-color: #f59e0b !important;
+  color: #b45309 !important;
+}
+.app-root.theme-light .continue {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+
+/* 高亮与标题 */
+.app-root.theme-light .quiz-head h2,
+.app-root.theme-light .chapter-title,
+.app-root.theme-light .paper-name,
+.app-root.theme-light .unit-name {
+  color: #b45309 !important;
+}
+.app-root.theme-light .lesson-title {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .m {
+  color: #2563eb !important;
+}
+
+/* 输入与按钮 */
+.app-root.theme-light .opt,
+.app-root.theme-light .fill input,
+.app-root.theme-light .short textarea,
+.app-root.theme-light .sel,
+.app-root.theme-light .chip,
+.app-root.theme-light .diff-select,
+.app-root.theme-light .tabs button,
+.app-root.theme-light .zoom-bar button,
+.app-root.theme-light .presets button,
+.app-root.theme-light .key,
+.app-root.theme-light .theme-options button,
+.app-root.theme-light .grade-picks button,
+.app-root.theme-light .btn,
+.app-root.theme-light .actions button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .opt:hover,
+.app-root.theme-light .chip:hover,
+.app-root.theme-light .tabs button:hover,
+.app-root.theme-light .theme-options button:hover,
+.app-root.theme-light .grade-picks button:hover {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+}
+.app-root.theme-light .tabs button.on,
+.app-root.theme-light .theme-options button.on,
+.app-root.theme-light .grade-picks button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .opt.picked {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e3a8a !important;
+}
+.app-root.theme-light .opt.correct,
+.app-root.theme-light .feedback.ok,
+.app-root.theme-light .exam-result.ok {
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+  color: #166534 !important;
+}
+.app-root.theme-light .opt.wrong,
+.app-root.theme-light .feedback.bad,
+.app-root.theme-light .exam-result.bad {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+  color: #991b1b !important;
+}
+.app-root.theme-light .feedback.ref {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .er-warn {
+  color: #b45309 !important;
+}
+.app-root.theme-light .submit,
+.app-root.theme-light .btn-regenerate {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+.app-root.theme-light .btn.danger {
+  background: #fee2e2 !important;
+  color: #991b1b !important;
+}
+.app-root.theme-light .btn-more {
+  background: #f1f5f9 !important;
+  color: #1d4ed8 !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* 标签 */
+.app-root.theme-light .tag,
+.app-root.theme-light .ktag,
+.app-root.theme-light .hit-tag,
+.app-root.theme-light .bp,
+.app-root.theme-light .plan-item {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .tag.source,
+.app-root.theme-light .src {
+  background: #fffbeb !important;
+  border-color: #fcd34d !important;
+  color: #b45309 !important;
+}
+.app-root.theme-light .tag.mastered {
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+  color: #166534 !important;
+}
+.app-root.theme-light .tag.ktag {
+  background: #f3e8ff !important;
+  border-color: #d8b4fe !important;
+  color: #6b21a8 !important;
+}
+.app-root.theme-light .bp.d1 {
+  background: #dcfce7 !important;
+  color: #166534 !important;
+  border-color: #86efac !important;
+}
+.app-root.theme-light .bp.d2 {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #fcd34d !important;
+}
+.app-root.theme-light .bp.d3 {
+  background: #fee2e2 !important;
+  color: #991b1b !important;
+  border-color: #fca5a5 !important;
+}
+.app-root.theme-light .bp.types {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border-color: #bfdbfe !important;
+}
+
+/* 知识点、错题本、搜索 */
+.app-root.theme-light .kp-main {
+  color: #334155 !important;
+}
+.app-root.theme-light .kp-main:hover {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .kp-wrong {
+  background: #fee2e2 !important;
+  border-left-color: #fca5a5 !important;
+  color: #991b1b !important;
+}
+.app-root.theme-light .weak-title {
+  color: #b45309 !important;
+}
+.app-root.theme-light .weak-tag {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .weak-tag b {
+  color: #b91c1c !important;
+}
+.app-root.theme-light .weak-tag.on {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+  color: #991b1b !important;
+}
+.app-root.theme-light .weak-clear {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .kind.lesson {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .kind.question {
+  background: #fffbeb !important;
+  border-color: #fcd34d !important;
+  color: #b45309 !important;
+}
+
+/* Markdown */
+.app-root.theme-light .md {
+  color: #334155 !important;
+}
+.app-root.theme-light .md h2 {
+  color: #1d4ed8 !important;
+  border-bottom-color: #e2e8f0 !important;
+}
+.app-root.theme-light .md h3 {
+  color: #1e40af !important;
+}
+.app-root.theme-light .md code {
+  background: #f1f5f9 !important;
+  color: #0f766e !important;
+}
+.app-root.theme-light .md blockquote {
+  background: #f8fafc !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .md table th,
+.app-root.theme-light .md table td {
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .md th {
+  background: #eff6ff !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .md strong {
+  color: #0f172a !important;
+}
+
+/* 动画播放器 */
+.app-root.theme-light .player {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .player .title {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player .sub,
+.app-root.theme-light .player .note,
+.app-root.theme-light .player .summary {
+  color: #64748b !important;
+}
+.app-root.theme-light .player .formula {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player svg {
+  background: #f8fafc !important;
+}
+.app-root.theme-light .player svg text {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player .readout span,
+.app-root.theme-light .player .interval span,
+.app-root.theme-light .player .signs span,
+.app-root.theme-light .player .sliders label {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player .card,
+.app-root.theme-light .player .install-card {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* 帮助页 */
+.app-root.theme-light .warning {
+  background: #fef2f2 !important;
+  border-color: #fca5a5 !important;
+  color: #991b1b !important;
+}
+.app-root.theme-light .tip {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .toc button {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .danger-list li {
+  color: #b91c1c !important;
+}

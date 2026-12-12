@@ -10,6 +10,7 @@ import {
   setLastSubject
 } from '../storage/prefs'
 import { useRecent } from '../storage/recent'
+import { useTheme, type ThemeChoice } from '../storage/theme'
 
 const route = useRoute()
 const router = useRouter()
@@ -35,6 +36,13 @@ const lastSubjectInfo = computed(() =>
 const recent = useRecent()
 const recentList = computed(() => recent.value.slice(0, 5))
 
+const { choice: themeChoice, setTheme } = useTheme()
+const themeOptions: { id: ThemeChoice; icon: string; label: string }[] = [
+  { id: 'dark', icon: '🌙', label: '深色' },
+  { id: 'light', icon: '☀️', label: '浅色' },
+  { id: 'system', icon: '💻', label: '跟随系统' }
+]
+
 function selectGrade(id: string) {
   setLastGrade(id)
   router.replace(`/${id}`)
@@ -52,6 +60,22 @@ function selectSubject(id: string) {
     <p class="page-sub">
       当前年级：{{ gradeInfo?.name }}。选择学科开始，系统会记住你上次的年级和科目。
     </p>
+
+    <div class="theme-picker">
+      <span class="theme-label">显示主题</span>
+      <div class="theme-options">
+        <button
+          v-for="t in themeOptions"
+          :key="t.id"
+          :class="{ on: themeChoice === t.id }"
+          :aria-pressed="themeChoice === t.id"
+          @click="setTheme(t.id)"
+        >
+          <span>{{ t.icon }}</span>
+          {{ t.label }}
+        </button>
+      </div>
+    </div>
 
     <div class="grade-picks">
       <button
@@ -126,6 +150,45 @@ function selectSubject(id: string) {
 </template>
 
 <style scoped>
+.theme-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.theme-label {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.theme-options {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.theme-options button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.theme-options button:hover {
+  border-color: #3b82f6;
+  color: #dbeafe;
+}
+.theme-options button.on {
+  background: #172554;
+  border-color: #3b82f6;
+  color: #bfdbfe;
+  font-weight: 700;
+}
 .grade-picks {
   display: flex;
   gap: 6px;

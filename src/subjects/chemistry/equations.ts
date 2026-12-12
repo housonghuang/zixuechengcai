@@ -42,6 +42,44 @@ export const equations: Record<string, EquationPair[]> = {
       ionic: 'HCO₃⁻ + OH⁻ = CO₃²⁻ + H₂O'
     }
   ],
+  'sodium-amount': [
+    {
+      molecular: 'NaHCO₃ + Ca(OH)₂ = CaCO₃↓ + NaOH + H₂O',
+      ionic: 'HCO₃⁻ + Ca²⁺ + OH⁻ = CaCO₃↓ + H₂O'
+    },
+    {
+      molecular: '2NaHCO₃ + Ca(OH)₂ = CaCO₃↓ + Na₂CO₃ + 2H₂O',
+      ionic: '2HCO₃⁻ + Ca²⁺ + 2OH⁻ = CaCO₃↓ + CO₃²⁻ + 2H₂O'
+    },
+    {
+      molecular: 'CO₂ + 2NaOH = Na₂CO₃ + H₂O',
+      ionic: 'CO₂ + 2OH⁻ = CO₃²⁻ + H₂O'
+    },
+    {
+      molecular: 'CO₂ + NaOH = NaHCO₃',
+      ionic: 'CO₂ + OH⁻ = HCO₃⁻'
+    },
+    {
+      molecular: 'Na₂CO₃ + CO₂ + H₂O = 2NaHCO₃',
+      ionic: 'CO₃²⁻ + CO₂ + H₂O = 2HCO₃⁻'
+    },
+    {
+      molecular: 'CO₂ + Ca(OH)₂ = CaCO₃↓ + H₂O',
+      ionic: 'CO₂ + Ca²⁺ + 2OH⁻ = CaCO₃↓ + H₂O'
+    },
+    {
+      molecular: 'CaCO₃ + CO₂ + H₂O = Ca(HCO₃)₂',
+      ionic: 'CaCO₃ + CO₂ + H₂O = Ca²⁺ + 2HCO₃⁻'
+    },
+    {
+      molecular: 'Na₂CO₃ + HCl = NaHCO₃ + NaCl',
+      ionic: 'CO₃²⁻ + H⁺ = HCO₃⁻'
+    },
+    {
+      molecular: 'Na₂CO₃ + 2HCl = 2NaCl + H₂O + CO₂↑',
+      ionic: 'CO₃²⁻ + 2H⁺ = H₂O + CO₂↑'
+    }
+  ],
   chlorine: [
     {
       molecular: 'Cl₂ + 2NaOH = NaCl + NaClO + H₂O',

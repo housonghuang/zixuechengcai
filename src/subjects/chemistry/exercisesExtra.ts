@@ -118,6 +118,99 @@ export const exercisesExtra: Record<string, Exercise[]> = {
     }
   ],
 
+  'sodium-amount': [
+    {
+      id: 'sodium-amount-1',
+      type: 'single',
+      stem: '向 NaHCO₃ 溶液中滴加少量 Ca(OH)₂ 溶液，反应的离子方程式为：',
+      options: [
+        'HCO₃⁻ + Ca²⁺ + OH⁻ = CaCO₃↓ + H₂O',
+        '2HCO₃⁻ + Ca²⁺ + 2OH⁻ = CaCO₃↓ + CO₃²⁻ + 2H₂O',
+        'HCO₃⁻ + OH⁻ = CO₃²⁻ + H₂O',
+        'Ca²⁺ + 2OH⁻ = Ca(OH)₂↓'
+      ],
+      answer: 'B',
+      analysis:
+        'Ca(OH)₂ 少量，定为 1 mol，提供 1 mol Ca²⁺ 和 2 mol OH⁻；NaHCO₃ 过量，需要 2 mol HCO₃⁻，生成 CaCO₃ 和 CO₃²⁻。',
+      source: '高考常考'
+    },
+    {
+      id: 'sodium-amount-2',
+      type: 'single',
+      stem: '向 Ca(OH)₂ 溶液中滴加少量 NaHCO₃ 溶液，反应的离子方程式为：',
+      options: [
+        'HCO₃⁻ + Ca²⁺ + OH⁻ = CaCO₃↓ + H₂O',
+        '2HCO₃⁻ + Ca²⁺ + 2OH⁻ = CaCO₃↓ + CO₃²⁻ + 2H₂O',
+        'CO₃²⁻ + Ca²⁺ = CaCO₃↓',
+        'HCO₃⁻ + OH⁻ = CO₃²⁻ + H₂O'
+      ],
+      answer: 'A',
+      analysis:
+        'NaHCO₃ 少量，定为 1 mol，提供 1 mol HCO₃⁻；Ca(OH)₂ 过量，按需提供 1 mol Ca²⁺ 和 1 mol OH⁻，生成 CaCO₃ 和 H₂O。',
+      source: '高考常考'
+    },
+    {
+      id: 'sodium-amount-3',
+      type: 'fill',
+      stem: '向 NaOH 溶液中通入少量 CO₂，反应的离子方程式为____。',
+      answer: 'CO₂ + 2OH⁻ = CO₃²⁻ + H₂O',
+      accept: ['CO2+2OH-=CO3^2-+H2O', 'CO2 + 2OH- = CO3 2- + H2O'],
+      analysis: 'CO₂ 少量时，OH⁻ 过量，生成碳酸盐。',
+      source: '高考常考'
+    },
+    {
+      id: 'sodium-amount-4',
+      type: 'fill',
+      stem: '向 NaOH 溶液中通入过量 CO₂，反应的离子方程式为____。',
+      answer: 'CO₂ + OH⁻ = HCO₃⁻',
+      accept: ['CO2+OH-=HCO3-', 'CO2 + OH- = HCO3-'],
+      analysis: 'CO₂ 过量时，继续与 CO₃²⁻、OH⁻ 反应，最终生成碳酸氢盐。',
+      source: '高考常考'
+    },
+    {
+      id: 'sodium-amount-5',
+      type: 'judge',
+      stem: '向 Na₂CO₃ 溶液中逐滴加入盐酸，立即产生大量气泡。',
+      answer: '错',
+      analysis:
+        '开始盐酸少量，先生成 HCO₃⁻（CO₃²⁻ + H⁺ = HCO₃⁻），继续滴加才产生 CO₂ 气泡。',
+      source: '高考常考'
+    },
+    {
+      id: 'sodium-amount-6',
+      type: 'single',
+      stem: '下列离子方程式书写正确的是：',
+      options: [
+        '少量 CO₂ 通入 NaOH 溶液：CO₂ + OH⁻ = HCO₃⁻',
+        '过量 CO₂ 通入 NaOH 溶液：CO₂ + 2OH⁻ = CO₃²⁻ + H₂O',
+        '少量 Ca(OH)₂ 加入 NaHCO₃ 溶液：2HCO₃⁻ + Ca²⁺ + 2OH⁻ = CaCO₃↓ + CO₃²⁻ + 2H₂O',
+        '少量盐酸加入 Na₂CO₃ 溶液：CO₃²⁻ + 2H⁺ = H₂O + CO₂↑'
+      ],
+      answer: 'C',
+      analysis:
+        'A、B 的少量/过量写反了；D 中盐酸少量应生成 HCO₃⁻，离子方程式为 CO₃²⁻ + H⁺ = HCO₃⁻。',
+      source: '高考真题改编'
+    },
+    {
+      id: 'sodium-amount-7',
+      type: 'short',
+      stem: '用“以少定多”的方法分析：向 NaHCO₃ 溶液中加入少量 Ca(OH)₂，写出离子方程式并说明理由。',
+      answer:
+        '2HCO₃⁻ + Ca²⁺ + 2OH⁻ = CaCO₃↓ + CO₃²⁻ + 2H₂O。Ca(OH)₂ 少量，定为 1 mol，提供 1 mol Ca²⁺ 和 2 mol OH⁻，需要 2 mol HCO₃⁻ 与之反应，生成 1 mol CaCO₃ 和 1 mol CO₃²⁻。',
+      analysis: '少量物质定 1，过量物质按需取用，是解决“量”的问题的核心。',
+      source: '高考常考'
+    },
+    {
+      id: 'sodium-amount-8',
+      type: 'judge',
+      stem: '澄清石灰水通入过量 CO₂ 后变澄清，是因为生成了可溶的 Ca(HCO₃)₂。',
+      answer: '对',
+      analysis:
+        'CaCO₃ + CO₂ + H₂O = Ca(HCO₃)₂，Ca(HCO₃)₂ 可溶，所以浑浊又变澄清。',
+      source: '高考常考'
+    }
+  ],
+
   chlorine: [
     {
       id: 'chlorine-4',

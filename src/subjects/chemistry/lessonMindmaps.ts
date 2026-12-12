@@ -60,6 +60,20 @@ export const lessonMindmaps: Record<string, string> = {
 - 钠：黄色
 - 钾：紫色
 `,
+  'sodium-amount': `# 钠的“量”问题
+## 核心方法
+- 以少定多
+- 少量物质定为 1 mol
+## NaHCO₃ + Ca(OH)₂
+- Ca(OH)₂ 过量 → CaCO₃ + NaOH + H₂O
+- NaHCO₃ 过量 → CaCO₃ + Na₂CO₃ + 2H₂O
+## CO₂ + 碱
+- CO₂ 少量 → 碳酸盐
+- CO₂ 过量 → 碳酸氢盐
+## Na₂CO₃ + 盐酸
+- 盐酸少量 → HCO₃⁻
+- 盐酸过量 → CO₂
+`,
   chlorine: `# 氯及其化合物
 ## 氯气
 - 黄绿色

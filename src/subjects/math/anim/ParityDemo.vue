@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useViewport } from './useViewport'
+import GraphZoomBar from './GraphZoomBar.vue'
 
 type Mode = 'odd' | 'even'
 const mode = ref<Mode>('odd')
@@ -8,24 +10,38 @@ const LEFT = 60
 const RIGHT = 600
 const TOP = 30
 const BOTTOM = 290
-const X_MIN = -3
-const X_MAX = 3
-const Y_MIN = -10
-const Y_MAX = 10
+
+const {
+  zoom,
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  zoomIn,
+  zoomOut,
+  reset,
+  onWheel
+} = useViewport(() => [-3, 3], () => [-10, 10])
 
 function px(x: number) {
-  return LEFT + ((x - X_MIN) / (X_MAX - X_MIN)) * (RIGHT - LEFT)
+  return LEFT + ((x - xMin.value) / (xMax.value - xMin.value)) * (RIGHT - LEFT)
 }
 function py(y: number) {
-  return BOTTOM - ((y - Y_MIN) / (Y_MAX - Y_MIN)) * (BOTTOM - TOP)
+  return BOTTOM - ((y - yMin.value) / (yMax.value - yMin.value)) * (BOTTOM - TOP)
 }
 
 function pathOf(fn: (x: number) => number) {
   let d = ''
+  let pen = false
   for (let i = 0; i <= 400; i++) {
-    const x = X_MIN + ((X_MAX - X_MIN) * i) / 400
+    const x = xMin.value + ((xMax.value - xMin.value) * i) / 400
     const y = fn(x)
-    d += `${i === 0 ? 'M' : 'L'} ${px(x).toFixed(1)} ${py(y).toFixed(1)} `
+    if (y < yMin.value || y > yMax.value) {
+      pen = false
+      continue
+    }
+    d += `${pen ? 'L' : 'M'} ${px(x).toFixed(1)} ${py(y).toFixed(1)} `
+    pen = true
   }
   return d
 }
@@ -47,7 +63,7 @@ const example = computed(() => (mode.value === 'odd' ? 'y = x³' : 'y = x²'))
       <button :class="{ on: mode === 'even' }" @click="mode = 'even'">偶函数 y=x²</button>
     </div>
 
-    <svg viewBox="0 0 640 320" role="img" aria-label="奇偶性图像">
+    <svg viewBox="0 0 640 320" role="img" aria-label="奇偶性图像" @wheel.prevent="onWheel">
       <line :x1="LEFT" :y1="py(0)" :x2="RIGHT" :y2="py(0)" stroke="#64748b" stroke-width="1.5" />
       <line :x1="px(0)" :y1="TOP" :x2="px(0)" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
       <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3" />
@@ -67,6 +83,8 @@ const example = computed(() => (mode.value === 'odd' ? 'y = x³' : 'y = x²'))
         <text :x="px(-1) - 52" :y="py(1) - 6" font-size="11" fill="#fbbf24">(−1,1)</text>
       </g>
     </svg>
+
+    <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" />
 
     <div class="note">
       {{ example }}：{{ mode === 'odd' ? '图像关于原点对称' : '图像关于 y 轴对称' }}。判断前先看定义域是否关于原点对称。

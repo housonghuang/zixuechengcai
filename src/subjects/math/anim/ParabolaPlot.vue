@@ -1,30 +1,39 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useViewport } from './useViewport'
+import GraphZoomBar from './GraphZoomBar.vue'
 
 const a = ref(0.6)
 const b = ref(0)
 const c = ref(-2)
 
-const X_MIN = -6
-const X_MAX = 6
-const Y_MIN = -8
-const Y_MAX = 12
+const {
+  zoom,
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  zoomIn,
+  zoomOut,
+  reset,
+  onWheel
+} = useViewport(() => [-6, 6], () => [-8, 12])
 
 function px(x: number) {
-  return 24 + ((x - X_MIN) / (X_MAX - X_MIN)) * 352
+  return 24 + ((x - xMin.value) / (xMax.value - xMin.value)) * 352
 }
 function py(y: number) {
-  return 300 - ((y - Y_MIN) / (Y_MAX - Y_MIN)) * 260
+  return 300 - ((y - yMin.value) / (yMax.value - yMin.value)) * 260
 }
 
 const path = computed(() => {
   let d = ''
   let pen = false
   for (let i = 0; i <= 240; i++) {
-    const x = X_MIN + (i / 240) * (X_MAX - X_MIN)
+    const x = xMin.value + (i / 240) * (xMax.value - xMin.value)
     const y = a.value * x * x + b.value * x + c.value
     // 超出纵轴范围时断开曲线，避免在上下边界被截断成多余横线
-    if (y < Y_MIN || y > Y_MAX) {
+    if (y < yMin.value || y > yMax.value) {
       pen = false
       continue
     }
@@ -50,7 +59,7 @@ const equation = computed(() => {
       <span class="eq">{{ equation }}</span>
     </div>
 
-    <svg viewBox="0 0 400 320" role="img" aria-label="二次函数图像">
+    <svg viewBox="0 0 400 320" role="img" aria-label="二次函数图像" @wheel.prevent="onWheel">
       <!-- 坐标轴 -->
       <line x1="24" :y1="axisX" x2="376" :y2="axisX" stroke="#475569" stroke-width="1.5" />
       <line :x1="axisY" y1="40" :x2="axisY" y2="300" stroke="#475569" stroke-width="1.5" />
@@ -63,6 +72,8 @@ const equation = computed(() => {
       <!-- 抛物线 -->
       <path :d="path" fill="none" stroke="#a855f7" stroke-width="3" stroke-linecap="round" />
     </svg>
+
+    <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" />
 
     <div class="controls">
       <label>

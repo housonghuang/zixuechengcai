@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useViewport } from './useViewport'
+import GraphZoomBar from './GraphZoomBar.vue'
 
 const a = ref(1)
 const b = ref(-2)
@@ -9,8 +11,8 @@ const LEFT = 60
 const RIGHT = 600
 const TOP = 28
 const BOTTOM = 280
-const X_MIN = -5
-const X_MAX = 5
+const BASE_X_MIN = -5
+const BASE_X_MAX = 5
 
 const delta = computed(() => b.value * b.value - 4 * a.value * c.value)
 const roots = computed(() => {
@@ -22,19 +24,36 @@ const roots = computed(() => {
   ].sort((x, y) => x - y)
 })
 
-const ys = computed(() => {
+const baseYs = computed(() => {
   const arr: number[] = []
   for (let i = 0; i <= 300; i++) {
-    const x = X_MIN + ((X_MAX - X_MIN) * i) / 300
+    const x = BASE_X_MIN + ((BASE_X_MAX - BASE_X_MIN) * i) / 300
     arr.push(a.value * x * x + b.value * x + c.value)
   }
   return arr
 })
-const yMin = computed(() => Math.min(-2, ...ys.value) - 1)
-const yMax = computed(() => Math.max(2, ...ys.value) + 1)
+const baseY = computed(() => ({
+  min: Math.min(-2, ...baseYs.value) - 1,
+  max: Math.max(2, ...baseYs.value) + 1
+}))
+
+const {
+  zoom,
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  zoomIn,
+  zoomOut,
+  reset,
+  onWheel
+} = useViewport(
+  () => [BASE_X_MIN, BASE_X_MAX],
+  () => [baseY.value.min, baseY.value.max]
+)
 
 function px(x: number) {
-  return LEFT + ((x - X_MIN) / (X_MAX - X_MIN)) * (RIGHT - LEFT)
+  return LEFT + ((x - xMin.value) / (xMax.value - xMin.value)) * (RIGHT - LEFT)
 }
 function py(y: number) {
   return BOTTOM - ((y - yMin.value) / (yMax.value - yMin.value)) * (BOTTOM - TOP)
@@ -42,10 +61,16 @@ function py(y: number) {
 
 const path = computed(() => {
   let d = ''
+  let pen = false
   for (let i = 0; i <= 300; i++) {
-    const x = X_MIN + ((X_MAX - X_MIN) * i) / 300
+    const x = xMin.value + ((xMax.value - xMin.value) * i) / 300
     const y = a.value * x * x + b.value * x + c.value
-    d += `${i === 0 ? 'M' : 'L'} ${px(x).toFixed(1)} ${py(y).toFixed(1)} `
+    if (y < yMin.value || y > yMax.value) {
+      pen = false
+      continue
+    }
+    d += `${pen ? 'L' : 'M'} ${px(x).toFixed(1)} ${py(y).toFixed(1)} `
+    pen = true
   }
   return d
 })
@@ -58,12 +83,14 @@ const path = computed(() => {
       <span class="sub">观察图像与 x 轴的交点</span>
     </div>
 
-    <svg viewBox="0 0 640 310" role="img" aria-label="二次函数判别式">
+    <svg viewBox="0 0 640 310" role="img" aria-label="二次函数判别式" @wheel.prevent="onWheel">
       <line :x1="LEFT" :y1="py(0)" :x2="RIGHT" :y2="py(0)" stroke="#64748b" stroke-width="1.5" />
       <line :x1="px(0)" :y1="TOP" :x2="px(0)" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
       <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3" />
       <circle v-for="r in roots" :key="r" :cx="px(r)" :cy="py(0)" r="5" fill="#fbbf24" />
     </svg>
+
+    <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" />
 
     <div class="summary">
       Δ = b²−4ac = {{ delta }} ·

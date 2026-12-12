@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useViewport } from './useViewport'
+import GraphZoomBar from './GraphZoomBar.vue'
 
 type Mode = 'increasing' | 'decreasing'
 const mode = ref<Mode>('increasing')
@@ -8,14 +10,24 @@ const LEFT = 60
 const RIGHT = 600
 const TOP = 30
 const BOTTOM = 280
-const X_MIN = -3
-const X_MAX = 3
+
+const {
+  zoom,
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  zoomIn,
+  zoomOut,
+  reset,
+  onWheel
+} = useViewport(() => [-3, 3], () => [-6, 6])
 
 function px(x: number) {
-  return LEFT + ((x - X_MIN) / (X_MAX - X_MIN)) * (RIGHT - LEFT)
+  return LEFT + ((x - xMin.value) / (xMax.value - xMin.value)) * (RIGHT - LEFT)
 }
 function py(y: number) {
-  return BOTTOM - ((y + 6) / 12) * (BOTTOM - TOP)
+  return BOTTOM - ((y - yMin.value) / (yMax.value - yMin.value)) * (BOTTOM - TOP)
 }
 
 function f(x: number) {
@@ -24,9 +36,16 @@ function f(x: number) {
 
 const path = computed(() => {
   let d = ''
+  let pen = false
   for (let i = 0; i <= 400; i++) {
-    const x = X_MIN + ((X_MAX - X_MIN) * i) / 400
-    d += `${i === 0 ? 'M' : 'L'} ${px(x).toFixed(1)} ${py(f(x)).toFixed(1)} `
+    const x = xMin.value + ((xMax.value - xMin.value) * i) / 400
+    const y = f(x)
+    if (y < yMin.value || y > yMax.value) {
+      pen = false
+      continue
+    }
+    d += `${pen ? 'L' : 'M'} ${px(x).toFixed(1)} ${py(y).toFixed(1)} `
+    pen = true
   }
   return d
 })
@@ -50,7 +69,7 @@ const title = computed(() =>
       <button :class="{ on: mode === 'decreasing' }" @click="mode = 'decreasing'">看减区间</button>
     </div>
 
-    <svg viewBox="0 0 640 310" role="img" aria-label="单调性">
+    <svg viewBox="0 0 640 310" role="img" aria-label="单调性" @wheel.prevent="onWheel">
       <line :x1="LEFT" :y1="py(0)" :x2="RIGHT" :y2="py(0)" stroke="#64748b" stroke-width="1.5" />
       <line :x1="px(0)" :y1="TOP" :x2="px(0)" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
 
@@ -88,6 +107,8 @@ const title = computed(() =>
       <text :x="px(-1) - 10" :y="py(f(-1)) - 8" font-size="11" fill="#fbbf24">x=−1</text>
       <text :x="px(1) + 6" :y="py(f(1)) - 8" font-size="11" fill="#fbbf24">x=1</text>
     </svg>
+
+    <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" />
 
     <div class="summary">{{ title }}</div>
     <div class="note">

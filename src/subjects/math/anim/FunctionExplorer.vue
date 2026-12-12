@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useViewport } from './useViewport'
+import GraphZoomBar from './GraphZoomBar.vue'
 
 type Mode = 'quadratic' | 'exponential' | 'log' | 'power' | 'sine'
 
@@ -21,8 +23,8 @@ const TABS: { id: Mode; label: string }[] = [
   { id: 'sine', label: '正弦型' }
 ]
 
-const X_MIN = -6
-const X_MAX = 6
+const BASE_X_MIN = -6
+const BASE_X_MAX = 6
 
 function valueAt(x: number) {
   switch (mode.value) {
@@ -41,18 +43,18 @@ function valueAt(x: number) {
   }
 }
 
-const samples = computed(() => {
+const baseSamples = computed(() => {
   const out: { x: number; y: number }[] = []
   for (let i = 0; i <= 480; i++) {
-    const x = X_MIN + ((X_MAX - X_MIN) * i) / 480
+    const x = BASE_X_MIN + ((BASE_X_MAX - BASE_X_MIN) * i) / 480
     const y = valueAt(x)
     if (Number.isFinite(y)) out.push({ x, y })
   }
   return out
 })
 
-const yBounds = computed(() => {
-  const ys = samples.value.map((p) => p.y).filter((y) => Math.abs(y) < 1e4)
+const baseYBounds = computed(() => {
+  const ys = baseSamples.value.map((p) => p.y).filter((y) => Math.abs(y) < 1e4)
   let min = Math.min(-1, ...ys)
   let max = Math.max(1, ...ys)
   if (max - min < 2) {
@@ -63,21 +65,45 @@ const yBounds = computed(() => {
   return { min: min - pad, max: max + pad }
 })
 
+const {
+  zoom,
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  zoomIn,
+  zoomOut,
+  reset,
+  onWheel
+} = useViewport(
+  () => [BASE_X_MIN, BASE_X_MAX],
+  () => [baseYBounds.value.min, baseYBounds.value.max]
+)
+
+const samples = computed(() => {
+  const out: { x: number; y: number }[] = []
+  for (let i = 0; i <= 480; i++) {
+    const x = xMin.value + ((xMax.value - xMin.value) * i) / 480
+    const y = valueAt(x)
+    if (Number.isFinite(y)) out.push({ x, y })
+  }
+  return out
+})
+
 const PLOT = { left: 64, right: 604, top: 28, bottom: 300 }
 
 function px(x: number) {
-  return PLOT.left + ((x - X_MIN) / (X_MAX - X_MIN)) * (PLOT.right - PLOT.left)
+  return PLOT.left + ((x - xMin.value) / (xMax.value - xMin.value)) * (PLOT.right - PLOT.left)
 }
 function py(y: number) {
-  const { min, max } = yBounds.value
-  return PLOT.bottom - ((y - min) / (max - min)) * (PLOT.bottom - PLOT.top)
+  return PLOT.bottom - ((y - yMin.value) / (yMax.value - yMin.value)) * (PLOT.bottom - PLOT.top)
 }
 
 const path = computed(() => {
   let d = ''
   let pen = false
   for (const p of samples.value) {
-    if (p.y < yBounds.value.min - 2 || p.y > yBounds.value.max + 2) {
+    if (p.y < yMin.value || p.y > yMax.value) {
       pen = false
       continue
     }
@@ -88,8 +114,7 @@ const path = computed(() => {
 })
 
 const axisY = computed(() => {
-  const { min, max } = yBounds.value
-  const y = min <= 0 && max >= 0 ? 0 : min
+  const y = yMin.value <= 0 && yMax.value >= 0 ? 0 : yMin.value
   return py(y)
 })
 
@@ -146,7 +171,7 @@ function preset(m: Mode) {
       </button>
     </div>
 
-    <svg viewBox="0 0 640 340" role="img" aria-label="函数图像">
+    <svg viewBox="0 0 640 340" role="img" aria-label="函数图像" @wheel.prevent="onWheel">
       <g stroke="#1e293b" stroke-width="1">
         <line v-for="i in 11" :key="'v' + i" :x1="px(X_MIN + (i - 1) * 1.2)" :y1="PLOT.top" :x2="px(X_MIN + (i - 1) * 1.2)" :y2="PLOT.bottom" />
         <line v-for="i in 7" :key="'h' + i" x1="PLOT.left" :y1="PLOT.top + (i - 1) * 45" x2="PLOT.right" :y2="PLOT.top + (i - 1) * 45" />
@@ -157,6 +182,8 @@ function preset(m: Mode) {
       <text :x="px(0) + 5" :y="PLOT.top + 2" font-size="11" fill="#94a3b8">y</text>
       <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3" />
     </svg>
+
+    <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" />
 
     <div class="formula">{{ formula }}</div>
     <div class="summary">{{ summary }}</div>

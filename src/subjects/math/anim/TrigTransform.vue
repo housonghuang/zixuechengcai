@@ -1,31 +1,53 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useViewport } from './useViewport'
+import GraphZoomBar from './GraphZoomBar.vue'
 
 const amp = ref(1)
 const omega = ref(1)
 const phi = ref(0)
 
-const W = 640
-const H = 320
 const LEFT = 64
 const RIGHT = 604
 const TOP = 30
 const BOTTOM = 280
-const X_MIN = -Math.PI * 2
-const X_MAX = Math.PI * 2
+const BASE_X_MIN = -Math.PI * 2
+const BASE_X_MAX = Math.PI * 2
+
+const {
+  zoom,
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  zoomIn,
+  zoomOut,
+  reset,
+  onWheel
+} = useViewport(
+  () => [BASE_X_MIN, BASE_X_MAX],
+  () => [-3, 3]
+)
 
 function px(x: number) {
-  return LEFT + ((x - X_MIN) / (X_MAX - X_MIN)) * (RIGHT - LEFT)
+  return LEFT + ((x - xMin.value) / (xMax.value - xMin.value)) * (RIGHT - LEFT)
 }
 function py(y: number) {
-  return (TOP + BOTTOM) / 2 - (y / 3) * ((BOTTOM - TOP) / 2)
+  return BOTTOM - ((y - yMin.value) / (yMax.value - yMin.value)) * (BOTTOM - TOP)
 }
 
 function pathOf(fn: (x: number) => number) {
   let d = ''
+  let pen = false
   for (let i = 0; i <= 480; i++) {
-    const x = X_MIN + ((X_MAX - X_MIN) * i) / 480
-    d += `${i === 0 ? 'M' : 'L'} ${px(x).toFixed(1)} ${py(fn(x)).toFixed(1)} `
+    const x = xMin.value + ((xMax.value - xMin.value) * i) / 480
+    const y = fn(x)
+    if (y < yMin.value || y > yMax.value) {
+      pen = false
+      continue
+    }
+    d += `${pen ? 'L' : 'M'} ${px(x).toFixed(1)} ${py(y).toFixed(1)} `
+    pen = true
   }
   return d
 }
@@ -46,13 +68,15 @@ function fmt(v: number) {
       <span class="sub">虚线为 y = sin x</span>
     </div>
 
-    <svg viewBox="0 0 640 310" role="img" aria-label="三角函数变换">
+    <svg viewBox="0 0 640 310" role="img" aria-label="三角函数变换" @wheel.prevent="onWheel">
       <line :x1="LEFT" :y1="axisY" :x2="RIGHT" :y2="axisY" stroke="#64748b" stroke-width="1.5" />
       <line :x1="px(0)" :y1="TOP" :x2="px(0)" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
       <path :d="basePath" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4" />
       <path :d="transformedPath" fill="none" stroke="#60a5fa" stroke-width="3" />
       <text :x="RIGHT + 4" :y="axisY + 4" font-size="11" fill="#94a3b8">x</text>
     </svg>
+
+    <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" />
 
     <div class="summary">
       振幅 A = {{ amp }} · 周期 T = {{ fmt((2 * Math.PI) / Math.abs(omega || 1)) }} · 初相 φ = {{ phi }}

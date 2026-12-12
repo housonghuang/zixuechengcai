@@ -1,34 +1,41 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useViewport } from './useViewport'
+import GraphZoomBar from './GraphZoomBar.vue'
 
 const base = ref(2)
 
-const W = 640
-const H = 340
 const LEFT = 70
 const RIGHT = 600
 const TOP = 30
 const BOTTOM = 290
 
-const xMin = -2
-const xMax = 4
-const yMin = -2
-const yMax = 8
+const {
+  zoom,
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  zoomIn,
+  zoomOut,
+  reset,
+  onWheel
+} = useViewport(() => [-2, 4], () => [-2, 8])
 
 function px(x: number) {
-  return LEFT + ((x - xMin) / (xMax - xMin)) * (RIGHT - LEFT)
+  return LEFT + ((x - xMin.value) / (xMax.value - xMin.value)) * (RIGHT - LEFT)
 }
 function py(y: number) {
-  return BOTTOM - ((y - yMin) / (yMax - yMin)) * (BOTTOM - TOP)
+  return BOTTOM - ((y - yMin.value) / (yMax.value - yMin.value)) * (BOTTOM - TOP)
 }
 
 function pathOf(fn: (x: number) => number) {
   let d = ''
   let pen = false
   for (let i = 0; i <= 400; i++) {
-    const x = xMin + ((xMax - xMin) * i) / 400
+    const x = xMin.value + ((xMax.value - xMin.value) * i) / 400
     const y = fn(x)
-    if (!Number.isFinite(y) || y < yMin - 2 || y > yMax + 2) {
+    if (!Number.isFinite(y) || y < yMin.value || y > yMax.value) {
       pen = false
       continue
     }
@@ -53,7 +60,7 @@ const xAxis = computed(() => px(0))
       <span class="sub">互为反函数，图像关于 y=x 对称</span>
     </div>
 
-    <svg viewBox="0 0 640 340" role="img" aria-label="指数对数图像">
+    <svg viewBox="0 0 640 340" role="img" aria-label="指数对数图像" @wheel.prevent="onWheel">
       <line :x1="LEFT" :y1="yAxis" :x2="RIGHT" :y2="yAxis" stroke="#64748b" stroke-width="1.5" />
       <line :x1="xAxis" :y1="TOP" :x2="xAxis" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
       <path :d="linePath" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="5 4" />
@@ -71,6 +78,8 @@ const xAxis = computed(() => px(0))
         <text x="216" y="58" fill="#fbcfe8">y = log_a x</text>
       </g>
     </svg>
+
+    <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" />
 
     <div class="slider">
       <label><span>底数 a = {{ base }}</span><input v-model.number="base" type="range" min="1.2" max="4" step="0.1" /></label>

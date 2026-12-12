@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useViewport } from './useViewport'
 import GraphZoomBar from './GraphZoomBar.vue'
 
-type Mode = 'quadratic' | 'exponential' | 'log' | 'power' | 'sine' | 'hook'
+type Mode = 'quadratic' | 'exponential' | 'log' | 'power' | 'hook' | 'sine' | 'cosine' | 'tangent'
 
 const mode = ref<Mode>('quadratic')
 const a = ref(1)
@@ -21,8 +21,10 @@ const TABS: { id: Mode; label: string }[] = [
   { id: 'exponential', label: '指数函数' },
   { id: 'log', label: '对数函数' },
   { id: 'power', label: '幂函数' },
+  { id: 'hook', label: '对勾函数' },
   { id: 'sine', label: '正弦型' },
-  { id: 'hook', label: '对勾函数' }
+  { id: 'cosine', label: '余弦型' },
+  { id: 'tangent', label: '正切型' }
 ]
 
 const BASE_X_MIN = -6
@@ -42,6 +44,10 @@ function valueAt(x: number) {
       return Math.pow(x, alpha.value)
     case 'sine':
       return amp.value * Math.sin(omega.value * x + phi.value)
+    case 'cosine':
+      return amp.value * Math.cos(omega.value * x + phi.value)
+    case 'tangent':
+      return Math.tan(omega.value * x + phi.value)
     case 'hook':
       return x === 0 ? NaN : x + k.value / x
   }
@@ -74,10 +80,13 @@ const baseYBounds = computed(() => {
   } else if (mode.value === 'power') {
     min = -10
     max = 10
-  } else if (mode.value === 'sine') {
+  } else if (mode.value === 'sine' || mode.value === 'cosine') {
     const A = Math.abs(amp.value) || 1
     min = -A - 1.5
     max = A + 1.5
+  } else if (mode.value === 'tangent') {
+    min = -8
+    max = 8
   } else if (mode.value === 'hook') {
     min = -10
     max = 10
@@ -220,23 +229,38 @@ const points = computed<Pt[]>(() => {
   } else if (mode.value === 'power') {
     push(1, 1, '(1,1)')
     if (alpha.value > 0) push(0, 0, '(0,0)')
-  } else if (mode.value === 'sine') {
+  } else if (mode.value === 'sine' || mode.value === 'cosine' || mode.value === 'tangent') {
     const w = omega.value || 1
-    const zeros: number[] = []
-    for (let n = -8; n <= 8; n++) {
-      const x = (n * Math.PI - phi.value) / w
-      if (x >= xMin.value && x <= xMax.value) zeros.push(x)
+    const pickBoth = (arr: number[], max: number) => {
+      if (arr.length <= max) return arr
+      const half = Math.floor(max / 2)
+      return [...arr.slice(0, half), ...arr.slice(-half)]
     }
-    zeros.slice(0, 5).forEach((x, i) => push(x, 0, i === 0 ? '对称中心' : '零点'))
-    const extrema: number[] = []
-    for (let n = -8; n <= 8; n++) {
-      const x = (Math.PI / 2 + n * Math.PI - phi.value) / w
-      if (x >= xMin.value && x <= xMax.value) extrema.push(x)
+
+    if (mode.value === 'tangent') {
+      const zeros: number[] = []
+      for (let n = -30; n <= 30; n++) {
+        const x = (n * Math.PI - phi.value) / w
+        if (x >= xMin.value && x <= xMax.value) zeros.push(x)
+      }
+      pickBoth(zeros, 6).forEach((x, i) => push(x, 0, i === 0 ? '零点/对称中心' : '零点'))
+    } else {
+      const zeroOffset = mode.value === 'sine' ? 0 : Math.PI / 2
+      const extremeOffset = mode.value === 'sine' ? Math.PI / 2 : 0
+      const zeros: number[] = []
+      const extrema: number[] = []
+      for (let n = -30; n <= 30; n++) {
+        const zx = (n * Math.PI + zeroOffset - phi.value) / w
+        if (zx >= xMin.value && zx <= xMax.value) zeros.push(zx)
+        const ex = (n * Math.PI + extremeOffset - phi.value) / w
+        if (ex >= xMin.value && ex <= xMax.value) extrema.push(ex)
+      }
+      pickBoth(zeros, 6).forEach((x, i) => push(x, 0, i === 0 ? '对称中心' : '零点'))
+      pickBoth(extrema, 6).forEach((x) => {
+        const y = valueAt(x)
+        push(x, y, '极值点')
+      })
     }
-    extrema.slice(0, 4).forEach((x) => {
-      const y = amp.value * Math.sin(w * x + phi.value)
-      push(x, y, Math.abs(y) >= Math.abs(amp.value) - 1e-6 ? '极值点' : '')
-    })
   } else if (mode.value === 'hook') {
     const s = Math.sqrt(Math.abs(k.value))
     if (k.value > 0) {
@@ -265,14 +289,17 @@ const vGuides = computed<VGuide[]>(() => {
   if (mode.value === 'log') return inX(0) ? [{ x: 0, label: '渐近线 x=0' }] : []
   if (mode.value === 'power' && alpha.value < 0) return inX(0) ? [{ x: 0, label: '渐近线 x=0' }] : []
   if (mode.value === 'hook') return inX(0) ? [{ x: 0, label: '渐近线 x=0' }] : []
-  if (mode.value === 'sine') {
+  if (mode.value === 'sine' || mode.value === 'cosine' || mode.value === 'tangent') {
     const w = omega.value || 1
+    const offset = mode.value === 'cosine' ? 0 : Math.PI / 2
     const arr: VGuide[] = []
-    for (let n = -4; n <= 4; n++) {
-      const x = (Math.PI / 2 + n * Math.PI - phi.value) / w
-      if (inX(x)) arr.push({ x, label: '对称轴' })
+    for (let n = -30; n <= 30; n++) {
+      const x = (n * Math.PI + offset - phi.value) / w
+      if (inX(x)) arr.push({ x, label: mode.value === 'tangent' ? '渐近线' : '对称轴' })
     }
-    return arr.slice(0, 4)
+    if (arr.length <= 6) return arr
+    const half = 3
+    return [...arr.slice(0, half), ...arr.slice(-half)]
   }
   return []
 })
@@ -306,6 +333,10 @@ const formula = computed(() => {
       return `y = x^${alpha.value}`
     case 'sine':
       return `y = ${amp.value} sin(${omega.value}x ${phi.value >= 0 ? '+' : '−'} ${Math.abs(phi.value)})`
+    case 'cosine':
+      return `y = ${amp.value} cos(${omega.value}x ${phi.value >= 0 ? '+' : '−'} ${Math.abs(phi.value)})`
+    case 'tangent':
+      return `y = tan(${omega.value}x ${phi.value >= 0 ? '+' : '−'} ${Math.abs(phi.value)})`
     case 'hook':
       return `y = x + ${k.value}/x`
   }
@@ -322,7 +353,11 @@ const summary = computed(() => {
     case 'power':
       return alpha.value > 0 ? '在第一象限单调递增' : '在第一象限单调递减；渐近线 x=0、y=0'
     case 'sine':
-      return `振幅 ${amp.value}，周期 ${fmt((2 * Math.PI) / Math.abs(omega.value || 1))}`
+      return `振幅 ${amp.value}，周期 ${fmt((2 * Math.PI) / Math.abs(omega.value || 1))}；零点为对称中心，极值点为对称轴`
+    case 'cosine':
+      return `振幅 ${amp.value}，周期 ${fmt((2 * Math.PI) / Math.abs(omega.value || 1))}；零点为对称中心，极值点为对称轴`
+    case 'tangent':
+      return `周期 ${fmt(Math.PI / Math.abs(omega.value || 1))}；渐近线 ωx+φ=π/2+kπ，零点为对称中心`
     case 'hook':
       return `k>0：x>0 时最小值 ${fmt(2 * Math.sqrt(k.value))}，渐近线 x=0、y=x`
   }
@@ -436,8 +471,12 @@ function preset(m: Mode) {
       <template v-else-if="mode === 'hook'">
         <label><span>k = {{ k }}</span><input v-model.number="k" type="range" min="1" max="6" step="0.5" /></label>
       </template>
-      <template v-else>
+      <template v-else-if="mode === 'sine' || mode === 'cosine'">
         <label><span>A = {{ amp }}</span><input v-model.number="amp" type="range" min="-3" max="3" step="0.25" /></label>
+        <label><span>ω = {{ omega }}</span><input v-model.number="omega" type="range" min="0.5" max="3" step="0.25" /></label>
+        <label><span>φ = {{ phi }}</span><input v-model.number="phi" type="range" min="-3.14" max="3.14" step="0.1" /></label>
+      </template>
+      <template v-else>
         <label><span>ω = {{ omega }}</span><input v-model.number="omega" type="range" min="0.5" max="3" step="0.25" /></label>
         <label><span>φ = {{ phi }}</span><input v-model.number="phi" type="range" min="-3.14" max="3.14" step="0.1" /></label>
       </template>

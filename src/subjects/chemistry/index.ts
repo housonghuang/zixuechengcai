@@ -7,6 +7,7 @@ import { exercisesExtra } from './exercisesExtra'
 import { mindmaps } from './mindmaps'
 import { lessonMindmaps } from './lessonMindmaps'
 import { equations } from './equations'
+import { chapterExercises } from './chapterExercises'
 
 const ReactionPlayer = defineAsyncComponent(() => import('./anim/ReactionPlayer.vue'))
 const ColorChange = defineAsyncComponent(() => import('./anim/ColorChange.vue'))
@@ -45,6 +46,7 @@ const extraAnims: Record<string, string[]> = {
 const chaptersWithExtras = chapters.map((c) => ({
   ...c,
   mindmap: mindmaps[c.id],
+  exercises: chapterExercises[c.id],
   lessons: c.lessons.map((l) => ({
     ...l,
     mindmap: lessonMindmaps[l.id],

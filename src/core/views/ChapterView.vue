@@ -1,13 +1,22 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { getChapter, getSubject } from '../registry'
+import ExerciseList from '../components/ExerciseList.vue'
 
 const MindMap = defineAsyncComponent(() => import('../components/MindMap.vue'))
 
 const route = useRoute()
 const subject = computed(() => getSubject(String(route.params.subjectId)))
 const chapter = computed(() => getChapter(String(route.params.subjectId), String(route.params.chapterId)))
+
+const showUnit = ref(false)
+watch(
+  () => route.params.chapterId,
+  () => {
+    showUnit.value = false
+  }
+)
 </script>
 
 <template>
@@ -33,6 +42,19 @@ const chapter = computed(() => getChapter(String(route.params.subjectId), String
         </RouterLink>
       </li>
     </ul>
+
+    <section v-if="chapter.exercises?.length" class="unit">
+      <div class="unit-head">
+        <div>
+          <h2>单元过关练习</h2>
+          <p>{{ chapter.exercises.length }} 道题 · 建议正确率 80% 以上</p>
+        </div>
+        <button class="unit-btn" @click="showUnit = !showUnit">
+          {{ showUnit ? '收起' : '开始过关' }}
+        </button>
+      </div>
+      <ExerciseList v-if="showUnit" :exercises="chapter.exercises" :page-size="5" />
+    </section>
   </div>
   <div v-else class="empty">没有找到该章节。</div>
 </template>
@@ -96,5 +118,39 @@ const chapter = computed(() => getChapter(String(route.params.subjectId), String
 }
 .empty {
   color: #94a3b8;
+}
+.unit {
+  margin-top: 28px;
+}
+.unit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.unit-head h2 {
+  margin: 0;
+  font-size: 17px;
+  color: #fbbf24;
+}
+.unit-head p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+.unit-btn {
+  background: #f59e0b;
+  color: #1f2937;
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.unit-btn:hover {
+  background: #fbbf24;
 }
 </style>

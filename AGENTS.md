@@ -113,6 +113,7 @@ src/
 │  │  ├─ reactions.ts           # ReactionPlayer 的反应数据
 │  │  ├─ equations.ts           # 离子/普通方程式对照（默认离子）
 │  │  ├─ exercises.ts           # 按 lessonId 组织的题库
+│  │  ├─ chapterExercises.ts    # 按 chapterId 组织的单元过关练习
 │  │  ├─ mindmaps.ts            # 按 chapterId 组织的章节导图
 │  │  ├─ lessonMindmaps.ts      # 按 lessonId 组织的小节导图
 │  │  ├─ types.ts               # 化学专用类型（Species / Transfer / Reaction）
@@ -277,7 +278,14 @@ anims: { 'my-anim': { component: MyAnim } }
 
 > 「高考真题改编」表示依据经典高考题型改写，**不是逐字原题**。若要标注具体年份/卷别，必须先核对来源再写。
 
-### 7.4 新增学科
+### 7.4 单元过关练习
+
+- 数据放在 `subjects/chemistry/chapterExercises.ts`，按 `chapterId` 组织；
+- 在 `chemistry/index.ts` 中合并到 `Chapter.exercises`；
+- `ChapterView` 底部展示「单元过关练习」，默认折叠，点「开始过关」后展开；
+- 复用 `ExerciseList`，每批 5 道。
+
+### 7.5 新增学科
 
 1. 新建 `src/subjects/<subject>/index.ts`，导出 `Subject`；
 2. 在 `src/core/registry.ts` 的 `subjects` 数组中注册；
@@ -367,6 +375,7 @@ anims: { 'my-anim': { component: MyAnim } }
 - 化学必修第一册：**4 章 15 节**，内容完整。
 - 每节包含：思维导图 + 正文（含易错/高考考点）+ 至少 1 个动画 + 3 道随堂练习。
 - 练习题：**92 道**（单选 / 多选 / 判断 / 填空 / 解答），含答案解析与高考来源标注；每次展示 3 道，可换一批或加载更多。
+- 单元过关：**4 套，共 40 道**，在每章页面底部「开始过关」。
 - 化学动画：**16 个**。
 - 思维导图：章节 4 张 + 小节 14 张。
 - 数学：二次函数示例（导图/动画）。

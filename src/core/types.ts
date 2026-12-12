@@ -27,6 +27,8 @@ export interface Chapter {
   lessons: Lesson[]
   /** 章节思维导图（Markdown 大纲） */
   mindmap?: string
+  /** 单元过关练习 */
+  exercises?: Exercise[]
 }
 
 export interface AnimDef {

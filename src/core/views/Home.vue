@@ -1,24 +1,81 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { subjects } from '../registry'
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { getSubjectsForGrade } from '../registry'
+import { DEFAULT_GRADE, getGrade, grades, isGrade } from '../grades'
+import {
+  getLastGrade,
+  getLastSubject,
+  setLastGrade,
+  setLastSubject
+} from '../storage/prefs'
 import { useRecent } from '../storage/recent'
+
+const route = useRoute()
+const router = useRouter()
+
+const selectedGrade = computed(() => {
+  const g = String(route.params.gradeId || '')
+  if (isGrade(g)) return g
+  const last = getLastGrade()
+  return isGrade(last) ? last : DEFAULT_GRADE
+})
+
+const gradeInfo = computed(() => getGrade(selectedGrade.value))
+const gradeSubjects = computed(() => getSubjectsForGrade(selectedGrade.value))
+
+const lastSubject = ref(getLastSubject())
+const lastSubjectInfo = computed(() =>
+  gradeSubjects.value.find((x) => x.id === lastSubject.value)
+)
 
 const recent = useRecent()
 const recentList = computed(() => recent.value.slice(0, 5))
+
+function selectGrade(id: string) {
+  setLastGrade(id)
+  router.replace(`/${id}`)
+}
+
+function selectSubject(id: string) {
+  setLastSubject(id)
+  lastSubject.value = id
+}
 </script>
 
 <template>
   <div>
     <h1 class="page-title">自学成才</h1>
-    <p class="page-sub">选择学科开始。当前从化学必修第一册开始，数学 / 物理框架已预留。</p>
+    <p class="page-sub">
+      当前年级：{{ gradeInfo?.name }}。选择学科开始，系统会记住你上次的年级和科目。
+    </p>
+
+    <div class="grade-picks">
+      <button
+        v-for="g in grades"
+        :key="g.id"
+        :class="{ on: g.id === selectedGrade }"
+        @click="selectGrade(g.id)"
+      >
+        {{ g.short }}
+      </button>
+    </div>
+
+    <RouterLink
+      v-if="lastSubjectInfo"
+      class="continue"
+      :to="`/${selectedGrade}/${lastSubjectInfo.id}`"
+    >
+      继续上次：{{ lastSubjectInfo.name }} →
+    </RouterLink>
 
     <section v-if="recentList.length" class="recent">
       <h2>最近学习</h2>
       <div class="recent-list">
         <RouterLink
           v-for="r in recentList"
-          :key="`${r.subjectId}/${r.chapterId}/${r.lessonId}`"
-          :to="`/${r.subjectId}/${r.chapterId}/${r.lessonId}`"
+          :key="`${r.gradeId}/${r.subjectId}/${r.chapterId}/${r.lessonId}`"
+          :to="`/${r.gradeId ?? DEFAULT_GRADE}/${r.subjectId}/${r.chapterId}/${r.lessonId}`"
         >
           <span class="r-title">{{ r.title }}</span>
           <span class="r-meta">
@@ -29,26 +86,73 @@ const recentList = computed(() => recent.value.slice(0, 5))
       </div>
     </section>
 
-    <div class="subjects">
+    <div v-if="gradeSubjects.length" class="subjects">
       <RouterLink
-        v-for="s in subjects"
+        v-for="s in gradeSubjects"
         :key="s.id"
-        :to="`/${s.id}`"
+        :to="`/${selectedGrade}/${s.id}`"
         class="subject"
         :style="{ '--accent': s.color }"
+        @click="selectSubject(s.id)"
       >
         <div class="top">
           <span class="icon">{{ s.icon }}</span>
           <span class="name">{{ s.name }}</span>
+          <span v-if="s.id === lastSubject" class="last-tag">上次学习</span>
         </div>
         <p class="desc">{{ s.description }}</p>
-        <div class="meta">{{ s.chapters.length }} 章 →</div>
+        <div class="meta">
+          {{ s.chapters.filter((c) => (c.gradeId ?? DEFAULT_GRADE) === selectedGrade).length }} 章 →
+        </div>
       </RouterLink>
+    </div>
+
+    <div v-else class="empty">
+      {{ gradeInfo?.name }}暂无内容，后续会继续补充。
     </div>
   </div>
 </template>
 
 <style scoped>
+.grade-picks {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.grade-picks button {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.grade-picks button:hover {
+  border-color: #3b82f6;
+}
+.grade-picks button.on {
+  background: #172554;
+  border-color: #3b82f6;
+  color: #bfdbfe;
+  font-weight: 700;
+}
+.continue {
+  display: inline-block;
+  margin-top: 12px;
+  background: #1e293b;
+  border: 1px solid #3b82f6;
+  color: #bfdbfe;
+  border-radius: 9px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  text-decoration: none;
+}
+.continue:hover {
+  background: #172554;
+}
 .recent {
   margin-top: 20px;
 }
@@ -119,6 +223,15 @@ const recentList = computed(() => recent.value.slice(0, 5))
   font-weight: 800;
   color: #e2e8f0;
 }
+.last-tag {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: #fbbf24;
+  border: 1px solid #92400e;
+  background: #451a03;
+  border-radius: 999px;
+  padding: 1px 8px;
+}
 .desc {
   font-size: 13px;
   color: #94a3b8;
@@ -130,5 +243,15 @@ const recentList = computed(() => recent.value.slice(0, 5))
   margin-top: 14px;
   font-size: 12px;
   color: var(--accent);
+}
+.empty {
+  margin-top: 22px;
+  background: #1e293b;
+  border: 1px dashed #334155;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13.5px;
 }
 </style>

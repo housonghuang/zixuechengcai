@@ -2,17 +2,22 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { getChapter, getSubject } from '../registry'
+import { getGrade } from '../grades'
 import ExerciseList from '../components/ExerciseList.vue'
 import { useUnitResults, recordUnitResult } from '../storage/unitResults'
 
 const route = useRoute()
+const gradeId = computed(() => String(route.params.gradeId))
+const grade = computed(() => getGrade(gradeId.value))
 const subjectId = computed(() => String(route.params.subjectId))
 const subject = computed(() => getSubject(subjectId.value))
 const chapter = computed(() =>
   getChapter(subjectId.value, String(route.params.chapterId))
 )
 
-const resultKey = computed(() => `${subjectId.value}:${route.params.chapterId}`)
+const resultKey = computed(
+  () => `${gradeId.value}:${subjectId.value}:${route.params.chapterId}`
+)
 const results = useUnitResults()
 const record = computed(() => results[resultKey.value])
 
@@ -24,9 +29,11 @@ function onFinish(r: { score: number; passed: boolean }) {
 <template>
   <div v-if="chapter && subject">
     <div class="crumb">
-      <RouterLink :to="`/${subject.id}`">{{ subject.icon }} {{ subject.name }}</RouterLink>
+      <RouterLink :to="`/${gradeId}`">{{ grade?.short ?? gradeId }}</RouterLink>
       <span>/</span>
-      <RouterLink :to="`/${subject.id}/${chapter.id}`">{{ chapter.title }}</RouterLink>
+      <RouterLink :to="`/${gradeId}/${subject.id}`">{{ subject.icon }} {{ subject.name }}</RouterLink>
+      <span>/</span>
+      <RouterLink :to="`/${gradeId}/${subject.id}/${chapter.id}`">{{ chapter.title }}</RouterLink>
       <span>/</span>
       <span>单元过关练习</span>
     </div>
@@ -49,6 +56,7 @@ function onFinish(r: { score: number; passed: boolean }) {
       :exam-count="10"
       :pass-score="80"
       :context="{
+        gradeId,
         subjectId,
         chapterId: chapter.id,
         lessonId: 'unit',
@@ -59,7 +67,7 @@ function onFinish(r: { score: number; passed: boolean }) {
     <div v-else class="empty">本章暂未配置过关练习。</div>
 
     <div class="back">
-      <RouterLink :to="`/${subject.id}/${chapter.id}`">← 返回本章目录</RouterLink>
+      <RouterLink :to="`/${gradeId}/${subject.id}/${chapter.id}`">← 返回本章目录</RouterLink>
     </div>
   </div>
   <div v-else class="empty">没有找到该章节。</div>

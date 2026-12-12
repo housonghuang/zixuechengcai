@@ -2,10 +2,13 @@
 import { computed, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
 import { getChapter, getSubject } from '../registry'
+import { getGrade } from '../grades'
 
 const MindMap = defineAsyncComponent(() => import('../components/MindMap.vue'))
 
 const route = useRoute()
+const gradeId = computed(() => String(route.params.gradeId))
+const grade = computed(() => getGrade(gradeId.value))
 const subject = computed(() => getSubject(String(route.params.subjectId)))
 const chapter = computed(() =>
   getChapter(String(route.params.subjectId), String(route.params.chapterId))
@@ -15,7 +18,9 @@ const chapter = computed(() =>
 <template>
   <div v-if="chapter && subject">
     <div class="crumb">
-      <RouterLink :to="`/${subject.id}`">{{ subject.icon }} {{ subject.name }}</RouterLink>
+      <RouterLink :to="`/${gradeId}`">{{ grade?.short ?? gradeId }}</RouterLink>
+      <span>/</span>
+      <RouterLink :to="`/${gradeId}/${subject.id}`">{{ subject.icon }} {{ subject.name }}</RouterLink>
       <span>/</span>
       <span>{{ chapter.title }}</span>
     </div>
@@ -27,7 +32,7 @@ const chapter = computed(() =>
 
     <ul class="lessons">
       <li v-for="l in chapter.lessons" :key="l.id" class="li-anim">
-        <RouterLink :to="`/${subject.id}/${chapter.id}/${l.id}`">
+        <RouterLink :to="`/${gradeId}/${subject.id}/${chapter.id}/${l.id}`">
           <span class="dot"></span>
           <span class="name">{{ l.title }}</span>
           <span v-if="l.anims?.length" class="has-anim">含动画</span>
@@ -39,7 +44,7 @@ const chapter = computed(() =>
     <RouterLink
       v-if="chapter.exercises?.length"
       class="unit-link"
-      :to="`/${subject.id}/${chapter.id}/unit`"
+      :to="`/${gradeId}/${subject.id}/${chapter.id}/unit`"
     >
       <span class="unit-dot"></span>
       <span class="unit-name">📝 单元过关练习</span>

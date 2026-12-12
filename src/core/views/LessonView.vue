@@ -2,7 +2,8 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { marked } from 'marked'
-import { getChapter, getLesson, getSubject } from '../registry'
+import { getChapter, getChaptersForGrade, getLesson, getSubject } from '../registry'
+import { getGrade } from '../grades'
 import AnimHost from '../components/AnimHost.vue'
 import ExerciseList from '../components/ExerciseList.vue'
 import { recordRecent } from '../storage/recent'
@@ -10,6 +11,8 @@ import { recordRecent } from '../storage/recent'
 const MindMap = defineAsyncComponent(() => import('../components/MindMap.vue'))
 
 const route = useRoute()
+const gradeId = computed(() => String(route.params.gradeId))
+const grade = computed(() => getGrade(gradeId.value))
 const subjectId = computed(() => String(route.params.subjectId))
 const subject = computed(() => getSubject(subjectId.value))
 const chapter = computed(() => getChapter(subjectId.value, String(route.params.chapterId)))
@@ -105,6 +108,7 @@ watch(
     const s = subject.value
     if (l && ch && s) {
       recordRecent({
+        gradeId: gradeId.value,
         subjectId: s.id,
         subjectName: s.name,
         chapterId: ch.id,
@@ -130,13 +134,11 @@ const exercises = computed(() => {
   return getSubject(subjectId.value)?.exercises?.[id] ?? []
 })
 
-const flatLessons = computed(() => {
-  const s = subject.value
-  if (!s) return []
-  return s.chapters.flatMap((ch) =>
+const flatLessons = computed(() =>
+  getChaptersForGrade(subjectId.value, gradeId.value).flatMap((ch) =>
     ch.lessons.map((l) => ({ chapterId: ch.id, lessonId: l.id, title: l.title }))
   )
-})
+)
 
 const currentIndex = computed(() =>
   flatLessons.value.findIndex(
@@ -160,9 +162,11 @@ const nextLesson = computed(() =>
 <template>
   <div v-if="lesson && chapter && subject">
     <div class="crumb">
-      <RouterLink :to="`/${subject.id}`">{{ subject.name }}</RouterLink>
+      <RouterLink :to="`/${gradeId}`">{{ grade?.short ?? gradeId }}</RouterLink>
       <span>/</span>
-      <RouterLink :to="`/${subject.id}/${chapter.id}`">{{ chapter.title }}</RouterLink>
+      <RouterLink :to="`/${gradeId}/${subject.id}`">{{ subject.name }}</RouterLink>
+      <span>/</span>
+      <RouterLink :to="`/${gradeId}/${subject.id}/${chapter.id}`">{{ chapter.title }}</RouterLink>
       <span>/</span>
       <span>{{ lesson.title }}</span>
     </div>
@@ -200,6 +204,7 @@ const nextLesson = computed(() =>
       v-if="exercises.length"
       :exercises="exercises"
       :context="{
+        gradeId,
         subjectId,
         chapterId: chapter.id,
         lessonId: lesson.id,
@@ -211,7 +216,7 @@ const nextLesson = computed(() =>
       <RouterLink
         v-if="prevLesson"
         class="nav-item prev"
-        :to="`/${subject.id}/${prevLesson.chapterId}/${prevLesson.lessonId}`"
+        :to="`/${gradeId}/${subject.id}/${prevLesson.chapterId}/${prevLesson.lessonId}`"
       >
         <span class="nav-dir">← 上一节</span>
         <span class="nav-title">{{ prevLesson.title }}</span>
@@ -221,14 +226,14 @@ const nextLesson = computed(() =>
         <span class="nav-title">已经是最开始</span>
       </span>
 
-      <RouterLink class="nav-item dir" :to="`/${subject.id}/${chapter.id}`">
+      <RouterLink class="nav-item dir" :to="`/${gradeId}/${subject.id}/${chapter.id}`">
         <span class="nav-dir">目录</span>
       </RouterLink>
 
       <RouterLink
         v-if="nextLesson"
         class="nav-item next"
-        :to="`/${subject.id}/${nextLesson.chapterId}/${nextLesson.lessonId}`"
+        :to="`/${gradeId}/${subject.id}/${nextLesson.chapterId}/${nextLesson.lessonId}`"
       >
         <span class="nav-dir">下一节 →</span>
         <span class="nav-title">{{ nextLesson.title }}</span>

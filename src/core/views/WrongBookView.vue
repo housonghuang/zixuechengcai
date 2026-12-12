@@ -53,9 +53,15 @@ function formatDate(t: number) {
   return new Date(t).toLocaleDateString('zh-CN')
 }
 
-function reviewLink(item: { subjectId: string; chapterId: string; lessonId: string }) {
-  if (item.lessonId === 'unit') return `/${item.subjectId}/${item.chapterId}/unit`
-  return `/${item.subjectId}/${item.chapterId}/${item.lessonId}`
+function reviewLink(item: {
+  gradeId?: string
+  subjectId: string
+  chapterId: string
+  lessonId: string
+}) {
+  const g = item.gradeId ?? 'g1s1'
+  if (item.lessonId === 'unit') return `/${g}/${item.subjectId}/${item.chapterId}/unit`
+  return `/${g}/${item.subjectId}/${item.chapterId}/${item.lessonId}`
 }
 
 function exportFile() {

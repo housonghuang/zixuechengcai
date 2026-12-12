@@ -1,0 +1,24 @@
+export interface Grade {
+  id: string
+  name: string
+  short: string
+}
+
+export const DEFAULT_GRADE = 'g1s1'
+
+export const grades: Grade[] = [
+  { id: 'g1s1', name: '高一上学期', short: '高一上' },
+  { id: 'g1s2', name: '高一下学期', short: '高一下' },
+  { id: 'g2s1', name: '高二上学期', short: '高二上' },
+  { id: 'g2s2', name: '高二下学期', short: '高二下' },
+  { id: 'g3s1', name: '高三上学期', short: '高三上' },
+  { id: 'g3s2', name: '高三下学期', short: '高三下' }
+]
+
+export function getGrade(id: string) {
+  return grades.find((g) => g.id === id)
+}
+
+export function isGrade(id: string) {
+  return grades.some((g) => g.id === id)
+}

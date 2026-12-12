@@ -3,6 +3,7 @@ import type { Exercise, ExerciseType } from '../types'
 
 export interface WrongRecord {
   id: string
+  gradeId?: string
   subjectId: string
   chapterId: string
   lessonId: string
@@ -25,6 +26,7 @@ export interface WrongRecord {
 }
 
 export interface ExerciseContext {
+  gradeId?: string
   subjectId: string
   chapterId: string
   lessonId?: string
@@ -84,6 +86,7 @@ export function recordWrong(ex: Exercise, ctx: ExerciseContext, userAnswer: stri
   } else {
     state.items.unshift({
       id: ex.id,
+      gradeId: ctx.gradeId ?? 'g1s1',
       subjectId: ctx.subjectId,
       chapterId: ctx.chapterId,
       lessonId: ctx.lessonId ?? 'unit',
@@ -160,6 +163,7 @@ export function importWrongBook(json: string): { added: number; merged: number }
     if (!raw || !raw.id || !raw.stem) continue
     const rec: WrongRecord = {
       id: raw.id,
+      gradeId: raw.gradeId ?? 'g1s1',
       subjectId: raw.subjectId ?? 'chemistry',
       chapterId: raw.chapterId ?? '',
       lessonId: raw.lessonId ?? '',

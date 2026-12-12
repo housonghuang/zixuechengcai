@@ -6,6 +6,7 @@ import UnitTestView from '../core/views/UnitTestView.vue'
 import LessonView from '../core/views/LessonView.vue'
 import WrongBookView from '../core/views/WrongBookView.vue'
 import SearchView from '../core/views/SearchView.vue'
+import { isGrade } from '../core/grades'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -13,15 +14,22 @@ const router = createRouter({
     { path: '/', name: 'home', component: Home },
     { path: '/wrongbook', name: 'wrongbook', component: WrongBookView },
     { path: '/search', name: 'search', component: SearchView },
-    { path: '/:subjectId', name: 'subject', component: SubjectView },
-    { path: '/:subjectId/:chapterId', name: 'chapter', component: ChapterView },
-    { path: '/:subjectId/:chapterId/unit', name: 'unit-test', component: UnitTestView },
-    { path: '/:subjectId/:chapterId/:lessonId', name: 'lesson', component: LessonView },
+    { path: '/:gradeId', name: 'grade', component: Home },
+    { path: '/:gradeId/:subjectId', name: 'subject', component: SubjectView },
+    { path: '/:gradeId/:subjectId/:chapterId', name: 'chapter', component: ChapterView },
+    { path: '/:gradeId/:subjectId/:chapterId/unit', name: 'unit-test', component: UnitTestView },
+    { path: '/:gradeId/:subjectId/:chapterId/:lessonId', name: 'lesson', component: LessonView },
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ],
   scrollBehavior() {
     return { top: 0 }
   }
+})
+
+router.beforeEach((to) => {
+  const g = to.params.gradeId
+  if (g && !isGrade(String(g))) return '/'
+  return true
 })
 
 export default router

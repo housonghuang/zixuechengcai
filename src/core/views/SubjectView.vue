@@ -1,22 +1,34 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { getSubject } from '../registry'
+import { getChaptersForGrade, getSubject } from '../registry'
+import { getGrade } from '../grades'
 
 const route = useRoute()
+const gradeId = computed(() => String(route.params.gradeId))
+const grade = computed(() => getGrade(gradeId.value))
 const subject = computed(() => getSubject(String(route.params.subjectId)))
+const chapters = computed(() =>
+  subject.value ? getChaptersForGrade(subject.value.id, gradeId.value) : []
+)
 </script>
 
 <template>
-  <div v-if="subject">
+  <div v-if="subject && chapters.length">
+    <div class="crumb">
+      <RouterLink :to="`/${gradeId}`">{{ grade?.short ?? gradeId }}</RouterLink>
+      <span>/</span>
+      <span>{{ subject.name }}</span>
+    </div>
+
     <h1 class="page-title">{{ subject.icon }} {{ subject.name }}</h1>
-    <p class="page-sub">{{ subject.description }}</p>
+    <p class="page-sub">{{ grade?.name }} · {{ subject.description }}</p>
 
     <div class="chapters">
       <RouterLink
-        v-for="ch in subject.chapters"
+        v-for="ch in chapters"
         :key="ch.id"
-        :to="`/${subject.id}/${ch.id}`"
+        :to="`/${gradeId}/${subject.id}/${ch.id}`"
         class="chapter"
       >
         <div class="t">{{ ch.title }}</div>
@@ -25,10 +37,21 @@ const subject = computed(() => getSubject(String(route.params.subjectId)))
       </RouterLink>
     </div>
   </div>
-  <div v-else class="empty">没有找到该学科。</div>
+  <div v-else class="empty">该年级下暂无此学科内容。</div>
 </template>
 
 <style scoped>
+.crumb {
+  font-size: 12px;
+  color: #64748b;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.crumb a {
+  color: #60a5fa;
+  text-decoration: none;
+}
 .chapters {
   display: grid;
   gap: 12px;

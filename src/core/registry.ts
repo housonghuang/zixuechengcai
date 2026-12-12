@@ -1,4 +1,5 @@
-import type { Subject } from './types'
+import type { Chapter, Subject } from './types'
+import { DEFAULT_GRADE } from './grades'
 import { chemistry } from '../subjects/chemistry'
 import { math } from '../subjects/math'
 import { physics } from '../subjects/physics'
@@ -8,6 +9,20 @@ export const subjects: Subject[] = [chemistry, math, physics]
 
 export function getSubject(id: string): Subject | undefined {
   return subjects.find((s) => s.id === id)
+}
+
+export function gradeOf(chapter: Chapter): string {
+  return chapter.gradeId ?? DEFAULT_GRADE
+}
+
+/** 某个年级/学期下有内容的学科 */
+export function getSubjectsForGrade(gradeId: string): Subject[] {
+  return subjects.filter((s) => s.chapters.some((c) => gradeOf(c) === gradeId))
+}
+
+/** 某个学科在指定年级/学期下的章节 */
+export function getChaptersForGrade(subjectId: string, gradeId: string): Chapter[] {
+  return getSubject(subjectId)?.chapters.filter((c) => gradeOf(c) === gradeId) ?? []
 }
 
 export function getChapter(subjectId: string, chapterId: string) {

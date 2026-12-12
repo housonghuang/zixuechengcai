@@ -69,6 +69,7 @@ function withDifficulty(list: Exercise[], fallback: 1 | 2 | 3): Exercise[] {
 
 const chaptersWithExtras = chapters.map((c) => ({
   ...c,
+  gradeId: c.gradeId ?? 'g1s1',
   mindmap: mindmaps[c.id],
   exercises: chapterExercises[c.id] ? withDifficulty(chapterExercises[c.id], 2) : undefined,
   lessons: c.lessons.map((l) => ({

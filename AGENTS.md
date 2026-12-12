@@ -96,7 +96,8 @@ gh run list --limit 3
 src/
 ├─ core/                        # 与学科无关的“外壳”
 │  ├─ types.ts                  # Subject / Chapter / Lesson / AnimDef / Exercise
-│  ├─ registry.ts               # 学科注册表：subjects 数组
+│  ├─ grades.ts                 # 年级/学期定义（默认高一上）
+│  ├─ registry.ts               # 学科注册表 + 按年级过滤
 │  ├─ components/
 │  │  ├─ AnimHost.vue           # 按「学科 + 动画 id」渲染动画
 │  │  ├─ ExerciseList.vue       # 通用练习组件（含错题记录）
@@ -104,7 +105,8 @@ src/
 │  ├─ storage/
 │  │  ├─ wrongbook.ts           # 错题本 localStorage（版本化 + 导入导出）
 │  │  ├─ unitResults.ts         # 单元过关成绩记录
-│  │  └─ recent.ts              # 最近学习记录
+│  │  ├─ recent.ts              # 最近学习记录
+│  │  └─ prefs.ts               # 上次年级 / 科目
 │  └─ views/
 │     ├─ Home.vue               # 学科选择
 │     ├─ SubjectView.vue        # 学科首页（章节列表）
@@ -143,14 +145,17 @@ src/
 ## 5. 路由
 
 ```
-/                                  学科选择
-/:subjectId                        学科首页
-/:subjectId/:chapterId             章节页（含章节导图）
-/:subjectId/:chapterId/unit        单元过关练习（独立页面）
-/:subjectId/:chapterId/:lessonId   小节页（导图 + 正文 + 动画 + 练习）
+/                                  年级/学期选择 + 学科
+/:gradeId                          年级首页（学科列表）
+/:gradeId/:subjectId               学科首页（章节列表）
+/:gradeId/:subjectId/:chapterId    章节页（含章节导图）
+/:gradeId/:subjectId/:chapterId/unit        单元过关练习
+/:gradeId/:subjectId/:chapterId/:lessonId   小节页
 /wrongbook                         错题本（全局）
 /search?q=关键词                    全文搜索
 ```
+
+默认年级 `g1s1`（高一上）。所有学习内容路由都带 `gradeId`。
 
 小节页底部提供 **上一节 / 目录 / 下一节** 导航，跨章节连续。
 
@@ -332,6 +337,8 @@ anims: { 'my-anim': { component: MyAnim } }
 | `zixue:v1:unit-results` | 单元过关历史最佳、是否通过、次数 |
 | `zixue:v1:recent` | 最近学习的小节 |
 | `zixue:v1:font` | 字号档位（0/1/2） |
+| `zixue:v1:grade` | 上次选择的年级 |
+| `zixue:v1:subject` | 上次选择的学科 |
 
 - 版本更新不会清除这些数据；清除 Safari 网站数据会清空。
 - 键名带 `v1:`，结构升级时新增迁移逻辑。
@@ -342,6 +349,15 @@ anims: { 'my-anim': { component: MyAnim } }
 - **氯水成分与漂白**：`ChlorineWater.vue`；干燥 Cl₂ 不漂白，HClO 漂白；久置氯水变稀盐酸。
 - **铁的实验**：`iron-experiment` 小节；Fe²⁺/Fe³⁺ 检验、Fe(OH)₂ 制备、铁与水蒸气。
 - **铝热反应**：用**镁条引燃**，按钮文案为「点燃镁条（引燃）」，不是笔误。
+
+### 7.9 年级 / 学期
+
+- 年级定义在 `src/core/grades.ts`：`g1s1` 高一上（默认）、`g1s2`、`g2s1`、`g2s2`、`g3s1`、`g3s2`。
+- 章节可带 `gradeId`；缺省视为 `g1s1`。当前化学全部为 `g1s1`。
+- `getSubjectsForGrade(gradeId)` 返回该年级有章节的学科；`getChaptersForGrade(subjectId, gradeId)` 过滤章节。
+- 路由统一为 `/:gradeId/:subjectId/...`；非法 gradeId 会被路由守卫重定向到首页。
+- 上次年级/科目存 `zixue:v1:grade` / `zixue:v1:subject`；首页默认选中上次年级，并显示「继续上次」。
+- 新增其他年级内容时，只需给章节加 `gradeId`，无需改路由。
 
 ---
 
@@ -375,6 +391,8 @@ anims: { 'my-anim': { component: MyAnim } }
   - 主色 `#3b82f6`
   - 强调文字 `#93c5fd`
 - 学习体验：
+  - 侧边栏年级下拉，默认上次年级；
+  - 首页年级 chips + 学科卡片 + 「继续上次」；
   - 侧边栏搜索框，跳转 `/search?q=关键词`，搜索小节正文与题目；
   - 小节页自动生成本节目录（`##` / `###`），点击平滑滚动；
   - 字号 A- / A+（三档），写入 `localStorage` 的 `zixue:v1:font`；
@@ -429,6 +447,7 @@ anims: { 'my-anim': { component: MyAnim } }
 ## 11. 当前状态
 
 - 化学必修第一册 + 附录：**5 章 21 节**。
+- 年级：默认 **高一上（g1s1）**，支持六学期；自动记住上次年级与科目。
 - 小节结构：思维导图 + 正文（含易错/高考考点）+ 练习；多数小节配动画；附录 3 节为纯查阅资料。
 - 练习题：**160 道**（含 **15 道多选**），单元过关 **43 道**。
 - 难度分布：基础 42、中档 147、拔高 14。
@@ -465,6 +484,7 @@ anims: { 'my-anim': { component: MyAnim } }
 
 - [ ] `npm.cmd run build` 通过。
 - [ ] 新增/修改的 `lessonId` 已同步题库、`lessonMindmaps.ts`、`extraAnims`。
+- [ ] 新增章节已确认 `gradeId`（缺省高一上），且所有链接带 `gradeId`。
 - [ ] 新小节已配练习题（附录类纯查阅小节除外）。
 - [ ] 化学式、方程式、化合价准确。
 - [ ] 新增动画已用 `defineAsyncComponent` 懒加载。

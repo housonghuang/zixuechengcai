@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 
 export interface RecentItem {
+  gradeId: string
   subjectId: string
   subjectName: string
   chapterId: string

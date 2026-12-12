@@ -2,7 +2,9 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { registerSW } from 'virtual:pwa-register'
-import { subjects, getSubject } from './core/registry'
+import { getSubject, getSubjectsForGrade, getChaptersForGrade } from './core/registry'
+import { DEFAULT_GRADE, grades, isGrade } from './core/grades'
+import { getLastGrade, setLastGrade, setLastSubject } from './core/storage/prefs'
 import { useWrongBook } from './core/storage/wrongbook'
 
 const route = useRoute()
@@ -57,17 +59,51 @@ function dismissUpdate() {
   needRefresh.value = false
 }
 
-const activeId = computed(() => {
-  const id = String(route.params.subjectId || '')
-  return getSubject(id) ? id : ''
+const activeGradeId = computed(() => {
+  const g = String(route.params.gradeId || '')
+  if (isGrade(g)) return g
+  const last = getLastGrade()
+  return isGrade(last) ? last : DEFAULT_GRADE
 })
-const active = computed(() => (activeId.value ? getSubject(activeId.value) : undefined))
+
+const gradeSubjects = computed(() => getSubjectsForGrade(activeGradeId.value))
+
+const activeSubjectId = computed(() => String(route.params.subjectId || ''))
+const active = computed(() => {
+  const s = getSubject(activeSubjectId.value)
+  if (!s) return undefined
+  return { ...s, chapters: getChaptersForGrade(s.id, activeGradeId.value) }
+})
+
+function onGradeChange(e: Event) {
+  const g = (e.target as HTMLSelectElement).value
+  setLastGrade(g)
+  if (
+    activeSubjectId.value &&
+    getSubjectsForGrade(g).some((s) => s.id === activeSubjectId.value)
+  ) {
+    router.push(`/${g}/${activeSubjectId.value}`)
+  } else {
+    router.push(`/${g}`)
+  }
+}
 
 const open = reactive<Record<string, boolean>>({})
 watch(
   () => active.value?.id,
   () => {
     if (active.value?.chapters[0]) open[active.value.chapters[0].id] = true
+  },
+  { immediate: true }
+)
+
+watch(
+  () => [route.params.gradeId, route.params.subjectId],
+  () => {
+    const g = String(route.params.gradeId || '')
+    if (isGrade(g)) setLastGrade(g)
+    const s = String(route.params.subjectId || '')
+    if (s) setLastSubject(s)
   },
   { immediate: true }
 )
@@ -89,6 +125,12 @@ function toggle(id: string) {
     <aside class="sidebar">
       <RouterLink to="/" class="brand">📚 自学成才</RouterLink>
 
+      <div class="grade-row">
+        <select class="grade-select" :value="activeGradeId" @change="onGradeChange">
+          <option v-for="g in grades" :key="g.id" :value="g.id">{{ g.name }}</option>
+        </select>
+      </div>
+
       <RouterLink to="/wrongbook" class="wrong-link">
         <span>📕 错题本</span>
         <span v-if="unmasteredCount" class="wrong-count">{{ unmasteredCount }}</span>
@@ -100,12 +142,13 @@ function toggle(id: string) {
 
       <div class="subjects">
         <RouterLink
-          v-for="s in subjects"
+          v-for="s in gradeSubjects"
           :key="s.id"
-          :to="`/${s.id}`"
+          :to="`/${activeGradeId}/${s.id}`"
           class="pill"
-          :class="{ on: activeId === s.id }"
+          :class="{ on: activeSubjectId === s.id }"
           :style="{ '--c': s.color }"
+          @click="setLastSubject(s.id)"
         >
           <span class="pill-icon">{{ s.icon }}</span>
           <span>{{ s.name }}</span>
@@ -120,10 +163,10 @@ function toggle(id: string) {
           </button>
           <ul v-show="open[ch.id]" class="lessons">
             <li v-for="l in ch.lessons" :key="l.id">
-              <RouterLink :to="`/${active.id}/${ch.id}/${l.id}`">{{ l.title }}</RouterLink>
+              <RouterLink :to="`/${activeGradeId}/${active.id}/${ch.id}/${l.id}`">{{ l.title }}</RouterLink>
             </li>
             <li v-if="ch.exercises?.length" class="unit-item">
-              <RouterLink :to="`/${active.id}/${ch.id}/unit`">📝 单元过关练习</RouterLink>
+              <RouterLink :to="`/${activeGradeId}/${active.id}/${ch.id}/unit`">📝 单元过关练习</RouterLink>
             </li>
           </ul>
         </div>
@@ -241,6 +284,22 @@ function toggle(id: string) {
 }
 .side-search {
   margin: 0 6px 12px;
+}
+.grade-row {
+  margin: 0 6px 10px;
+}
+.grade-select {
+  width: 100%;
+  background: #0b1220;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  outline: none;
+}
+.grade-select:focus {
+  border-color: #3b82f6;
 }
 .side-search input {
   width: 100%;

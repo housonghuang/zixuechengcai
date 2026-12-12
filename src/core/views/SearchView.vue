@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { subjects } from '../registry'
+import { DEFAULT_GRADE } from '../grades'
 
 const route = useRoute()
 const router = useRouter()
@@ -47,14 +48,14 @@ const index = computed<Hit[]>(() => {
           kind: 'lesson',
           ...base,
           text: clean(l.body),
-          link: `/${s.id}/${ch.id}/${l.id}`
+          link: `/${ch.gradeId ?? DEFAULT_GRADE}/${s.id}/${ch.id}/${l.id}`
         })
         for (const e of s.exercises?.[l.id] ?? []) {
           items.push({
             kind: 'question',
             ...base,
             text: clean(e.stem + ' ' + (e.analysis ?? '')),
-            link: `/${s.id}/${ch.id}/${l.id}`
+            link: `/${ch.gradeId ?? DEFAULT_GRADE}/${s.id}/${ch.id}/${l.id}`
           })
         }
       }
@@ -68,7 +69,7 @@ const index = computed<Hit[]>(() => {
           lessonId: 'unit',
           lessonTitle: '单元过关练习',
           text: clean(e.stem + ' ' + (e.analysis ?? '')),
-          link: `/${s.id}/${ch.id}/unit`
+          link: `/${ch.gradeId ?? DEFAULT_GRADE}/${s.id}/${ch.id}/unit`
         })
       }
     }

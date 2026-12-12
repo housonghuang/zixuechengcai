@@ -25,6 +25,8 @@ export interface Chapter {
   title: string
   summary: string
   lessons: Lesson[]
+  /** 所属年级/学期，如 g1s1；缺省视为高一上 */
+  gradeId?: string
   /** 章节思维导图（Markdown 大纲） */
   mindmap?: string
   /** 单元过关练习 */

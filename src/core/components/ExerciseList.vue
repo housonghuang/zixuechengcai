@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import type { Exercise } from '../types'
 import { recordReview, recordWrong, useWrongBook, type ExerciseContext } from '../storage/wrongbook'
+import SymbolPad from './SymbolPad.vue'
 
 const props = defineProps<{
   exercises: Exercise[]
@@ -22,6 +23,8 @@ const pageSize = computed(() => props.pageSize ?? 3)
 const order = ref<string[]>([])
 const visibleCount = ref(3)
 const onlyWrong = ref(false)
+const activePad = ref('')
+const inputEls: Record<string, HTMLInputElement | HTMLTextAreaElement | null> = {}
 
 const store = useWrongBook()
 
@@ -111,6 +114,27 @@ function pickValue(ex: Exercise, v: string) {
   answers[ex.id] = v
 }
 
+function setInputEl(el: unknown, id: string) {
+  if (el) inputEls[id] = el as HTMLInputElement | HTMLTextAreaElement
+}
+
+function insertSymbol(id: string, text: string) {
+  const el = inputEls[id]
+  const cur = answers[id] ?? ''
+  if (!el) {
+    answers[id] = cur + text
+    return
+  }
+  const start = el.selectionStart ?? cur.length
+  const end = el.selectionEnd ?? cur.length
+  answers[id] = cur.slice(0, start) + text + cur.slice(end)
+  nextTick(() => {
+    el.focus()
+    const pos = start + text.length
+    el.setSelectionRange(pos, pos)
+  })
+}
+
 function normalize(s: string) {
   const sub = '₀₁₂₃₄₅₆₇₈₉'
   const sup = '⁰¹²³⁴⁵⁶⁷⁸⁹'
@@ -125,6 +149,11 @@ function normalize(s: string) {
     .replace(/[⁰⁴-⁹]/g, (c) => String(sup.indexOf(c)))
     .replace(/[⁺⁻]/g, (c) => (c === '⁺' ? '+' : '-'))
     .replace(/[＋－]/g, (c) => (c === '＋' ? '+' : '-'))
+    .replace(/[＝]/g, '=')
+    .replace(/[\^_]/g, '')
+    .replace(/[()（）]/g, '')
+    .replace(/[→⇌]/g, '=')
+    .replace(/[↑↓]/g, '')
     .toLowerCase()
 }
 
@@ -226,22 +255,37 @@ function fillClass(ex: Exercise) {
       <!-- 填空 -->
       <div v-else-if="ex.type === 'fill'" class="fill">
         <input
+          :ref="(el) => setInputEl(el, ex.id)"
           v-model="answers[ex.id]"
           :class="fillClass(ex)"
           :disabled="submitted[ex.id]"
-          placeholder="输入答案"
+          placeholder="输入答案（可用简写）"
+          @focus="activePad = ex.id"
           @keyup.enter="submit(ex)"
         />
+        <SymbolPad
+          v-if="activePad === ex.id && !submitted[ex.id]"
+          @insert="(t) => insertSymbol(ex.id, t)"
+        />
+        <p class="fill-hint">
+          可直接输入简写：H2O、Fe3+、SO42-、CO2，系统会自动识别；也可以点上面的符号栏。
+        </p>
       </div>
 
       <!-- 解答 -->
       <div v-else-if="ex.type === 'short'" class="short">
         <textarea
+          :ref="(el) => setInputEl(el, ex.id)"
           v-model="answers[ex.id]"
           :disabled="submitted[ex.id]"
           rows="3"
           placeholder="写下你的思路（可选）"
+          @focus="activePad = ex.id"
         ></textarea>
+        <SymbolPad
+          v-if="activePad === ex.id && !submitted[ex.id]"
+          @insert="(t) => insertSymbol(ex.id, t)"
+        />
       </div>
 
       <!-- 选择 -->
@@ -502,6 +546,12 @@ function fillClass(ex: Exercise) {
 .fill input.wrong {
   border-color: #dc2626;
   background: #450a0a;
+}
+.fill-hint {
+  margin: 8px 2px 0;
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.6;
 }
 .actions {
   margin-top: 12px;

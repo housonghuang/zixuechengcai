@@ -88,6 +88,37 @@ export const lessonMindmaps: Record<string, string> = {
 - 与质量无关
 - g 约 9.8 m/s²
 `,
+  'hooke-law': `# 胡克定律实验
+## 原理
+- F = kx
+## 步骤
+- 测原长
+- 挂钩码
+- 作 F-x 图像
+## 注意
+- 不超过弹性限度
+`,
+  'force-experiment': `# 力的合成实验
+## 原理
+- 平行四边形定则
+- 等效替代
+## 步骤
+- 两力拉到 O 点
+- 一力拉到同一 O 点
+## 注意
+- O 点相同
+- 与木板平行
+`,
+  'acceleration-experiment': `# 牛二实验
+## 方法
+- 控制变量法
+## 结论
+- a ∝ F
+- a ∝ 1/m
+## 注意
+- 平衡摩擦力
+- 砂桶质量远小于小车
+`,
   'gravity-elastic': `# 重力与弹力
 ## 重力
 - G = mg

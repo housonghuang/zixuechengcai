@@ -234,8 +234,8 @@ src/
 |---|---|
 | `p1` | `particle`、`time-displacement`、`velocity`、`acceleration` |
 | `p2` | `paper-tape`、`velocity-time`、`displacement-time`、`free-fall` |
-| `p3` | `gravity-elastic`、`friction`、`force-composition`、`equilibrium` |
-| `p4` | `newton-first`、`newton-second`、`newton-third`、`weightlessness` |
+| `p3` | `gravity-elastic`、`hooke-law`、`friction`、`force-composition`、`force-experiment`、`equilibrium` |
+| `p4` | `newton-first`、`newton-second`、`acceleration-experiment`、`newton-third`、`weightlessness` |
 
 ### 6.6 物理内容规范
 
@@ -246,6 +246,16 @@ src/
 - 计算题先写公式，再代入数据，最后带单位。
 - 重点、易错、高考考点用 `> ⚠️` / `> 🎯` 标出。
 - 物理动画用 SVG/CSS，按物理规律实现，不做与规律矛盾的“好看效果”。
+
+### 6.7 物理实验与动画
+
+- 纸带实验：`PaperTape.vue`，演示计数点间距与逐差法。
+- 胡克定律：`HookeLaw.vue`，F-x 图像与劲度系数。
+- 力的合成实验：复用 `ForceComposition.vue`，强调等效替代。
+- 牛顿第二定律实验：`NewtonSecondExperiment.vue`，控制变量与 a=F/m。
+- 摩擦力：`Friction.vue`，静摩擦与滑动摩擦切换。
+- 自由落体、v-t 图像、超重失重也均有动画。
+- 实验小节必须包含：原理、步骤、注意事项、误差/易错、高考常考。
 
 ---
 
@@ -476,13 +486,14 @@ anims: { 'my-anim': { component: MyAnim } }
 ## 11. 当前状态
 
 - 化学必修第一册 + 附录：**5 章 21 节**。
-- 物理必修第一册：**4 章 16 节**，80 道题，4 个动画。
+- 物理必修第一册：**4 章 19 节**，110 道题，8 个动画。
+- 物理实验：纸带、胡克定律、力的合成、牛顿第二定律实验均有动画演示。
 - 年级：默认 **高一上（g1s1）**，界面只显示有内容的年级；自动记住上次年级与科目。
 - 小节结构：思维导图 + 正文（含易错/高考考点）+ 练习；多数小节配动画；附录 3 节为纯查阅资料。
 - 练习题：**160 道**（含 **15 道多选**），单元过关 **43 道**。
 - 难度分布：基础 42、中档 147、拔高 14。
 - 化学动画：**18 个**。
-- 物理动画：**4 个**（v-t 图像、自由落体、力的合成、超重失重）。
+- 物理动画：**8 个**（v-t 图像、自由落体、力的合成、超重失重、纸带、胡克定律、牛二实验、摩擦力）。
 - 思维导图：化学章节 4 张 + 小节 17 张；物理章节 4 张 + 小节 16 张。
 - 错题本：答错自动收录，支持筛选、标记掌握、去重做、导出/导入备份。
 - 单元过关：随机抽最多 10 道、计时、80% 通过、成绩记录在本地。

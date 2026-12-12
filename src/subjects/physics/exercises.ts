@@ -272,6 +272,26 @@ export const exercises: Record<string, Exercise[]> = {
     }
   ],
 
+  'hooke-law': [
+    {
+      id: 'hooke-law-1',
+      type: 'single',
+      stem: '弹簧劲度系数为 200 N/m，伸长 0.05 m 时弹力为：',
+      options: ['4 N', '10 N', '20 N', '40 N'],
+      answer: 'B',
+      analysis: 'F = kx = 200×0.05 = 10 N。',
+      difficulty: 1
+    },
+    {
+      id: 'hooke-law-2',
+      type: 'judge',
+      stem: 'F-x 图像的斜率表示弹簧的劲度系数。',
+      answer: '对',
+      analysis: '由 F=kx 可知，F-x 图像斜率即 k。',
+      difficulty: 2
+    }
+  ],
+
   friction: [
     {
       id: 'friction-1',
@@ -324,6 +344,26 @@ export const exercises: Record<string, Exercise[]> = {
       stem: '合力一定大于每一个分力。',
       answer: '错',
       analysis: '合力可能小于分力，如两个分力反向时。',
+      difficulty: 1
+    }
+  ],
+
+  'force-experiment': [
+    {
+      id: 'force-experiment-1',
+      type: 'single',
+      stem: '探究两个互成角度的力的合成规律时，两次都把橡皮条拉到同一 O 点，目的是：',
+      options: ['减小摩擦', '保证等效替代', '增大合力', '改变方向'],
+      answer: 'B',
+      analysis: '同一 O 点说明一个力与两个力的作用效果相同，体现等效替代。',
+      difficulty: 1
+    },
+    {
+      id: 'force-experiment-2',
+      type: 'fill',
+      stem: '用一个力代替两个力且效果相同，这种物理方法是____。',
+      answer: '等效替代',
+      analysis: '合力与分力是等效替代关系。',
       difficulty: 1
     }
   ],
@@ -408,6 +448,26 @@ export const exercises: Record<string, Exercise[]> = {
       stem: '加速度的方向与合外力的方向相同。',
       answer: '对',
       analysis: '由 F合 = ma 可知 a 与 F合 同向。',
+      difficulty: 1
+    }
+  ],
+
+  'acceleration-experiment': [
+    {
+      id: 'acceleration-experiment-1',
+      type: 'single',
+      stem: '探究加速度与力的关系时，应保持不变的物理量是：',
+      options: ['拉力', '小车质量', '加速度', '位移'],
+      answer: 'B',
+      analysis: '探究 a 与 F 的关系时，采用控制变量法，保持小车质量不变。',
+      difficulty: 1
+    },
+    {
+      id: 'acceleration-experiment-2',
+      type: 'judge',
+      stem: '该实验前需要平衡摩擦力。',
+      answer: '对',
+      analysis: '垫高木板一端，使小车不挂砂桶时能匀速下滑，以消除摩擦力的影响。',
       difficulty: 1
     }
   ],

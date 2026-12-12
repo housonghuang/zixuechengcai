@@ -166,14 +166,19 @@ function normalize(s: string) {
     .replace(/[()（）]/g, '')
     .replace(/[→⇌]/g, '=')
     .replace(/[↑↓]/g, '')
+    .replace(/[Δ△]/g, '')
+    .replace(/高温|点燃|光照|催化剂/g, '')
+    .replace(/[。；;]/g, '')
+    .replace(/=+/g, '=')
     .toLowerCase()
 }
 
 function submit(ex: Exercise) {
   if (submitted[ex.id]) return
-  if (ex.type !== 'short' && !answers[ex.id]) return
+  const gradable = ex.type !== 'short' || Boolean(ex.autoGradable)
+  if (gradable && !answers[ex.id]) return
   submitted[ex.id] = true
-  if (ex.type === 'short') return
+  if (!gradable) return
   const accepted = [ex.answer, ...(ex.accept ?? [])].map(normalize)
   const ok = accepted.includes(normalize(answers[ex.id]))
   results[ex.id] = ok
@@ -308,23 +313,33 @@ function fillClass(ex: Exercise) {
       <!-- 解答 -->
       <div v-else-if="ex.type === 'short'" class="short">
         <div class="short-head">
-          <span class="short-tip">写下你的思路（可选），或直接查看参考答案</span>
-          <button v-if="!submitted[ex.id]" class="submit inline" @click="submit(ex)">
-            查看参考答案
+          <span class="short-tip">
+            {{ ex.autoGradable ? '输入答案，提交后自动判分' : '写下你的思路（可选），或直接查看参考答案' }}
+          </span>
+          <button
+            v-if="!submitted[ex.id]"
+            class="submit inline"
+            :disabled="ex.autoGradable && !answers[ex.id]"
+            @click="submit(ex)"
+          >
+            {{ ex.autoGradable ? '提交' : '查看参考答案' }}
           </button>
         </div>
         <textarea
           :ref="(el) => setInputEl(el, ex.id)"
           v-model="answers[ex.id]"
           :disabled="submitted[ex.id]"
-          rows="3"
-          placeholder="写下你的思路（可选）"
+          :rows="ex.autoGradable ? 2 : 3"
+          :placeholder="ex.autoGradable ? '输入方程式或答案' : '写下你的思路（可选）'"
           @focus="activePad = ex.id"
         ></textarea>
         <SymbolPad
           v-if="activePad === ex.id && !submitted[ex.id]"
           @insert="(t) => insertSymbol(ex.id, t)"
         />
+        <p v-if="ex.autoGradable" class="fill-hint">
+          可直接输入 H2O、Fe3+、SO42- 等简写，系统会自动识别。
+        </p>
       </div>
 
       <!-- 选择 -->
@@ -352,7 +367,7 @@ function fillClass(ex: Exercise) {
           提交
         </button>
 
-        <div v-else-if="ex.type === 'short'" class="feedback ref">
+        <div v-else-if="ex.type === 'short' && !ex.autoGradable" class="feedback ref">
           <div class="verdict">参考答案</div>
           <div class="analysis">{{ ex.answer }}</div>
           <div v-if="ex.analysis" class="analysis sub">{{ ex.analysis }}</div>

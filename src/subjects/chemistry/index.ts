@@ -45,8 +45,23 @@ const extraAnims: Record<string, string[]> = {
   metals: ['thermite']
 }
 
+const AUTO_GRADABLE_SHORT = new Set([
+  'ions-6',
+  'sodium-6',
+  'chlorine-6',
+  'iron-triangle-6',
+  'iron-acid-base-6',
+  'feoh2-6',
+  'metals-6',
+  'ch3-u7'
+])
+
 function withDifficulty(list: Exercise[], fallback: 1 | 2 | 3): Exercise[] {
-  return list.map((e) => ({ ...e, difficulty: e.difficulty ?? fallback }))
+  return list.map((e) => ({
+    ...e,
+    difficulty: e.difficulty ?? fallback,
+    autoGradable: e.autoGradable ?? (e.type === 'short' && AUTO_GRADABLE_SHORT.has(e.id))
+  }))
 }
 
 const chaptersWithExtras = chapters.map((c) => ({

@@ -52,6 +52,8 @@ export interface Exercise {
   source?: string
   /** 难度：1 基础，2 中档，3 拔高 */
   difficulty?: 1 | 2 | 3
+  /** 解答题是否可自动判分（方程式、数值等） */
+  autoGradable?: boolean
 }
 
 export interface Subject {

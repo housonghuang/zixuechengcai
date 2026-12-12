@@ -322,6 +322,11 @@ export const exercisesExtra: Record<string, Exercise[]> = {
       type: 'short',
       stem: '写出铁与少量稀硝酸反应的化学方程式。',
       answer: 'Fe + 4HNO₃(稀) = Fe(NO₃)₃ + NO↑ + 2H₂O',
+      accept: [
+        'Fe + 4HNO3 = Fe(NO3)3 + NO↑ + 2H2O',
+        'Fe+4HNO3=Fe(NO3)3+NO+2H2O',
+        'Fe + 4HNO3 = Fe(NO3)3 + NO + 2H2O'
+      ],
       analysis: '硝酸过量时生成 Fe³⁺；若铁过量，则进一步生成 Fe²⁺。',
       source: '高考真题改编'
     }

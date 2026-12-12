@@ -277,15 +277,25 @@ function fillClass(ex: Exercise) {
 
       <!-- 填空 -->
       <div v-else-if="ex.type === 'fill'" class="fill">
-        <input
-          :ref="(el) => setInputEl(el, ex.id)"
-          v-model="answers[ex.id]"
-          :class="fillClass(ex)"
-          :disabled="submitted[ex.id]"
-          placeholder="输入答案（可用简写）"
-          @focus="activePad = ex.id"
-          @keyup.enter="submit(ex)"
-        />
+        <div class="fill-row">
+          <input
+            :ref="(el) => setInputEl(el, ex.id)"
+            v-model="answers[ex.id]"
+            :class="fillClass(ex)"
+            :disabled="submitted[ex.id]"
+            placeholder="输入答案（可用简写）"
+            @focus="activePad = ex.id"
+            @keyup.enter="submit(ex)"
+          />
+          <button
+            v-if="!submitted[ex.id]"
+            class="submit inline"
+            :disabled="!answers[ex.id]"
+            @click="submit(ex)"
+          >
+            提交
+          </button>
+        </div>
         <SymbolPad
           v-if="activePad === ex.id && !submitted[ex.id]"
           @insert="(t) => insertSymbol(ex.id, t)"
@@ -328,7 +338,7 @@ function fillClass(ex: Exercise) {
 
       <div class="actions">
         <button
-          v-if="!submitted[ex.id]"
+          v-if="!submitted[ex.id] && ex.type !== 'fill'"
           class="submit"
           :disabled="ex.type !== 'short' && !answers[ex.id]"
           @click="submit(ex)"
@@ -592,6 +602,23 @@ function fillClass(ex: Exercise) {
 .fill input:focus,
 .short textarea:focus {
   border-color: #3b82f6;
+}
+.fill-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin-top: 12px;
+}
+.fill-row input {
+  margin-top: 0;
+  width: auto;
+  flex: 1;
+  min-width: 0;
+}
+.submit.inline {
+  flex: 0 0 auto;
+  align-self: stretch;
+  white-space: nowrap;
 }
 .fill input.correct {
   border-color: #16a34a;

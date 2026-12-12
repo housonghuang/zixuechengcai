@@ -5,6 +5,7 @@ import { mindmaps } from './mindmaps'
 import { lessonMindmaps } from './lessonMindmaps'
 import { exercises } from './exercises'
 import { exercisesMore } from './exercisesMore'
+import { exercisesMore2 } from './exercisesMore2'
 import { unitExercises } from './unitExercises'
 
 const MotionGraph = defineAsyncComponent(() => import('./anim/MotionGraph.vue'))
@@ -18,6 +19,8 @@ const Friction = defineAsyncComponent(() => import('./anim/Friction.vue'))
 const Inertia = defineAsyncComponent(() => import('./anim/Inertia.vue'))
 const Equilibrium = defineAsyncComponent(() => import('./anim/Equilibrium.vue'))
 const Pursuit = defineAsyncComponent(() => import('./anim/Pursuit.vue'))
+const GraphExplorer = defineAsyncComponent(() => import('./anim/GraphExplorer.vue'))
+const PursuitGraph = defineAsyncComponent(() => import('./anim/PursuitGraph.vue'))
 
 const GRADE = 'g1s1'
 
@@ -34,6 +37,9 @@ const chaptersWithExtras = chapters.map((c) => ({
 
 const allExercises: Record<string, Exercise[]> = { ...exercises }
 for (const [key, list] of Object.entries(exercisesMore)) {
+  allExercises[key] = [...(allExercises[key] ?? []), ...list]
+}
+for (const [key, list] of Object.entries(exercisesMore2)) {
   allExercises[key] = [...(allExercises[key] ?? []), ...list]
 }
 
@@ -56,7 +62,9 @@ export const physics: Subject = {
     friction: { component: Friction },
     inertia: { component: Inertia },
     equilibrium: { component: Equilibrium },
-    pursuit: { component: Pursuit }
+    pursuit: { component: Pursuit },
+    'graph-explorer': { component: GraphExplorer },
+    'pursuit-graph': { component: PursuitGraph }
   },
   exercises: allExercises
 }

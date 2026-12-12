@@ -24,6 +24,17 @@ const chapters = computed(() =>
     <h1 class="page-title">{{ subject.icon }} {{ subject.name }}</h1>
     <p class="page-sub">{{ grade?.name }} · {{ subject.description }}</p>
 
+    <RouterLink
+      v-if="subject.exercises && Object.keys(subject.exercises).length"
+      class="paper-link"
+      :to="`/${gradeId}/${subject.id}/paper`"
+    >
+      <span class="paper-icon">📄</span>
+      <span class="paper-name">整卷限时训练</span>
+      <span class="paper-meta">按高考难度比例 · 含综合大题</span>
+      <span class="paper-arrow">→</span>
+    </RouterLink>
+
     <div class="chapters">
       <RouterLink
         v-for="ch in chapters"
@@ -36,17 +47,6 @@ const chapters = computed(() =>
         <div class="m">{{ ch.lessons.length }} 节 →</div>
       </RouterLink>
     </div>
-
-    <RouterLink
-      v-if="subject.exercises && Object.keys(subject.exercises).length"
-      class="paper-link"
-      :to="`/${gradeId}/${subject.id}/paper`"
-    >
-      <span class="paper-icon">📄</span>
-      <span class="paper-name">整卷限时训练</span>
-      <span class="paper-meta">按高考难度比例 · 含综合大题</span>
-      <span class="paper-arrow">→</span>
-    </RouterLink>
   </div>
   <div v-else class="empty">该年级下暂无此学科内容。</div>
 </template>

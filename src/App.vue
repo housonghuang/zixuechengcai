@@ -173,6 +173,13 @@ function toggle(id: string) {
             </li>
           </ul>
         </div>
+        <RouterLink
+          v-if="active.exercises && Object.keys(active.exercises).length"
+          :to="`/${activeGradeId}/${active.id}/paper`"
+          class="paper-side"
+        >
+          📄 整卷限时训练
+        </RouterLink>
       </nav>
       <p v-else class="hint">选择一个学科查看目录</p>
 
@@ -443,6 +450,27 @@ function toggle(id: string) {
   color: #fbbf24;
   background: #451a03;
   border-left-color: #f59e0b;
+}
+.paper-side {
+  display: block;
+  margin: 14px 6px 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #172554;
+  border: 1px solid #1e3a8a;
+  color: #93c5fd;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+.paper-side:hover {
+  background: #1e3a8a;
+  color: #dbeafe;
+}
+.paper-side.router-link-active {
+  background: #1d4ed8;
+  border-color: #3b82f6;
+  color: #eff6ff;
 }
 .hint {
   color: #64748b;

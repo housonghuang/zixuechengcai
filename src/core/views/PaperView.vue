@@ -15,7 +15,7 @@ const subjectId = computed(() => String(route.params.subjectId))
 const subject = computed(() => getSubject(subjectId.value))
 const spec = computed(() => getPaperSpec(subjectId.value))
 
-const paper = ref<Exercise[]>([])
+const paper = ref<ReturnType<typeof buildFullPaper> | null>(null)
 const paperKey = ref(0)
 
 const resultKey = computed(() => `${gradeId.value}:${subjectId.value}:paper`)
@@ -38,15 +38,35 @@ function onUpdate(r: { score: number; passed: boolean }) {
   updateUnitScore(resultKey.value, r.score, r.passed)
 }
 
+const allExercises = computed<Exercise[]>(() =>
+  paper.value?.sections.flatMap((s) => s.exercises) ?? []
+)
+
+const sectionMap = computed<
+  Record<string, { title: string; instruction?: string; pointsPer?: number }>
+>(() => {
+  const map: Record<string, { title: string; instruction?: string; pointsPer?: number }> = {}
+  for (const s of paper.value?.sections ?? []) {
+    for (const ex of s.exercises) {
+      map[ex.id] = { title: s.title, instruction: s.instruction, pointsPer: s.pointsPer }
+    }
+  }
+  return map
+})
+
+const totalPoints = computed(
+  () =>
+    paper.value?.sections.reduce((sum, s) => sum + s.exercises.length * s.pointsPer, 0) ?? 0
+)
 const minutes = computed(() => Math.round(spec.value.durationSec / 60))
 const shortCount = computed(
-  () => paper.value.filter((e) => e.type === 'short' && !e.autoGradable).length
+  () => allExercises.value.filter((e) => e.type === 'short' && !e.autoGradable).length
 )
-const objectiveCount = computed(() => paper.value.length - shortCount.value)
+const objectiveCount = computed(() => allExercises.value.length - shortCount.value)
 </script>
 
 <template>
-  <div v-if="subject && paper.length">
+  <div v-if="subject && paper">
     <div class="crumb">
       <RouterLink :to="`/${gradeId}`">{{ grade?.short ?? gradeId }}</RouterLink>
       <span>/</span>
@@ -57,7 +77,8 @@ const objectiveCount = computed(() => paper.value.length - shortCount.value)
 
     <h1 class="page-title">📄 整卷限时训练</h1>
     <p class="page-sub">
-      {{ grade?.name }} · {{ subject.name }} · {{ paper.length }} 题 · {{ minutes }} 分钟 · 满分 100
+      {{ grade?.name }} · {{ subject.name }} · {{ allExercises.length }} 题 · {{ minutes }} 分钟 ·
+      满分 {{ totalPoints }}
     </p>
 
     <div class="blueprint">
@@ -68,8 +89,15 @@ const objectiveCount = computed(() => paper.value.length - shortCount.value)
       <span class="bp types">客观题 {{ objectiveCount }} + 综合大题 {{ shortCount }}</span>
     </div>
 
+    <div class="section-plan">
+      <span v-for="s in paper.sections" :key="s.id" class="plan-item">
+        {{ s.title }} {{ s.exercises.length }} 题 × {{ s.pointsPer }} 分
+      </span>
+    </div>
+
     <p class="paper-note">
-      按高考常见难度比例组卷，覆盖单选、多选、判断、填空与多问综合大题。综合大题交卷后对照参考答案自评，自评结果计入总分。
+      按高考题型与顺序组卷：物理为“单选 → 多选 → 实验 → 计算”，化学为“选择 → 非选择”。
+      多选题漏选给一半分，错选不得分；综合大题交卷后对照参考答案自评，自评结果计入总分。
     </p>
 
     <div v-if="record" class="record">
@@ -84,13 +112,14 @@ const objectiveCount = computed(() => paper.value.length - shortCount.value)
 
     <ExerciseList
       :key="paperKey"
-      :exercises="paper"
+      :exercises="allExercises"
       title="整卷限时训练"
       exam-mode
       paper-mode
-      :exam-count="paper.length"
+      :exam-count="allExercises.length"
       :duration-sec="spec.durationSec"
       :pass-score="60"
+      :section-map="sectionMap"
       :context="{
         gradeId,
         subjectId,
@@ -159,11 +188,25 @@ const objectiveCount = computed(() => paper.value.length - shortCount.value)
   background: #172554;
   border-color: #1e3a8a;
 }
+.section-plan {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 0;
+}
+.plan-item {
+  font-size: 11.5px;
+  color: #cbd5e1;
+  background: #0b1220;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 4px 10px;
+}
 .paper-note {
   font-size: 12.5px;
   color: #94a3b8;
   line-height: 1.8;
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   max-width: 760px;
 }
 .record {

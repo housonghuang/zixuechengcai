@@ -10,6 +10,7 @@ interface ExamResult {
   score: number
   passed: boolean
   elapsedMs: number
+  maxScore?: number
 }
 
 const props = defineProps<{
@@ -24,6 +25,8 @@ const props = defineProps<{
   paperMode?: boolean
   /** 整卷限时（秒），到时自动交卷 */
   durationSec?: number
+  /** 整卷分区：题号 -> 分区标题 / 说明 / 每题分值 */
+  sectionMap?: Record<string, { title: string; instruction?: string; pointsPer?: number }>
 }>()
 
 const emit = defineEmits<{ finish: [result: ExamResult]; update: [result: ExamResult] }>()
@@ -112,7 +115,9 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 function rebuild(reset = true) {
-  order.value = shuffle(source.value.map((e) => e.id))
+  order.value = props.paperMode
+    ? source.value.map((e) => e.id)
+    : shuffle(source.value.map((e) => e.id))
   visibleCount.value = props.examMode
     ? source.value.length
     : Math.min(pageSize.value, source.value.length)
@@ -175,6 +180,43 @@ const visible = computed(() =>
     .filter((e): e is Exercise => Boolean(e))
 )
 const hasMore = computed(() => visibleCount.value < source.value.length)
+
+function pointsFor(ex: Exercise) {
+  const p = props.sectionMap?.[ex.id]?.pointsPer
+  return p && p > 0 ? p : 1
+}
+
+/** 整卷得分：多选按高考规则给部分分，综合大题按自评给分 */
+function paperPoints(ex: Exercise) {
+  if (!props.paperMode) return 1
+  const p = pointsFor(ex)
+  if (ex.type === 'multiple') {
+    const picked = answers[ex.id] || ''
+    if (!picked) return 0
+    const correct = new Set(ex.answer.split(''))
+    const pickedSet = new Set(picked.split(''))
+    if ([...pickedSet].some((c) => !correct.has(c))) return 0
+    if ([...correct].every((c) => pickedSet.has(c))) return p
+    return Math.max(0, Math.round(p / 2))
+  }
+  if (ex.type === 'short' && !ex.autoGradable) {
+    return selfGrades[ex.id] === true ? p : 0
+  }
+  return results[ex.id] ? p : 0
+}
+
+const totalPoints = computed(() =>
+  source.value.reduce((sum, ex) => sum + pointsFor(ex), 0)
+)
+
+function showSectionHeader(i: number) {
+  if (!props.paperMode || !props.sectionMap) return false
+  const cur = props.sectionMap[visible.value[i]?.id]
+  if (!cur) return false
+  if (i === 0) return true
+  const prev = props.sectionMap[visible.value[i - 1]?.id]
+  return !prev || prev.title !== cur.title
+}
 
 const submittedCount = computed(() => visible.value.filter((e) => submitted[e.id]).length)
 const correctCount = computed(
@@ -288,7 +330,9 @@ function isCorrect(ex: Exercise) {
 function finishExam() {
   if (!props.examMode || examFinished.value) return
   let correct = 0
+  let earned = 0
   const total = source.value.length
+  const maxScore = props.paperMode ? totalPoints.value : 100
   source.value.forEach((ex) => {
     submitted[ex.id] = true
     if (ex.type === 'short' && !ex.autoGradable) {
@@ -296,19 +340,25 @@ function finishExam() {
       const self = selfGrades[ex.id]
       results[ex.id] = self === true
       if (self === true) correct++
+      earned += paperPoints(ex)
       return
     }
     const ok = isCorrect(ex)
     results[ex.id] = ok
     if (ok) correct++
+    earned += paperPoints(ex)
     if (props.context) {
       if (ok) recordReview(ex.id, true)
       else recordWrong(ex, props.context, answers[ex.id] || '（未作答）')
     }
   })
-  const score = total ? Math.round((correct / total) * 100) : 0
+  const score = props.paperMode
+    ? Math.round(earned)
+    : total
+      ? Math.round((correct / total) * 100)
+      : 0
   const passed = score >= (props.passScore ?? 80)
-  examResult.value = { total, correct, score, passed, elapsedMs: Date.now() - startedAt.value }
+  examResult.value = { total, correct, score, passed, elapsedMs: Date.now() - startedAt.value, maxScore }
   examFinished.value = true
   emit('finish', examResult.value)
 }
@@ -329,21 +379,22 @@ function recomputePaperResult() {
   if (!props.paperMode || !examFinished.value) return
   const total = source.value.length
   let correct = 0
+  let earned = 0
   for (const ex of source.value) {
-    if (ex.type === 'short' && !ex.autoGradable) {
-      if (selfGrades[ex.id] === true) correct++
-    } else if (results[ex.id]) {
-      correct++
-    }
+    const ok =
+      ex.type === 'short' && !ex.autoGradable ? selfGrades[ex.id] === true : results[ex.id]
+    if (ok) correct++
+    earned += paperPoints(ex)
   }
-  const score = total ? Math.round((correct / total) * 100) : 0
+  const score = Math.round(earned)
   const passed = score >= (props.passScore ?? 80)
   examResult.value = {
     total,
     correct,
     score,
     passed,
-    elapsedMs: examResult.value?.elapsedMs ?? Date.now() - startedAt.value
+    elapsedMs: examResult.value?.elapsedMs ?? Date.now() - startedAt.value,
+    maxScore: totalPoints.value
   }
   emit('update', examResult.value)
 }
@@ -435,6 +486,10 @@ function fillClass(ex: Exercise) {
     </div>
 
     <div v-for="(ex, i) in visible" :key="ex.id" class="q">
+      <div v-if="showSectionHeader(i)" class="section-head">
+        <span class="section-title">{{ sectionMap?.[ex.id]?.title }}</span>
+        <span class="section-inst">{{ sectionMap?.[ex.id]?.instruction }}</span>
+      </div>
       <div class="stem">
         <span class="idx">{{ i + 1 }}.</span>
         <span class="type-tag">{{ TYPE_LABELS[ex.type] }}</span>
@@ -597,7 +652,7 @@ function fillClass(ex: Exercise) {
         <span class="exam-hint">共 {{ source.length }} 题 · 建议正确率 {{ passScore ?? 80 }}% 以上</span>
       </template>
       <div v-else-if="examResult" class="exam-result" :class="examResult.passed ? 'ok' : 'bad'">
-        <div class="er-score">{{ examResult.score }} 分</div>
+        <div class="er-score">{{ examResult.score }} / {{ examResult.maxScore ?? 100 }} 分</div>
         <div class="er-line">
           {{ examResult.passed ? '🎉 通过' : '未通过' }} · 答对
           {{ examResult.correct }}/{{ examResult.total }} · 用时
@@ -766,6 +821,25 @@ function fillClass(ex: Exercise) {
   border-radius: 14px;
   padding: 16px 18px;
   margin-top: 12px;
+}
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #334155;
+}
+.section-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #fbbf24;
+}
+.section-inst {
+  font-size: 12px;
+  color: #94a3b8;
 }
 .stem {
   font-size: 14.5px;

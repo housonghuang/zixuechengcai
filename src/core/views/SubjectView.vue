@@ -35,6 +35,17 @@ const chapters = computed(() =>
       <span class="paper-arrow">→</span>
     </RouterLink>
 
+    <RouterLink
+      v-if="subject.exercises && Object.keys(subject.exercises).length"
+      class="paper-link knowledge-link"
+      :to="`/${gradeId}/${subject.id}/knowledge`"
+    >
+      <span class="paper-icon">🧠</span>
+      <span class="paper-name">知识点总览</span>
+      <span class="paper-meta">按知识点搜题 · 查看薄弱点</span>
+      <span class="paper-arrow">→</span>
+    </RouterLink>
+
     <div class="chapters">
       <RouterLink
         v-for="ch in chapters"
@@ -117,6 +128,14 @@ const chapters = computed(() =>
   border-color: #f59e0b;
   background: #2a1a0a;
   transform: translateX(3px);
+}
+.knowledge-link {
+  border-color: #1e3a8a;
+  color: #93c5fd;
+}
+.knowledge-link:hover {
+  border-color: #3b82f6;
+  background: #172554;
 }
 .paper-icon {
   font-size: 18px;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { subjects } from '../registry'
 import {
   useWrongBook,
@@ -11,10 +12,24 @@ import {
 } from '../storage/wrongbook'
 
 const store = useWrongBook()
+const route = useRoute()
+const router = useRouter()
 const subjectFilter = ref('all')
 const statusFilter = ref<'all' | 'unmastered' | 'mastered'>('all')
-const activeTag = ref('')
+const activeTag = ref(String(route.query.tag ?? ''))
 const importInput = ref<HTMLInputElement | null>(null)
+
+watch(
+  () => route.query.tag,
+  (v) => {
+    activeTag.value = String(v ?? '')
+  }
+)
+
+function setTag(tag: string) {
+  activeTag.value = tag
+  router.replace({ path: '/wrongbook', query: tag ? { tag } : {} })
+}
 
 const TYPE_LABELS: Record<string, string> = {
   single: '单选',
@@ -133,11 +148,11 @@ function clearAll() {
           :key="tag"
           class="weak-tag"
           :class="{ on: activeTag === tag }"
-          @click="activeTag = activeTag === tag ? '' : tag"
+          @click="setTag(activeTag === tag ? '' : tag)"
         >
           {{ tag }} <b>{{ count }}</b>
         </button>
-        <button v-if="activeTag" class="weak-clear" @click="activeTag = ''">清除筛选</button>
+        <button v-if="activeTag" class="weak-clear" @click="setTag('')">清除筛选</button>
       </div>
     </div>
 

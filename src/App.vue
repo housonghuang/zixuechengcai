@@ -180,6 +180,13 @@ function toggle(id: string) {
         >
           📄 整卷限时训练
         </RouterLink>
+        <RouterLink
+          v-if="active.exercises && Object.keys(active.exercises).length"
+          :to="`/${activeGradeId}/${active.id}/knowledge`"
+          class="paper-side knowledge-side"
+        >
+          🧠 知识点总览
+        </RouterLink>
       </nav>
       <p v-else class="hint">选择一个学科查看目录</p>
 
@@ -469,6 +476,21 @@ function toggle(id: string) {
 }
 .paper-side.router-link-active {
   background: #1d4ed8;
+  border-color: #3b82f6;
+  color: #eff6ff;
+}
+.knowledge-side {
+  margin-top: 8px;
+  background: #172554;
+  border-color: #1e3a8a;
+  color: #93c5fd;
+}
+.knowledge-side:hover {
+  background: #1e3a8a;
+  color: #dbeafe;
+}
+.knowledge-side.router-link-active {
+  background: #1e40af;
   border-color: #3b82f6;
   color: #eff6ff;
 }

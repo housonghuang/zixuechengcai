@@ -15,6 +15,9 @@ const PaperTape = defineAsyncComponent(() => import('./anim/PaperTape.vue'))
 const HookeLaw = defineAsyncComponent(() => import('./anim/HookeLaw.vue'))
 const NewtonSecondExperiment = defineAsyncComponent(() => import('./anim/NewtonSecondExperiment.vue'))
 const Friction = defineAsyncComponent(() => import('./anim/Friction.vue'))
+const Inertia = defineAsyncComponent(() => import('./anim/Inertia.vue'))
+const Equilibrium = defineAsyncComponent(() => import('./anim/Equilibrium.vue'))
+const Pursuit = defineAsyncComponent(() => import('./anim/Pursuit.vue'))
 
 const GRADE = 'g1s1'
 
@@ -50,7 +53,10 @@ export const physics: Subject = {
     'paper-tape': { component: PaperTape },
     'hooke-law': { component: HookeLaw },
     'newton-second-experiment': { component: NewtonSecondExperiment },
-    friction: { component: Friction }
+    friction: { component: Friction },
+    inertia: { component: Inertia },
+    equilibrium: { component: Equilibrium },
+    pursuit: { component: Pursuit }
   },
   exercises: allExercises
 }

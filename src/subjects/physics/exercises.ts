@@ -216,6 +216,63 @@ export const exercises: Record<string, Exercise[]> = {
     }
   ],
 
+  'motion-images': [
+    {
+      id: 'motion-images-1',
+      type: 'single',
+      stem: 'x-t 图像的斜率表示：',
+      options: ['速度', '加速度', '位移', '路程'],
+      answer: 'A',
+      analysis: 'x-t 图像的斜率 Δx/Δt 表示速度。',
+      difficulty: 1
+    },
+    {
+      id: 'motion-images-2',
+      type: 'single',
+      stem: 'v-t 图像与时间轴围成的面积表示：',
+      options: ['速度', '加速度', '位移', '路程'],
+      answer: 'C',
+      analysis: 'v-t 图线与时间轴围成的面积表示位移，时间轴下方为负。',
+      difficulty: 1
+    },
+    {
+      id: 'motion-images-3',
+      type: 'judge',
+      stem: 'v-t 图像中两条图线的交点表示两物体相遇。',
+      answer: '错',
+      analysis: 'v-t 图像交点表示速度相等，不是相遇；x-t 图像交点才表示相遇。',
+      difficulty: 2
+    }
+  ],
+
+  pursuit: [
+    {
+      id: 'pursuit-1',
+      type: 'single',
+      stem: '后车追前车时，两车距离最小的临界条件是：',
+      options: ['后车速度为零', '两车速度相等', '两车位移相等', '前车速度为零'],
+      answer: 'B',
+      analysis: '速度相等时，后车相对前车的速度为零，距离出现极值。',
+      difficulty: 2
+    },
+    {
+      id: 'pursuit-2',
+      type: 'fill',
+      stem: '同向追及，后车初始落后前车 20 m，追上时两车位移之差为____ m。',
+      answer: '20',
+      analysis: '追上时 x后 = x前 + 20，故位移之差为 20 m。',
+      difficulty: 1
+    },
+    {
+      id: 'pursuit-3',
+      type: 'judge',
+      stem: '追及问题中，直接用两车位移相等就能判断追上。',
+      answer: '错',
+      analysis: '还要考虑初始距离，并且要先判断速度相等时是否已经追上。',
+      difficulty: 2
+    }
+  ],
+
   'free-fall': [
     {
       id: 'free-fall-1',

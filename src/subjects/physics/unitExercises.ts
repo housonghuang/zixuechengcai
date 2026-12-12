@@ -75,6 +75,23 @@ export const unitExercises: Record<string, Exercise[]> = {
       answer: 'AC',
       analysis: 'a 与 v 同向加速；a 与 Δv 同向；a 减小但同向时速度仍增大。',
       difficulty: 2
+    },
+    {
+      id: 'p1-u9',
+      type: 'single',
+      stem: 'x-t 图像的斜率表示：',
+      options: ['速度', '加速度', '位移', '路程'],
+      answer: 'A',
+      analysis: 'x-t 图像斜率 Δx/Δt 表示速度。',
+      difficulty: 1
+    },
+    {
+      id: 'p1-u10',
+      type: 'short',
+      stem: '物体前一半时间以 v₁ 匀速运动，后一半时间以 v₂ 匀速运动。求全程平均速度。',
+      answer: 'v̄ = (v₁ + v₂) / 2。',
+      analysis: '设总时间为 2t，总位移 = v₁t + v₂t，平均速度 = (v₁+v₂)t / 2t = (v₁+v₂)/2。',
+      difficulty: 2
     }
   ],
 
@@ -145,6 +162,24 @@ export const unitExercises: Record<string, Exercise[]> = {
       answer: '对',
       analysis: 'Δx = aT²，为定值。',
       difficulty: 2
+    },
+    {
+      id: 'p2-u9',
+      type: 'single',
+      stem: 'v-t 图像：0~2 s 速度由 0 增至 4 m/s，2~4 s 保持 4 m/s。0~4 s 位移为：',
+      options: ['8 m', '12 m', '16 m', '20 m'],
+      answer: 'B',
+      analysis: '面积法：½×2×4 + 2×4 = 4+8 = 12 m。',
+      difficulty: 2
+    },
+    {
+      id: 'p2-u10',
+      type: 'short',
+      stem: '后车以 20 m/s、加速度大小 2 m/s² 匀减速，前车以 10 m/s 匀速，初始相距 25 m。求追上所需时间。',
+      answer: '5 s。',
+      analysis: '20t−t²=10t+25 → t²−10t+25=0 → (t−5)²=0，t=5 s。此时恰好追上。',
+      source: '高考真题改编',
+      difficulty: 3
     }
   ],
 
@@ -217,6 +252,23 @@ export const unitExercises: Record<string, Exercise[]> = {
       answer: '错',
       analysis: '摩擦力也可以是动力。',
       difficulty: 1
+    },
+    {
+      id: 'p3-u9',
+      type: 'single',
+      stem: '物体受三个共点力平衡，其中两个力为 6 N 和 8 N 且互相垂直，第三个力为：',
+      options: ['2 N', '10 N', '14 N', '48 N'],
+      answer: 'B',
+      analysis: '6 N 与 8 N 的合力为 √(36+64)=10 N，第三个力与之等大反向。',
+      difficulty: 2
+    },
+    {
+      id: 'p3-u10',
+      type: 'short',
+      stem: '两个等大的力均为 10 N，夹角 120°，与第三个力平衡。求第三个力。',
+      answer: '10 N，方向与这两个力的合力方向相反。',
+      analysis: '两个 10 N 力的合力 = 2×10×cos60° = 10 N，第三个力与之等大反向。',
+      difficulty: 3
     }
   ],
 
@@ -291,6 +343,24 @@ export const unitExercises: Record<string, Exercise[]> = {
       stem: '质量 50 kg 的人站在电梯中的体重计上，电梯以 2 m/s² 向上加速（g 取 10 m/s²）。求体重计示数，并判断超重还是失重。',
       answer: 'N = m(g+a) = 50×12 = 600 N，示数为 600 N；N > mg，处于超重状态。',
       analysis: '加速度向上，视重大于实重，为超重。',
+      difficulty: 3
+    },
+    {
+      id: 'p4-u9',
+      type: 'single',
+      stem: '惯性大小由什么决定：',
+      options: ['速度', '质量', '受力', '加速度'],
+      answer: 'B',
+      analysis: '质量是惯性大小的唯一量度。',
+      difficulty: 1
+    },
+    {
+      id: 'p4-u10',
+      type: 'short',
+      stem: '光滑水平面上，质量 2 kg 和 3 kg 的两物体用轻绳连接，用 10 N 的水平力拉 2 kg 物体。求加速度和绳的拉力。',
+      answer: 'a=2 m/s²，T=6 N。',
+      analysis: '整体法 a=10/(2+3)=2 m/s²；隔离 3 kg 物体 T=m₂a=3×2=6 N。',
+      source: '高考真题改编',
       difficulty: 3
     }
   ]

@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { marked } from 'marked'
+import markedKatex from 'marked-katex-extension'
 import { getChapter, getChaptersForGrade, getLesson, getSubject } from '../registry'
 import { getGrade } from '../grades'
 import AnimHost from '../components/AnimHost.vue'
@@ -9,6 +10,8 @@ import ExerciseList from '../components/ExerciseList.vue'
 import { recordRecent } from '../storage/recent'
 
 const MindMap = defineAsyncComponent(() => import('../components/MindMap.vue'))
+
+marked.use(markedKatex({ throwOnError: false, nonStandard: true }))
 
 const route = useRoute()
 const gradeId = computed(() => String(route.params.gradeId))

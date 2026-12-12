@@ -59,6 +59,12 @@ const totalPoints = computed(
     paper.value?.sections.reduce((sum, s) => sum + s.exercises.length * s.pointsPer, 0) ?? 0
 )
 const minutes = computed(() => Math.round(spec.value.durationSec / 60))
+const patternNote = computed(() => {
+  if (subjectId.value === 'math') return '数学为“单选 → 多选 → 填空 → 解答”'
+  if (subjectId.value === 'physics') return '物理为“单选 → 多选 → 实验 → 计算”'
+  if (subjectId.value === 'chemistry') return '化学为“选择 → 非选择”'
+  return '按“选择 → 非选择”组卷'
+})
 const shortCount = computed(
   () => allExercises.value.filter((e) => e.type === 'short' && !e.autoGradable).length
 )
@@ -96,7 +102,7 @@ const objectiveCount = computed(() => allExercises.value.length - shortCount.val
     </div>
 
     <p class="paper-note">
-      按高考题型与顺序组卷：物理为“单选 → 多选 → 实验 → 计算”，化学为“选择 → 非选择”。
+      按高考题型与顺序组卷：{{ patternNote }}。
       多选题漏选给一半分，错选不得分；综合大题交卷后对照参考答案自评，自评结果计入总分。
     </p>
 

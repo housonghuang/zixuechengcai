@@ -43,7 +43,8 @@ export interface FullPaper extends Paper {
  */
 export const PAPER_SPECS: Record<string, PaperSpec> = {
   physics: { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 90 * 60 },
-  chemistry: { total: 15, basic: 5, medium: 7, hard: 3, shorts: 3, durationSec: 75 * 60 }
+  chemistry: { total: 15, basic: 5, medium: 7, hard: 3, shorts: 3, durationSec: 75 * 60 },
+  math: { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 120 * 60 }
 }
 
 export const DEFAULT_PAPER_SPEC: PaperSpec = {
@@ -206,6 +207,51 @@ function buildChemistryPaper(all: Tagged[]): FullPaper {
   return { sections, spec: getPaperSpec('chemistry'), durationSec: getPaperSpec('chemistry').durationSec }
 }
 
+function buildMathPaper(all: Tagged[]): FullPaper {
+  const used = new Set<string>()
+
+  const singleBasic = pick(all, used, (t) => isSingle(t) && byDiff(t, 1), 4)
+  const singleMedium = pick(all, used, (t) => isSingle(t) && byDiff(t, 2), 4)
+  const multipleMedium = pick(all, used, (t) => isMultiple(t) && byDiff(t, 2), 2)
+  const multipleHard = pick(all, used, (t) => isMultiple(t) && byDiff(t, 3), 1)
+  const fillBasic = pick(all, used, (t) => isFill(t) && byDiff(t, 1), 1)
+  const fillMedium = pick(all, used, (t) => isFill(t) && byDiff(t, 2), 2)
+  const short = pick(all, used, (t) => isMultiPartShort(t) && byDiff(t, 3), 3)
+
+  const sections: PaperSection[] = [
+    {
+      id: 'single',
+      title: '一、单项选择题',
+      instruction: `共 ${singleBasic.length + singleMedium.length} 题，每题 5 分，共 ${(singleBasic.length + singleMedium.length) * 5} 分`,
+      pointsPer: 5,
+      exercises: [...singleBasic, ...singleMedium]
+    },
+    {
+      id: 'multiple',
+      title: '二、多项选择题',
+      instruction: `共 ${multipleMedium.length + multipleHard.length} 题，每题 6 分，共 ${(multipleMedium.length + multipleHard.length) * 6} 分`,
+      pointsPer: 6,
+      exercises: [...multipleMedium, ...multipleHard]
+    },
+    {
+      id: 'fill',
+      title: '三、填空题',
+      instruction: `共 ${fillBasic.length + fillMedium.length} 题，每题 5 分，共 ${(fillBasic.length + fillMedium.length) * 5} 分`,
+      pointsPer: 5,
+      exercises: [...fillBasic, ...fillMedium]
+    },
+    {
+      id: 'short',
+      title: '四、解答题',
+      instruction: `共 ${short.length} 题，每题 9 分，共 ${short.length * 9} 分`,
+      pointsPer: 9,
+      exercises: short
+    }
+  ]
+
+  return { sections, spec: getPaperSpec('math'), durationSec: getPaperSpec('math').durationSec }
+}
+
 /** 其他学科：单选 → 填空/判断 → 多问综合题 */
 function buildGenericPaper(all: Tagged[], subjectId: string): FullPaper {
   const spec = getPaperSpec(subjectId)
@@ -236,6 +282,7 @@ export function buildFullPaper(subject: Subject): FullPaper {
   const all = tagAll(subject)
   if (subject.id === 'physics') return buildPhysicsPaper(all)
   if (subject.id === 'chemistry') return buildChemistryPaper(all)
+  if (subject.id === 'math') return buildMathPaper(all)
   return buildGenericPaper(all, subject.id)
 }
 
@@ -259,11 +306,59 @@ function tagChapter(subject: Subject, chapter: Chapter): Tagged[] {
  * 章节单元过关的“小整卷”：
  * - 至少需要 2 道多问综合题，否则返回 null，回退到传统 10 题单元过关；
  * - 物理：单选 6 + 多选 2 + 综合 2，共 60 分 / 30 分钟；
- * - 化学：单选 6 + 非选择 2 填空 + 2 综合，共 60 分 / 30 分钟。
+ * - 化学：单选 6 + 非选择 2 填空 + 2 综合，共 60 分 / 30 分钟；
+ * - 数学：单选 4 + 多选 2 + 填空 2 + 解答 2，共 60 分 / 45 分钟。
  */
 export function buildUnitPaper(subject: Subject, chapter: Chapter): Paper | null {
   const all = tagChapter(subject, chapter)
   if (all.filter(isMultiPartShort).length < 2) return null
+
+  if (subject.id === 'math') {
+    const used = new Set<string>()
+    const single = [
+      ...pick(all, used, (t) => isSingle(t) && byDiff(t, 1), 2),
+      ...pick(all, used, (t) => isSingle(t) && byDiff(t, 2), 2)
+    ]
+    const multiple = pick(all, used, (t) => isMultiple(t) && byDiff(t, 2), 2)
+    const fill = pick(all, used, (t) => isFill(t) && byDiff(t, 2), 2)
+    let short = pick(all, used, (t) => isMultiPartShort(t) && byDiff(t, 3), 2)
+    if (short.length < 2) {
+      short = [...short, ...pick(all, used, isMultiPartShort, 2 - short.length)]
+    }
+    const sections: PaperSection[] = [
+      {
+        id: 'single',
+        title: '一、单项选择题',
+        instruction: `共 ${single.length} 题，每题 5 分，共 ${single.length * 5} 分`,
+        pointsPer: 5,
+        exercises: single
+      },
+      {
+        id: 'multiple',
+        title: '二、多项选择题',
+        instruction: `共 ${multiple.length} 题，每题 5 分，共 ${multiple.length * 5} 分`,
+        pointsPer: 5,
+        exercises: multiple
+      },
+      {
+        id: 'fill',
+        title: '三、填空题',
+        instruction: `共 ${fill.length} 题，每题 5 分，共 ${fill.length * 5} 分`,
+        pointsPer: 5,
+        exercises: fill
+      },
+      {
+        id: 'short',
+        title: '四、解答题',
+        instruction: `共 ${short.length} 题，每题 10 分，共 ${short.length * 10} 分`,
+        pointsPer: 10,
+        exercises: short
+      }
+    ]
+    const count = sections.reduce((n, s) => n + s.exercises.length, 0)
+    if (count < 8) return null
+    return { sections, durationSec: 45 * 60 }
+  }
 
   const used = new Set<string>()
   const singleBasic = pick(all, used, (t) => isSingle(t) && byDiff(t, 1), 3)

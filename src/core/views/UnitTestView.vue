@@ -39,6 +39,9 @@ const totalPoints = computed(
   () =>
     unitPaper.value?.sections.reduce((sum, s) => sum + s.exercises.length * s.pointsPer, 0) ?? 0
 )
+const paperMinutes = computed(() =>
+  unitPaper.value ? Math.round(unitPaper.value.durationSec / 60) : 30
+)
 const passScore = computed(() => Math.round(totalPoints.value * 0.6))
 
 const resultKey = computed(
@@ -76,7 +79,7 @@ function onUpdate(r: { score: number; passed: boolean; maxScore?: number }) {
     <h1 class="page-title">📝 单元过关练习</h1>
     <p class="page-sub">
       <template v-if="isPaper">
-        {{ chapter.title }} · 本章整卷 · {{ totalPoints }} 分 · 30 分钟 · 按高考题型分区
+        {{ chapter.title }} · 本章整卷 · {{ totalPoints }} 分 · {{ paperMinutes }} 分钟 · 按高考题型分区
       </template>
       <template v-else>
         {{ chapter.title }} · 随机抽取最多 10 道 · 建议正确率 80% 以上

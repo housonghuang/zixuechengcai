@@ -1,7 +1,74 @@
 import { defineAsyncComponent } from 'vue'
-import type { Subject } from '../../core/types'
+import type { Exercise, Subject } from '../../core/types'
+import { chapters } from './content'
+import { mindmaps } from './mindmaps'
+import { lessonMindmaps } from './lessonMindmaps'
+import { exercises } from './exercises'
+import { exercisesComprehensive } from './exercisesComprehensive'
+import { unitExercises } from './unitExercises'
+import { lessonTags, chapterTags } from './tags'
 
 const ParabolaPlot = defineAsyncComponent(() => import('./anim/ParabolaPlot.vue'))
+const FunctionExplorer = defineAsyncComponent(() => import('./anim/FunctionExplorer.vue'))
+const SetVenn = defineAsyncComponent(() => import('./anim/SetVenn.vue'))
+const UnitCircle = defineAsyncComponent(() => import('./anim/UnitCircle.vue'))
+
+const GRADE = 'g1s1'
+
+const lessonAnims: Record<string, string[]> = {
+  sets: ['set-venn'],
+  'set-relations': ['set-venn'],
+  'set-operations': ['set-venn'],
+  inequality: ['function-explorer'],
+  'quadratic-inequality': ['parabola'],
+  'quadratic-function': ['parabola'],
+  'function-concept': ['function-explorer'],
+  'function-representation': ['function-explorer'],
+  monotonicity: ['function-explorer'],
+  parity: ['function-explorer'],
+  'power-function': ['function-explorer'],
+  exponential: ['function-explorer'],
+  logarithm: ['function-explorer'],
+  'function-application': ['function-explorer'],
+  'angle-radian': ['unit-circle'],
+  'trig-concept': ['unit-circle'],
+  induction: ['unit-circle'],
+  'trig-graph': ['unit-circle', 'function-explorer'],
+  'trig-transform': ['function-explorer']
+}
+
+function withMeta(list: Exercise[], fallback: 1 | 2 | 3, tags: string[]): Exercise[] {
+  return list.map((e) => ({
+    ...e,
+    difficulty: e.difficulty ?? fallback,
+    tags: [...new Set([...tags, ...(e.tags ?? [])])]
+  }))
+}
+
+const chaptersWithExtras = chapters.map((c) => ({
+  ...c,
+  gradeId: GRADE,
+  mindmap: mindmaps[c.id],
+  exercises: unitExercises[c.id]?.map((e) =>
+    withMeta([e], 2, chapterTags[c.id] ?? [])[0]
+  ),
+  lessons: c.lessons.map((l) => ({
+    ...l,
+    mindmap: lessonMindmaps[l.id],
+    anims: lessonAnims[l.id] ?? []
+  }))
+}))
+
+const allExercises: Record<string, Exercise[]> = {}
+for (const [key, list] of Object.entries(exercises)) {
+  allExercises[key] = withMeta(list, 1, lessonTags[key] ?? [])
+}
+for (const [key, list] of Object.entries(exercisesComprehensive)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withMeta(list, 3, lessonTags[key] ?? [])
+  ]
+}
 
 export const math: Subject = {
   id: 'math',
@@ -9,32 +76,13 @@ export const math: Subject = {
   short: '数',
   icon: '📐',
   color: '#a855f7',
-  description: '函数、几何、概率……（框架已就绪，内容持续补充）',
-  chapters: [
-    {
-      id: 'functions',
-      title: '第一章 函数',
-      summary: '从一次函数到二次函数，理解图像与系数的关系。',
-      lessons: [
-        {
-          id: 'parabola',
-          title: '二次函数图像',
-          body: `## 二次函数 y = ax² + bx + c
-
-- **a** 决定开口方向与开口大小：a > 0 开口向上，a < 0 开口向下
-- **对称轴**：x = −b / (2a)
-- **顶点**：在对称轴处取得最值
-
-> 拖动下方滑块，观察图像如何变化。
-`,
-          anims: ['parabola']
-        }
-      ]
-    }
-  ],
+  description: '必修第一册：集合与逻辑、一元二次不等式、函数、指数对数、三角函数',
+  chapters: chaptersWithExtras,
   anims: {
-    parabola: {
-      component: ParabolaPlot
-    }
-  }
+    parabola: { component: ParabolaPlot },
+    'function-explorer': { component: FunctionExplorer },
+    'set-venn': { component: SetVenn },
+    'unit-circle': { component: UnitCircle }
+  },
+  exercises: allExercises
 }

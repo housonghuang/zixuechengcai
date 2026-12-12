@@ -5,7 +5,7 @@ import { math } from '../subjects/math'
 import { physics } from '../subjects/physics'
 
 /** 学科注册表：新增学科只需在这里加一项 */
-export const subjects: Subject[] = [chemistry, math, physics]
+export const subjects: Subject[] = [math, physics, chemistry]
 
 export function getSubject(id: string): Subject | undefined {
   return subjects.find((s) => s.id === id)

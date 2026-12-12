@@ -10,7 +10,9 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "katex": "^0.18.11",
     "marked": "^18.4.1",
+    "marked-katex-extension": "^5.1.13",
     "markmap-lib": "^0.18.13",
     "markmap-view": "^0.18.13",
     "vue": "^3.5.47",

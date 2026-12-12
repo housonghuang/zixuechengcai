@@ -5,6 +5,7 @@ import { marked } from 'marked'
 import { getChapter, getLesson, getSubject } from '../registry'
 import AnimHost from '../components/AnimHost.vue'
 import ExerciseList from '../components/ExerciseList.vue'
+import EquationPanel from '../components/EquationPanel.vue'
 
 const MindMap = defineAsyncComponent(() => import('../components/MindMap.vue'))
 
@@ -42,6 +43,8 @@ const exercises = computed(() => {
     />
 
     <article class="md" v-html="html"></article>
+
+    <EquationPanel v-if="lesson.equations?.length" :equations="lesson.equations" />
 
     <AnimHost v-for="a in lesson.anims" :key="a" :subject-id="subjectId" :name="a" />
 

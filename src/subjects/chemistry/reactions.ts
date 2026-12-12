@@ -5,6 +5,7 @@ export const reactions: Record<string, Reaction> = {
     id: 'fe-cu',
     title: 'Fe + Cu²⁺',
     equation: 'Fe + Cu²⁺ = Fe²⁺ + Cu',
+    molecularEquation: 'Fe + CuSO₄ = FeSO₄ + Cu',
     species: [
       {
         id: 'fe',

@@ -64,7 +64,14 @@ const setDot = (el: unknown, i: number) => {
 
 const playing = ref(false)
 const done = ref(false)
+const showMolecular = ref(false)
 let runId = 0
+
+const displayedEquation = computed(() =>
+  showMolecular.value && props.reaction.molecularEquation
+    ? props.reaction.molecularEquation
+    : props.reaction.equation
+)
 
 function resetDots() {
   electronDefs.value.forEach((_, i) => {
@@ -140,7 +147,7 @@ onMounted(() => {
   <div class="player">
     <div class="head">
       <span class="title">{{ reaction.title }}</span>
-      <span class="eq-inline">{{ reaction.equation }}</span>
+      <span class="eq-inline">{{ displayedEquation }}</span>
     </div>
 
     <svg :viewBox="`0 0 ${W} ${H}`" role="img" :aria-label="reaction.title">
@@ -223,12 +230,19 @@ onMounted(() => {
     <div class="controls">
       <button class="btn" :disabled="playing" @click="play">▶ 播放</button>
       <button class="btn ghost" @click="reset">重置</button>
+      <button
+        v-if="reaction.molecularEquation"
+        class="btn ghost"
+        @click="showMolecular = !showMolecular"
+      >
+        {{ showMolecular ? '显示离子方程式' : '显示普通方程式' }}
+      </button>
     </div>
 
     <div class="eq" :class="{ show: done }">
       <div v-if="reaction.oxidation" class="ox">氧化：{{ reaction.oxidation }}</div>
       <div v-if="reaction.reduction" class="red">还原：{{ reaction.reduction }}</div>
-      <div class="total">总反应：{{ reaction.equation }}</div>
+      <div class="total">总反应：{{ displayedEquation }}</div>
     </div>
 
     <p v-if="reaction.note" class="note">{{ reaction.note }}</p>

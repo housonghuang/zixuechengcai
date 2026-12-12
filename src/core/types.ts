@@ -8,6 +8,16 @@ export interface Lesson {
   anims?: string[]
   /** 小节思维导图（Markdown 大纲） */
   mindmap?: string
+  /** 离子反应方程式对照（默认显示离子方程式） */
+  equations?: EquationPair[]
+}
+
+export interface EquationPair {
+  /** 普通（化学）方程式 */
+  molecular: string
+  /** 离子方程式 */
+  ionic: string
+  note?: string
 }
 
 export interface Chapter {

@@ -21,6 +21,8 @@ export interface Reaction {
   id: string
   title: string
   equation: string
+  /** 普通（化学）方程式；默认为空时只展示离子方程式 */
+  molecularEquation?: string
   species: Species[]
   transfers: Transfer[]
   oxidation?: string

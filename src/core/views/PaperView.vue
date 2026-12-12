@@ -103,7 +103,7 @@ const objectiveCount = computed(() => allExercises.value.length - shortCount.val
     <h1 class="page-title">📄 整卷限时训练</h1>
     <p class="page-sub">
       {{ grade?.name }} · {{ subject.name }} · {{ allExercises.length }} 题 · {{ minutes }} 分钟 ·
-      满分 {{ totalPoints }}
+      满分 {{ totalPoints }} · 建议 60% 以上
     </p>
 
     <div class="blueprint">

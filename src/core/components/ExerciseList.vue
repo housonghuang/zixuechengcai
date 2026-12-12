@@ -238,6 +238,12 @@ const totalPoints = computed(() =>
   source.value.reduce((sum, ex) => sum + pointsFor(ex), 0)
 )
 
+const passPercent = computed(() => {
+  const full = props.paperMode ? totalPoints.value : 100
+  if (!full) return props.passScore ?? 80
+  return Math.round(((props.passScore ?? 80) / full) * 100)
+})
+
 function showSectionHeader(i: number) {
   if (!props.paperMode || !props.sectionMap) return false
   const cur = props.sectionMap[visible.value[i]?.id]
@@ -688,7 +694,7 @@ function fillClass(ex: Exercise) {
     <div v-if="examMode" class="exam-footer">
       <template v-if="!examFinished">
         <button class="submit big" @click="finishExam">交卷</button>
-        <span class="exam-hint">共 {{ source.length }} 题 · 建议正确率 {{ passScore ?? 80 }}% 以上</span>
+        <span class="exam-hint">共 {{ source.length }} 题 · 建议正确率 {{ passPercent }}% 以上</span>
       </template>
       <div v-else-if="examResult" class="exam-result" :class="examResult.passed ? 'ok' : 'bad'">
         <div class="er-score">{{ examResult.score }} / {{ examResult.maxScore ?? 100 }} 分</div>

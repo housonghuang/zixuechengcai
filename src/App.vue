@@ -3,8 +3,12 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { registerSW } from 'virtual:pwa-register'
 import { subjects, getSubject } from './core/registry'
+import { useWrongBook } from './core/storage/wrongbook'
 
 const route = useRoute()
+
+const wrongBook = useWrongBook()
+const unmasteredCount = computed(() => wrongBook.items.filter((i) => !i.mastered).length)
 
 const needRefresh = ref(false)
 
@@ -60,6 +64,11 @@ function toggle(id: string) {
   <div class="layout">
     <aside class="sidebar">
       <RouterLink to="/" class="brand">📚 自学成才</RouterLink>
+
+      <RouterLink to="/wrongbook" class="wrong-link">
+        <span>📕 错题本</span>
+        <span v-if="unmasteredCount" class="wrong-count">{{ unmasteredCount }}</span>
+      </RouterLink>
 
       <div class="subjects">
         <RouterLink
@@ -168,6 +177,32 @@ function toggle(id: string) {
   text-decoration: none;
   font-size: 16px;
   padding: 0 10px 14px;
+}
+.wrong-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 6px 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #fbbf24;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+.wrong-link:hover {
+  border-color: #f59e0b;
+  background: #2a1a0a;
+}
+.wrong-count {
+  background: #dc2626;
+  color: #fff;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 11px;
 }
 .subjects {
   display: flex;

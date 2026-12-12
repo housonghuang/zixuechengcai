@@ -31,6 +31,12 @@ const chapter = computed(() =>
       :exercises="chapter.exercises"
       :page-size="5"
       title="单元过关"
+      :context="{
+        subjectId,
+        chapterId: chapter.id,
+        lessonId: 'unit',
+        lessonTitle: '单元过关练习'
+      }"
     />
     <div v-else class="empty">本章暂未配置过关练习。</div>
 

@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import type { Exercise } from '../types'
+import { recordReview, recordWrong, type ExerciseContext } from '../storage/wrongbook'
 
-const props = defineProps<{ exercises: Exercise[]; pageSize?: number; title?: string }>()
+const props = defineProps<{
+  exercises: Exercise[]
+  pageSize?: number
+  title?: string
+  context?: ExerciseContext
+}>()
 
 const TYPE_LABELS: Record<string, string> = {
   single: '单选',
@@ -111,7 +117,23 @@ function submit(ex: Exercise) {
   submitted[ex.id] = true
   if (ex.type === 'short') return
   const accepted = [ex.answer, ...(ex.accept ?? [])].map(normalize)
-  results[ex.id] = accepted.includes(normalize(answers[ex.id]))
+  const ok = accepted.includes(normalize(answers[ex.id]))
+  results[ex.id] = ok
+  if (props.context) {
+    if (ok) {
+      recordReview(ex.id, true)
+    } else {
+      recordWrong(ex, props.context, answers[ex.id])
+    }
+  }
+}
+
+const addedShort = reactive<Record<string, boolean>>({})
+
+function addShortToWrong(ex: Exercise) {
+  if (!props.context || addedShort[ex.id]) return
+  recordWrong(ex, props.context, answers[ex.id] || '（未作答 / 自评未掌握）')
+  addedShort[ex.id] = true
 }
 
 function optClass(ex: Exercise, i: number) {
@@ -224,6 +246,14 @@ function fillClass(ex: Exercise) {
           <div class="verdict">参考答案</div>
           <div class="analysis">{{ ex.answer }}</div>
           <div v-if="ex.analysis" class="analysis sub">{{ ex.analysis }}</div>
+          <button
+            v-if="context && !addedShort[ex.id]"
+            class="add-wrong"
+            @click="addShortToWrong(ex)"
+          >
+            加入错题本
+          </button>
+          <span v-else-if="addedShort[ex.id]" class="added-hint">✓ 已加入错题本</span>
         </div>
 
         <div v-else class="feedback" :class="results[ex.id] ? 'ok' : 'bad'">
@@ -232,6 +262,7 @@ function fillClass(ex: Exercise) {
             <span class="ans">正确答案：{{ ex.answer }}</span>
           </div>
           <div v-if="ex.analysis" class="analysis">{{ ex.analysis }}</div>
+          <div v-if="!results[ex.id] && context" class="wrong-hint">已自动加入错题本</div>
         </div>
       </div>
     </div>
@@ -472,6 +503,31 @@ function fillClass(ex: Exercise) {
 .analysis.sub {
   color: #94a3b8;
   font-size: 12.5px;
+}
+.add-wrong {
+  margin-top: 10px;
+  background: #f59e0b;
+  color: #1f2937;
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.add-wrong:hover {
+  background: #fbbf24;
+}
+.added-hint {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #86efac;
+}
+.wrong-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #fca5a5;
 }
 .more-row {
   text-align: center;

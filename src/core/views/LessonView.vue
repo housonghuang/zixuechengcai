@@ -131,7 +131,16 @@ const nextLesson = computed(() =>
 
     <AnimHost v-for="a in lesson.anims" :key="a" :subject-id="subjectId" :name="a" />
 
-    <ExerciseList v-if="exercises.length" :exercises="exercises" />
+    <ExerciseList
+      v-if="exercises.length"
+      :exercises="exercises"
+      :context="{
+        subjectId,
+        chapterId: chapter.id,
+        lessonId: lesson.id,
+        lessonTitle: lesson.title
+      }"
+    />
 
     <nav class="lesson-nav">
       <RouterLink

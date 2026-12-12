@@ -99,12 +99,16 @@ src/
 │  ├─ registry.ts               # 学科注册表：subjects 数组
 │  ├─ components/
 │  │  ├─ AnimHost.vue           # 按「学科 + 动画 id」渲染动画
-│  │  ├─ ExerciseList.vue       # 通用练习组件（单选/多选/判断/填空）
+│  │  ├─ ExerciseList.vue       # 通用练习组件（含错题记录）
 │  │  └─ MindMap.vue            # markmap 思维导图（章节/小节共用）
+│  ├─ storage/
+│  │  └─ wrongbook.ts           # 错题本 localStorage（版本化 + 导入导出）
 │  └─ views/
 │     ├─ Home.vue               # 学科选择
 │     ├─ SubjectView.vue        # 学科首页（章节列表）
-│     ├─ ChapterView.vue        # 章节页（章节导图 + 小节列表）
+│     ├─ ChapterView.vue        # 章节页（章节导图 + 小节列表 + 单元过关入口）
+│     ├─ UnitTestView.vue       # 单元过关练习（独立页面）
+│     ├─ WrongBookView.vue      # 错题本
 │     └─ LessonView.vue         # 小节页（导图 + 正文 + 动画 + 练习）
 ├─ subjects/
 │  ├─ chemistry/
@@ -138,6 +142,7 @@ src/
 /:subjectId/:chapterId             章节页（含章节导图）
 /:subjectId/:chapterId/unit        单元过关练习（独立页面）
 /:subjectId/:chapterId/:lessonId   小节页（导图 + 正文 + 动画 + 练习）
+/wrongbook                         错题本（全局）
 ```
 
 小节页底部提供 **上一节 / 目录 / 下一节** 导航，跨章节连续。
@@ -295,6 +300,14 @@ anims: { 'my-anim': { component: MyAnim } }
 
 数学/物理目前是占位实现，可参考 `math/index.ts` 与 `math/anim/ParabolaPlot.vue`。
 
+### 7.6 错题本
+
+- 存储：`localStorage`，键 **`zixue:v1:wrongbook`**，结构 `{ version: 1, items: WrongRecord[] }`。
+- 答错自动记录；重做答对只累计 `correctCount`，不自动标记掌握。
+- 解答题（`short`）不会自动判分，需要手动「加入错题本」。
+- 支持导出 / 导入 JSON 备份；**清除网站数据会导致丢失**，提醒用户定期备份。
+- 版本更新不会清除数据，但若修改 `WrongRecord` 字段，需考虑导入旧数据的兼容。
+
 ---
 
 ## 8. 动画开发规范
@@ -377,7 +390,8 @@ anims: { 'my-anim': { component: MyAnim } }
 - 化学必修第一册：**4 章 15 节**，内容完整。
 - 每节包含：思维导图 + 正文（含易错/高考考点）+ 至少 1 个动画 + 3 道随堂练习。
 - 练习题：**92 道**（单选 / 多选 / 判断 / 填空 / 解答），含答案解析与高考来源标注；每次展示 3 道，可换一批或加载更多。
-- 单元过关：**4 套，共 40 道**，在每章页面底部「开始过关」。
+- 单元过关：**4 套，共 40 道**，在每章页面底部与侧边栏入口。
+- 错题本：答错自动收录，支持筛选、标记掌握、去重做、导出/导入备份。
 - 化学动画：**16 个**。
 - 思维导图：章节 4 张 + 小节 14 张。
 - 数学：二次函数示例（导图/动画）。
@@ -389,8 +403,8 @@ anims: { 'my-anim': { component: MyAnim } }
 ## 12. Backlog（待办）
 
 - [ ] 给数学、物理补内容、导图与动画。
-- [ ] 错题本（可先用 `localStorage`）。
-- [ ] 章节综合测评 / 组卷。
+- [x] 错题本（localStorage，版本化 + 导出/导入）。
+- [ ] 章节综合测评 / 组卷（单元过关已完成，综合测评待做）。
 - [ ] 搜索、收藏、最近学习。
 - [ ] 练习后端化（题库、判题、统计、账号）。
 - [ ] PWA 图标补 PNG，优化 iOS 安装体验。

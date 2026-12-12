@@ -30,6 +30,7 @@ const LogLaws = defineAsyncComponent(() => import('./anim/LogLaws.vue'))
 const TrigSigns = defineAsyncComponent(() => import('./anim/TrigSigns.vue'))
 const FunctionZero = defineAsyncComponent(() => import('./anim/FunctionZero.vue'))
 const SymmetryTranslation = defineAsyncComponent(() => import('./anim/SymmetryTranslation.vue'))
+const InductionFormula = defineAsyncComponent(() => import('./anim/InductionFormula.vue'))
 
 const GRADE = 'g1s1'
 
@@ -52,7 +53,7 @@ const lessonAnims: Record<string, string[]> = {
   'function-application': ['function-explorer', 'function-zero'],
   'angle-radian': ['unit-circle', 'arc-length'],
   'trig-concept': ['unit-circle', 'trig-signs'],
-  induction: ['unit-circle'],
+  induction: ['unit-circle', 'induction-formula'],
   'trig-graph': ['unit-circle', 'function-explorer'],
   'trig-transform': ['trig-transform', 'function-explorer'],
   'set-parameter': ['set-venn', 'interval-containment'],
@@ -167,7 +168,8 @@ export const math: Subject = {
     'log-laws': { component: LogLaws },
     'trig-signs': { component: TrigSigns },
     'function-zero': { component: FunctionZero },
-    'symmetry-translation': { component: SymmetryTranslation }
+    'symmetry-translation': { component: SymmetryTranslation },
+    'induction-formula': { component: InductionFormula }
   },
   exercises: allExercises
 }

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useViewport } from './useViewport'
 import GraphZoomBar from './GraphZoomBar.vue'
 
-type Mode = 'quadratic' | 'exponential' | 'log' | 'power' | 'sine'
+type Mode = 'quadratic' | 'exponential' | 'log' | 'power' | 'sine' | 'hook'
 
 const mode = ref<Mode>('quadratic')
 const a = ref(1)
@@ -14,13 +14,15 @@ const alpha = ref(2)
 const amp = ref(1)
 const omega = ref(1)
 const phi = ref(0)
+const k = ref(2)
 
 const TABS: { id: Mode; label: string }[] = [
   { id: 'quadratic', label: '二次函数' },
   { id: 'exponential', label: '指数函数' },
   { id: 'log', label: '对数函数' },
   { id: 'power', label: '幂函数' },
-  { id: 'sine', label: '正弦型' }
+  { id: 'sine', label: '正弦型' },
+  { id: 'hook', label: '对勾函数' }
 ]
 
 const BASE_X_MIN = -6
@@ -40,6 +42,8 @@ function valueAt(x: number) {
       return Math.pow(x, alpha.value)
     case 'sine':
       return amp.value * Math.sin(omega.value * x + phi.value)
+    case 'hook':
+      return x === 0 ? NaN : x + k.value / x
   }
 }
 
@@ -54,14 +58,36 @@ const baseSamples = computed(() => {
 })
 
 const baseYBounds = computed(() => {
-  const ys = baseSamples.value.map((p) => p.y).filter((y) => Math.abs(y) < 1e4)
-  let min = Math.min(-1, ...ys)
-  let max = Math.max(1, ...ys)
+  let min = -10
+  let max = 10
+
+  if (mode.value === 'quadratic') {
+    const ys = baseSamples.value.map((p) => p.y).filter((y) => Math.abs(y) < 1e4)
+    min = Math.max(-20, Math.min(-2, ...ys))
+    max = Math.min(20, Math.max(2, ...ys))
+  } else if (mode.value === 'exponential') {
+    min = -2
+    max = 10
+  } else if (mode.value === 'log') {
+    min = -6
+    max = 6
+  } else if (mode.value === 'power') {
+    min = -10
+    max = 10
+  } else if (mode.value === 'sine') {
+    const A = Math.abs(amp.value) || 1
+    min = -A - 1.5
+    max = A + 1.5
+  } else if (mode.value === 'hook') {
+    min = -10
+    max = 10
+  }
+
   if (max - min < 2) {
     min -= 1
     max += 1
   }
-  const pad = (max - min) * 0.12
+  const pad = (max - min) * 0.06
   return { min: min - pad, max: max + pad }
 })
 
@@ -113,9 +139,159 @@ const path = computed(() => {
   return d
 })
 
-const axisY = computed(() => {
-  const y = yMin.value <= 0 && yMax.value >= 0 ? 0 : yMin.value
-  return py(y)
+const axisScreenY = computed(() =>
+  Math.min(PLOT.bottom, Math.max(PLOT.top, py(0)))
+)
+const axisScreenX = computed(() =>
+  Math.min(PLOT.right, Math.max(PLOT.left, px(0)))
+)
+const yLabelX = computed(() =>
+  axisScreenX.value < PLOT.left + 42 ? axisScreenX.value + 6 : axisScreenX.value - 6
+)
+const yLabelAnchor = computed(() =>
+  axisScreenX.value < PLOT.left + 42 ? 'start' : 'end'
+)
+
+function niceStep(span: number) {
+  const raw = span / 8
+  const pow = Math.pow(10, Math.floor(Math.log10(raw || 1)))
+  const n = raw / pow
+  const mult = n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10
+  return mult * pow
+}
+
+function makeTicks(min: number, max: number) {
+  const step = niceStep(max - min)
+  const start = Math.ceil(min / step) * step
+  const arr: number[] = []
+  for (let v = start; v <= max + 1e-9 && arr.length < 24; v += step) {
+    arr.push(+v.toFixed(8))
+  }
+  return arr
+}
+
+const xTicks = computed(() => makeTicks(xMin.value, xMax.value))
+const yTicks = computed(() => makeTicks(yMin.value, yMax.value))
+
+function fmt(v: number) {
+  if (Math.abs(v) >= 100) return v.toFixed(0)
+  return v.toFixed(2).replace(/\.?0+$/, '')
+}
+
+interface Pt {
+  x: number
+  y: number
+  label: string
+}
+
+const points = computed<Pt[]>(() => {
+  const out: Pt[] = []
+  const push = (x: number, y: number, label: string) => {
+    if (
+      Number.isFinite(x) &&
+      Number.isFinite(y) &&
+      x >= xMin.value &&
+      x <= xMax.value &&
+      y >= yMin.value &&
+      y <= yMax.value
+    ) {
+      out.push({ x, y, label })
+    }
+  }
+
+  if (mode.value === 'quadratic') {
+    if (a.value !== 0) {
+      const vx = -b.value / (2 * a.value)
+      const vy = a.value * vx * vx + b.value * vx + c.value
+      push(vx, vy, `顶点(${fmt(vx)},${fmt(vy)})`)
+    }
+    const d = b.value * b.value - 4 * a.value * c.value
+    if (d >= 0 && a.value !== 0) {
+      const r1 = (-b.value - Math.sqrt(d)) / (2 * a.value)
+      const r2 = (-b.value + Math.sqrt(d)) / (2 * a.value)
+      push(Math.min(r1, r2), 0, `零点(${fmt(Math.min(r1, r2))},0)`)
+      if (Math.abs(r2 - r1) > 1e-9) push(Math.max(r1, r2), 0, `零点(${fmt(Math.max(r1, r2))},0)`)
+    }
+    push(0, c.value, `(0,${fmt(c.value)})`)
+  } else if (mode.value === 'exponential') {
+    push(0, 1, '(0,1)')
+  } else if (mode.value === 'log') {
+    push(1, 0, '(1,0)')
+  } else if (mode.value === 'power') {
+    push(1, 1, '(1,1)')
+    if (alpha.value > 0) push(0, 0, '(0,0)')
+  } else if (mode.value === 'sine') {
+    const w = omega.value || 1
+    const zeros: number[] = []
+    for (let n = -8; n <= 8; n++) {
+      const x = (n * Math.PI - phi.value) / w
+      if (x >= xMin.value && x <= xMax.value) zeros.push(x)
+    }
+    zeros.slice(0, 5).forEach((x, i) => push(x, 0, i === 0 ? '对称中心' : '零点'))
+    const extrema: number[] = []
+    for (let n = -8; n <= 8; n++) {
+      const x = (Math.PI / 2 + n * Math.PI - phi.value) / w
+      if (x >= xMin.value && x <= xMax.value) extrema.push(x)
+    }
+    extrema.slice(0, 4).forEach((x) => {
+      const y = amp.value * Math.sin(w * x + phi.value)
+      push(x, y, Math.abs(y) >= Math.abs(amp.value) - 1e-6 ? '极值点' : '')
+    })
+  } else if (mode.value === 'hook') {
+    const s = Math.sqrt(Math.abs(k.value))
+    if (k.value > 0) {
+      push(s, 2 * s, `极小值(${fmt(s)},${fmt(2 * s)})`)
+      push(-s, -2 * s, `极大值(${fmt(-s)},${fmt(-2 * s)})`)
+    }
+  }
+  return out
+})
+
+interface VGuide {
+  x: number
+  label: string
+}
+interface HGuide {
+  y: number
+  label: string
+}
+
+const vGuides = computed<VGuide[]>(() => {
+  const inX = (x: number) => x >= xMin.value && x <= xMax.value
+  if (mode.value === 'quadratic' && a.value !== 0) {
+    const x = -b.value / (2 * a.value)
+    return inX(x) ? [{ x, label: '对称轴' }] : []
+  }
+  if (mode.value === 'log') return inX(0) ? [{ x: 0, label: '渐近线 x=0' }] : []
+  if (mode.value === 'power' && alpha.value < 0) return inX(0) ? [{ x: 0, label: '渐近线 x=0' }] : []
+  if (mode.value === 'hook') return inX(0) ? [{ x: 0, label: '渐近线 x=0' }] : []
+  if (mode.value === 'sine') {
+    const w = omega.value || 1
+    const arr: VGuide[] = []
+    for (let n = -4; n <= 4; n++) {
+      const x = (Math.PI / 2 + n * Math.PI - phi.value) / w
+      if (inX(x)) arr.push({ x, label: '对称轴' })
+    }
+    return arr.slice(0, 4)
+  }
+  return []
+})
+
+const hGuides = computed<HGuide[]>(() => {
+  const inY = (y: number) => y >= yMin.value && y <= yMax.value
+  if (mode.value === 'exponential') return inY(0) ? [{ y: 0, label: '渐近线 y=0' }] : []
+  if (mode.value === 'power' && alpha.value < 0) return inY(0) ? [{ y: 0, label: '渐近线 y=0' }] : []
+  return []
+})
+
+const oblique = computed(() => mode.value === 'hook')
+
+const obliqueLine = computed(() => {
+  if (!oblique.value) return null
+  const x1 = Math.max(xMin.value, yMin.value)
+  const x2 = Math.min(xMax.value, yMax.value)
+  if (x2 <= x1) return null
+  return { x1, y1: x1, x2, y2: x2 }
 })
 
 const formula = computed(() => {
@@ -130,21 +306,25 @@ const formula = computed(() => {
       return `y = x^${alpha.value}`
     case 'sine':
       return `y = ${amp.value} sin(${omega.value}x ${phi.value >= 0 ? '+' : '−'} ${Math.abs(phi.value)})`
+    case 'hook':
+      return `y = x + ${k.value}/x`
   }
 })
 
 const summary = computed(() => {
   switch (mode.value) {
     case 'quadratic':
-      return `对称轴 x = ${(-b.value / (2 * a.value || 1)).toFixed(2)}，${a.value > 0 ? '开口向上，有最小值' : '开口向下，有最大值'}`
+      return `对称轴 x = ${fmt(-b.value / (2 * a.value || 1))}，${a.value > 0 ? '开口向上，有最小值' : '开口向下，有最大值'}`
     case 'exponential':
-      return base.value > 1 ? '底数 > 1：在 R 上单调递增' : '底数在 (0,1)：在 R 上单调递减'
+      return base.value > 1 ? '底数 > 1：在 R 上单调递增；渐近线 y=0' : '底数在 (0,1)：在 R 上单调递减；渐近线 y=0'
     case 'log':
-      return `定义域 x > 0，${base.value > 1 ? '单调递增' : '单调递减'}`
+      return `定义域 x > 0，${base.value > 1 ? '单调递增' : '单调递减'}；渐近线 x=0`
     case 'power':
-      return alpha.value > 0 ? '在第一象限单调递增' : '在第一象限单调递减'
+      return alpha.value > 0 ? '在第一象限单调递增' : '在第一象限单调递减；渐近线 x=0、y=0'
     case 'sine':
-      return `振幅 ${amp.value}，周期 ${(2 * Math.PI / Math.abs(omega.value || 1)).toFixed(2)}`
+      return `振幅 ${amp.value}，周期 ${fmt((2 * Math.PI) / Math.abs(omega.value || 1))}`
+    case 'hook':
+      return `k>0：x>0 时最小值 ${fmt(2 * Math.sqrt(k.value))}，渐近线 x=0、y=x`
   }
 })
 
@@ -157,7 +337,7 @@ function preset(m: Mode) {
   <div class="player">
     <div class="head">
       <span class="title">函数图像浏览器</span>
-      <span class="sub">拖动参数，观察图像变化</span>
+      <span class="sub">拖动参数 / 缩放，观察图像与关键点</span>
     </div>
 
     <div class="tabs">
@@ -173,14 +353,67 @@ function preset(m: Mode) {
 
     <svg viewBox="0 0 640 340" role="img" aria-label="函数图像" @wheel.prevent="onWheel">
       <g stroke="#1e293b" stroke-width="1">
-        <line v-for="i in 11" :key="'v' + i" :x1="px(X_MIN + (i - 1) * 1.2)" :y1="PLOT.top" :x2="px(X_MIN + (i - 1) * 1.2)" :y2="PLOT.bottom" />
-        <line v-for="i in 7" :key="'h' + i" x1="PLOT.left" :y1="PLOT.top + (i - 1) * 45" x2="PLOT.right" :y2="PLOT.top + (i - 1) * 45" />
+        <line v-for="t in xTicks" :key="'v' + t" :x1="px(t)" :y1="PLOT.top" :x2="px(t)" :y2="PLOT.bottom" />
+        <line v-for="t in yTicks" :key="'h' + t" :x1="PLOT.left" :y1="py(t)" :x2="PLOT.right" :y2="py(t)" />
       </g>
-      <line :x1="PLOT.left" :y1="axisY" :x2="PLOT.right" :y2="axisY" stroke="#64748b" stroke-width="1.5" />
-      <line :x1="px(0)" :y1="PLOT.top" :x2="px(0)" :y2="PLOT.bottom" stroke="#64748b" stroke-width="1.5" />
-      <text :x="PLOT.right + 4" :y="axisY + 4" font-size="11" fill="#94a3b8">x</text>
-      <text :x="px(0) + 5" :y="PLOT.top + 2" font-size="11" fill="#94a3b8">y</text>
+
+      <line :x1="PLOT.left" :y1="axisScreenY" :x2="PLOT.right" :y2="axisScreenY" stroke="#64748b" stroke-width="1.5" />
+      <line :x1="axisScreenX" :y1="PLOT.top" :x2="axisScreenX" :y2="PLOT.bottom" stroke="#64748b" stroke-width="1.5" />
+
+      <g font-size="10" fill="#94a3b8">
+        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(PLOT.bottom - 2, axisScreenY + 14)" text-anchor="middle">{{ fmt(t) }}</text>
+        <text v-for="t in yTicks" :key="'yt' + t" :x="yLabelX" :y="py(t) + 3" :text-anchor="yLabelAnchor">{{ fmt(t) }}</text>
+      </g>
+
+      <text :x="PLOT.right + 4" :y="axisScreenY + 4" font-size="11" fill="#94a3b8">x</text>
+      <text :x="axisScreenX + 5" :y="PLOT.top + 2" font-size="11" fill="#94a3b8">y</text>
+
+      <g>
+        <line
+          v-for="g in vGuides"
+          :key="'vg' + g.x"
+          :x1="px(g.x)"
+          :y1="PLOT.top"
+          :x2="px(g.x)"
+          :y2="PLOT.bottom"
+          stroke="#fbbf24"
+          stroke-width="1.4"
+          stroke-dasharray="5 4"
+        />
+        <text v-for="g in vGuides" :key="'vgt' + g.x" :x="px(g.x) + 4" :y="PLOT.top + 12" font-size="10" fill="#fbbf24">{{ g.label }}</text>
+      </g>
+      <g>
+        <line
+          v-for="g in hGuides"
+          :key="'hg' + g.y"
+          :x1="PLOT.left"
+          :y1="py(g.y)"
+          :x2="PLOT.right"
+          :y2="py(g.y)"
+          stroke="#fbbf24"
+          stroke-width="1.4"
+          stroke-dasharray="5 4"
+        />
+        <text v-for="g in hGuides" :key="'hgt' + g.y" :x="PLOT.right - 4" :y="py(g.y) - 4" font-size="10" fill="#fbbf24" text-anchor="end">{{ g.label }}</text>
+      </g>
+      <line
+        v-if="obliqueLine"
+        :x1="px(obliqueLine.x1)"
+        :y1="py(obliqueLine.y1)"
+        :x2="px(obliqueLine.x2)"
+        :y2="py(obliqueLine.y2)"
+        stroke="#fbbf24"
+        stroke-width="1.4"
+        stroke-dasharray="5 4"
+      />
+      <text v-if="obliqueLine" :x="px(obliqueLine.x2) - 4" :y="py(obliqueLine.y2) - 4" font-size="10" fill="#fbbf24" text-anchor="end">y=x</text>
+
       <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3" />
+
+      <g>
+        <circle v-for="p in points" :key="'p' + p.x + p.label" :cx="px(p.x)" :cy="py(p.y)" r="4" fill="#fbbf24" stroke="#0b1220" stroke-width="1.5" />
+        <text v-for="p in points" :key="'pt' + p.x + p.label" :x="px(p.x) + 6" :y="py(p.y) - 6" font-size="10" fill="#fbbf24">{{ p.label }}</text>
+      </g>
     </svg>
 
     <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" />
@@ -199,6 +432,9 @@ function preset(m: Mode) {
       </template>
       <template v-else-if="mode === 'power'">
         <label><span>α = {{ alpha }}</span><input v-model.number="alpha" type="range" min="-2" max="3" step="0.5" /></label>
+      </template>
+      <template v-else-if="mode === 'hook'">
+        <label><span>k = {{ k }}</span><input v-model.number="k" type="range" min="1" max="6" step="0.5" /></label>
       </template>
       <template v-else>
         <label><span>A = {{ amp }}</span><input v-model.number="amp" type="range" min="-3" max="3" step="0.25" /></label>

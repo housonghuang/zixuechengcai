@@ -77,7 +77,7 @@ gh run list --limit 3
 | 动画 | **SVG + CSS + requestAnimationFrame**，仅 2D |
 | 思维导图 | **markmap**（`markmap-lib` + `markmap-view` 0.18.x） |
 | 内容渲染 | `marked` 渲染 Markdown |
-| PWA | `vite-plugin-pwa`，`registerType: autoUpdate` |
+| PWA | `vite-plugin-pwa`，`registerType: prompt` + 顶部更新提示 |
 | 部署 | GitHub Pages + GitHub Actions |
 
 ### 不可随意更改的决策
@@ -343,9 +343,12 @@ anims: { 'my-anim': { component: MyAnim } }
    - 升级时注意 `markmap-dark` 主题类名与 API 变化。
    - markmap chunk 约 705 KB（gzip 243 KB），已懒加载，仅章节/小节页加载。
 
-4. **PWA**
-   - 目前只登记了 SVG 图标，iOS「添加到主屏幕」可能显示默认图标。
-   - 如需完善，添加 `pwa-192x192.png`、`pwa-512x512.png` 和 `apple-touch-icon.png` 并更新 manifest。
+4. **PWA 更新机制**
+   - `vite.config.ts`：`registerType: 'prompt'`、`injectRegister: null`。
+   - `App.vue` 通过 `virtual:pwa-register` 手动注册；新版本就绪时顶部显示「发现新版本 / 点击刷新」，点击调用 `updateSW(true)` 后重载。
+   - 每小时以及页面重新可见时检查一次更新。
+   - iPad 上若仍显示旧版：彻底关闭 App 再打开，或到「设置 → Safari → 高级 → 网站数据」清除本站数据。
+   - 图标目前只登记 SVG，iOS「添加到主屏幕」可能显示默认图标；如需完善，添加 `pwa-192x192.png`、`pwa-512x512.png` 和 `apple-touch-icon.png` 并更新 manifest。
 
 5. **练习安全**
    - 当前判题在前端，答案随 JS 下发，不能防止查看源码。

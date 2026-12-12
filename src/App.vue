@@ -1,9 +1,34 @@
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { registerSW } from 'virtual:pwa-register'
 import { subjects, getSubject } from './core/registry'
 
 const route = useRoute()
+
+const needRefresh = ref(false)
+
+const updateSW = registerSW({
+  immediate: true,
+  onNeedRefresh() {
+    needRefresh.value = true
+  },
+  onRegisteredSW(_swUrl, registration) {
+    if (!registration) return
+    window.setInterval(() => registration.update(), 60 * 60 * 1000)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') registration.update()
+    })
+  }
+})
+
+function refreshApp() {
+  updateSW(true)
+}
+
+function dismissUpdate() {
+  needRefresh.value = false
+}
 
 const activeId = computed(() => {
   const id = String(route.params.subjectId || '')
@@ -26,6 +51,12 @@ function toggle(id: string) {
 </script>
 
 <template>
+  <div v-if="needRefresh" class="update-banner">
+    <span class="ub-text">🔄 发现新版本</span>
+    <button class="ub-btn" @click="refreshApp">点击刷新</button>
+    <button class="ub-close" @click="dismissUpdate">稍后</button>
+  </div>
+
   <div class="layout">
     <aside class="sidebar">
       <RouterLink to="/" class="brand">📚 自学成才</RouterLink>
@@ -67,6 +98,51 @@ function toggle(id: string) {
 </template>
 
 <style scoped>
+.update-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+  background: #1d4ed8;
+  color: #eff6ff;
+  font-size: 13.5px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+.ub-text {
+  font-weight: 700;
+}
+.ub-btn {
+  background: #fbbf24;
+  color: #1f2937;
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ub-btn:hover {
+  background: #f59e0b;
+}
+.ub-close {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #dbeafe;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ub-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
 .layout {
   display: flex;
   min-height: 100vh;

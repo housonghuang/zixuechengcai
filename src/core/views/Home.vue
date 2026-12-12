@@ -113,6 +113,15 @@ function selectSubject(id: string) {
     <div v-else class="empty">
       {{ gradeInfo?.name }}暂无内容，后续会继续补充。
     </div>
+
+    <RouterLink to="/help" class="help-card">
+      <span class="help-icon">❓</span>
+      <span class="help-body">
+        <span class="help-title">使用说明 / 帮助</span>
+        <span class="help-desc">数据只存本机、iPad / 安卓安装到主屏幕、学习流程与常见问题</span>
+      </span>
+      <span class="help-arrow">→</span>
+    </RouterLink>
   </div>
 </template>
 
@@ -246,6 +255,46 @@ function selectSubject(id: string) {
   margin-top: 14px;
   font-size: 12px;
   color: var(--accent);
+}
+.help-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 15px 18px;
+  background: #1e293b;
+  border: 1px dashed #475569;
+  border-radius: 14px;
+  text-decoration: none;
+  color: inherit;
+  transition: 0.2s;
+}
+.help-card:hover {
+  border-color: #3b82f6;
+  background: #172554;
+}
+.help-icon {
+  font-size: 20px;
+}
+.help-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.help-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+.help-desc {
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.6;
+}
+.help-arrow {
+  margin-left: auto;
+  color: #64748b;
 }
 .empty {
   margin-top: 22px;

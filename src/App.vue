@@ -139,6 +139,8 @@ function toggle(id: string) {
         <span v-if="unmasteredCount" class="wrong-count">{{ unmasteredCount }}</span>
       </RouterLink>
 
+      <RouterLink to="/help" class="help-link">❓ 使用说明</RouterLink>
+
       <form class="side-search" @submit.prevent="goSearch">
         <input v-model="q" placeholder="搜索知识点 / 题目" />
       </form>
@@ -298,6 +300,22 @@ function toggle(id: string) {
   border-radius: 999px;
   padding: 1px 8px;
   font-size: 11px;
+}
+.help-link {
+  display: block;
+  margin: 0 6px 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #93c5fd;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+.help-link:hover {
+  border-color: #3b82f6;
+  background: #172554;
 }
 .side-search {
   margin: 0 6px 12px;

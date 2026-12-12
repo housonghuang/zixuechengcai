@@ -8,6 +8,7 @@ import KnowledgeView from '../core/views/KnowledgeView.vue'
 import LessonView from '../core/views/LessonView.vue'
 import WrongBookView from '../core/views/WrongBookView.vue'
 import SearchView from '../core/views/SearchView.vue'
+import HelpView from '../core/views/HelpView.vue'
 import { getAvailableGrades } from '../core/registry'
 import { isGrade } from '../core/grades'
 
@@ -17,6 +18,7 @@ const router = createRouter({
     { path: '/', name: 'home', component: Home },
     { path: '/wrongbook', name: 'wrongbook', component: WrongBookView },
     { path: '/search', name: 'search', component: SearchView },
+    { path: '/help', name: 'help', component: HelpView },
     { path: '/:gradeId', name: 'grade', component: Home },
     { path: '/:gradeId/:subjectId', name: 'subject', component: SubjectView },
     { path: '/:gradeId/:subjectId/paper', name: 'paper', component: PaperView },

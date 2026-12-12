@@ -483,6 +483,35 @@ html.theme-light body {
   background: #dcfce7 !important;
   color: #166534 !important;
 }
+.app-root.theme-light .player svg rect[fill='#334155'] {
+  fill: #e2e8f0 !important;
+}
+.app-root.theme-light .player svg line[stroke='#475569'] {
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player .modes button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player .modes button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player .btn.ghost {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player .over {
+  fill: #b91c1c !important;
+}
+.app-root.theme-light .player .under {
+  fill: #15803d !important;
+}
+.app-root.theme-light .player .normal {
+  fill: #334155 !important;
+}
 .app-root.theme-light .player svg text {
   fill: #334155 !important;
 }

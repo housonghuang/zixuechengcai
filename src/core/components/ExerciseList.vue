@@ -19,10 +19,17 @@ const TYPE_LABELS: Record<string, string> = {
   short: '解答'
 }
 
+const DIFF_LABELS: Record<number, string> = {
+  1: '基础',
+  2: '中档',
+  3: '拔高'
+}
+
 const pageSize = computed(() => props.pageSize ?? 3)
 const order = ref<string[]>([])
 const visibleCount = ref(3)
 const onlyWrong = ref(false)
+const difficultyFilter = ref(0)
 const activePad = ref('')
 const inputEls: Record<string, HTMLInputElement | HTMLTextAreaElement | null> = {}
 
@@ -33,7 +40,12 @@ const wrongExercises = computed(() => {
   return props.exercises.filter((e) => ids.has(e.id))
 })
 
-const source = computed(() => (onlyWrong.value ? wrongExercises.value : props.exercises))
+const baseSource = computed(() => (onlyWrong.value ? wrongExercises.value : props.exercises))
+const source = computed(() =>
+  difficultyFilter.value === 0
+    ? baseSource.value
+    : baseSource.value.filter((e) => (e.difficulty ?? 1) === difficultyFilter.value)
+)
 const sourceKey = computed(() => source.value.map((e) => e.id).join('|'))
 
 const answers = reactive<Record<string, string>>({})
@@ -214,6 +226,12 @@ function fillClass(ex: Exercise) {
       <div class="head-right">
         <span class="count">本批 {{ visible.length }} / {{ source.length }} 题</span>
         <span v-if="submittedCount" class="score">已答 {{ submittedCount }}，答对 {{ correctCount }}</span>
+        <select v-model.number="difficultyFilter" class="diff-select">
+          <option :value="0">全部难度</option>
+          <option :value="1">基础</option>
+          <option :value="2">中档</option>
+          <option :value="3">拔高</option>
+        </select>
         <button class="chip" @click="rebuild(true)">换一批</button>
         <button v-if="hasMore" class="chip" @click="showMore">更多题</button>
         <button
@@ -227,12 +245,17 @@ function fillClass(ex: Exercise) {
       </div>
     </div>
 
-    <div v-if="onlyWrong && !source.length" class="empty-hint">本节暂时没有错题。</div>
+    <div v-if="!source.length" class="empty-hint">
+      {{ onlyWrong ? '本节暂时没有错题。' : '当前难度下没有题目。' }}
+    </div>
 
     <div v-for="(ex, i) in visible" :key="ex.id" class="q">
       <div class="stem">
         <span class="idx">{{ i + 1 }}.</span>
         <span class="type-tag">{{ TYPE_LABELS[ex.type] }}</span>
+        <span class="diff-tag" :class="'d' + (ex.difficulty ?? 1)">
+          {{ DIFF_LABELS[ex.difficulty ?? 1] }}
+        </span>
         <span v-if="ex.source" class="src">{{ ex.source }}</span>
         <span class="stem-text">{{ ex.stem }}</span>
       </div>
@@ -452,6 +475,37 @@ function fillClass(ex: Exercise) {
   padding: 1px 7px;
   margin-right: 6px;
   vertical-align: middle;
+}
+.diff-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.diff-tag.d1 {
+  color: #86efac;
+  background: #052e16;
+  border: 1px solid #166534;
+}
+.diff-tag.d2 {
+  color: #fbbf24;
+  background: #451a03;
+  border: 1px solid #92400e;
+}
+.diff-tag.d3 {
+  color: #fca5a5;
+  background: #450a0a;
+  border: 1px solid #991b1b;
+}
+.diff-select {
+  background: #0b1220;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 12px;
 }
 .options {
   display: grid;

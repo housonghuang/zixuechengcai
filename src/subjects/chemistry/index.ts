@@ -4,6 +4,7 @@ import { chapters } from './content'
 import { reactions } from './reactions'
 import { exercises } from './exercises'
 import { exercisesExtra } from './exercisesExtra'
+import { exercisesHard } from './exercisesHard'
 import { mindmaps } from './mindmaps'
 import { lessonMindmaps } from './lessonMindmaps'
 import { equations } from './equations'
@@ -44,10 +45,14 @@ const extraAnims: Record<string, string[]> = {
   metals: ['thermite']
 }
 
+function withDifficulty(list: Exercise[], fallback: 1 | 2 | 3): Exercise[] {
+  return list.map((e) => ({ ...e, difficulty: e.difficulty ?? fallback }))
+}
+
 const chaptersWithExtras = chapters.map((c) => ({
   ...c,
   mindmap: mindmaps[c.id],
-  exercises: chapterExercises[c.id],
+  exercises: chapterExercises[c.id] ? withDifficulty(chapterExercises[c.id], 2) : undefined,
   lessons: c.lessons.map((l) => ({
     ...l,
     mindmap: lessonMindmaps[l.id],
@@ -56,9 +61,15 @@ const chaptersWithExtras = chapters.map((c) => ({
   }))
 }))
 
-const allExercises: Record<string, Exercise[]> = { ...exercises }
+const allExercises: Record<string, Exercise[]> = {}
+for (const [key, list] of Object.entries(exercises)) {
+  allExercises[key] = withDifficulty(list, 1)
+}
 for (const [key, list] of Object.entries(exercisesExtra)) {
-  allExercises[key] = [...(allExercises[key] ?? []), ...list]
+  allExercises[key] = [...(allExercises[key] ?? []), ...withDifficulty(list, 2)]
+}
+for (const [key, list] of Object.entries(exercisesHard)) {
+  allExercises[key] = [...(allExercises[key] ?? []), ...withDifficulty(list, 3)]
 }
 
 export const chemistry: Subject = {

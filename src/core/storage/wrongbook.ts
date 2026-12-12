@@ -20,6 +20,8 @@ export interface WrongRecord {
   createdAt: number
   lastWrongAt: number
   lastReviewedAt?: number
+  /** 难度：1 基础，2 中档，3 拔高 */
+  difficulty?: 1 | 2 | 3
 }
 
 export interface ExerciseContext {
@@ -92,6 +94,7 @@ export function recordWrong(ex: Exercise, ctx: ExerciseContext, userAnswer: stri
       answer: ex.answer,
       analysis: ex.analysis,
       source: ex.source,
+      difficulty: ex.difficulty,
       userAnswer,
       wrongCount: 1,
       correctCount: 0,
@@ -167,6 +170,7 @@ export function importWrongBook(json: string): { added: number; merged: number }
       answer: raw.answer ?? '',
       analysis: raw.analysis,
       source: raw.source,
+      difficulty: raw.difficulty,
       userAnswer: raw.userAnswer ?? '',
       wrongCount: raw.wrongCount ?? 1,
       correctCount: raw.correctCount ?? 0,

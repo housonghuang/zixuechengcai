@@ -23,6 +23,12 @@ const TYPE_LABELS: Record<string, string> = {
   short: '解答'
 }
 
+const DIFF_LABELS: Record<number, string> = {
+  1: '基础',
+  2: '中档',
+  3: '拔高'
+}
+
 const stats = computed(() => {
   const total = store.items.length
   const mastered = store.items.filter((i) => i.mastered).length
@@ -130,6 +136,7 @@ function clearAll() {
           <span class="tag subject">{{ subjectName(item.subjectId) }}</span>
           <span class="tag">{{ item.lessonTitle || item.lessonId }}</span>
           <span class="tag">{{ TYPE_LABELS[item.type] ?? item.type }}</span>
+          <span v-if="item.difficulty" class="tag">{{ DIFF_LABELS[item.difficulty] }}</span>
           <span v-if="item.source" class="tag source">{{ item.source }}</span>
           <span v-if="item.mastered" class="tag mastered">已掌握</span>
         </div>

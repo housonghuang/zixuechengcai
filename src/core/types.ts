@@ -50,6 +50,8 @@ export interface Exercise {
   analysis?: string
   /** 题目来源标注，如「高考真题改编」「高考常考」 */
   source?: string
+  /** 难度：1 基础，2 中档，3 拔高 */
+  difficulty?: 1 | 2 | 3
 }
 
 export interface Subject {

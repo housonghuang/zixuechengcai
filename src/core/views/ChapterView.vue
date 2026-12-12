@@ -1,47 +1,15 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, defineAsyncComponent } from 'vue'
+import { useRoute } from 'vue-router'
 import { getChapter, getSubject } from '../registry'
-import ExerciseList from '../components/ExerciseList.vue'
 
 const MindMap = defineAsyncComponent(() => import('../components/MindMap.vue'))
 
 const route = useRoute()
-const router = useRouter()
 const subject = computed(() => getSubject(String(route.params.subjectId)))
-const chapter = computed(() => getChapter(String(route.params.subjectId), String(route.params.chapterId)))
-
-const showUnit = ref(route.query.unit === '1')
-
-function scrollToUnit() {
-  nextTick(() => {
-    document.querySelector('.unit')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  })
-}
-
-function toggleUnit() {
-  const next = !showUnit.value
-  showUnit.value = next
-  const query = { ...route.query }
-  if (next) {
-    query.unit = '1'
-  } else {
-    delete query.unit
-  }
-  router.replace({ query })
-}
-
-watch(
-  () => route.query.unit,
-  (v) => {
-    showUnit.value = v === '1'
-    if (v === '1') scrollToUnit()
-  }
+const chapter = computed(() =>
+  getChapter(String(route.params.subjectId), String(route.params.chapterId))
 )
-
-onMounted(() => {
-  if (route.query.unit === '1') scrollToUnit()
-})
 </script>
 
 <template>
@@ -68,18 +36,16 @@ onMounted(() => {
       </li>
     </ul>
 
-    <section v-if="chapter.exercises?.length" class="unit">
-      <div class="unit-head">
-        <div>
-          <h2>单元过关练习</h2>
-          <p>{{ chapter.exercises.length }} 道题 · 建议正确率 80% 以上</p>
-        </div>
-        <button class="unit-btn" @click="toggleUnit">
-          {{ showUnit ? '收起' : '开始过关' }}
-        </button>
-      </div>
-      <ExerciseList v-if="showUnit" :exercises="chapter.exercises" :page-size="5" />
-    </section>
+    <RouterLink
+      v-if="chapter.exercises?.length"
+      class="unit-link"
+      :to="`/${subject.id}/${chapter.id}/unit`"
+    >
+      <span class="unit-dot"></span>
+      <span class="unit-name">📝 单元过关练习</span>
+      <span class="unit-meta">{{ chapter.exercises.length }} 题</span>
+      <span class="arrow">→</span>
+    </RouterLink>
   </div>
   <div v-else class="empty">没有找到该章节。</div>
 </template>
@@ -144,38 +110,36 @@ onMounted(() => {
 .empty {
   color: #94a3b8;
 }
-.unit {
-  margin-top: 28px;
-}
-.unit-head {
+.unit-link {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
-}
-.unit-head h2 {
-  margin: 0;
-  font-size: 17px;
+  margin-top: 14px;
+  background: #1e293b;
+  border: 1px dashed #92400e;
+  border-radius: 12px;
+  padding: 14px 18px;
+  text-decoration: none;
   color: #fbbf24;
-}
-.unit-head p {
-  margin: 4px 0 0;
-  font-size: 12.5px;
-  color: #94a3b8;
-}
-.unit-btn {
-  background: #f59e0b;
-  color: #1f2937;
-  border: 0;
-  border-radius: 9px;
-  padding: 8px 18px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
   transition: 0.2s;
 }
-.unit-btn:hover {
-  background: #fbbf24;
+.unit-link:hover {
+  border-color: #f59e0b;
+  background: #2a1a0a;
+  transform: translateX(3px);
+}
+.unit-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+.unit-name {
+  font-weight: 700;
+}
+.unit-meta {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-left: auto;
 }
 </style>

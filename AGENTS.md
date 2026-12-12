@@ -136,6 +136,7 @@ src/
 /                                  学科选择
 /:subjectId                        学科首页
 /:subjectId/:chapterId             章节页（含章节导图）
+/:subjectId/:chapterId/unit        单元过关练习（独立页面）
 /:subjectId/:chapterId/:lessonId   小节页（导图 + 正文 + 动画 + 练习）
 ```
 
@@ -282,9 +283,9 @@ anims: { 'my-anim': { component: MyAnim } }
 
 - 数据放在 `subjects/chemistry/chapterExercises.ts`，按 `chapterId` 组织；
 - 在 `chemistry/index.ts` 中合并到 `Chapter.exercises`；
-- `ChapterView` 底部展示「单元过关练习」，默认折叠，点「开始过关」后展开；
-- 侧边栏每章小节列表末尾提供「📝 单元过关练习」入口，链接为 `/subject/chapter?unit=1`，进入后自动展开并滚动到练习区；
-- 复用 `ExerciseList`，每批 5 道。
+- 独立页面 `UnitTestView.vue`，路由 `/:subjectId/:chapterId/unit`，只显示练习；
+- 章节页底部、侧边栏每章小节列表末尾都有「📝 单元过关练习」入口，与 lesson 同级；
+- 复用 `ExerciseList`，每批 5 道，标题为「单元过关」。
 
 ### 7.5 新增学科
 

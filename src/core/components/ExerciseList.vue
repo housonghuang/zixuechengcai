@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import type { Exercise } from '../types'
 
-const props = defineProps<{ exercises: Exercise[]; pageSize?: number }>()
+const props = defineProps<{ exercises: Exercise[]; pageSize?: number; title?: string }>()
 
 const TYPE_LABELS: Record<string, string> = {
   single: '单选',
@@ -142,7 +142,7 @@ function fillClass(ex: Exercise) {
 <template>
   <section class="quiz">
     <div class="quiz-head">
-      <h2>随堂练习</h2>
+      <h2>{{ title ?? '随堂练习' }}</h2>
       <div class="head-right">
         <span class="count">本批 {{ visible.length }} / {{ exercises.length }} 题</span>
         <span v-if="submittedCount" class="score">已答 {{ submittedCount }}，答对 {{ correctCount }}</span>

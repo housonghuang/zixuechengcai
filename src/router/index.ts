@@ -2,6 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import Home from '../core/views/Home.vue'
 import SubjectView from '../core/views/SubjectView.vue'
 import ChapterView from '../core/views/ChapterView.vue'
+import UnitTestView from '../core/views/UnitTestView.vue'
 import LessonView from '../core/views/LessonView.vue'
 
 const router = createRouter({
@@ -10,6 +11,7 @@ const router = createRouter({
     { path: '/', name: 'home', component: Home },
     { path: '/:subjectId', name: 'subject', component: SubjectView },
     { path: '/:subjectId/:chapterId', name: 'chapter', component: ChapterView },
+    { path: '/:subjectId/:chapterId/unit', name: 'unit-test', component: UnitTestView },
     { path: '/:subjectId/:chapterId/:lessonId', name: 'lesson', component: LessonView },
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ],

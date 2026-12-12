@@ -86,7 +86,7 @@ function toggle(id: string) {
               <RouterLink :to="`/${active.id}/${ch.id}/${l.id}`">{{ l.title }}</RouterLink>
             </li>
             <li v-if="ch.exercises?.length" class="unit-item">
-              <RouterLink :to="`/${active.id}/${ch.id}?unit=1`">📝 单元过关练习</RouterLink>
+              <RouterLink :to="`/${active.id}/${ch.id}/unit`">📝 单元过关练习</RouterLink>
             </li>
           </ul>
         </div>

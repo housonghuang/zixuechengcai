@@ -1,0 +1,353 @@
+# AGENTS.md
+
+本文件面向在此仓库工作的 AI Agent 与开发者，记录项目目标、架构约定、内容规范、开发规则和已知约束。修改代码或内容前请先通读。
+
+---
+
+## 1. 项目定位
+
+**自学成才**（仓库名 `zixuechengcai`）是一个面向高中的**多学科可视化学习资料站**。
+
+- 使用者：家长在 PC 上制作内容，孩子在 **iPad** 上阅读、做题。
+- 当前内容：**化学（人教版必修第一册）**，从第一章到第四章完整覆盖。
+- 后续扩展：数学、物理（框架已预留，内容待补）。
+- 形态：静态站点 + PWA，可"添加到主屏幕"当 App 用。
+- 长期计划：增加练习/错题/统计，可能引入后端（目前练习为纯前端判题）。
+
+### 关键链接
+
+- 线上地址：https://housonghuang.github.io/zixuechengcai/
+- GitHub：https://github.com/housonghuang/zixuechengcai
+- 本地目录：`D:\src\zixuechengcai`
+
+---
+
+## 2. 快速命令
+
+```powershell
+cd D:\src\zixuechengcai
+npm.cmd install        # 安装依赖
+npm.cmd run dev        # 开发服务器 http://127.0.0.1:5173
+npm.cmd run build      # 生产构建，产物在 dist/
+npm.cmd run preview    # 预览生产构建
+```
+
+> **Windows 环境必须用 `npm.cmd`**：PowerShell 执行策略会拦截 `npm.ps1`，直接 `npm` 会报 `UnauthorizedAccess`。
+
+### 提交与发布
+
+```powershell
+git add -A
+git commit -m "feat: 说明"
+git -c http.version=HTTP/1.1 push origin main
+```
+
+- 推送到 `main` 会自动触发 GitHub Actions 构建并部署到 GitHub Pages。
+- 国内网络访问 GitHub 不稳定：出现 `Failed to connect ... port 443` 时，**重试**，并优先使用上面的 `-c http.version=HTTP/1.1`。
+- 部署结果可查：`https://api.github.com/repos/housonghuang/zixuechengcai/actions/runs?per_page=1`。
+
+---
+
+## 3. 技术栈与关键决策
+
+| 项目 | 选择 |
+|---|---|
+| 框架 | **Vue 3 + Vite + TypeScript** |
+| 路由 | Vue Router，**hash 模式**（静态托管无需重写规则） |
+| 样式 | 原生 CSS（scoped），无 UI 框架 |
+| 动画 | **SVG + CSS + requestAnimationFrame**，仅 2D |
+| 思维导图 | **markmap**（`markmap-lib` + `markmap-view` 0.18.x） |
+| 内容渲染 | `marked` 渲染 Markdown |
+| PWA | `vite-plugin-pwa`，`registerType: autoUpdate` |
+| 部署 | GitHub Pages + GitHub Actions |
+
+### 不可随意更改的决策
+
+- **只做 2D**，不引入 Three.js / 3Dmol 等 3D 依赖。
+- **保持 hash 路由**。如改 history 模式，必须同时为托管平台配置 404/重写规则。
+- `vite.config.ts` 中 `base: './'`，以适配 GitHub Pages 子路径 `/zixuechengcai/`。
+- 构建脚本为 `vite build`（未启用 `vue-tsc` 类型检查）；`npm run typecheck` 仅用于手动检查。
+- 前端判题（练习答案随包加载）是当前阶段方案，**不是最终安全方案**。
+
+---
+
+## 4. 目录结构
+
+```
+src/
+├─ core/                        # 与学科无关的“外壳”
+│  ├─ types.ts                  # Subject / Chapter / Lesson / AnimDef / Exercise
+│  ├─ registry.ts               # 学科注册表：subjects 数组
+│  ├─ components/
+│  │  ├─ AnimHost.vue           # 按「学科 + 动画 id」渲染动画
+│  │  ├─ ExerciseList.vue       # 通用练习组件（单选/多选/判断/填空）
+│  │  └─ MindMap.vue            # markmap 思维导图（章节/小节共用）
+│  └─ views/
+│     ├─ Home.vue               # 学科选择
+│     ├─ SubjectView.vue        # 学科首页（章节列表）
+│     ├─ ChapterView.vue        # 章节页（章节导图 + 小节列表）
+│     └─ LessonView.vue         # 小节页（导图 + 正文 + 动画 + 练习）
+├─ subjects/
+│  ├─ chemistry/
+│  │  ├─ index.ts               # 学科元信息 + 章节 + 动画注册 + 附加动画映射
+│  │  ├─ content.ts             # 章节与小节正文（Markdown）
+│  │  ├─ reactions.ts           # ReactionPlayer 的反应数据
+│  │  ├─ exercises.ts           # 按 lessonId 组织的题库
+│  │  ├─ mindmaps.ts            # 按 chapterId 组织的章节导图
+│  │  ├─ lessonMindmaps.ts      # 按 lessonId 组织的小节导图
+│  │  ├─ types.ts               # 化学专用类型（Species / Transfer / Reaction）
+│  │  └─ anim/                  # 化学动画组件
+│  ├─ math/                     # 数学（示例：二次函数）
+│  └─ physics/                  # 物理（占位）
+├─ router/index.ts
+├─ App.vue                      # 侧边栏 + 主内容
+├─ main.ts
+└─ style.css
+```
+
+**设计原则**：`core` 不知道任何具体学科；`subjects/*` 只提供数据与动画组件。新增学科不得修改 `core` 的路由/布局逻辑。
+
+---
+
+## 5. 路由
+
+```
+/                                  学科选择
+/:subjectId                        学科首页
+/:subjectId/:chapterId             章节页（含章节导图）
+/:subjectId/:chapterId/:lessonId   小节页（导图 + 正文 + 动画 + 练习）
+```
+
+---
+
+## 6. 内容规范（化学）
+
+### 6.1 内容定位
+
+- 教材：**人教版高中化学必修第一册**。
+- 每节结构统一为：
+
+```md
+## 标题
+
+### 知识点
+...
+
+### 对比表格（如适用）
+| | A | B |
+|---|---|---|
+...
+
+> ⚠️ **易错**：...
+> 🎯 **高考常考**：...
+```
+
+### 6.2 写作要求
+
+- 中文表述，简洁、准确，面向高中生。
+- 化学式使用 Unicode 上下标：`H₂O`、`Fe²⁺`、`SO₄²⁻`，**不要用 LaTeX**（当前未接入 KaTeX）。
+- 重点、易错、高考考点必须显式标出（`> ⚠️` / `> 🎯`）。
+- 方程式注意条件（Δ、催化剂、浓/稀）、配平、气体/沉淀符号。
+- **不确定的化学事实不要写**；宁可少写，不能写错。
+
+### 6.3 化学准确性红线（高频易错）
+
+- `Na₂O₂` 中氧为 **-1 价**，不是碱性氧化物。
+- **Fe 不与碱反应**；Al 才与碱反应。
+- 干燥的 `Cl₂` **不漂白**，漂白的是 `HClO`。
+- `22.4 L/mol` 只适用于**标准状况下的气体**。
+- `Fe₃O₄` 是**纯净物**（FeO·Fe₂O₃），与酸生成 Fe²⁺ 和 Fe³⁺。
+- Fe 与稀硝酸的产物取决于**量**：酸过量 → Fe³⁺；Fe 过量 → Fe²⁺。
+- 检验 Fe²⁺ 必须先用 KSCN 排除 Fe³⁺ 干扰。
+- 容量瓶**不能直接溶解**固体；定容俯视偏高、仰视偏低。
+- 电解质/非电解质必须是**化合物**；单质和混合物既不是电解质也不是非电解质。
+
+### 6.4 当前章节与 lessonId（**不要随意改名**）
+
+`lessonId` 是练习题、小节导图、附加动画的关联键，改名会导致内容丢失。
+
+| chapterId | lessonId |
+|---|---|
+| `ch1` | `classification`、`ions`、`redox` |
+| `ch2` | `sodium`、`chlorine`、`mol`、`solution-prep` |
+| `ch3` | `iron-triangle`、`iron-acid-base`、`feoh2`、`metals` |
+| `ch4` | `atom`、`periodic-law`、`bond` |
+
+若确需改名，必须同步更新：`exercises.ts`、`lessonMindmaps.ts`、`chemistry/index.ts` 中的 `extraAnims`。
+
+---
+
+## 7. 如何新增内容
+
+### 7.1 新增一节
+
+1. 在 `subjects/chemistry/content.ts` 对应章节的 `lessons` 中追加：
+
+```ts
+{
+  id: 'new-lesson',
+  title: '新小节',
+  body: `## 标题\n\n正文支持 Markdown。`
+}
+```
+
+2. （可选）在 `lessonMindmaps.ts` 加小节导图；
+3. （可选）在 `exercises.ts` 加练习题；
+4. （可选）在 `chemistry/index.ts` 的 `extraAnims` 挂动画。
+
+### 7.2 新增动画
+
+**方式 A：复用数据驱动引擎（推荐）**
+
+在 `reactions.ts` 增加 `Reaction` 数据，然后在 `chemistry/index.ts` 注册：
+
+```ts
+'anim-id': { component: ReactionPlayer, props: { reaction: reactions.xxx } }
+```
+
+`ReactionPlayer` 会根据 `species` 与 `transfers` 自动绘制粒子、电子路径、价态变化和方程。
+
+**方式 B：新写组件**
+
+1. 在 `subjects/chemistry/anim/` 新建 `.vue`；
+2. 在 `chemistry/index.ts` 用 `defineAsyncComponent` 懒加载并注册：
+
+```ts
+const MyAnim = defineAsyncComponent(() => import('./anim/MyAnim.vue'))
+anims: { 'my-anim': { component: MyAnim } }
+```
+
+3. 在 `extraAnims` 中按 `lessonId` 挂载，或直接写入 `content.ts` 的 `anims`。
+
+### 7.3 新增练习
+
+在 `subjects/chemistry/exercises.ts` 对应 `lessonId` 下追加：
+
+```ts
+{
+  id: 'ions-4',
+  type: 'single',            // single | multiple | judge | fill
+  stem: '题干……',
+  options: ['A', 'B', 'C', 'D'],
+  answer: 'B',               // 多选写 'AC'
+  analysis: '解析……'
+}
+```
+
+### 7.4 新增学科
+
+1. 新建 `src/subjects/<subject>/index.ts`，导出 `Subject`；
+2. 在 `src/core/registry.ts` 的 `subjects` 数组中注册；
+3. 需要动画时，在学科自己的 `anims` 中注册。
+
+数学/物理目前是占位实现，可参考 `math/index.ts` 与 `math/anim/ParabolaPlot.vue`。
+
+---
+
+## 8. 动画开发规范
+
+- 全部使用 **SVG + CSS + requestAnimationFrame**，不引入 3D 库。
+- 动画组件必须：
+  - 使用 `defineAsyncComponent` 懒加载（每节按需加载）；
+  - 带播放/重置或等价控制；
+  - 提供 `p-<id>` 卡片式容器，与现有深色风格一致；
+  - 不依赖外部网络资源。
+- 性能：
+  - 优先动画 `transform` / `opacity`，避免动画 `width/height`；
+  - 用 `requestAnimationFrame`，不要用 `setInterval` 驱动逐帧；
+  - 避免同屏大量并发动画。
+- 可访问性：全局样式已包含 `prefers-reduced-motion` 处理，新增动画应尽量兼容。
+- 化学数据准确性优先于视觉效果。
+
+### 当前动画清单（16 个）
+
+丁达尔效应、离子方程式拆与不拆、电子转移、双线桥、钠与水、实验室制氯气、物质的量换算、配制溶液、铁三角、铁与稀硝酸的“量”、铁价类二维图、Fe(OH)₂ 变色、铝热反应、核外电子排布、元素周期律、化学键形成。
+
+---
+
+## 9. UI / 样式规范
+
+- 深色主题：
+  - 页面背景 `#0b1220`
+  - 卡片 `#1e293b`
+  - 边框 `#334155`
+  - 主色 `#3b82f6`
+  - 强调文字 `#93c5fd`
+- 动画卡片、练习卡片、导图容器风格保持一致（圆角 16px、内边距 16px）。
+- 面向 iPad：
+  - 触控目标足够大；
+  - 内容单列、避免横向滚动；
+  - 字号线 1.7 以上。
+- 练习组件支持单选、多选、判断、填空，当前题库以单选为主。
+- 导图：章节页 520px 高，小节页 360px 高。
+
+---
+
+## 10. 已知约束与坑
+
+1. **Windows / PowerShell**
+   - 使用 `npm.cmd`，不要用 `npm`。
+   - 移动/删除含 `.git` 的目录时可能遇到只读属性，需先清除只读再操作。
+
+2. **GitHub 网络**
+   - 国内访问不稳定，push 可能 443 超时；重试并加 `-c http.version=HTTP/1.1`。
+   - 不要假设 push 一次成功，失败后检查 `git log` 与 `git status`。
+
+3. **markmap**
+   - 当前使用 0.18.x，已被标记为 deprecated（官方迁移到 `@markmap/*` 1.x）。
+   - 升级时注意 `markmap-dark` 主题类名与 API 变化。
+   - markmap chunk 约 705 KB（gzip 243 KB），已懒加载，仅章节/小节页加载。
+
+4. **PWA**
+   - 目前只登记了 SVG 图标，iOS「添加到主屏幕」可能显示默认图标。
+   - 如需完善，添加 `pwa-192x192.png`、`pwa-512x512.png` 和 `apple-touch-icon.png` 并更新 manifest。
+
+5. **练习安全**
+   - 当前判题在前端，答案随 JS 下发，不能防止查看源码。
+   - 若未来上线考试/成绩功能，必须把 `answer` 移到服务端。
+
+6. **不要在构建中做类型检查**
+   - `npm run build` 只运行 `vite build`；`vue-tsc` 作为可选检查，避免阻塞发布。
+
+7. **不要提交**
+   - `node_modules/`、`dist/`、`*.zip`（已在 `.gitignore`）。
+
+---
+
+## 11. 当前状态
+
+- 化学必修第一册：**4 章 14 节**，内容完整。
+- 每节包含：思维导图 + 正文（含易错/高考考点）+ 至少 1 个动画 + 3 道随堂练习。
+- 练习题：**42 道**，含答案解析。
+- 化学动画：**16 个**。
+- 思维导图：章节 4 张 + 小节 14 张。
+- 数学：二次函数示例（导图/动画）。
+- 物理：占位内容。
+- 部署：GitHub Pages 自动部署正常。
+
+---
+
+## 12. Backlog（待办）
+
+- [ ] 给数学、物理补内容、导图与动画。
+- [ ] 错题本（可先用 `localStorage`）。
+- [ ] 章节综合测评 / 组卷。
+- [ ] 搜索、收藏、最近学习。
+- [ ] 练习后端化（题库、判题、统计、账号）。
+- [ ] PWA 图标补 PNG，优化 iOS 安装体验。
+- [ ] 如需国内加速：迁移到 Gitee + EdgeOne Pages / 国内对象存储。
+- [ ] markmap 升级到 `@markmap/*` 1.x。
+
+---
+
+## 13. 变更检查清单
+
+提交前确认：
+
+- [ ] `npm.cmd run build` 通过。
+- [ ] 新增/修改的 `lessonId` 已同步 `exercises.ts` / `lessonMindmaps.ts` / `extraAnims`。
+- [ ] 化学式、方程式、化合价准确。
+- [ ] 新增动画已用 `defineAsyncComponent` 懒加载。
+- [ ] 深色主题与 iPad 布局正常。
+- [ ] 未提交 `node_modules` / `dist` / `*.zip`。
+- [ ] commit message 使用中文 + 前缀（`feat:` / `content:` / `fix:` / `ci:`）。

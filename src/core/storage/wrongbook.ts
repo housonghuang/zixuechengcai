@@ -23,6 +23,8 @@ export interface WrongRecord {
   lastReviewedAt?: number
   /** 难度：1 基础，2 中档，3 拔高 */
   difficulty?: 1 | 2 | 3
+  /** 知识点标签 */
+  tags?: string[]
 }
 
 export interface ExerciseContext {
@@ -83,6 +85,7 @@ export function recordWrong(ex: Exercise, ctx: ExerciseContext, userAnswer: stri
     existing.userAnswer = userAnswer
     existing.lastWrongAt = now
     existing.mastered = false
+    if (ex.tags?.length) existing.tags = ex.tags
   } else {
     state.items.unshift({
       id: ex.id,
@@ -98,6 +101,7 @@ export function recordWrong(ex: Exercise, ctx: ExerciseContext, userAnswer: stri
       analysis: ex.analysis,
       source: ex.source,
       difficulty: ex.difficulty,
+      tags: ex.tags,
       userAnswer,
       wrongCount: 1,
       correctCount: 0,

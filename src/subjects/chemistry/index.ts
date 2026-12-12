@@ -11,6 +11,7 @@ import { mindmaps } from './mindmaps'
 import { lessonMindmaps } from './lessonMindmaps'
 import { equations } from './equations'
 import { chapterExercises } from './chapterExercises'
+import { lessonTags, chapterTags } from './tags'
 
 const ReactionPlayer = defineAsyncComponent(() => import('./anim/ReactionPlayer.vue'))
 const ColorChange = defineAsyncComponent(() => import('./anim/ColorChange.vue'))
@@ -60,11 +61,12 @@ const AUTO_GRADABLE_SHORT = new Set([
   'ch3-u7'
 ])
 
-function withDifficulty(list: Exercise[], fallback: 1 | 2 | 3): Exercise[] {
+function withDifficulty(list: Exercise[], fallback: 1 | 2 | 3, tags: string[] = []): Exercise[] {
   return list.map((e) => ({
     ...e,
     difficulty: e.difficulty ?? fallback,
-    autoGradable: e.autoGradable ?? (e.type === 'short' && AUTO_GRADABLE_SHORT.has(e.id))
+    autoGradable: e.autoGradable ?? (e.type === 'short' && AUTO_GRADABLE_SHORT.has(e.id)),
+    tags: [...new Set([...tags, ...(e.tags ?? [])])]
   }))
 }
 
@@ -72,7 +74,9 @@ const chaptersWithExtras = chapters.map((c) => ({
   ...c,
   gradeId: c.gradeId ?? 'g1s1',
   mindmap: mindmaps[c.id],
-  exercises: chapterExercises[c.id] ? withDifficulty(chapterExercises[c.id], 2) : undefined,
+  exercises: chapterExercises[c.id]
+    ? withDifficulty(chapterExercises[c.id], 2, chapterTags[c.id] ?? [])
+    : undefined,
   lessons: c.lessons.map((l) => ({
     ...l,
     mindmap: lessonMindmaps[l.id],
@@ -83,19 +87,31 @@ const chaptersWithExtras = chapters.map((c) => ({
 
 const allExercises: Record<string, Exercise[]> = {}
 for (const [key, list] of Object.entries(exercises)) {
-  allExercises[key] = withDifficulty(list, 1)
+  allExercises[key] = withDifficulty(list, 1, lessonTags[key] ?? [])
 }
 for (const [key, list] of Object.entries(exercisesExtra)) {
-  allExercises[key] = [...(allExercises[key] ?? []), ...withDifficulty(list, 2)]
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withDifficulty(list, 2, lessonTags[key] ?? [])
+  ]
 }
 for (const [key, list] of Object.entries(exercisesMore)) {
-  allExercises[key] = [...(allExercises[key] ?? []), ...withDifficulty(list, 2)]
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withDifficulty(list, 2, lessonTags[key] ?? [])
+  ]
 }
 for (const [key, list] of Object.entries(exercisesHard)) {
-  allExercises[key] = [...(allExercises[key] ?? []), ...withDifficulty(list, 3)]
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withDifficulty(list, 3, lessonTags[key] ?? [])
+  ]
 }
 for (const [key, list] of Object.entries(exercisesComprehensive)) {
-  allExercises[key] = [...(allExercises[key] ?? []), ...withDifficulty(list, 3)]
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withDifficulty(list, 3, lessonTags[key] ?? [])
+  ]
 }
 
 export const chemistry: Subject = {

@@ -4,7 +4,9 @@ import { useRoute } from 'vue-router'
 import { getChapter, getSubject } from '../registry'
 import { getGrade } from '../grades'
 import ExerciseList from '../components/ExerciseList.vue'
-import { useUnitResults, recordUnitResult } from '../storage/unitResults'
+import type { Exercise } from '../types'
+import { buildUnitPaper } from '../paper'
+import { useUnitResults, recordUnitResult, updateUnitScore } from '../storage/unitResults'
 
 const route = useRoute()
 const gradeId = computed(() => String(route.params.gradeId))
@@ -15,14 +17,47 @@ const chapter = computed(() =>
   getChapter(subjectId.value, String(route.params.chapterId))
 )
 
+const unitPaper = computed(() =>
+  subject.value && chapter.value ? buildUnitPaper(subject.value, chapter.value) : null
+)
+const unitExercises = computed<Exercise[]>(
+  () => unitPaper.value?.sections.flatMap((s) => s.exercises) ?? []
+)
+const isPaper = computed(() => Boolean(unitPaper.value && unitExercises.value.length))
+const sectionMap = computed<
+  Record<string, { title: string; instruction?: string; pointsPer?: number }>
+>(() => {
+  const map: Record<string, { title: string; instruction?: string; pointsPer?: number }> = {}
+  for (const s of unitPaper.value?.sections ?? []) {
+    for (const ex of s.exercises) {
+      map[ex.id] = { title: s.title, instruction: s.instruction, pointsPer: s.pointsPer }
+    }
+  }
+  return map
+})
+const totalPoints = computed(
+  () =>
+    unitPaper.value?.sections.reduce((sum, s) => sum + s.exercises.length * s.pointsPer, 0) ?? 0
+)
+const passScore = computed(() => Math.round(totalPoints.value * 0.6))
+
 const resultKey = computed(
   () => `${gradeId.value}:${subjectId.value}:${route.params.chapterId}`
 )
 const results = useUnitResults()
 const record = computed(() => results[resultKey.value])
 
-function onFinish(r: { score: number; passed: boolean }) {
-  recordUnitResult(resultKey.value, r.score, r.passed)
+function normalize(r: { score: number; maxScore?: number }) {
+  const max = r.maxScore ?? 100
+  return max ? Math.round((r.score / max) * 100) : r.score
+}
+
+function onFinish(r: { score: number; passed: boolean; maxScore?: number }) {
+  recordUnitResult(resultKey.value, normalize(r), r.passed)
+}
+
+function onUpdate(r: { score: number; passed: boolean; maxScore?: number }) {
+  updateUnitScore(resultKey.value, normalize(r), r.passed)
 }
 </script>
 
@@ -40,7 +75,12 @@ function onFinish(r: { score: number; passed: boolean }) {
 
     <h1 class="page-title">📝 单元过关练习</h1>
     <p class="page-sub">
-      {{ chapter.title }} · 随机抽取最多 10 道 · 建议正确率 80% 以上
+      <template v-if="isPaper">
+        {{ chapter.title }} · 本章整卷 · {{ totalPoints }} 分 · 30 分钟 · 按高考题型分区
+      </template>
+      <template v-else>
+        {{ chapter.title }} · 随机抽取最多 10 道 · 建议正确率 80% 以上
+      </template>
     </p>
 
     <div v-if="record" class="record">
@@ -49,12 +89,15 @@ function onFinish(r: { score: number; passed: boolean }) {
     </div>
 
     <ExerciseList
-      v-if="chapter.exercises?.length"
-      :exercises="chapter.exercises"
-      title="单元过关"
+      v-if="chapter.exercises?.length || unitExercises.length"
+      :exercises="isPaper ? unitExercises : (chapter.exercises ?? [])"
+      :title="isPaper ? '单元过关 · 整卷' : '单元过关'"
       exam-mode
-      :exam-count="10"
-      :pass-score="80"
+      :paper-mode="isPaper"
+      :exam-count="isPaper ? unitExercises.length : 10"
+      :duration-sec="isPaper ? unitPaper?.durationSec : undefined"
+      :section-map="isPaper ? sectionMap : undefined"
+      :pass-score="isPaper ? passScore : 80"
       :context="{
         gradeId,
         subjectId,
@@ -63,6 +106,7 @@ function onFinish(r: { score: number; passed: boolean }) {
         lessonTitle: '单元过关练习'
       }"
       @finish="onFinish"
+      @update="onUpdate"
     />
     <div v-else class="empty">本章暂未配置过关练习。</div>
 

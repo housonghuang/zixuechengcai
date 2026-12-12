@@ -28,6 +28,7 @@ interface Hit {
   lessonId: string
   lessonTitle: string
   text: string
+  tags?: string[]
   link: string
 }
 
@@ -55,6 +56,7 @@ const index = computed<Hit[]>(() => {
             kind: 'question',
             ...base,
             text: clean(e.stem + ' ' + (e.analysis ?? '')),
+            tags: e.tags,
             link: `/${ch.gradeId ?? DEFAULT_GRADE}/${s.id}/${ch.id}/${l.id}`
           })
         }
@@ -69,6 +71,7 @@ const index = computed<Hit[]>(() => {
           lessonId: 'unit',
           lessonTitle: '单元过关练习',
           text: clean(e.stem + ' ' + (e.analysis ?? '')),
+          tags: e.tags,
           link: `/${ch.gradeId ?? DEFAULT_GRADE}/${s.id}/${ch.id}/unit`
         })
       }
@@ -81,10 +84,10 @@ const results = computed(() => {
   const term = q.value.trim().toLowerCase()
   if (!term) return []
   return index.value
-    .filter(
-      (i) =>
-        i.text.toLowerCase().includes(term) || i.lessonTitle.toLowerCase().includes(term)
-    )
+    .filter((i) => {
+      const hay = (i.text + ' ' + (i.tags ?? []).join(' ')).toLowerCase()
+      return hay.includes(term) || i.lessonTitle.toLowerCase().includes(term)
+    })
     .slice(0, 50)
 })
 
@@ -112,7 +115,7 @@ function search() {
     </div>
 
     <h1 class="page-title">🔍 搜索</h1>
-    <p class="page-sub">搜索知识点、小节内容和题目。</p>
+    <p class="page-sub">搜索知识点、小节内容和题目；支持标签，如“追及相遇”“离子共存”“传送带”。</p>
 
     <form class="search-bar" @submit.prevent="search">
       <input v-model="q" placeholder="输入关键词，如：Fe³⁺、离子共存、Na₂O₂" />
@@ -132,6 +135,9 @@ function search() {
             <span class="hit-path">{{ r.subjectName }} / {{ r.chapterTitle }}</span>
           </div>
           <div class="hit-text">{{ snip(r.text) }}</div>
+          <div v-if="r.tags?.length" class="hit-tags">
+            <span v-for="t in r.tags.slice(0, 5)" :key="t" class="hit-tag">{{ t }}</span>
+          </div>
         </RouterLink>
       </li>
     </ul>
@@ -241,6 +247,20 @@ function search() {
   font-size: 12.5px;
   color: #94a3b8;
   line-height: 1.7;
+}
+.hit-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.hit-tag {
+  font-size: 10.5px;
+  color: #93c5fd;
+  background: #172554;
+  border: 1px solid #1e3a8a;
+  border-radius: 999px;
+  padding: 1px 8px;
 }
 .empty {
   color: #94a3b8;

@@ -1,4 +1,4 @@
-import type { Exercise, Subject } from './types'
+import type { Chapter, Exercise, Subject } from './types'
 
 /** 整卷训练的组卷规格：题量、难度配比、综合大题数、限时 */
 export interface PaperSpec {
@@ -26,10 +26,13 @@ export interface PaperSection {
   exercises: Exercise[]
 }
 
-export interface FullPaper {
+export interface Paper {
   sections: PaperSection[]
-  spec: PaperSpec
   durationSec: number
+}
+
+export interface FullPaper extends Paper {
+  spec: PaperSpec
 }
 
 /**
@@ -234,4 +237,84 @@ export function buildFullPaper(subject: Subject): FullPaper {
   if (subject.id === 'physics') return buildPhysicsPaper(all)
   if (subject.id === 'chemistry') return buildChemistryPaper(all)
   return buildGenericPaper(all, subject.id)
+}
+
+/** 章节范围内的题目：单元过关题 + 本章各小节练习 */
+function tagChapter(subject: Subject, chapter: Chapter): Tagged[] {
+  const seen = new Set<string>()
+  const out: Tagged[] = []
+  const add = (lessonId: string, list: Exercise[]) => {
+    for (const ex of list) {
+      if (seen.has(ex.id)) continue
+      seen.add(ex.id)
+      out.push({ lessonId, ex })
+    }
+  }
+  add('unit', chapter.exercises ?? [])
+  for (const l of chapter.lessons) add(l.id, subject.exercises?.[l.id] ?? [])
+  return out
+}
+
+/**
+ * 章节单元过关的“小整卷”：
+ * - 至少需要 2 道多问综合题，否则返回 null，回退到传统 10 题单元过关；
+ * - 物理：单选 6 + 多选 2 + 综合 2，共 60 分 / 30 分钟；
+ * - 化学：单选 6 + 非选择 2 填空 + 2 综合，共 60 分 / 30 分钟。
+ */
+export function buildUnitPaper(subject: Subject, chapter: Chapter): Paper | null {
+  const all = tagChapter(subject, chapter)
+  if (all.filter(isMultiPartShort).length < 2) return null
+
+  const used = new Set<string>()
+  const singleBasic = pick(all, used, (t) => isSingle(t) && byDiff(t, 1), 3)
+  const singleMedium = pick(all, used, (t) => isSingle(t) && byDiff(t, 2), 3)
+
+  let short = pick(all, used, (t) => isMultiPartShort(t) && byDiff(t, 3), 2)
+  if (short.length < 2) {
+    short = [...short, ...pick(all, used, isMultiPartShort, 2 - short.length)]
+  }
+
+  const single = [...singleBasic, ...singleMedium]
+  const sections: PaperSection[] = [
+    {
+      id: 'single',
+      title: '一、单项选择题',
+      instruction: `共 ${single.length} 题，每题 4 分，共 ${single.length * 4} 分`,
+      pointsPer: 4,
+      exercises: single
+    }
+  ]
+
+  if (subject.id === 'chemistry') {
+    let fill = pick(all, used, (t) => isFill(t) && byDiff(t, 2), 2)
+    if (fill.length < 2) fill = [...fill, ...pick(all, used, isFill, 2 - fill.length)]
+    sections.push({
+      id: 'non-choice',
+      title: '二、非选择题',
+      instruction: `共 ${fill.length + short.length} 题，每题 9 分，共 ${(fill.length + short.length) * 9} 分`,
+      pointsPer: 9,
+      exercises: [...fill, ...short]
+    })
+  } else {
+    const multiple = pick(all, used, (t) => isMultiple(t) && byDiff(t, 2), 2)
+    if (!multiple.length) return null
+    sections.push({
+      id: 'multiple',
+      title: '二、多项选择题',
+      instruction: `共 ${multiple.length} 题，每题 6 分，共 ${multiple.length * 6} 分`,
+      pointsPer: 6,
+      exercises: multiple
+    })
+    sections.push({
+      id: 'calculation',
+      title: '三、综合计算题',
+      instruction: `共 ${short.length} 题，每题 12 分，共 ${short.length * 12} 分`,
+      pointsPer: 12,
+      exercises: short
+    })
+  }
+
+  const count = sections.reduce((n, s) => n + s.exercises.length, 0)
+  if (count < 8) return null
+  return { sections, durationSec: 30 * 60 }
 }

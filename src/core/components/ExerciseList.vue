@@ -500,6 +500,11 @@ function fillClass(ex: Exercise) {
         <span class="stem-text">{{ ex.stem }}</span>
       </div>
 
+      <div v-if="ex.tags?.length" class="ktags">
+        <span v-for="t in ex.tags.slice(0, 4)" :key="t" class="ktag">{{ t }}</span>
+        <span v-if="ex.tags.length > 4" class="ktag more">+{{ ex.tags.length - 4 }}</span>
+      </div>
+
       <!-- 判断 -->
       <div v-if="ex.type === 'judge'" class="options judge">
         <button
@@ -873,6 +878,25 @@ function fillClass(ex: Exercise) {
   padding: 1px 7px;
   margin-right: 6px;
   vertical-align: middle;
+}
+.ktags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.ktag {
+  font-size: 11px;
+  color: #93c5fd;
+  background: #172554;
+  border: 1px solid #1e3a8a;
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.ktag.more {
+  color: #94a3b8;
+  background: #0b1220;
+  border-color: #334155;
 }
 .diff-tag {
   display: inline-block;

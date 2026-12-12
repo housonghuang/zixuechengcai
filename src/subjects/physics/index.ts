@@ -11,6 +11,7 @@ import { exercisesMore4 } from './exercisesMore4'
 import { exercisesMore5 } from './exercisesMore5'
 import { exercisesMore6 } from './exercisesMore6'
 import { unitExercises } from './unitExercises'
+import { lessonTags, chapterTags } from './tags'
 
 const MotionGraph = defineAsyncComponent(() => import('./anim/MotionGraph.vue'))
 const FreeFall = defineAsyncComponent(() => import('./anim/FreeFall.vue'))
@@ -28,11 +29,15 @@ const PursuitGraph = defineAsyncComponent(() => import('./anim/PursuitGraph.vue'
 
 const GRADE = 'g1s1'
 
+function withTags(e: Exercise, fallback: string[]): Exercise {
+  return { ...e, tags: [...new Set([...(fallback ?? []), ...(e.tags ?? [])])] }
+}
+
 const chaptersWithExtras = chapters.map((c) => ({
   ...c,
   gradeId: GRADE,
   mindmap: mindmaps[c.id],
-  exercises: unitExercises[c.id],
+  exercises: unitExercises[c.id]?.map((e) => withTags(e, chapterTags[c.id] ?? [])),
   lessons: c.lessons.map((l) => ({
     ...l,
     mindmap: lessonMindmaps[l.id]
@@ -57,6 +62,9 @@ for (const [key, list] of Object.entries(exercisesMore5)) {
 }
 for (const [key, list] of Object.entries(exercisesMore6)) {
   allExercises[key] = [...(allExercises[key] ?? []), ...list]
+}
+for (const [lessonId, list] of Object.entries(allExercises)) {
+  allExercises[lessonId] = list.map((e) => withTags(e, lessonTags[lessonId] ?? []))
 }
 
 export const physics: Subject = {

@@ -13,6 +13,7 @@ import {
 const store = useWrongBook()
 const subjectFilter = ref('all')
 const statusFilter = ref<'all' | 'unmastered' | 'mastered'>('all')
+const activeTag = ref('')
 const importInput = ref<HTMLInputElement | null>(null)
 
 const TYPE_LABELS: Record<string, string> = {
@@ -40,9 +41,19 @@ const filtered = computed(() =>
     if (subjectFilter.value !== 'all' && i.subjectId !== subjectFilter.value) return false
     if (statusFilter.value === 'unmastered' && i.mastered) return false
     if (statusFilter.value === 'mastered' && !i.mastered) return false
+    if (activeTag.value && !(i.tags ?? []).includes(activeTag.value)) return false
     return true
   })
 )
+
+const tagStats = computed(() => {
+  const map = new Map<string, number>()
+  for (const item of store.items) {
+    if (item.mastered) continue
+    for (const t of item.tags ?? []) map.set(t, (map.get(t) ?? 0) + 1)
+  }
+  return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 18)
+})
 
 function subjectName(id: string) {
   return subjects.find((s) => s.id === id)?.name ?? id
@@ -114,6 +125,22 @@ function clearAll() {
       <span class="stat mastered">已掌握 <b>{{ stats.mastered }}</b></span>
     </div>
 
+    <div v-if="tagStats.length" class="weak">
+      <div class="weak-title">薄弱知识点 <span>按未掌握错题统计</span></div>
+      <div class="weak-list">
+        <button
+          v-for="[tag, count] in tagStats"
+          :key="tag"
+          class="weak-tag"
+          :class="{ on: activeTag === tag }"
+          @click="activeTag = activeTag === tag ? '' : tag"
+        >
+          {{ tag }} <b>{{ count }}</b>
+        </button>
+        <button v-if="activeTag" class="weak-clear" @click="activeTag = ''">清除筛选</button>
+      </div>
+    </div>
+
     <div class="toolbar">
       <select v-model="subjectFilter" class="sel">
         <option value="all">全部学科</option>
@@ -144,6 +171,7 @@ function clearAll() {
           <span class="tag">{{ TYPE_LABELS[item.type] ?? item.type }}</span>
           <span v-if="item.difficulty" class="tag">{{ DIFF_LABELS[item.difficulty] }}</span>
           <span v-if="item.source" class="tag source">{{ item.source }}</span>
+          <span v-for="t in (item.tags ?? []).slice(0, 6)" :key="t" class="tag ktag">{{ t }}</span>
           <span v-if="item.mastered" class="tag mastered">已掌握</span>
         </div>
 
@@ -214,6 +242,57 @@ function clearAll() {
 }
 .stat.mastered b {
   color: #86efac;
+}
+.weak {
+  margin: 4px 0 16px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.weak-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fbbf24;
+  margin-bottom: 8px;
+}
+.weak-title span {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #94a3b8;
+  margin-left: 6px;
+}
+.weak-list {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.weak-tag {
+  background: #0b1220;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.weak-tag b {
+  color: #fca5a5;
+  margin-left: 2px;
+}
+.weak-tag.on {
+  background: #450a0a;
+  border-color: #b91c1c;
+  color: #fecaca;
+}
+.weak-clear {
+  background: #172554;
+  border: 1px solid #1e3a8a;
+  color: #93c5fd;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  cursor: pointer;
 }
 .toolbar {
   display: flex;
@@ -300,6 +379,11 @@ function clearAll() {
   color: #86efac;
   background: #052e16;
   border-color: #166534;
+}
+.tag.ktag {
+  color: #c4b5fd;
+  background: #2e1065;
+  border-color: #5b21b6;
 }
 .stem {
   font-size: 14.5px;

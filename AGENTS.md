@@ -137,6 +137,7 @@ src/
 │     ├─ exercises.ts           # 基础题库
 │     ├─ exercisesMore.ts       # 中高难度
 │     ├─ exercisesMore2.ts      # 第二批高考改编
+│     ├─ exercisesMore3.ts      # 第三批图像/追及/实验综合
 │     ├─ unitExercises.ts       # 单元过关
 │     ├─ mindmaps.ts            # 章节导图
 │     ├─ lessonMindmaps.ts      # 小节导图
@@ -361,7 +362,7 @@ anims: { 'my-anim': { component: MyAnim } }
 
 数学目前是占位实现，可参考 `math/index.ts` 与 `math/anim/ParabolaPlot.vue`。
 
-物理已按完整学科实现，可作为新增学科的主要参考：`physics/index.ts`、`content.ts`、`exercises.ts`、`exercisesMore.ts`、`exercisesMore2.ts`、`unitExercises.ts`、`mindmaps.ts`、`lessonMindmaps.ts`。
+物理已按完整学科实现，可作为新增学科的主要参考：`physics/index.ts`、`content.ts`、`exercises.ts`、`exercisesMore.ts`、`exercisesMore2.ts`、`exercisesMore3.ts`、`unitExercises.ts`、`mindmaps.ts`、`lessonMindmaps.ts`。
 
 ### 7.6 错题本
 
@@ -490,8 +491,8 @@ anims: { 'my-anim': { component: MyAnim } }
 ## 11. 当前状态
 
 - 化学必修第一册 + 附录：**5 章 21 节**。
-- 物理必修第一册：**4 章 21 节**，190 道题，13 个动画。
-- 物理题库：基础 60 + 中高难度 90 + 单元过关 40。
+- 物理必修第一册：**4 章 21 节**，236 道题，13 个动画。
+- 物理题库：基础 60 + 中高难度 136 + 单元过关 40。
 - 物理实验：纸带、胡克定律、力的合成、牛顿第二定律实验均有动画演示。
 - 年级：默认 **高一上（g1s1）**，界面只显示有内容的年级；自动记住上次年级与科目。
 - 小节结构：思维导图 + 正文（含易错/高考考点）+ 练习；多数小节配动画；附录 3 节为纯查阅资料。

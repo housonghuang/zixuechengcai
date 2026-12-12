@@ -3,6 +3,7 @@ import Home from '../core/views/Home.vue'
 import SubjectView from '../core/views/SubjectView.vue'
 import ChapterView from '../core/views/ChapterView.vue'
 import UnitTestView from '../core/views/UnitTestView.vue'
+import PaperView from '../core/views/PaperView.vue'
 import LessonView from '../core/views/LessonView.vue'
 import WrongBookView from '../core/views/WrongBookView.vue'
 import SearchView from '../core/views/SearchView.vue'
@@ -17,6 +18,7 @@ const router = createRouter({
     { path: '/search', name: 'search', component: SearchView },
     { path: '/:gradeId', name: 'grade', component: Home },
     { path: '/:gradeId/:subjectId', name: 'subject', component: SubjectView },
+    { path: '/:gradeId/:subjectId/paper', name: 'paper', component: PaperView },
     { path: '/:gradeId/:subjectId/:chapterId', name: 'chapter', component: ChapterView },
     { path: '/:gradeId/:subjectId/:chapterId/unit', name: 'unit-test', component: UnitTestView },
     { path: '/:gradeId/:subjectId/:chapterId/:lessonId', name: 'lesson', component: LessonView },

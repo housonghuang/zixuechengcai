@@ -98,20 +98,22 @@ src/
 │  ├─ types.ts                  # Subject / Chapter / Lesson / AnimDef / Exercise
 │  ├─ grades.ts                 # 年级/学期定义（默认高一上）
 │  ├─ registry.ts               # 学科注册表 + 按年级过滤
+│  ├─ paper.ts                  # 整卷训练组卷（难度 3:5:2、含综合大题）
 │  ├─ components/
 │  │  ├─ AnimHost.vue           # 按「学科 + 动画 id」渲染动画
-│  │  ├─ ExerciseList.vue       # 通用练习组件（含错题记录）
+│  │  ├─ ExerciseList.vue       # 通用练习组件（错题、考试、整卷自评）
 │  │  └─ MindMap.vue            # markmap 思维导图（章节/小节共用）
 │  ├─ storage/
 │  │  ├─ wrongbook.ts           # 错题本 localStorage（版本化 + 导入导出）
-│  │  ├─ unitResults.ts         # 单元过关成绩记录
+│  │  ├─ unitResults.ts         # 单元过关 / 整卷成绩记录
 │  │  ├─ recent.ts              # 最近学习记录
 │  │  └─ prefs.ts               # 上次年级 / 科目
 │  └─ views/
 │     ├─ Home.vue               # 学科选择
-│     ├─ SubjectView.vue        # 学科首页（章节列表）
+│     ├─ SubjectView.vue        # 学科首页（章节列表 + 整卷入口）
 │     ├─ ChapterView.vue        # 章节页（章节导图 + 小节列表 + 单元过关入口）
 │     ├─ UnitTestView.vue       # 单元过关练习（独立页面）
+│     ├─ PaperView.vue          # 整卷限时训练（独立页面）
 │     ├─ WrongBookView.vue      # 错题本
 │     ├─ SearchView.vue         # 全文搜索
 │     └─ LessonView.vue         # 小节页（导图 + 正文 + 动画 + 练习）
@@ -508,6 +510,7 @@ anims: { 'my-anim': { component: MyAnim } }
 - 思维导图：化学章节 4 张 + 小节 17 张；物理章节 4 张 + 小节 21 张。
 - 错题本：答错自动收录，支持筛选、标记掌握、去重做、导出/导入备份。
 - 单元过关：随机抽最多 10 道、计时、80% 通过、成绩记录在本地。
+- 整卷限时训练：物理 18 题/90 分钟、化学 18 题/75 分钟；难度 5:9:4（约 3:5:2），含 3 道综合大题；客观题自动判分，综合大题交卷后自评，成绩计入总分。
 - 学习体验：搜索、本节目录、字号调节、最近学习、回到顶部。
 - 数学：二次函数示例（导图/动画）。
 - 部署：GitHub Pages 自动部署正常。
@@ -520,6 +523,7 @@ anims: { 'my-anim': { component: MyAnim } }
 - [ ] 物理继续补拔高题、实验题与更多动画。
 - [x] 错题本（localStorage，版本化 + 导出/导入）。
 - [x] 单元过关（随机 10 题、80% 通过、成绩记录）。
+- [x] 整卷限时训练（跨章节、3:5:2 难度、含综合大题、自评）。
 - [x] 搜索、最近学习、页内目录、字号、回到顶部。
 - [ ] 错题间隔复习与掌握度分级。
 - [ ] 更多拔高题、图像题、流程图。

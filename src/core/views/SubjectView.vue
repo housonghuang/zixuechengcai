@@ -36,6 +36,17 @@ const chapters = computed(() =>
         <div class="m">{{ ch.lessons.length }} 节 →</div>
       </RouterLink>
     </div>
+
+    <RouterLink
+      v-if="subject.exercises && Object.keys(subject.exercises).length"
+      class="paper-link"
+      :to="`/${gradeId}/${subject.id}/paper`"
+    >
+      <span class="paper-icon">📄</span>
+      <span class="paper-name">整卷限时训练</span>
+      <span class="paper-meta">按高考难度比例 · 含综合大题</span>
+      <span class="paper-arrow">→</span>
+    </RouterLink>
   </div>
   <div v-else class="empty">该年级下暂无此学科内容。</div>
 </template>
@@ -87,6 +98,39 @@ const chapters = computed(() =>
   margin-top: 10px;
   font-size: 12px;
   color: #60a5fa;
+}
+.paper-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 760px;
+  margin-top: 16px;
+  background: #1e293b;
+  border: 1px dashed #92400e;
+  border-radius: 14px;
+  padding: 16px 18px;
+  text-decoration: none;
+  color: #fbbf24;
+  transition: 0.2s;
+}
+.paper-link:hover {
+  border-color: #f59e0b;
+  background: #2a1a0a;
+  transform: translateX(3px);
+}
+.paper-icon {
+  font-size: 18px;
+}
+.paper-name {
+  font-weight: 700;
+}
+.paper-meta {
+  margin-left: auto;
+  font-size: 12px;
+  color: #94a3b8;
+}
+.paper-arrow {
+  color: #64748b;
 }
 .empty {
   color: #94a3b8;

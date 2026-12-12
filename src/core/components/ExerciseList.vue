@@ -20,9 +20,13 @@ const props = defineProps<{
   examMode?: boolean
   examCount?: number
   passScore?: number
+  /** 整卷模式：包含综合大题，交卷后自评 */
+  paperMode?: boolean
+  /** 整卷限时（秒），到时自动交卷 */
+  durationSec?: number
 }>()
 
-const emit = defineEmits<{ finish: [result: ExamResult] }>()
+const emit = defineEmits<{ finish: [result: ExamResult]; update: [result: ExamResult] }>()
 
 const TYPE_LABELS: Record<string, string> = {
   single: '单选',
@@ -75,12 +79,26 @@ const sourceKey = computed(() => source.value.map((e) => e.id).join('|'))
 const answers = reactive<Record<string, string>>({})
 const submitted = reactive<Record<string, boolean>>({})
 const results = reactive<Record<string, boolean>>({})
+const selfGrades = reactive<Record<string, boolean | undefined>>({})
+
+const remaining = computed(() =>
+  props.durationSec ? Math.max(0, props.durationSec - elapsed.value) : 0
+)
+
+const ungradedShorts = computed(() =>
+  props.paperMode && examFinished.value
+    ? source.value.filter(
+        (e) => e.type === 'short' && !e.autoGradable && selfGrades[e.id] === undefined
+      ).length
+    : 0
+)
 
 function resetAll() {
   props.exercises.forEach((e) => {
     answers[e.id] = ''
     submitted[e.id] = false
     results[e.id] = false
+    selfGrades[e.id] = undefined
   })
 }
 
@@ -102,6 +120,11 @@ function rebuild(reset = true) {
 }
 
 function buildExamPaper() {
+  if (props.paperMode) {
+    const count = Math.min(props.examCount ?? props.exercises.length, props.exercises.length)
+    examPaper.value = props.exercises.slice(0, count)
+    return
+  }
   const pool = props.exercises.filter((e) => e.type !== 'short' || e.autoGradable)
   examPaper.value = shuffle(pool).slice(0, Math.min(props.examCount ?? pool.length, pool.length))
 }
@@ -110,7 +133,10 @@ onMounted(() => {
   if (props.examMode) {
     buildExamPaper()
     timer = window.setInterval(() => {
-      if (!examFinished.value) elapsed.value = Math.floor((Date.now() - startedAt.value) / 1000)
+      if (!examFinished.value) {
+        elapsed.value = Math.floor((Date.now() - startedAt.value) / 1000)
+        if (props.durationSec && elapsed.value >= props.durationSec) finishExam()
+      }
     }, 1000)
   }
   rebuild()
@@ -264,8 +290,15 @@ function finishExam() {
   let correct = 0
   const total = source.value.length
   source.value.forEach((ex) => {
-    const ok = isCorrect(ex)
     submitted[ex.id] = true
+    if (ex.type === 'short' && !ex.autoGradable) {
+      // 综合大题不自动判分，交卷后由学生自评
+      const self = selfGrades[ex.id]
+      results[ex.id] = self === true
+      if (self === true) correct++
+      return
+    }
+    const ok = isCorrect(ex)
     results[ex.id] = ok
     if (ok) correct++
     if (props.context) {
@@ -278,6 +311,41 @@ function finishExam() {
   examResult.value = { total, correct, score, passed, elapsedMs: Date.now() - startedAt.value }
   examFinished.value = true
   emit('finish', examResult.value)
+}
+
+function setSelfGrade(ex: Exercise, ok: boolean) {
+  if (!props.paperMode) return
+  const prev = selfGrades[ex.id]
+  selfGrades[ex.id] = ok
+  results[ex.id] = ok
+  if (props.context && prev !== ok) {
+    if (ok) recordReview(ex.id, true)
+    else recordWrong(ex, props.context, answers[ex.id] || '（未作答 / 自评未掌握）')
+  }
+  recomputePaperResult()
+}
+
+function recomputePaperResult() {
+  if (!props.paperMode || !examFinished.value) return
+  const total = source.value.length
+  let correct = 0
+  for (const ex of source.value) {
+    if (ex.type === 'short' && !ex.autoGradable) {
+      if (selfGrades[ex.id] === true) correct++
+    } else if (results[ex.id]) {
+      correct++
+    }
+  }
+  const score = total ? Math.round((correct / total) * 100) : 0
+  const passed = score >= (props.passScore ?? 80)
+  examResult.value = {
+    total,
+    correct,
+    score,
+    passed,
+    elapsedMs: examResult.value?.elapsedMs ?? Date.now() - startedAt.value
+  }
+  emit('update', examResult.value)
 }
 
 function retryExam() {
@@ -334,8 +402,10 @@ function fillClass(ex: Exercise) {
       <h2>{{ examMode ? (title ?? '单元过关') : onlyWrong ? '错题重做' : (title ?? '随堂练习') }}</h2>
       <div class="head-right">
         <template v-if="examMode">
-          <span class="count">共 {{ source.length }} 题</span>
-          <span v-if="!examFinished" class="score">⏱ {{ formatTime(elapsed) }}</span>
+          <span class="count">共 {{ source.length }} 题{{ paperMode ? ' · 满分 100' : '' }}</span>
+          <span v-if="!examFinished" class="score">
+            ⏱ {{ formatTime(durationSec ? remaining : elapsed) }}
+          </span>
         </template>
         <template v-else>
           <span class="count">本批 {{ visible.length }} / {{ source.length }} 题</span>
@@ -482,14 +552,31 @@ function fillClass(ex: Exercise) {
             <div class="verdict">参考答案</div>
             <div class="analysis">{{ ex.answer }}</div>
             <div v-if="ex.analysis" class="analysis sub">{{ ex.analysis }}</div>
+            <div v-if="paperMode && examFinished" class="self-grade">
+              <span class="sg-label">自评：</span>
+              <button
+                class="sg-btn"
+                :class="{ ok: selfGrades[ex.id] === true }"
+                @click="setSelfGrade(ex, true)"
+              >
+                ✓ 答对
+              </button>
+              <button
+                class="sg-btn"
+                :class="{ bad: selfGrades[ex.id] === false }"
+                @click="setSelfGrade(ex, false)"
+              >
+                ✗ 未答对
+              </button>
+            </div>
             <button
-              v-if="context && !addedShort[ex.id]"
+              v-if="context && !addedShort[ex.id] && !paperMode"
               class="add-wrong"
               @click="addShortToWrong(ex)"
             >
               加入错题本
             </button>
-            <span v-else-if="addedShort[ex.id]" class="added-hint">✓ 已加入错题本</span>
+            <span v-else-if="addedShort[ex.id] && !paperMode" class="added-hint">✓ 已加入错题本</span>
           </div>
 
           <div v-else class="feedback" :class="results[ex.id] ? 'ok' : 'bad'">
@@ -515,6 +602,9 @@ function fillClass(ex: Exercise) {
           {{ examResult.passed ? '🎉 通过' : '未通过' }} · 答对
           {{ examResult.correct }}/{{ examResult.total }} · 用时
           {{ formatTime(Math.floor(examResult.elapsedMs / 1000)) }}
+        </div>
+        <div v-if="ungradedShorts" class="er-line er-warn">
+          还有 {{ ungradedShorts }} 道综合大题待自评，点击题目下方“自评”按钮计入总分。
         </div>
         <button class="submit" @click="retryExam">再做一次</button>
       </div>
@@ -634,6 +724,41 @@ function fillClass(ex: Exercise) {
 .er-line {
   font-size: 13px;
   margin: 6px 0 14px;
+}
+.er-warn {
+  color: #fbbf24;
+}
+.self-grade {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.sg-label {
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+.sg-btn {
+  background: #0b1220;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.sg-btn.ok {
+  background: #052e16;
+  border-color: #16a34a;
+  color: #86efac;
+  font-weight: 700;
+}
+.sg-btn.bad {
+  background: #450a0a;
+  border-color: #b91c1c;
+  color: #fca5a5;
+  font-weight: 700;
 }
 .q {
   background: #1e293b;

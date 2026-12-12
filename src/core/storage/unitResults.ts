@@ -41,3 +41,15 @@ export function recordUnitResult(key: string, score: number, passed: boolean) {
   }
   persist()
 }
+
+/** 自评后更新成绩，不增加练习次数 */
+export function updateUnitScore(key: string, score: number, passed: boolean) {
+  const prev = state[key]
+  state[key] = {
+    bestScore: Math.max(prev?.bestScore ?? 0, score),
+    passed: Boolean(prev?.passed || passed),
+    attempts: prev?.attempts ?? 1,
+    lastAt: Date.now()
+  }
+  persist()
+}

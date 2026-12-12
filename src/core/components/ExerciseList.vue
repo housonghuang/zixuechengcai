@@ -1,56 +1,117 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import type { Exercise } from '../types'
 
-const props = defineProps<{ exercises: Exercise[] }>()
+const props = defineProps<{ exercises: Exercise[]; pageSize?: number }>()
+
+const TYPE_LABELS: Record<string, string> = {
+  single: '单选',
+  multiple: '多选',
+  judge: '判断',
+  fill: '填空',
+  short: '解答'
+}
+
+const pageSize = computed(() => props.pageSize ?? 3)
+const order = ref<string[]>([])
+const visibleCount = ref(3)
 
 const answers = reactive<Record<string, string>>({})
 const submitted = reactive<Record<string, boolean>>({})
 const results = reactive<Record<string, boolean>>({})
 
-props.exercises.forEach((e) => {
-  answers[e.id] = ''
-  submitted[e.id] = false
-  results[e.id] = false
-})
+function resetAll() {
+  props.exercises.forEach((e) => {
+    answers[e.id] = ''
+    submitted[e.id] = false
+    results[e.id] = false
+  })
+}
 
-const submittedCount = computed(() => props.exercises.filter((e) => submitted[e.id]).length)
-const correctCount = computed(
-  () => props.exercises.filter((e) => submitted[e.id] && results[e.id]).length
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+function rebuild(reset = true) {
+  order.value = shuffle(props.exercises.map((e) => e.id))
+  visibleCount.value = Math.min(pageSize.value, props.exercises.length)
+  if (reset) resetAll()
+}
+
+onMounted(() => rebuild())
+watch(
+  () => props.exercises,
+  () => rebuild(),
+  { deep: false }
 )
+
+const byId = computed(() => new Map(props.exercises.map((e) => [e.id, e])))
+const visible = computed(() =>
+  order.value
+    .slice(0, visibleCount.value)
+    .map((id) => byId.value.get(id))
+    .filter((e): e is Exercise => Boolean(e))
+)
+const hasMore = computed(() => visibleCount.value < props.exercises.length)
+
+const submittedCount = computed(() => visible.value.filter((e) => submitted[e.id]).length)
+const correctCount = computed(
+  () => visible.value.filter((e) => e.type !== 'short' && submitted[e.id] && results[e.id]).length
+)
+
+function showMore() {
+  visibleCount.value = Math.min(visibleCount.value + pageSize.value, props.exercises.length)
+}
 
 function letter(i: number) {
   return String.fromCharCode(65 + i)
 }
 
-function pick(ex: Exercise, i: number) {
+function pickOption(ex: Exercise, i: number) {
   if (submitted[ex.id]) return
   const L = letter(i)
   if (ex.type === 'multiple') {
     const cur = answers[ex.id] || ''
-    answers[ex.id] = cur.includes(L)
-      ? cur.replace(L, '')
-      : (cur + L).split('').sort().join('')
+    answers[ex.id] = cur.includes(L) ? cur.replace(L, '') : (cur + L).split('').sort().join('')
   } else {
     answers[ex.id] = L
   }
 }
 
+function pickValue(ex: Exercise, v: string) {
+  if (submitted[ex.id]) return
+  answers[ex.id] = v
+}
+
 function normalize(s: string) {
+  const sub = '₀₁₂₃₄₅₆₇₈₉'
+  const sup = '⁰¹²³⁴⁵⁶⁷⁸⁹'
   return (s || '')
     .trim()
     .replace(/\s+/g, '')
     .replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 65248))
-    .replace(/[²³]/g, (c) => (c === '²' ? '2' : '3'))
+    .replace(/[₀-₉]/g, (c) => String(sub.indexOf(c)))
+    .replace(/²/g, '2')
+    .replace(/³/g, '3')
+    .replace(/¹/g, '1')
+    .replace(/[⁰⁴-⁹]/g, (c) => String(sup.indexOf(c)))
     .replace(/[⁺⁻]/g, (c) => (c === '⁺' ? '+' : '-'))
+    .replace(/[＋－]/g, (c) => (c === '＋' ? '+' : '-'))
     .toLowerCase()
 }
 
 function submit(ex: Exercise) {
-  if (!answers[ex.id] || submitted[ex.id]) return
+  if (submitted[ex.id]) return
+  if (ex.type !== 'short' && !answers[ex.id]) return
   submitted[ex.id] = true
-  const ok = normalize(answers[ex.id]) === normalize(ex.answer)
-  results[ex.id] = ok
+  if (ex.type === 'short') return
+  const accepted = [ex.answer, ...(ex.accept ?? [])].map(normalize)
+  results[ex.id] = accepted.includes(normalize(answers[ex.id]))
 }
 
 function optClass(ex: Exercise, i: number) {
@@ -60,16 +121,21 @@ function optClass(ex: Exercise, i: number) {
   const isAnswer = ex.answer.includes(L)
   const isPicked = picked.includes(L)
   if (isAnswer) return 'correct'
-  if (isPicked && !isAnswer) return 'wrong'
+  if (isPicked) return 'wrong'
   return ''
 }
 
-function reset() {
-  props.exercises.forEach((e) => {
-    answers[e.id] = ''
-    submitted[e.id] = false
-    results[e.id] = false
-  })
+function valueClass(ex: Exercise, v: string) {
+  const picked = answers[ex.id] || ''
+  if (!submitted[ex.id]) return picked === v ? 'picked' : ''
+  if (ex.answer === v) return 'correct'
+  if (picked === v) return 'wrong'
+  return ''
+}
+
+function fillClass(ex: Exercise) {
+  if (!submitted[ex.id]) return ''
+  return results[ex.id] ? 'correct' : 'wrong'
 }
 </script>
 
@@ -78,28 +144,58 @@ function reset() {
     <div class="quiz-head">
       <h2>随堂练习</h2>
       <div class="head-right">
-        <span v-if="submittedCount" class="score">
-          已答 {{ submittedCount }} / {{ exercises.length }}，答对 {{ correctCount }}
-        </span>
-        <button v-if="submittedCount" class="reset" @click="reset">重做</button>
+        <span class="count">本批 {{ visible.length }} / {{ exercises.length }} 题</span>
+        <span v-if="submittedCount" class="score">已答 {{ submittedCount }}，答对 {{ correctCount }}</span>
+        <button class="chip" @click="rebuild(true)">换一批</button>
+        <button v-if="hasMore" class="chip" @click="showMore">更多题</button>
       </div>
     </div>
 
-    <div v-for="(ex, i) in exercises" :key="ex.id" class="q">
+    <div v-for="(ex, i) in visible" :key="ex.id" class="q">
       <div class="stem">
         <span class="idx">{{ i + 1 }}.</span>
-        <span>{{ ex.stem }}</span>
+        <span class="type-tag">{{ TYPE_LABELS[ex.type] }}</span>
+        <span v-if="ex.source" class="src">{{ ex.source }}</span>
+        <span class="stem-text">{{ ex.stem }}</span>
       </div>
 
-      <div v-if="ex.type === 'fill'" class="fill">
+      <!-- 判断 -->
+      <div v-if="ex.type === 'judge'" class="options judge">
+        <button
+          v-for="v in ['对', '错']"
+          :key="v"
+          class="opt"
+          :class="valueClass(ex, v)"
+          :disabled="submitted[ex.id]"
+          @click="pickValue(ex, v)"
+        >
+          <span class="label">{{ v === '对' ? '✓' : '✗' }}</span>
+          <span class="text">{{ v === '对' ? '正确' : '错误' }}</span>
+        </button>
+      </div>
+
+      <!-- 填空 -->
+      <div v-else-if="ex.type === 'fill'" class="fill">
         <input
           v-model="answers[ex.id]"
+          :class="fillClass(ex)"
           :disabled="submitted[ex.id]"
           placeholder="输入答案"
           @keyup.enter="submit(ex)"
         />
       </div>
 
+      <!-- 解答 -->
+      <div v-else-if="ex.type === 'short'" class="short">
+        <textarea
+          v-model="answers[ex.id]"
+          :disabled="submitted[ex.id]"
+          rows="3"
+          placeholder="写下你的思路（可选）"
+        ></textarea>
+      </div>
+
+      <!-- 选择 -->
       <div v-else class="options">
         <button
           v-for="(opt, j) in ex.options"
@@ -107,7 +203,7 @@ function reset() {
           class="opt"
           :class="optClass(ex, j)"
           :disabled="submitted[ex.id]"
-          @click="pick(ex, j)"
+          @click="pickOption(ex, j)"
         >
           <span class="label">{{ letter(j) }}</span>
           <span class="text">{{ opt }}</span>
@@ -118,11 +214,18 @@ function reset() {
         <button
           v-if="!submitted[ex.id]"
           class="submit"
-          :disabled="!answers[ex.id]"
+          :disabled="ex.type !== 'short' && !answers[ex.id]"
           @click="submit(ex)"
         >
-          提交
+          {{ ex.type === 'short' ? '查看参考答案' : '提交' }}
         </button>
+
+        <div v-else-if="ex.type === 'short'" class="feedback ref">
+          <div class="verdict">参考答案</div>
+          <div class="analysis">{{ ex.answer }}</div>
+          <div v-if="ex.analysis" class="analysis sub">{{ ex.analysis }}</div>
+        </div>
+
         <div v-else class="feedback" :class="results[ex.id] ? 'ok' : 'bad'">
           <div class="verdict">
             {{ results[ex.id] ? '✓ 回答正确' : '✗ 回答错误' }}
@@ -131,6 +234,10 @@ function reset() {
           <div v-if="ex.analysis" class="analysis">{{ ex.analysis }}</div>
         </div>
       </div>
+    </div>
+
+    <div v-if="hasMore" class="more-row">
+      <button class="btn-more" @click="showMore">加载更多题目 →</button>
     </div>
   </section>
 </template>
@@ -157,13 +264,15 @@ function reset() {
 .head-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  flex-wrap: wrap;
 }
+.count,
 .score {
   font-size: 12.5px;
   color: #94a3b8;
 }
-.reset {
+.chip {
   background: #334155;
   color: #cbd5e1;
   border: 0;
@@ -171,8 +280,9 @@ function reset() {
   padding: 5px 12px;
   font-size: 12px;
   cursor: pointer;
+  transition: 0.2s;
 }
-.reset:hover {
+.chip:hover {
   background: #475569;
 }
 .q {
@@ -192,10 +302,35 @@ function reset() {
   font-weight: 700;
   margin-right: 4px;
 }
+.type-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  color: #93c5fd;
+  background: #172554;
+  border: 1px solid #1e3a8a;
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.src {
+  display: inline-block;
+  font-size: 10.5px;
+  color: #fbbf24;
+  background: #451a03;
+  border: 1px solid #92400e;
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
 .options {
   display: grid;
   gap: 8px;
   margin-top: 12px;
+}
+.options.judge {
+  grid-template-columns: 1fr 1fr;
 }
 .opt {
   display: flex;
@@ -257,7 +392,8 @@ function reset() {
   background: #dc2626;
   color: #fff;
 }
-.fill input {
+.fill input,
+.short textarea {
   margin-top: 12px;
   width: 100%;
   background: #0b1220;
@@ -267,9 +403,20 @@ function reset() {
   color: #e2e8f0;
   font-size: 14px;
   outline: none;
+  font-family: inherit;
+  resize: vertical;
 }
-.fill input:focus {
+.fill input:focus,
+.short textarea:focus {
   border-color: #3b82f6;
+}
+.fill input.correct {
+  border-color: #16a34a;
+  background: #052e16;
+}
+.fill input.wrong {
+  border-color: #dc2626;
+  background: #450a0a;
 }
 .actions {
   margin-top: 12px;
@@ -304,6 +451,11 @@ function reset() {
   border: 1px solid #991b1b;
   color: #fecaca;
 }
+.feedback.ref {
+  background: #0b1220;
+  border: 1px solid #1e3a8a;
+  color: #cbd5e1;
+}
 .verdict {
   font-weight: 700;
 }
@@ -316,5 +468,27 @@ function reset() {
   margin-top: 6px;
   color: #cbd5e1;
   font-weight: 400;
+}
+.analysis.sub {
+  color: #94a3b8;
+  font-size: 12.5px;
+}
+.more-row {
+  text-align: center;
+  margin-top: 16px;
+}
+.btn-more {
+  background: transparent;
+  border: 1px dashed #475569;
+  color: #93c5fd;
+  border-radius: 10px;
+  padding: 9px 18px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.btn-more:hover {
+  border-color: #3b82f6;
+  color: #bfdbfe;
 }
 </style>

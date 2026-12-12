@@ -41,11 +41,13 @@ export interface Exercise {
   type: ExerciseType
   stem: string
   options?: string[]
-  /** 单选/多选用字母，如 'A'、'AC'；判断用 '对'/'错'；填空用文本 */
+  /** 单选/多选用字母，如 'A'、'AC'；判断用 '对'/'错'；填空用文本；解答用参考答案 */
   answer: string
   /** 填空题可接受的其它写法 */
   accept?: string[]
   analysis?: string
+  /** 题目来源标注，如「高考真题改编」「高考常考」 */
+  source?: string
 }
 
 export interface Subject {

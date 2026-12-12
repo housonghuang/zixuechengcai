@@ -1,8 +1,9 @@
 import { defineAsyncComponent } from 'vue'
-import type { Subject } from '../../core/types'
+import type { Exercise, Subject } from '../../core/types'
 import { chapters } from './content'
 import { reactions } from './reactions'
 import { exercises } from './exercises'
+import { exercisesExtra } from './exercisesExtra'
 import { mindmaps } from './mindmaps'
 import { lessonMindmaps } from './lessonMindmaps'
 import { equations } from './equations'
@@ -51,6 +52,11 @@ const chaptersWithExtras = chapters.map((c) => ({
     anims: [...(l.anims ?? []), ...(extraAnims[l.id] ?? [])]
   }))
 }))
+
+const allExercises: Record<string, Exercise[]> = { ...exercises }
+for (const [key, list] of Object.entries(exercisesExtra)) {
+  allExercises[key] = [...(allExercises[key] ?? []), ...list]
+}
 
 export const chemistry: Subject = {
   id: 'chemistry',
@@ -111,5 +117,5 @@ export const chemistry: Subject = {
       component: Thermite
     }
   },
-  exercises
+  exercises: allExercises
 }

@@ -244,18 +244,34 @@ anims: { 'my-anim': { component: MyAnim } }
 
 ### 7.3 新增练习
 
-在 `subjects/chemistry/exercises.ts` 对应 `lessonId` 下追加：
+题库分两个文件，最终在 `chemistry/index.ts` 中合并：
+
+- `subjects/chemistry/exercises.ts`：基础题（每节 3 道单选）
+- `subjects/chemistry/exercisesExtra.ts`：补充题（判断、填空、解答、单选，含高考来源标注）
+
+题目字段：
 
 ```ts
 {
-  id: 'ions-4',
-  type: 'single',            // single | multiple | judge | fill
+  id: 'ions-4',               // 全局唯一
+  type: 'single',             // single | multiple | judge | fill | short
   stem: '题干……',
-  options: ['A', 'B', 'C', 'D'],
-  answer: 'B',               // 多选写 'AC'
-  analysis: '解析……'
+  options: ['A', 'B', 'C', 'D'], // judge / fill / short 不需要
+  answer: 'B',                // 多选写 'AC'；判断写 '对'/'错'；填空写文本；short 写参考答案
+  accept: ['...'],            // 填空题可接受的其它写法（可选）
+  analysis: '解析……',
+  source: '高考真题改编'       // 可选：高考常考 / 高考真题改编 / 教材改编
 }
 ```
+
+展示规则：
+
+- 每次默认只显示 **3 道题**；
+- 「换一批」重新洗牌并重置本批作答；
+- 「更多题」每次追加 3 道，直到全部显示；
+- 判断题用“正确 / 错误”按钮；填空题做归一化比对（全角/半角、上下标、离子写法）；解答题只提供“查看参考答案”，不自动判分。
+
+> 「高考真题改编」表示依据经典高考题型改写，**不是逐字原题**。若要标注具体年份/卷别，必须先核对来源再写。
 
 ### 7.4 新增学科
 
@@ -343,7 +359,7 @@ anims: { 'my-anim': { component: MyAnim } }
 
 - 化学必修第一册：**4 章 14 节**，内容完整。
 - 每节包含：思维导图 + 正文（含易错/高考考点）+ 至少 1 个动画 + 3 道随堂练习。
-- 练习题：**42 道**，含答案解析。
+- 练习题：**84 道**（单选 / 多选 / 判断 / 填空 / 解答），含答案解析与高考来源标注；每次展示 3 道，可换一批或加载更多。
 - 化学动画：**16 个**。
 - 思维导图：章节 4 张 + 小节 14 张。
 - 数学：二次函数示例（导图/动画）。

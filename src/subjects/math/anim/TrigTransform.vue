@@ -152,11 +152,11 @@ const hGuides = computed<HGuide[]>(() => {
 
 const formula = computed(
   () =>
-    `y = ${amp.value} sin(${omega.value}x ${phi.value >= 0 ? '+' : '−'} ${fmt(Math.abs(phi.value))})`
+    `y = ${amp.value} sin(${omega.value}x ${phi.value >= 0 ? '+' : '−'} ${fmtPi(Math.abs(phi.value))})`
 )
 const summary = computed(
   () =>
-    `振幅 ${fmt(amp.value)}，周期 ${fmtPi((2 * Math.PI) / Math.abs(omega.value || 1))}，初相 ${fmt(phi.value)}`
+    `振幅 ${fmt(amp.value)}，周期 ${fmtPi((2 * Math.PI) / Math.abs(omega.value || 1))}，初相 ${fmtPi(phi.value)}`
 )
 </script>
 
@@ -237,7 +237,7 @@ const summary = computed(
     <div class="sliders">
       <label><span>A = {{ amp }}</span><input v-model.number="amp" type="range" min="-3" max="3" step="0.25" /></label>
       <label><span>ω = {{ omega }}</span><input v-model.number="omega" type="range" min="0.5" max="3" step="0.25" /></label>
-      <label><span>φ = {{ phi }}</span><input v-model.number="phi" type="range" min="-3.14" max="3.14" step="0.1" /></label>
+      <label><span>φ = {{ fmtPi(phi) }}</span><input v-model.number="phi" type="range" min="-3.14" max="3.14" step="0.1" /></label>
     </div>
 
     <div class="note">

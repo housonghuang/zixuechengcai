@@ -40,7 +40,7 @@ export function fmtPi(x: number) {
   if (Math.abs(t) < 1e-8) return '0'
   for (let q = 1; q <= 12; q++) {
     const p = Math.round(t * q)
-    if (Math.abs(t - p / q) < 1e-7) {
+    if (Math.abs(t - p / q) < 1e-3) {
       if (p === 0) return '0'
       const sign = p < 0 ? '−' : ''
       const ap = Math.abs(p)

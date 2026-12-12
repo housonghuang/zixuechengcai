@@ -354,11 +354,11 @@ const formula = computed(() => {
     case 'power':
       return `y = x^${alpha.value}`
     case 'sine':
-      return `y = ${amp.value} sin(${omega.value}x ${phi.value >= 0 ? '+' : '−'} ${Math.abs(phi.value)})`
+      return `y = ${amp.value} sin(${omega.value}x ${phi.value >= 0 ? '+' : '−'} ${fmtPi(Math.abs(phi.value))})`
     case 'cosine':
-      return `y = ${amp.value} cos(${omega.value}x ${phi.value >= 0 ? '+' : '−'} ${Math.abs(phi.value)})`
+      return `y = ${amp.value} cos(${omega.value}x ${phi.value >= 0 ? '+' : '−'} ${fmtPi(Math.abs(phi.value))})`
     case 'tangent':
-      return `y = tan(${omega.value}x ${phi.value >= 0 ? '+' : '−'} ${Math.abs(phi.value)})`
+      return `y = tan(${omega.value}x ${phi.value >= 0 ? '+' : '−'} ${fmtPi(Math.abs(phi.value))})`
     case 'hook':
       return `y = x + ${k.value}/x`
   }
@@ -375,11 +375,11 @@ const summary = computed(() => {
     case 'power':
       return alpha.value > 0 ? '在第一象限单调递增' : '在第一象限单调递减；渐近线 x=0、y=0'
     case 'sine':
-      return `振幅 ${amp.value}，周期 ${fmtPi((2 * Math.PI) / Math.abs(omega.value || 1))}；零点为对称中心，极值点为对称轴`
+      return `振幅 ${amp.value}，周期 ${fmtPi((2 * Math.PI) / Math.abs(omega.value || 1))}，初相 ${fmtPi(phi.value)}；零点为对称中心，极值点为对称轴`
     case 'cosine':
-      return `振幅 ${amp.value}，周期 ${fmtPi((2 * Math.PI) / Math.abs(omega.value || 1))}；零点为对称中心，极值点为对称轴`
+      return `振幅 ${amp.value}，周期 ${fmtPi((2 * Math.PI) / Math.abs(omega.value || 1))}，初相 ${fmtPi(phi.value)}；零点为对称中心，极值点为对称轴`
     case 'tangent':
-      return `周期 ${fmtPi(Math.PI / Math.abs(omega.value || 1))}；渐近线 ωx+φ=π/2+kπ，零点为对称中心`
+      return `周期 ${fmtPi(Math.PI / Math.abs(omega.value || 1))}，初相 ${fmtPi(phi.value)}；渐近线 ωx+φ=π/2+kπ，零点为对称中心`
     case 'hook':
       return `k>0：x>0 时最小值 ${fmtHookValue(k.value, 2)}，渐近线 x=0、y=x`
   }
@@ -506,11 +506,11 @@ function preset(m: Mode) {
       <template v-else-if="mode === 'sine' || mode === 'cosine'">
         <label><span>A = {{ amp }}</span><input v-model.number="amp" type="range" min="-3" max="3" step="0.25" /></label>
         <label><span>ω = {{ omega }}</span><input v-model.number="omega" type="range" min="0.5" max="3" step="0.25" /></label>
-        <label><span>φ = {{ phi }}</span><input v-model.number="phi" type="range" min="-3.14" max="3.14" step="0.1" /></label>
+        <label><span>φ = {{ fmtPi(phi) }}</span><input v-model.number="phi" type="range" min="-3.14" max="3.14" step="0.1" /></label>
       </template>
       <template v-else>
         <label><span>ω = {{ omega }}</span><input v-model.number="omega" type="range" min="0.5" max="3" step="0.25" /></label>
-        <label><span>φ = {{ phi }}</span><input v-model.number="phi" type="range" min="-3.14" max="3.14" step="0.1" /></label>
+        <label><span>φ = {{ fmtPi(phi) }}</span><input v-model.number="phi" type="range" min="-3.14" max="3.14" step="0.1" /></label>
       </template>
     </div>
   </div>

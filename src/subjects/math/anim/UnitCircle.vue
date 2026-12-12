@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { fmtPi } from './graphTicks'
 
 const deg = ref(30)
 const rad = computed(() => (deg.value * Math.PI) / 180)
@@ -56,7 +57,7 @@ function fmt(v: number) {
     </svg>
 
     <div class="readout">
-      <span>θ = {{ deg }}° = {{ (deg * Math.PI / 180).toFixed(2) }} rad</span>
+      <span>θ = {{ deg }}° = {{ fmtPi(rad) }} rad</span>
       <span>sinθ = {{ fmt(sin) }}</span>
       <span>cosθ = {{ fmt(cos) }}</span>
       <span>tanθ = {{ fmt(tan) }}</span>

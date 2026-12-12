@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { fmtPi } from './graphTicks'
 
 type Mode = 'pi-minus' | 'pi-plus' | 'negative' | 'half-minus' | 'half-plus' | 'two-pi-minus'
 
@@ -147,20 +148,20 @@ const arcBeta = computed(() =>
     </div>
 
     <div class="readout">
-      <span>α = {{ deg }}°</span>
+      <span>α = {{ deg }}° = {{ fmtPi(alpha) }}</span>
       <span>sinα = {{ fmt(sinA) }}</span>
       <span>cosα = {{ fmt(cosA) }}</span>
       <span>tanα = {{ fmt(tanA) }}</span>
     </div>
     <div class="readout">
-      <span>β = {{ modes.find((m) => m.id === mode)?.label }} = {{ ((beta * 180) / Math.PI).toFixed(1) }}°</span>
+      <span>β = {{ modes.find((m) => m.id === mode)?.label }} = {{ fmtPi(beta) }}</span>
       <span>sinβ = {{ fmt(sinB) }}</span>
       <span>cosβ = {{ fmt(cosB) }}</span>
       <span>tanβ = {{ fmt(tanB) }}</span>
     </div>
 
     <div class="slider">
-      <label><span>α = {{ deg }}°</span><input v-model.number="deg" type="range" min="10" max="80" step="1" /></label>
+      <label><span>α = {{ deg }}° ({{ fmtPi(alpha) }})</span><input v-model.number="deg" type="range" min="10" max="80" step="1" /></label>
     </div>
 
     <div class="note">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { fmtPi } from './graphTicks'
 
 const r = ref(3)
 const deg = ref(120)
@@ -46,7 +47,7 @@ const largeArc = computed(() => (rad.value > Math.PI ? 1 : 0))
 
     <div class="readout">
       <span>r = {{ r }}</span>
-      <span>α = {{ deg }}° = {{ rad.toFixed(2) }} rad</span>
+      <span>α = {{ deg }}° = {{ fmtPi(rad) }} rad</span>
       <span>弧长 l = {{ arc.toFixed(2) }}</span>
       <span>面积 S = {{ area.toFixed(2) }}</span>
     </div>

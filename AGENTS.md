@@ -353,6 +353,7 @@ anims: { 'my-anim': { component: MyAnim } }
 ### 7.9 年级 / 学期
 
 - 年级定义在 `src/core/grades.ts`：`g1s1` 高一上（默认）、`g1s2`、`g2s1`、`g2s2`、`g3s1`、`g3s2`。
+- **界面只显示 `getAvailableGrades()` 返回的、确实有内容的年级**；当前只有高一上。
 - 章节可带 `gradeId`；缺省视为 `g1s1`。当前化学全部为 `g1s1`。
 - `getSubjectsForGrade(gradeId)` 返回该年级有章节的学科；`getChaptersForGrade(subjectId, gradeId)` 过滤章节。
 - 路由统一为 `/:gradeId/:subjectId/...`；非法 gradeId 会被路由守卫重定向到首页。
@@ -447,7 +448,7 @@ anims: { 'my-anim': { component: MyAnim } }
 ## 11. 当前状态
 
 - 化学必修第一册 + 附录：**5 章 21 节**。
-- 年级：默认 **高一上（g1s1）**，支持六学期；自动记住上次年级与科目。
+- 年级：默认 **高一上（g1s1）**，界面只显示有内容的年级；自动记住上次年级与科目。
 - 小节结构：思维导图 + 正文（含易错/高考考点）+ 练习；多数小节配动画；附录 3 节为纯查阅资料。
 - 练习题：**160 道**（含 **15 道多选**），单元过关 **43 道**。
 - 难度分布：基础 42、中档 147、拔高 14。

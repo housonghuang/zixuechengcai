@@ -2,8 +2,8 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { registerSW } from 'virtual:pwa-register'
-import { getSubject, getSubjectsForGrade, getChaptersForGrade } from './core/registry'
-import { DEFAULT_GRADE, grades, isGrade } from './core/grades'
+import { getSubject, getSubjectsForGrade, getChaptersForGrade, getAvailableGrades } from './core/registry'
+import { DEFAULT_GRADE, isGrade } from './core/grades'
 import { getLastGrade, setLastGrade, setLastSubject } from './core/storage/prefs'
 import { useWrongBook } from './core/storage/wrongbook'
 
@@ -59,11 +59,14 @@ function dismissUpdate() {
   needRefresh.value = false
 }
 
+const availableGrades = computed(() => getAvailableGrades())
+
 const activeGradeId = computed(() => {
   const g = String(route.params.gradeId || '')
-  if (isGrade(g)) return g
+  if (availableGrades.value.some((x) => x.id === g)) return g
   const last = getLastGrade()
-  return isGrade(last) ? last : DEFAULT_GRADE
+  if (availableGrades.value.some((x) => x.id === last)) return last
+  return availableGrades.value[0]?.id ?? DEFAULT_GRADE
 })
 
 const gradeSubjects = computed(() => getSubjectsForGrade(activeGradeId.value))
@@ -127,7 +130,7 @@ function toggle(id: string) {
 
       <div class="grade-row">
         <select class="grade-select" :value="activeGradeId" @change="onGradeChange">
-          <option v-for="g in grades" :key="g.id" :value="g.id">{{ g.name }}</option>
+          <option v-for="g in availableGrades" :key="g.id" :value="g.id">{{ g.name }}</option>
         </select>
       </div>
 

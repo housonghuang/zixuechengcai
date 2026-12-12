@@ -1,5 +1,5 @@
 import type { Chapter, Subject } from './types'
-import { DEFAULT_GRADE } from './grades'
+import { DEFAULT_GRADE, grades, type Grade } from './grades'
 import { chemistry } from '../subjects/chemistry'
 import { math } from '../subjects/math'
 import { physics } from '../subjects/physics'
@@ -18,6 +18,13 @@ export function gradeOf(chapter: Chapter): string {
 /** 某个年级/学期下有内容的学科 */
 export function getSubjectsForGrade(gradeId: string): Subject[] {
   return subjects.filter((s) => s.chapters.some((c) => gradeOf(c) === gradeId))
+}
+
+/** 只返回有内容的年级/学期 */
+export function getAvailableGrades(): Grade[] {
+  return grades.filter((g) =>
+    subjects.some((s) => s.chapters.some((c) => gradeOf(c) === g.id))
+  )
 }
 
 /** 某个学科在指定年级/学期下的章节 */

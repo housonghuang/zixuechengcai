@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getSubjectsForGrade } from '../registry'
-import { DEFAULT_GRADE, getGrade, grades, isGrade } from '../grades'
+import { getAvailableGrades, getSubjectsForGrade } from '../registry'
+import { DEFAULT_GRADE, getGrade } from '../grades'
 import {
   getLastGrade,
   getLastSubject,
@@ -14,11 +14,14 @@ import { useRecent } from '../storage/recent'
 const route = useRoute()
 const router = useRouter()
 
+const availableGrades = computed(() => getAvailableGrades())
+
 const selectedGrade = computed(() => {
   const g = String(route.params.gradeId || '')
-  if (isGrade(g)) return g
+  if (availableGrades.value.some((x) => x.id === g)) return g
   const last = getLastGrade()
-  return isGrade(last) ? last : DEFAULT_GRADE
+  if (availableGrades.value.some((x) => x.id === last)) return last
+  return availableGrades.value[0]?.id ?? DEFAULT_GRADE
 })
 
 const gradeInfo = computed(() => getGrade(selectedGrade.value))
@@ -52,7 +55,7 @@ function selectSubject(id: string) {
 
     <div class="grade-picks">
       <button
-        v-for="g in grades"
+        v-for="g in availableGrades"
         :key="g.id"
         :class="{ on: g.id === selectedGrade }"
         @click="selectGrade(g.id)"

@@ -6,6 +6,7 @@ import UnitTestView from '../core/views/UnitTestView.vue'
 import LessonView from '../core/views/LessonView.vue'
 import WrongBookView from '../core/views/WrongBookView.vue'
 import SearchView from '../core/views/SearchView.vue'
+import { getAvailableGrades } from '../core/registry'
 import { isGrade } from '../core/grades'
 
 const router = createRouter({
@@ -28,7 +29,10 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const g = to.params.gradeId
-  if (g && !isGrade(String(g))) return '/'
+  if (!g) return true
+  const id = String(g)
+  if (!isGrade(id)) return '/'
+  if (!getAvailableGrades().some((x) => x.id === id)) return '/'
   return true
 })
 

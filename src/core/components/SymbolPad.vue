@@ -1,16 +1,48 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
+const props = defineProps<{ subject?: string }>()
 defineEmits<{ insert: [text: string] }>()
 
-const groups = [
+const chemistryGroups = [
   ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'],
   ['⁺', '⁻', '²', '³', '⁴'],
   ['→', '⇌', '↑', '↓', 'Δ'],
   ['+', '=', '(', ')', '·']
 ]
+
+const physicsGroups = [
+  ['α', 'β', 'θ', 'μ', 'ω', 'Δ', 'π'],
+  ['²', '³', '⁻¹', '√', '≈'],
+  ['≤', '≥', '≠', '×', '÷'],
+  ['+', '−', '=', '(', ')']
+]
+
+const mathGroups = [
+  ['π', 'α', 'β', 'θ', 'ω', 'φ', 'Δ'],
+  ['∈', '∉', '∪', '∩', '⊆', '⊇', '∅'],
+  ['≤', '≥', '≠', '≈', '∞', '√'],
+  ['²', '³', '⁻¹', '×', '÷', '±'],
+  ['+', '−', '=', '(', ')', '{', '}']
+]
+
+const groups = computed(() => {
+  if (props.subject === 'chemistry') return chemistryGroups
+  if (props.subject === 'physics') return physicsGroups
+  if (props.subject === 'math') return mathGroups
+  return []
+})
+
+const label = computed(() => {
+  if (props.subject === 'chemistry') return '化学符号'
+  if (props.subject === 'physics') return '物理符号'
+  if (props.subject === 'math') return '数学符号'
+  return '符号'
+})
 </script>
 
 <template>
-  <div class="pad" role="toolbar" aria-label="化学符号">
+  <div v-if="groups.length" class="pad" role="toolbar" :aria-label="label">
     <span v-for="(g, i) in groups" :key="i" class="group">
       <button
         v-for="s in g"

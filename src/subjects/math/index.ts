@@ -56,7 +56,8 @@ const lessonAnims: Record<string, string[]> = {
   'set-parameter': ['set-venn', 'interval-containment'],
   'function-comprehensive': ['function-explorer', 'parity', 'monotonicity', 'composite-function'],
   'exp-log-compare': ['exp-log-compare', 'composite-function'],
-  'trig-comprehensive': ['trig-transform', 'unit-circle']
+  'trig-comprehensive': ['trig-transform', 'unit-circle'],
+  'zero-parameter': ['function-zero', 'quadratic-roots', 'function-explorer']
 }
 
 function withMeta(list: Exercise[], fallback: 1 | 2 | 3, tags: string[]): Exercise[] {
@@ -124,7 +125,8 @@ const comp2LessonById: Record<string, string> = {
   'trig-concept-c2': 'trig-concept',
   'induction-c1': 'induction',
   'trig-graph-c2': 'trig-graph',
-  'trig-transform-c2': 'trig-transform'
+  'trig-transform-c2': 'trig-transform',
+  'zero-parameter-c1': 'zero-parameter'
 }
 for (const e of Object.values(exercisesComprehensive2).flat()) {
   const key = comp2LessonById[e.id] ?? 'sets'

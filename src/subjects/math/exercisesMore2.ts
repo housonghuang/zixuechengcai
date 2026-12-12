@@ -105,5 +105,12 @@ export const exercisesMore2: Record<string, Exercise[]> = {
   'trig-comprehensive': [
     { id: 'trig-comprehensive-h1', type: 'short', stem: '求 y=2sin(2x+π/6)+1 的最大值和最小值。', answer: '最大值 3，最小值 −1。', analysis: 'sin∈[−1,1]，所以 y∈[−1,3]。', difficulty: 3 },
     { id: 'trig-comprehensive-h2', type: 'fill', stem: '函数 y=3sin(2x+π/3) 在 [0,π/2] 上的最大值为____。', answer: '3', analysis: '2x+π/3∈[π/3,4π/3]，能取到 π/2，故最大值 3。', difficulty: 2 }
+  ],
+  'zero-parameter': [
+    { id: 'zero-parameter-m1', type: 'single', stem: '若 x²−2x+a>0 对任意实数 x 恒成立，则 a 的取值范围是：', options: ['a>1', 'a<1', 'a≥1', 'a≤1'], answer: 'A', analysis: '开口向上，需 Δ=4−4a<0，得 a>1。', difficulty: 2 },
+    { id: 'zero-parameter-m2', type: 'fill', stem: '若 x²−2x+a>0 对 x∈[0,3] 恒成立，则 a 的取值范围是____。', answer: 'a>1', analysis: '分离参数 a>−x²+2x，右式在 [0,3] 上最大值为 1，所以 a>1。', difficulty: 3 },
+    { id: 'zero-parameter-m3', type: 'short', stem: '解关于 x 的不等式 x²−(a+1)x+a<0。', answer: 'a>1 时 1<x<a；a<1 时 a<x<1；a=1 时解集为 ∅。', analysis: '(x−1)(x−a)<0，按 a 与 1 的大小分类讨论。', difficulty: 3 },
+    { id: 'zero-parameter-m4', type: 'single', stem: '函数 f(x)=x³+x−1 的零点所在区间是：', options: ['(−1,0)', '(0,1)', '(1,2)', '(2,3)'], answer: 'B', analysis: 'f(0)=−1<0，f(1)=1>0，故零点在 (0,1)。', difficulty: 2 },
+    { id: 'zero-parameter-m5', type: 'short', stem: '已知 f(x)=x²−2ax+3 在 [0,2] 上的最小值为 2，求 a。', answer: 'a=1。', analysis: 'a<0 时最小值 3；0≤a≤2 时 3−a²=2，得 a=1；a>2 时 7−4a=2，a=5/4 不合。', difficulty: 3 }
   ]
 }

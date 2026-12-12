@@ -29,7 +29,8 @@ export const lessonTags: Record<string, string[]> = {
   induction: ['诱导公式', '奇变偶不变', '三角函数化简'],
   'trig-graph': ['三角函数图像', '周期', '单调区间', '对称轴'],
   'trig-transform': ['Asin(ωx+φ)', '图像变换', '振幅', '初相'],
-  'trig-comprehensive': ['三角函数综合', '求解析式', '对称轴', '单调区间']
+  'trig-comprehensive': ['三角函数综合', '求解析式', '对称轴', '单调区间'],
+  'zero-parameter': ['函数零点', '恒成立', '分离参数', '含参讨论', '分类讨论']
 }
 
 export const chapterTags: Record<string, string[]> = {

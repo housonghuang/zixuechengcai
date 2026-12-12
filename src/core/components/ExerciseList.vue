@@ -62,6 +62,35 @@ let timer: number | undefined
 
 const store = useWrongBook()
 
+const subjectId = computed(() => props.context?.subjectId ?? '')
+const hasSymbolPad = computed(() =>
+  ['chemistry', 'physics', 'math'].includes(subjectId.value)
+)
+const fillPlaceholder = computed(() => {
+  if (subjectId.value === 'chemistry') return '输入答案（可用简写）'
+  if (subjectId.value === 'math') return '输入数值、区间或表达式'
+  if (subjectId.value === 'physics') return '输入数值和单位'
+  return '输入答案'
+})
+const fillHint = computed(() => {
+  if (subjectId.value === 'chemistry') {
+    return '可直接输入简写：H2O、Fe3+、SO42-、CO2，系统会自动识别；也可以点上面的符号栏。'
+  }
+  if (subjectId.value === 'math') {
+    return '可输入数值、集合、区间或表达式，如 {1,2}、x≥1、π/3；也可点符号栏。'
+  }
+  if (subjectId.value === 'physics') {
+    return '可输入数值和单位，如 2 m/s、4.5 N；也可点符号栏。'
+  }
+  return '输入答案后提交。'
+})
+const shortHint = computed(() => {
+  if (subjectId.value === 'math') return '可输入表达式或结论，如 x>2、−1<x<3。'
+  if (subjectId.value === 'physics') return '可输入数值、单位和方向，如 4 m/s、水平向右。'
+  if (subjectId.value === 'chemistry') return '可输入化学式、方程式或结论。'
+  return '输入答案或结论。'
+})
+
 const wrongExercises = computed(() => {
   const ids = new Set(store.items.map((i) => i.id))
   return props.exercises.filter((e) => ids.has(e.id))
@@ -535,7 +564,7 @@ function fillClass(ex: Exercise) {
             v-model="answers[ex.id]"
             :class="fillClass(ex)"
             :disabled="submitted[ex.id]"
-            placeholder="输入答案（可用简写）"
+            :placeholder="fillPlaceholder"
             @focus="activePad = ex.id"
             @keyup.enter="submit(ex)"
           />
@@ -549,12 +578,11 @@ function fillClass(ex: Exercise) {
           </button>
         </div>
         <SymbolPad
-          v-if="activePad === ex.id && !submitted[ex.id]"
+          v-if="hasSymbolPad && activePad === ex.id && !submitted[ex.id]"
+          :subject="context?.subjectId"
           @insert="(t) => insertSymbol(ex.id, t)"
         />
-        <p class="fill-hint">
-          可直接输入简写：H2O、Fe3+、SO42-、CO2，系统会自动识别；也可以点上面的符号栏。
-        </p>
+        <p class="fill-hint">{{ fillHint }}</p>
       </div>
 
       <!-- 解答 -->
@@ -577,16 +605,15 @@ function fillClass(ex: Exercise) {
           v-model="answers[ex.id]"
           :disabled="submitted[ex.id]"
           :rows="ex.autoGradable ? 2 : 3"
-          :placeholder="ex.autoGradable ? '输入方程式或答案' : '写下你的思路（可选）'"
+          :placeholder="ex.autoGradable ? fillPlaceholder : '写下你的思路（可选）'"
           @focus="activePad = ex.id"
         ></textarea>
         <SymbolPad
-          v-if="activePad === ex.id && !submitted[ex.id]"
+          v-if="hasSymbolPad && activePad === ex.id && !submitted[ex.id]"
+          :subject="context?.subjectId"
           @insert="(t) => insertSymbol(ex.id, t)"
         />
-        <p v-if="ex.autoGradable" class="fill-hint">
-          可直接输入 H2O、Fe3+、SO42- 等简写，系统会自动识别。
-        </p>
+        <p v-if="ex.autoGradable" class="fill-hint">{{ shortHint }}</p>
       </div>
 
       <!-- 选择 -->

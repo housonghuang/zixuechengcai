@@ -237,5 +237,18 @@ export const exercisesComprehensive2: Record<string, Exercise[]> = {
       source: '高考题型改编',
       difficulty: 3
     }
+  ],
+  'zero-parameter': [
+    {
+      id: 'zero-parameter-c1',
+      type: 'short',
+      stem:
+        '已知 f(x)=x²−2ax+3。\n（1）若 f(x)>0 对任意实数 x 恒成立，求 a 的取值范围；\n（2）若 f(x) 在 [0,2] 上的最小值为 2，求 a；\n（3）若 f(x) 在 [0,2] 上不单调，求 a 的取值范围。',
+      answer: '（1）−√3<a<√3；\n（2）a=1；\n（3）0<a<2。',
+      analysis:
+        '（1）开口向上，需 Δ=4a²−12<0，得 −√3<a<√3。\n（2）a<0 时最小值 3；0≤a≤2 时 3−a²=2，a=1；a>2 时 7−4a=2，a=5/4 不合。故 a=1。\n（3）对称轴 x=a，在 [0,2] 上不单调需对称轴在区间内部，即 0<a<2。',
+      source: '高考题型改编',
+      difficulty: 3
+    }
   ]
 }

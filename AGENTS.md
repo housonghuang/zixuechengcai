@@ -34,17 +34,36 @@ npm.cmd run preview    # 预览生产构建
 
 > **Windows 环境必须用 `npm.cmd`**：PowerShell 执行策略会拦截 `npm.ps1`，直接 `npm` 会报 `UnauthorizedAccess`。
 
+### GitHub CLI（gh，优先使用）
+
+- 已安装：`C:\Program Files\GitHub CLI\gh.exe`
+- 已登录账号：`housonghuang`，协议 HTTPS
+- **所有 GitHub 相关操作优先用 `gh`**：查看 Actions、运行日志、PR、Issue、API 调用等，不要手动拼 REST 地址或反复打开网页。
+
+```powershell
+gh auth status
+gh run list --limit 3
+gh run watch <run-id> --exit-status
+gh run view <run-id> --log
+gh api repos/housonghuang/zixuechengcai
+```
+
+- 提交与推送仍用 `git`；`gh` 不替代 `git` 的 commit / push。
+- `gh` 与 `git` 都依赖 `github.com`，网络不通时两者都会失败。
+
 ### 提交与发布
 
 ```powershell
 git add -A
 git commit -m "feat: 说明"
 git -c http.version=HTTP/1.1 push origin main
+gh run list --limit 3
 ```
 
 - 推送到 `main` 会自动触发 GitHub Actions 构建并部署到 GitHub Pages。
 - 国内网络访问 GitHub 不稳定：出现 `Failed to connect ... port 443` 时，**重试**，并优先使用上面的 `-c http.version=HTTP/1.1`。
-- 部署结果可查：`https://api.github.com/repos/housonghuang/zixuechengcai/actions/runs?per_page=1`。
+- 部署状态优先用 `gh run list` / `gh run watch <run-id> --exit-status` 查看。
+- CI 使用 `actions/checkout@v7`、`actions/setup-node@v7`、`actions/upload-pages-artifact@v5`、`actions/deploy-pages@v5`，构建环境 Node 24。
 
 ---
 
@@ -289,8 +308,10 @@ anims: { 'my-anim': { component: MyAnim } }
    - 使用 `npm.cmd`，不要用 `npm`。
    - 移动/删除含 `.git` 的目录时可能遇到只读属性，需先清除只读再操作。
 
-2. **GitHub 网络**
+2. **GitHub 网络与 gh**
+   - gh 已安装并登录（账号 `housonghuang`），**优先用 gh** 查看 Actions、日志、PR、Issue、API。
    - 国内访问不稳定，push 可能 443 超时；重试并加 `-c http.version=HTTP/1.1`。
+   - gh 与 git 都依赖 `github.com`，网络不通时两者都无法工作。
    - 不要假设 push 一次成功，失败后检查 `git log` 与 `git status`。
 
 3. **markmap**

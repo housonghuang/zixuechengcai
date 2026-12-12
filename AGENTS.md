@@ -166,7 +166,9 @@ src/
 
 - 中文表述，简洁、准确，面向高中生。
 - 化学式使用 Unicode 上下标：`H₂O`、`Fe²⁺`、`SO₄²⁻`，**不要用 LaTeX**（当前未接入 KaTeX）。
-- **离子反应默认展示离子方程式**，并提供"显示普通方程式"按钮切换；数据写在 `subjects/chemistry/equations.ts`，由 `EquationPanel` 渲染。
+- **离子反应默认展示离子方程式**，并提供“显示普通方程式”按钮切换。
+- 实现方式：`LessonView` 在 `marked` 渲染后，把正文中出现的分子方程式替换为内联 `.eq-pair` 元素（`data-ionic` / `data-molecular`），整节共用一个切换按钮；数据写在 `subjects/chemistry/equations.ts`。
+- 正文中必须出现与 `equations.ts` 里 `molecular` **完全一致**的方程式文本，才会被内联替换。
 - 动画中的反应方程式若同时提供 `equation`（离子）与 `molecularEquation`（普通），`ReactionPlayer` 会默认显示离子方程式并带切换按钮。
 - 重点、易错、高考考点必须显式标出（`> ⚠️` / `> 🎯`）。
 - 方程式注意条件（Δ、催化剂、浓/稀）、配平、气体/沉淀符号。
@@ -214,7 +216,7 @@ src/
 ```
 
 2. （可选）在 `lessonMindmaps.ts` 加小节导图；
-3. （可选）在 `equations.ts` 加离子/普通方程式对照；
+3. （可选）在 `equations.ts` 加离子/普通方程式对照（正文需出现对应的分子方程式）；
 4. （可选）在 `exercises.ts` 加练习题；
 5. （可选）在 `chemistry/index.ts` 的 `extraAnims` 挂动画。
 

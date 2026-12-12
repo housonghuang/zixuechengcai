@@ -70,7 +70,14 @@ export const chapters: Chapter[] = [
 - **不拆**：沉淀、气体、水、弱电解质、氧化物、单质
 - **查**：原子守恒 + 电荷守恒
 
-### 5. 离子共存
+### 5. 常见离子方程式
+- HCl + NaOH = NaCl + H₂O
+- Na₂CO₃ + 2HCl = 2NaCl + H₂O + CO₂↑
+- CaCO₃ + 2HCl = CaCl₂ + H₂O + CO₂↑
+- NaHCO₃ + HCl = NaCl + H₂O + CO₂↑
+- Ba(OH)₂ + H₂SO₄ = BaSO₄↓ + 2H₂O
+
+### 6. 离子共存
 不能大量共存的情况：
 - 生成沉淀：Ag⁺ 与 Cl⁻、Ba²⁺ 与 SO₄²⁻、Ca²⁺ 与 CO₃²⁻
 - 生成气体：H⁺ 与 CO₃²⁻、NH₄⁺ 与 OH⁻（加热）
@@ -122,6 +129,11 @@ export const chapters: Chapter[] = [
 - 只看**一种元素**的得失即可，不要重复计算
 - 歧化反应中，同一元素既升高又降低
 
+### 8. 常见实例
+- Fe + CuSO₄ = FeSO₄ + Cu
+- 2FeCl₃ + Fe = 3FeCl₂
+- Zn + CuSO₄ = ZnSO₄ + Cu
+
 > ⚠️ **易错**：氧化剂**被还原**、发生**还原反应**；还原剂**被氧化**、发生**氧化反应**，不要记反。
 
 > 🎯 **高考常考**：配平、电子转移数目、氧化性顺序、守恒计算。
@@ -167,12 +179,17 @@ export const chapters: Chapter[] = [
 | 与酸 | 较慢 | 较快 |
 | 与 NaOH | 不反应 | NaHCO₃ + NaOH = Na₂CO₃ + H₂O |
 
+### 4. 与酸、碱反应
+- Na₂CO₃ + 2HCl = 2NaCl + H₂O + CO₂↑
+- NaHCO₃ + HCl = NaCl + H₂O + CO₂↑
+- NaHCO₃ + NaOH = Na₂CO₃ + H₂O
+
 **鉴别方法**：
 - 加热法：能分解产生 CO₂ 的是 NaHCO₃
 - 滴加盐酸：产生气泡更快的是 NaHCO₃
 - 加 BaCl₂：产生白色沉淀的是 Na₂CO₃
 
-### 4. 焰色试验
+### 5. 焰色试验
 - 钠：**黄色**；钾：**紫色**（需透过蓝色钴玻璃滤去黄光）
 - 焰色试验是**物理变化**
 
@@ -402,7 +419,7 @@ Fe 与稀 HNO₃ 反应：
 
 ### 3. Fe³⁺ 的检验
 - 加 **KSCN** 溶液 → 溶液变**血红色**
-- 或加 NaOH → 生成红褐色沉淀
+- 或加 NaOH → 生成红褐色沉淀：FeCl₃ + 3NaOH = Fe(OH)₃↓ + 3NaCl
 
 ### 4. Fe²⁺ 的检验
 - 先加 KSCN，溶液不变色

@@ -49,7 +49,9 @@ export const equations: Record<string, EquationPair[]> = {
     }
   ],
   'iron-acid-base': [
+    { molecular: 'FeO + 2HCl = FeCl₂ + H₂O', ionic: 'FeO + 2H⁺ = Fe²⁺ + H₂O' },
     { molecular: 'Fe₂O₃ + 6HCl = 2FeCl₃ + 3H₂O', ionic: 'Fe₂O₃ + 6H⁺ = 2Fe³⁺ + 3H₂O' },
+    { molecular: 'Fe(OH)₂ + 2HCl = FeCl₂ + 2H₂O', ionic: 'Fe(OH)₂ + 2H⁺ = Fe²⁺ + 2H₂O' },
     { molecular: 'Fe(OH)₃ + 3HCl = FeCl₃ + 3H₂O', ionic: 'Fe(OH)₃ + 3H⁺ = Fe³⁺ + 3H₂O' },
     { molecular: 'FeCl₃ + 3NaOH = Fe(OH)₃↓ + 3NaCl', ionic: 'Fe³⁺ + 3OH⁻ = Fe(OH)₃↓' },
     { molecular: 'FeCl₂ + 2NaOH = Fe(OH)₂↓ + 2NaCl', ionic: 'Fe²⁺ + 2OH⁻ = Fe(OH)₂↓' },
@@ -57,6 +59,15 @@ export const equations: Record<string, EquationPair[]> = {
     {
       molecular: '2FeCl₃ + 2KI = 2FeCl₂ + I₂ + 2KCl',
       ionic: '2Fe³⁺ + 2I⁻ = 2Fe²⁺ + I₂'
+    }
+  ],
+  'iron-triangle': [
+    { molecular: 'Fe + 2HCl = FeCl₂ + H₂↑', ionic: 'Fe + 2H⁺ = Fe²⁺ + H₂↑' },
+    { molecular: '2FeCl₃ + Fe = 3FeCl₂', ionic: '2Fe³⁺ + Fe = 3Fe²⁺' },
+    { molecular: 'FeCl₂ + Zn = ZnCl₂ + Fe', ionic: 'Fe²⁺ + Zn = Zn²⁺ + Fe' },
+    {
+      molecular: 'Fe₃O₄ + 8HCl = FeCl₂ + 2FeCl₃ + 4H₂O',
+      ionic: 'Fe₃O₄ + 8H⁺ = Fe²⁺ + 2Fe³⁺ + 4H₂O'
     }
   ],
   feoh2: [

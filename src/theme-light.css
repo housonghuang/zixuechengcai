@@ -470,3 +470,214 @@ html.theme-light body {
 .app-root.theme-light .danger-list li {
   color: #b91c1c !important;
 }
+
+/* 思维导图 */
+.app-root.theme-light .mindmap {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .mindmap .mm-title {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .mindmap .mm-btn {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .mindmap .mm-btn:hover {
+  background: #e2e8f0 !important;
+}
+.app-root.theme-light .mindmap .mm-hint {
+  color: #64748b !important;
+}
+.app-root.theme-light .mindmap svg text {
+  fill: #1f2937 !important;
+}
+
+/* 侧栏章节标题、章节目录 */
+.app-root.theme-light .ch-btn {
+  color: #334155 !important;
+}
+.app-root.theme-light .ch-btn:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+.app-root.theme-light .chev {
+  color: #94a3b8 !important;
+}
+.app-root.theme-light .lessons a {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .lessons a:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+.app-root.theme-light .has-anim {
+  background: #fffbeb !important;
+  border-color: #fcd34d !important;
+  color: #b45309 !important;
+}
+.app-root.theme-light .eq-switch-btn {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .eq-switch-btn:hover {
+  background: #e2e8f0 !important;
+}
+.app-root.theme-light .nav-item {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .nav-item:hover {
+  border-color: #93c5fd !important;
+}
+.app-root.theme-light .toc {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .toc a {
+  color: #475569 !important;
+}
+.app-root.theme-light .toc a:hover {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .back-top {
+  background: #ffffff !important;
+  color: #334155 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .search-bar input {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1f2937 !important;
+}
+.app-root.theme-light .analysis {
+  background: #f8fafc !important;
+}
+
+/* 练习题型/难度/来源标签 */
+.app-root.theme-light .type-tag {
+  color: #1d4ed8 !important;
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+}
+.app-root.theme-light .diff-tag.d1 {
+  color: #166534 !important;
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+}
+.app-root.theme-light .diff-tag.d2 {
+  color: #92400e !important;
+  background: #fef3c7 !important;
+  border-color: #fcd34d !important;
+}
+.app-root.theme-light .diff-tag.d3 {
+  color: #991b1b !important;
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+}
+.app-root.theme-light .src {
+  color: #b45309 !important;
+  background: #fffbeb !important;
+  border-color: #fcd34d !important;
+}
+
+/* 练习选项（提高优先级覆盖 .q .opt） */
+.app-root.theme-light .q .opt {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1f2937 !important;
+}
+.app-root.theme-light .q .opt:hover {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+}
+.app-root.theme-light .q .opt.picked {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e3a8a !important;
+}
+.app-root.theme-light .q .opt.correct {
+  background: #dcfce7 !important;
+  border-color: #22c55e !important;
+  color: #166534 !important;
+}
+.app-root.theme-light .q .opt.wrong {
+  background: #fee2e2 !important;
+  border-color: #ef4444 !important;
+  color: #991b1b !important;
+}
+.app-root.theme-light .q .fill input,
+.app-root.theme-light .q .short textarea {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1f2937 !important;
+}
+
+/* 函数图像网格线：浅色主题下弱化为一格格的淡线 */
+.app-root.theme-light .player svg g[stroke='#1e293b'] line {
+  stroke: #eef2f7 !important;
+  opacity: 0.7;
+}
+
+/* 练习组件补充 */
+.app-root.theme-light .empty-hint {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #64748b !important;
+}
+.app-root.theme-light .wrong-chip {
+  background: #fffbeb !important;
+  color: #b45309 !important;
+}
+.app-root.theme-light .wrong-chip.on {
+  background: #f59e0b !important;
+  color: #1f2937 !important;
+}
+.app-root.theme-light .ktag.more {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #64748b !important;
+}
+.app-root.theme-light .opt .label {
+  background: #e2e8f0 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .opt.picked .label {
+  background: #3b82f6 !important;
+  color: #ffffff !important;
+}
+.app-root.theme-light .opt.correct .label {
+  background: #16a34a !important;
+  color: #ffffff !important;
+}
+.app-root.theme-light .opt.wrong .label {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+}
+.app-root.theme-light .fill input.correct {
+  background: #dcfce7 !important;
+  border-color: #16a34a !important;
+}
+.app-root.theme-light .fill input.wrong {
+  background: #fee2e2 !important;
+  border-color: #dc2626 !important;
+}
+.app-root.theme-light .sg-btn {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .sg-btn.ok {
+  background: #dcfce7 !important;
+  border-color: #16a34a !important;
+  color: #166534 !important;
+}
+.app-root.theme-light .sg-btn.bad {
+  background: #fee2e2 !important;
+  border-color: #b91c1c !important;
+  color: #991b1b !important;
+}
+
+

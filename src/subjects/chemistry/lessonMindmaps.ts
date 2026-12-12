@@ -89,6 +89,28 @@ export const lessonMindmaps: Record<string, string> = {
 ## 卤素
 - 氧化性 F₂ > Cl₂ > Br₂ > I₂
 `,
+  'chlorine-water': `# 氯水
+## 新制氯水
+- Cl₂ + H₂O ⇌ HCl + HClO
+- 微粒：Cl₂、H₂O、HClO、H⁺、Cl⁻、ClO⁻、OH⁻
+## 漂白
+- 干燥 Cl₂ 不漂白
+- HClO 起漂白作用
+## 久置
+- HClO 分解
+- 最终变稀盐酸
+`,
+  'flame-test': `# 焰色试验
+## 操作
+- 铂丝蘸取试样
+- 稀盐酸洗涤
+## 焰色
+- 钠：黄色
+- 钾：紫色（蓝色钴玻璃）
+- 钙：橙红色
+## 注意
+- 物理变化
+`,
   mol: `# 物质的量
 ## 公式链
 - n = m / M
@@ -155,6 +177,16 @@ export const lessonMindmaps: Record<string, string> = {
 ## 检验
 - Fe³⁺：KSCN 血红色
 - Fe²⁺：KSCN + 氯水变红
+`,
+  'iron-experiment': `# 铁的实验
+## 检验
+- Fe³⁺：KSCN 血红色
+- Fe²⁺：KSCN + 氯水
+## Fe(OH)₂
+- 白 → 灰绿 → 红褐
+- 防氧化
+## 铁与水蒸气
+- 3Fe + 4H₂O(g) = Fe₃O₄ + 4H₂
 `,
   metals: `# 金属材料
 ## 合金

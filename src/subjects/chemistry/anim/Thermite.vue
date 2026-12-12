@@ -53,11 +53,11 @@ function play() {
     </svg>
 
     <div class="controls">
-      <button class="btn" @click="play">▶ 点燃镁条</button>
+      <button class="btn" @click="play">▶ 点燃镁条（引燃）</button>
     </div>
 
     <p class="note">
-      铝热反应可用于<b>焊接钢轨</b>、冶炼难熔金属。注意：反应放出大量热，实验需在沙中进行。
+      铝热反应通常用<b>镁条引燃</b>；反应放出大量热，可用于焊接钢轨、冶炼难熔金属。实验需在沙中进行。
     </p>
   </div>
 </template>

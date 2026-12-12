@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { makeTicks, fmt } from './graphTicks'
 
 type Mode = 'translate' | 'axis' | 'center'
 
@@ -51,12 +52,17 @@ const movedPath = computed(() => pathOf(movedFn))
 const axisPath = computed(() => pathOf(axisFn))
 const centerPath = computed(() => pathOf(centerFn))
 
-const axisY = computed(() => py(0))
-const axisX = computed(() => px(0))
+const axisScreenY = computed(() => Math.min(BOTTOM, Math.max(TOP, py(0))))
+const axisScreenX = computed(() => Math.min(RIGHT, Math.max(LEFT, px(0))))
+const yLabelX = computed(() =>
+  axisScreenX.value < LEFT + 42 ? axisScreenX.value + 6 : axisScreenX.value - 6
+)
+const yLabelAnchor = computed(() =>
+  axisScreenX.value < LEFT + 42 ? 'start' : 'end'
+)
 
-function fmt(v: number) {
-  return v.toFixed(2).replace(/\.?0+$/, '')
-}
+const xTicks = computed(() => makeTicks(X_MIN, X_MAX))
+const yTicks = computed(() => makeTicks(Y_MIN, Y_MAX))
 
 const summary = computed(() => {
   if (mode.value === 'translate') {
@@ -83,31 +89,62 @@ const summary = computed(() => {
     </div>
 
     <svg viewBox="0 0 640 340" role="img" aria-label="对称与平移">
-      <line :x1="LEFT" :y1="axisY" :x2="RIGHT" :y2="axisY" stroke="#64748b" stroke-width="1.5" />
-      <line :x1="axisX" :y1="TOP" :x2="axisX" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
-      <text :x="RIGHT + 4" :y="axisY + 4" font-size="11" fill="#94a3b8">x</text>
-      <text :x="axisX + 5" :y="TOP + 2" font-size="11" fill="#94a3b8">y</text>
+      <g stroke="#1e293b" stroke-width="1">
+        <line v-for="t in xTicks" :key="'v' + t" :x1="px(t)" :y1="TOP" :x2="px(t)" :y2="BOTTOM" />
+        <line v-for="t in yTicks" :key="'h' + t" :x1="LEFT" :y1="py(t)" :x2="RIGHT" :y2="py(t)" />
+      </g>
+
+      <line :x1="LEFT" :y1="axisScreenY" :x2="RIGHT" :y2="axisScreenY" stroke="#64748b" stroke-width="1.5" />
+      <line :x1="axisScreenX" :y1="TOP" :x2="axisScreenX" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
+
+      <g font-size="10" fill="#94a3b8">
+        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(BOTTOM - 2, axisScreenY + 14)" text-anchor="middle">{{ fmt(t) }}</text>
+        <text v-for="t in yTicks" :key="'yt' + t" :x="yLabelX" :y="py(t) + 3" :text-anchor="yLabelAnchor">{{ fmt(t) }}</text>
+      </g>
+
+      <text :x="RIGHT + 4" :y="axisScreenY + 4" font-size="11" fill="#94a3b8">x</text>
+      <text :x="axisScreenX + 5" :y="TOP + 2" font-size="11" fill="#94a3b8">y</text>
 
       <template v-if="mode === 'translate'">
-        <path :d="basePath" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4" />
-        <path :d="movedPath" fill="none" stroke="#60a5fa" stroke-width="3" />
-        <circle :cx="px(h)" :cy="py(k)" r="5" fill="#fbbf24" />
+        <path :d="basePath" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4">
+          <title>y = x²（原图）</title>
+        </path>
+        <path :d="movedPath" fill="none" stroke="#60a5fa" stroke-width="3">
+          <title>y = (x−{{ fmt(h) }})² + {{ fmt(k) }}</title>
+        </path>
+        <circle :cx="px(h)" :cy="py(k)" r="5" fill="#fbbf24">
+          <title>顶点：({{ fmt(h) }}, {{ fmt(k) }})</title>
+        </circle>
         <text :x="px(h) + 7" :y="py(k) - 7" font-size="11" fill="#fbbf24">顶点({{ fmt(h) }},{{ fmt(k) }})</text>
       </template>
 
       <template v-else-if="mode === 'axis'">
-        <line :x1="px(a)" :y1="TOP" :x2="px(a)" :y2="BOTTOM" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 4" />
+        <line :x1="px(a)" :y1="TOP" :x2="px(a)" :y2="BOTTOM" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 4">
+          <title>对称轴：x = {{ fmt(a) }}</title>
+        </line>
         <text :x="px(a) + 5" :y="TOP + 14" font-size="11" fill="#fbbf24">x={{ fmt(a) }}</text>
-        <path :d="axisPath" fill="none" stroke="#60a5fa" stroke-width="3" />
-        <circle :cx="px(a)" :cy="py(0)" r="5" fill="#fbbf24" />
+        <path :d="axisPath" fill="none" stroke="#60a5fa" stroke-width="3">
+          <title>y = (x−{{ fmt(a) }})²</title>
+        </path>
+        <circle :cx="px(a)" :cy="py(0)" r="5" fill="#fbbf24">
+          <title>顶点：({{ fmt(a) }}, 0)</title>
+        </circle>
         <text :x="px(a) + 7" :y="py(0) - 8" font-size="11" fill="#fbbf24">顶点({{ fmt(a) }},0)</text>
       </template>
 
       <template v-else>
-        <line :x1="px(a)" :y1="TOP" :x2="px(a)" :y2="BOTTOM" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="5 4" />
-        <line :x1="LEFT" :y1="py(b)" :x2="RIGHT" :y2="py(b)" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="5 4" />
-        <path :d="centerPath" fill="none" stroke="#60a5fa" stroke-width="3" />
-        <circle :cx="px(a)" :cy="py(b)" r="5" fill="#fbbf24" />
+        <line :x1="px(a)" :y1="TOP" :x2="px(a)" :y2="BOTTOM" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="5 4">
+          <title>对称中心横坐标：x = {{ fmt(a) }}</title>
+        </line>
+        <line :x1="LEFT" :y1="py(b)" :x2="RIGHT" :y2="py(b)" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="5 4">
+          <title>对称中心纵坐标：y = {{ fmt(b) }}</title>
+        </line>
+        <path :d="centerPath" fill="none" stroke="#60a5fa" stroke-width="3">
+          <title>y = (x−{{ fmt(a) }})³ + {{ fmt(b) }}</title>
+        </path>
+        <circle :cx="px(a)" :cy="py(b)" r="5" fill="#fbbf24">
+          <title>对称中心：({{ fmt(a) }}, {{ fmt(b) }})</title>
+        </circle>
         <text :x="px(a) + 7" :y="py(b) - 8" font-size="11" fill="#fbbf24">中心({{ fmt(a) }},{{ fmt(b) }})</text>
       </template>
     </svg>

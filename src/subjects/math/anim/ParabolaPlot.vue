@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useViewport } from './useViewport'
 import GraphZoomBar from './GraphZoomBar.vue'
+import { makeTicks, fmt } from './graphTicks'
 
 const a = ref(0.6)
 const b = ref(0)
@@ -43,8 +44,57 @@ const path = computed(() => {
   return d
 })
 
-const axisX = computed(() => py(0))
-const axisY = computed(() => px(0))
+const PLOT = { left: 24, right: 376, top: 40, bottom: 300 }
+
+const axisScreenY = computed(() => Math.min(PLOT.bottom, Math.max(PLOT.top, py(0))))
+const axisScreenX = computed(() => Math.min(PLOT.right, Math.max(PLOT.left, px(0))))
+const yLabelX = computed(() =>
+  axisScreenX.value < PLOT.left + 36 ? axisScreenX.value + 5 : axisScreenX.value - 5
+)
+const yLabelAnchor = computed(() =>
+  axisScreenX.value < PLOT.left + 36 ? 'start' : 'end'
+)
+
+const xTicks = computed(() => makeTicks(xMin.value, xMax.value))
+const yTicks = computed(() => makeTicks(yMin.value, yMax.value))
+
+interface Pt {
+  x: number
+  y: number
+  label: string
+}
+
+const points = computed<Pt[]>(() => {
+  const out: Pt[] = []
+  const push = (x: number, y: number, label: string) => {
+    if (
+      Number.isFinite(x) &&
+      Number.isFinite(y) &&
+      x >= xMin.value &&
+      x <= xMax.value &&
+      y >= yMin.value &&
+      y <= yMax.value
+    ) {
+      out.push({ x, y, label })
+    }
+  }
+  if (a.value !== 0) {
+    const vx = -b.value / (2 * a.value)
+    const vy = a.value * vx * vx + b.value * vx + c.value
+    push(vx, vy, `顶点(${fmt(vx)},${fmt(vy)})`)
+    const d = b.value * b.value - 4 * a.value * c.value
+    if (d >= 0) {
+      const r1 = (-b.value - Math.sqrt(d)) / (2 * a.value)
+      const r2 = (-b.value + Math.sqrt(d)) / (2 * a.value)
+      push(Math.min(r1, r2), 0, `零点(${fmt(Math.min(r1, r2))},0)`)
+      if (Math.abs(r2 - r1) > 1e-9) push(Math.max(r1, r2), 0, `零点(${fmt(Math.max(r1, r2))},0)`)
+    }
+  }
+  push(0, c.value, `(0,${fmt(c.value)})`)
+  return out
+})
+
+const symmetryX = computed(() => (a.value === 0 ? null : -b.value / (2 * a.value)))
 
 const equation = computed(() => {
   const term = (n: number) => (n >= 0 ? `+ ${n.toFixed(1)}` : `- ${Math.abs(n).toFixed(1)}`)
@@ -60,17 +110,51 @@ const equation = computed(() => {
     </div>
 
     <svg viewBox="0 0 400 320" role="img" aria-label="二次函数图像" @wheel.prevent="onWheel">
-      <!-- 坐标轴 -->
-      <line x1="24" :y1="axisX" x2="376" :y2="axisX" stroke="#475569" stroke-width="1.5" />
-      <line :x1="axisY" y1="40" :x2="axisY" y2="300" stroke="#475569" stroke-width="1.5" />
-      <!-- 刻度 -->
-      <text :x="px(-4)" :y="axisX + 16" text-anchor="middle" font-size="10" fill="#64748b">-4</text>
-      <text :x="px(4)" :y="axisX + 16" text-anchor="middle" font-size="10" fill="#64748b">4</text>
-      <text :x="axisY - 8" :y="py(8)" text-anchor="end" font-size="10" fill="#64748b">8</text>
-      <text :x="axisY - 8" :y="py(-4)" text-anchor="end" font-size="10" fill="#64748b">-4</text>
+      <g stroke="#1e293b" stroke-width="1">
+        <line v-for="t in xTicks" :key="'v' + t" :x1="px(t)" :y1="PLOT.top" :x2="px(t)" :y2="PLOT.bottom" />
+        <line v-for="t in yTicks" :key="'h' + t" :x1="PLOT.left" :y1="py(t)" :x2="PLOT.right" :y2="py(t)" />
+      </g>
 
-      <!-- 抛物线 -->
-      <path :d="path" fill="none" stroke="#a855f7" stroke-width="3" stroke-linecap="round" />
+      <line :x1="PLOT.left" :y1="axisScreenY" :x2="PLOT.right" :y2="axisScreenY" stroke="#475569" stroke-width="1.5" />
+      <line :x1="axisScreenX" :y1="PLOT.top" :x2="axisScreenX" :y2="PLOT.bottom" stroke="#475569" stroke-width="1.5" />
+
+      <g font-size="10" fill="#64748b">
+        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(PLOT.bottom - 2, axisScreenY + 14)" text-anchor="middle">{{ fmt(t) }}</text>
+        <text v-for="t in yTicks" :key="'yt' + t" :x="yLabelX" :y="py(t) + 3" :text-anchor="yLabelAnchor">{{ fmt(t) }}</text>
+      </g>
+
+      <line
+        v-if="symmetryX !== null && symmetryX >= xMin && symmetryX <= xMax"
+        :x1="px(symmetryX)"
+        :y1="PLOT.top"
+        :x2="px(symmetryX)"
+        :y2="PLOT.bottom"
+        stroke="#fbbf24"
+        stroke-width="1.3"
+        stroke-dasharray="5 4"
+      >
+        <title>对称轴：x = {{ fmt(symmetryX) }}</title>
+      </line>
+      <text
+        v-if="symmetryX !== null && symmetryX >= xMin && symmetryX <= xMax"
+        :x="px(symmetryX) + 4"
+        :y="PLOT.top + 12"
+        font-size="10"
+        fill="#fbbf24"
+      >
+        对称轴 x={{ fmt(symmetryX) }}
+      </text>
+
+      <path :d="path" fill="none" stroke="#a855f7" stroke-width="3" stroke-linecap="round">
+        <title>{{ equation }}</title>
+      </path>
+
+      <g>
+        <circle v-for="p in points" :key="'p' + p.x + p.label" :cx="px(p.x)" :cy="py(p.y)" r="4" fill="#fbbf24" stroke="#0b1220" stroke-width="1.5">
+          <title>点：{{ p.label }}</title>
+        </circle>
+        <text v-for="p in points" :key="'pt' + p.x + p.label" :x="px(p.x) + 6" :y="py(p.y) - 6" font-size="10" fill="#fbbf24">{{ p.label }}</text>
+      </g>
     </svg>
 
     <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" />

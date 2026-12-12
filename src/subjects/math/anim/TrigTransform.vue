@@ -2,15 +2,16 @@
 import { computed, ref } from 'vue'
 import { useViewport } from './useViewport'
 import GraphZoomBar from './GraphZoomBar.vue'
+import { makeTicks, fmt } from './graphTicks'
 
-const amp = ref(1)
+const amp = ref(2)
 const omega = ref(1)
 const phi = ref(0)
 
 const LEFT = 64
 const RIGHT = 604
 const TOP = 30
-const BOTTOM = 280
+const BOTTOM = 300
 const BASE_X_MIN = -Math.PI * 2
 const BASE_X_MAX = Math.PI * 2
 
@@ -26,7 +27,7 @@ const {
   onWheel
 } = useViewport(
   () => [BASE_X_MIN, BASE_X_MAX],
-  () => [-3, 3]
+  () => [-3.5, 3.5]
 )
 
 function px(x: number) {
@@ -42,7 +43,7 @@ function pathOf(fn: (x: number) => number) {
   for (let i = 0; i <= 480; i++) {
     const x = xMin.value + ((xMax.value - xMin.value) * i) / 480
     const y = fn(x)
-    if (y < yMin.value || y > yMax.value) {
+    if (!Number.isFinite(y) || y < yMin.value || y > yMax.value) {
       pen = false
       continue
     }
@@ -53,34 +54,185 @@ function pathOf(fn: (x: number) => number) {
 }
 
 const basePath = computed(() => pathOf((x) => Math.sin(x)))
-const transformedPath = computed(() => pathOf((x) => amp.value * Math.sin(omega.value * x + phi.value)))
-const axisY = computed(() => py(0))
+const transformedPath = computed(() =>
+  pathOf((x) => amp.value * Math.sin(omega.value * x + phi.value))
+)
 
-function fmt(v: number) {
-  return v.toFixed(2)
+const axisScreenY = computed(() => Math.min(BOTTOM, Math.max(TOP, py(0))))
+const axisScreenX = computed(() => Math.min(RIGHT, Math.max(LEFT, px(0))))
+
+const xTicks = computed(() => makeTicks(xMin.value, xMax.value))
+const yTicks = computed(() => makeTicks(yMin.value, yMax.value))
+
+interface Pt {
+  x: number
+  y: number
+  label: string
+  tip: string
 }
+
+const points = computed<Pt[]>(() => {
+  const out: Pt[] = []
+  const w = omega.value || 1
+  const A = amp.value
+  const push = (x: number, y: number, label: string, tip: string) => {
+    if (
+      x >= xMin.value &&
+      x <= xMax.value &&
+      y >= yMin.value &&
+      y <= yMax.value
+    ) {
+      out.push({ x, y, label, tip })
+    }
+  }
+
+  const zeros: number[] = []
+  const extrema: number[] = []
+  for (let n = -30; n <= 30; n++) {
+    const zx = (n * Math.PI - phi.value) / w
+    if (zx >= xMin.value && zx <= xMax.value) zeros.push(zx)
+    const ex = (Math.PI / 2 + n * Math.PI - phi.value) / w
+    if (ex >= xMin.value && ex <= xMax.value) extrema.push(ex)
+  }
+
+  const pickBoth = (arr: number[], max: number) => {
+    if (arr.length <= max) return arr
+    const half = Math.floor(max / 2)
+    return [...arr.slice(0, half), ...arr.slice(-half)]
+  }
+
+  pickBoth(zeros, 6).forEach((x) => {
+    push(x, 0, `零点(${fmt(x)},0)`, `零点：(${fmt(x)}, 0)`)
+  })
+  if (Math.abs(A) > 1e-6) {
+    pickBoth(extrema, 6).forEach((x) => {
+      const y = A * Math.sin(w * x + phi.value)
+      push(x, y, `极值(${fmt(x)},${fmt(y)})`, `极值点：(${fmt(x)}, ${fmt(y)})`)
+    })
+  }
+  return out
+})
+
+interface VGuide {
+  x: number
+  label: string
+  tip: string
+}
+interface HGuide {
+  y: number
+  label: string
+  tip: string
+}
+
+const vGuides = computed<VGuide[]>(() => {
+  const w = omega.value || 1
+  const arr: VGuide[] = []
+  for (let n = -30; n <= 30; n++) {
+    const x = (Math.PI / 2 + n * Math.PI - phi.value) / w
+    if (x >= xMin.value && x <= xMax.value) {
+      arr.push({ x, label: `对称轴 x=${fmt(x)}`, tip: `对称轴：x = ${fmt(x)}` })
+    }
+  }
+  if (arr.length <= 6) return arr
+  const half = 3
+  return [...arr.slice(0, half), ...arr.slice(-half)]
+})
+
+const hGuides = computed<HGuide[]>(() => {
+  const A = Math.abs(amp.value)
+  if (A < 1e-6) return []
+  const arr: HGuide[] = []
+  for (const y of [A, -A]) {
+    if (y >= yMin.value && y <= yMax.value) {
+      arr.push({ y, label: `y=${fmt(y)}`, tip: `振幅边界：y = ${fmt(y)}` })
+    }
+  }
+  return arr
+})
+
+const formula = computed(
+  () =>
+    `y = ${amp.value} sin(${omega.value}x ${phi.value >= 0 ? '+' : '−'} ${fmt(Math.abs(phi.value))})`
+)
+const summary = computed(
+  () =>
+    `振幅 ${fmt(amp.value)}，周期 ${fmt((2 * Math.PI) / Math.abs(omega.value || 1))}，初相 ${fmt(phi.value)}`
+)
 </script>
 
 <template>
   <div class="player">
     <div class="head">
       <span class="title">y = A sin(ωx + φ)</span>
-      <span class="sub">虚线为 y = sin x</span>
+      <span class="sub">虚线为 y = sin x；悬停关键点/线可看坐标与方程</span>
     </div>
 
-    <svg viewBox="0 0 640 310" role="img" aria-label="三角函数变换" @wheel.prevent="onWheel">
-      <line :x1="LEFT" :y1="axisY" :x2="RIGHT" :y2="axisY" stroke="#64748b" stroke-width="1.5" />
-      <line :x1="px(0)" :y1="TOP" :x2="px(0)" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
-      <path :d="basePath" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4" />
-      <path :d="transformedPath" fill="none" stroke="#60a5fa" stroke-width="3" />
-      <text :x="RIGHT + 4" :y="axisY + 4" font-size="11" fill="#94a3b8">x</text>
+    <svg viewBox="0 0 640 340" role="img" aria-label="三角函数变换" @wheel.prevent="onWheel">
+      <g stroke="#1e293b" stroke-width="1">
+        <line v-for="t in xTicks" :key="'v' + t" :x1="px(t)" :y1="TOP" :x2="px(t)" :y2="BOTTOM" />
+        <line v-for="t in yTicks" :key="'h' + t" :x1="LEFT" :y1="py(t)" :x2="RIGHT" :y2="py(t)" />
+      </g>
+
+      <line :x1="LEFT" :y1="axisScreenY" :x2="RIGHT" :y2="axisScreenY" stroke="#64748b" stroke-width="1.5" />
+      <line :x1="axisScreenX" :y1="TOP" :x2="axisScreenX" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
+
+      <g font-size="10" fill="#94a3b8">
+        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(BOTTOM - 2, axisScreenY + 14)" text-anchor="middle">{{ fmt(t) }}</text>
+        <text v-for="t in yTicks" :key="'yt' + t" :x="axisScreenX - 6" :y="py(t) + 3" text-anchor="end">{{ fmt(t) }}</text>
+      </g>
+
+      <text :x="RIGHT + 4" :y="axisScreenY + 4" font-size="11" fill="#94a3b8">x</text>
+      <text :x="axisScreenX + 5" :y="TOP + 2" font-size="11" fill="#94a3b8">y</text>
+
+      <line
+        v-for="g in hGuides"
+        :key="'hg' + g.y"
+        :x1="LEFT"
+        :y1="py(g.y)"
+        :x2="RIGHT"
+        :y2="py(g.y)"
+        stroke="#fbbf24"
+        stroke-width="1.4"
+        stroke-dasharray="5 4"
+      >
+        <title>{{ g.tip }}</title>
+      </line>
+      <text v-for="g in hGuides" :key="'hgt' + g.y" :x="RIGHT - 4" :y="py(g.y) - 4" font-size="10" fill="#fbbf24" text-anchor="end">{{ g.label }}</text>
+
+      <line
+        v-for="g in vGuides"
+        :key="'vg' + g.x"
+        :x1="px(g.x)"
+        :y1="TOP"
+        :x2="px(g.x)"
+        :y2="BOTTOM"
+        stroke="#fbbf24"
+        stroke-width="1.3"
+        stroke-dasharray="5 4"
+      >
+        <title>{{ g.tip }}</title>
+      </line>
+      <text v-for="g in vGuides" :key="'vgt' + g.x" :x="px(g.x) + 4" :y="TOP + 12" font-size="10" fill="#fbbf24">{{ g.label }}</text>
+
+      <path :d="basePath" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4">
+        <title>y = sin x（基准图像）</title>
+      </path>
+      <path :d="transformedPath" fill="none" stroke="#60a5fa" stroke-width="3">
+        <title>{{ formula }}</title>
+      </path>
+
+      <g>
+        <circle v-for="p in points" :key="'p' + p.x + p.label" :cx="px(p.x)" :cy="py(p.y)" r="4" fill="#fbbf24" stroke="#0b1220" stroke-width="1.5">
+          <title>{{ p.tip }}</title>
+        </circle>
+        <text v-for="p in points" :key="'pt' + p.x + p.label" :x="px(p.x) + 6" :y="py(p.y) - 6" font-size="10" fill="#fbbf24">{{ p.label }}</text>
+      </g>
     </svg>
 
     <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" />
 
-    <div class="summary">
-      振幅 A = {{ amp }} · 周期 T = {{ fmt((2 * Math.PI) / Math.abs(omega || 1)) }} · 初相 φ = {{ phi }}
-    </div>
+    <div class="formula">{{ formula }}</div>
+    <div class="summary">{{ summary }}</div>
 
     <div class="sliders">
       <label><span>A = {{ amp }}</span><input v-model.number="amp" type="range" min="-3" max="3" step="0.25" /></label>
@@ -89,7 +241,7 @@ function fmt(v: number) {
     </div>
 
     <div class="note">
-      A 决定振幅，ω 决定周期，φ 决定左右平移。先伸缩后平移时，平移量要除以 ω。
+      A 决定振幅，ω 决定周期，φ 决定左右平移。零点、极值点、对称轴与振幅边界都会随视图更新。
     </div>
   </div>
 </template>
@@ -100,7 +252,8 @@ function fmt(v: number) {
 .title { font-weight: 700; color: #93c5fd; font-size: 15px; }
 .sub { font-size: 12px; color: #94a3b8; }
 svg { width: 100%; height: auto; display: block; background: #0b1220; border-radius: 12px; }
-.summary { margin-top: 10px; font-size: 12.5px; color: #fbbf24; font-family: Consolas, 'Courier New', monospace; }
+.formula { margin-top: 10px; font-size: 12.5px; color: #fbbf24; font-family: Consolas, 'Courier New', monospace; }
+.summary { margin-top: 4px; font-size: 12.5px; color: #94a3b8; }
 .sliders { display: grid; gap: 8px; margin-top: 10px; }
 .sliders label { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; font-size: 12.5px; color: #cbd5e1; font-family: Consolas, 'Courier New', monospace; }
 input[type='range'] { accent-color: #3b82f6; }

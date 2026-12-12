@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useViewport } from './useViewport'
 import GraphZoomBar from './GraphZoomBar.vue'
+import { makeTicks, fmt } from './graphTicks'
 
 const base = ref(2)
 
@@ -49,8 +50,34 @@ const expPath = computed(() => pathOf((x) => Math.pow(base.value, x)))
 const logPath = computed(() => pathOf((x) => (x > 0 ? Math.log(x) / Math.log(base.value) : NaN)))
 const linePath = computed(() => pathOf((x) => x))
 
-const yAxis = computed(() => py(0))
-const xAxis = computed(() => px(0))
+const axisScreenY = computed(() => Math.min(BOTTOM, Math.max(TOP, py(0))))
+const axisScreenX = computed(() => Math.min(RIGHT, Math.max(LEFT, px(0))))
+const yLabelX = computed(() =>
+  axisScreenX.value < LEFT + 42 ? axisScreenX.value + 6 : axisScreenX.value - 6
+)
+const yLabelAnchor = computed(() =>
+  axisScreenX.value < LEFT + 42 ? 'start' : 'end'
+)
+
+const xTicks = computed(() => makeTicks(xMin.value, xMax.value))
+const yTicks = computed(() => makeTicks(yMin.value, yMax.value))
+
+const points = computed(() => {
+  const out: { x: number; y: number; label: string }[] = []
+  const push = (x: number, y: number, label: string) => {
+    if (
+      x >= xMin.value &&
+      x <= xMax.value &&
+      y >= yMin.value &&
+      y <= yMax.value
+    ) {
+      out.push({ x, y, label })
+    }
+  }
+  push(0, 1, '(0,1)')
+  push(1, 0, '(1,0)')
+  return out
+})
 </script>
 
 <template>
@@ -61,14 +88,47 @@ const xAxis = computed(() => px(0))
     </div>
 
     <svg viewBox="0 0 640 340" role="img" aria-label="指数对数图像" @wheel.prevent="onWheel">
-      <line :x1="LEFT" :y1="yAxis" :x2="RIGHT" :y2="yAxis" stroke="#64748b" stroke-width="1.5" />
-      <line :x1="xAxis" :y1="TOP" :x2="xAxis" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
-      <path :d="linePath" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="5 4" />
-      <path :d="expPath" fill="none" stroke="#60a5fa" stroke-width="3" />
-      <path :d="logPath" fill="none" stroke="#f472b6" stroke-width="3" />
+      <g stroke="#1e293b" stroke-width="1">
+        <line v-for="t in xTicks" :key="'v' + t" :x1="px(t)" :y1="TOP" :x2="px(t)" :y2="BOTTOM" />
+        <line v-for="t in yTicks" :key="'h' + t" :x1="LEFT" :y1="py(t)" :x2="RIGHT" :y2="py(t)" />
+      </g>
 
-      <text :x="RIGHT + 4" :y="yAxis + 4" font-size="11" fill="#94a3b8">x</text>
-      <text :x="xAxis + 5" :y="TOP + 2" font-size="11" fill="#94a3b8">y</text>
+      <line :x1="LEFT" :y1="axisScreenY" :x2="RIGHT" :y2="axisScreenY" stroke="#64748b" stroke-width="1.5" />
+      <line :x1="axisScreenX" :y1="TOP" :x2="axisScreenX" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
+
+      <g font-size="10" fill="#94a3b8">
+        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(BOTTOM - 2, axisScreenY + 14)" text-anchor="middle">{{ fmt(t) }}</text>
+        <text v-for="t in yTicks" :key="'yt' + t" :x="yLabelX" :y="py(t) + 3" :text-anchor="yLabelAnchor">{{ fmt(t) }}</text>
+      </g>
+
+      <line :x1="LEFT" :y1="py(0)" :x2="RIGHT" :y2="py(0)" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 4">
+        <title>渐近线：y = 0</title>
+      </line>
+      <line :x1="px(0)" :y1="TOP" :x2="px(0)" :y2="BOTTOM" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 4">
+        <title>渐近线：x = 0</title>
+      </line>
+      <text :x="RIGHT - 4" :y="py(0) - 5" font-size="10" fill="#fbbf24" text-anchor="end">y=0</text>
+      <text :x="px(0) + 5" :y="TOP + 12" font-size="10" fill="#fbbf24">x=0</text>
+
+      <path :d="linePath" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="5 4">
+        <title>y = x（对称轴）</title>
+      </path>
+      <path :d="expPath" fill="none" stroke="#60a5fa" stroke-width="3">
+        <title>y = {{ base }}^x</title>
+      </path>
+      <path :d="logPath" fill="none" stroke="#f472b6" stroke-width="3">
+        <title>y = log_{{ base }} x</title>
+      </path>
+
+      <text :x="RIGHT + 4" :y="axisScreenY + 4" font-size="11" fill="#94a3b8">x</text>
+      <text :x="axisScreenX + 5" :y="TOP + 2" font-size="11" fill="#94a3b8">y</text>
+
+      <g>
+        <circle v-for="p in points" :key="'p' + p.label" :cx="px(p.x)" :cy="py(p.y)" r="4" fill="#fbbf24" stroke="#0b1220" stroke-width="1.5">
+          <title>定点：{{ p.label }}</title>
+        </circle>
+        <text v-for="p in points" :key="'pt' + p.label" :x="px(p.x) + 6" :y="py(p.y) - 6" font-size="10" fill="#fbbf24">{{ p.label }}</text>
+      </g>
 
       <g font-size="11">
         <rect x="80" y="42" width="160" height="24" rx="6" fill="#0b1220" />

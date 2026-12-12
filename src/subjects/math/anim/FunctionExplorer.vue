@@ -284,7 +284,7 @@ const vGuides = computed<VGuide[]>(() => {
   const inX = (x: number) => x >= xMin.value && x <= xMax.value
   if (mode.value === 'quadratic' && a.value !== 0) {
     const x = -b.value / (2 * a.value)
-    return inX(x) ? [{ x, label: '对称轴' }] : []
+    return inX(x) ? [{ x, label: `对称轴 x=${fmt(x)}` }] : []
   }
   if (mode.value === 'log') return inX(0) ? [{ x: 0, label: '渐近线 x=0' }] : []
   if (mode.value === 'power' && alpha.value < 0) return inX(0) ? [{ x: 0, label: '渐近线 x=0' }] : []
@@ -295,7 +295,12 @@ const vGuides = computed<VGuide[]>(() => {
     const arr: VGuide[] = []
     for (let n = -30; n <= 30; n++) {
       const x = (n * Math.PI + offset - phi.value) / w
-      if (inX(x)) arr.push({ x, label: mode.value === 'tangent' ? '渐近线' : '对称轴' })
+      if (inX(x)) {
+        arr.push({
+          x,
+          label: mode.value === 'tangent' ? `渐近线 x=${fmt(x)}` : `对称轴 x=${fmt(x)}`
+        })
+      }
     }
     if (arr.length <= 6) return arr
     const half = 3
@@ -414,7 +419,9 @@ function preset(m: Mode) {
           stroke="#fbbf24"
           stroke-width="1.4"
           stroke-dasharray="5 4"
-        />
+        >
+          <title>{{ g.label }}</title>
+        </line>
         <text v-for="g in vGuides" :key="'vgt' + g.x" :x="px(g.x) + 4" :y="PLOT.top + 12" font-size="10" fill="#fbbf24">{{ g.label }}</text>
       </g>
       <g>
@@ -428,7 +435,9 @@ function preset(m: Mode) {
           stroke="#fbbf24"
           stroke-width="1.4"
           stroke-dasharray="5 4"
-        />
+        >
+          <title>{{ g.label }}</title>
+        </line>
         <text v-for="g in hGuides" :key="'hgt' + g.y" :x="PLOT.right - 4" :y="py(g.y) - 4" font-size="10" fill="#fbbf24" text-anchor="end">{{ g.label }}</text>
       </g>
       <line
@@ -440,13 +449,19 @@ function preset(m: Mode) {
         stroke="#fbbf24"
         stroke-width="1.4"
         stroke-dasharray="5 4"
-      />
+      >
+        <title>渐近线：y = x</title>
+      </line>
       <text v-if="obliqueLine" :x="px(obliqueLine.x2) - 4" :y="py(obliqueLine.y2) - 4" font-size="10" fill="#fbbf24" text-anchor="end">y=x</text>
 
-      <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3" />
+      <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3">
+        <title>{{ formula }}</title>
+      </path>
 
       <g>
-        <circle v-for="p in points" :key="'p' + p.x + p.label" :cx="px(p.x)" :cy="py(p.y)" r="4" fill="#fbbf24" stroke="#0b1220" stroke-width="1.5" />
+        <circle v-for="p in points" :key="'p' + p.x + p.label" :cx="px(p.x)" :cy="py(p.y)" r="4" fill="#fbbf24" stroke="#0b1220" stroke-width="1.5">
+          <title>点：{{ p.label }}</title>
+        </circle>
         <text v-for="p in points" :key="'pt' + p.x + p.label" :x="px(p.x) + 6" :y="py(p.y) - 6" font-size="10" fill="#fbbf24">{{ p.label }}</text>
       </g>
     </svg>

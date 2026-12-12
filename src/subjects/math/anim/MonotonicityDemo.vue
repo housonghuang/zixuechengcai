@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useViewport } from './useViewport'
 import GraphZoomBar from './GraphZoomBar.vue'
+import { makeTicks, fmt } from './graphTicks'
 
 type Mode = 'increasing' | 'decreasing'
 const mode = ref<Mode>('increasing')
@@ -50,6 +51,38 @@ const path = computed(() => {
   return d
 })
 
+const axisScreenY = computed(() => Math.min(BOTTOM, Math.max(TOP, py(0))))
+const axisScreenX = computed(() => Math.min(RIGHT, Math.max(LEFT, px(0))))
+const yLabelX = computed(() =>
+  axisScreenX.value < LEFT + 42 ? axisScreenX.value + 6 : axisScreenX.value - 6
+)
+const yLabelAnchor = computed(() =>
+  axisScreenX.value < LEFT + 42 ? 'start' : 'end'
+)
+
+const xTicks = computed(() => makeTicks(xMin.value, xMax.value))
+const yTicks = computed(() => makeTicks(yMin.value, yMax.value))
+
+const points = computed(() => {
+  const out: { x: number; y: number; label: string }[] = []
+  const push = (x: number, y: number, label: string) => {
+    if (x >= xMin.value && x <= xMax.value && y >= yMin.value && y <= yMax.value) {
+      out.push({ x, y, label })
+    }
+  }
+  push(-1, 2, `极大值(${fmt(-1)},${fmt(2)})`)
+  push(1, -2, `极小值(${fmt(1)},${fmt(-2)})`)
+  return out
+})
+
+const vGuides = computed(() => {
+  const arr: { x: number; label: string }[] = []
+  for (const x of [-1, 1]) {
+    if (x >= xMin.value && x <= xMax.value) arr.push({ x, label: `x=${fmt(x)}` })
+  }
+  return arr
+})
+
 const title = computed(() =>
   mode.value === 'increasing'
     ? '增区间：f′(x)>0，图像上升'
@@ -70,8 +103,18 @@ const title = computed(() =>
     </div>
 
     <svg viewBox="0 0 640 310" role="img" aria-label="单调性" @wheel.prevent="onWheel">
-      <line :x1="LEFT" :y1="py(0)" :x2="RIGHT" :y2="py(0)" stroke="#64748b" stroke-width="1.5" />
-      <line :x1="px(0)" :y1="TOP" :x2="px(0)" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
+      <g stroke="#1e293b" stroke-width="1">
+        <line v-for="t in xTicks" :key="'v' + t" :x1="px(t)" :y1="TOP" :x2="px(t)" :y2="BOTTOM" />
+        <line v-for="t in yTicks" :key="'h' + t" :x1="LEFT" :y1="py(t)" :x2="RIGHT" :y2="py(t)" />
+      </g>
+
+      <line :x1="LEFT" :y1="axisScreenY" :x2="RIGHT" :y2="axisScreenY" stroke="#64748b" stroke-width="1.5" />
+      <line :x1="axisScreenX" :y1="TOP" :x2="axisScreenX" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
+
+      <g font-size="10" fill="#94a3b8">
+        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(BOTTOM - 2, axisScreenY + 14)" text-anchor="middle">{{ fmt(t) }}</text>
+        <text v-for="t in yTicks" :key="'yt' + t" :x="yLabelX" :y="py(t) + 3" :text-anchor="yLabelAnchor">{{ fmt(t) }}</text>
+      </g>
 
       <rect
         v-if="mode === 'increasing'"
@@ -101,11 +144,31 @@ const title = computed(() =>
         opacity="0.16"
       />
 
-      <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3" />
-      <circle :cx="px(-1)" :cy="py(f(-1))" r="4" fill="#fbbf24" />
-      <circle :cx="px(1)" :cy="py(f(1))" r="4" fill="#fbbf24" />
-      <text :x="px(-1) - 10" :y="py(f(-1)) - 8" font-size="11" fill="#fbbf24">x=−1</text>
-      <text :x="px(1) + 6" :y="py(f(1)) - 8" font-size="11" fill="#fbbf24">x=1</text>
+      <line
+        v-for="g in vGuides"
+        :key="'g' + g.x"
+        :x1="px(g.x)"
+        :y1="TOP"
+        :x2="px(g.x)"
+        :y2="BOTTOM"
+        stroke="#fbbf24"
+        stroke-width="1.2"
+        stroke-dasharray="5 4"
+      >
+        <title>关键线：{{ g.label }}</title>
+      </line>
+      <text v-for="g in vGuides" :key="'gt' + g.x" :x="px(g.x) + 4" :y="TOP + 12" font-size="10" fill="#fbbf24">{{ g.label }}</text>
+
+      <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3">
+        <title>f(x) = x³ − 3x</title>
+      </path>
+
+      <g>
+        <circle v-for="p in points" :key="'p' + p.x" :cx="px(p.x)" :cy="py(p.y)" r="4" fill="#fbbf24" stroke="#0b1220" stroke-width="1.5">
+          <title>点：{{ p.label }}</title>
+        </circle>
+        <text v-for="p in points" :key="'pt' + p.x" :x="px(p.x) + 7" :y="py(p.y) - 7" font-size="10" fill="#fbbf24">{{ p.label }}</text>
+      </g>
     </svg>
 
     <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" />

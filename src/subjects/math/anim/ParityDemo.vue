@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useViewport } from './useViewport'
 import GraphZoomBar from './GraphZoomBar.vue'
+import { makeTicks, fmt } from './graphTicks'
 
 type Mode = 'odd' | 'even'
 const mode = ref<Mode>('odd')
@@ -47,6 +48,18 @@ function pathOf(fn: (x: number) => number) {
 }
 
 const path = computed(() => (mode.value === 'odd' ? pathOf((x) => x * x * x) : pathOf((x) => x * x)))
+const axisScreenY = computed(() => Math.min(BOTTOM, Math.max(TOP, py(0))))
+const axisScreenX = computed(() => Math.min(RIGHT, Math.max(LEFT, px(0))))
+const yLabelX = computed(() =>
+  axisScreenX.value < LEFT + 42 ? axisScreenX.value + 6 : axisScreenX.value - 6
+)
+const yLabelAnchor = computed(() =>
+  axisScreenX.value < LEFT + 42 ? 'start' : 'end'
+)
+
+const xTicks = computed(() => makeTicks(xMin.value, xMax.value))
+const yTicks = computed(() => makeTicks(yMin.value, yMax.value))
+
 const title = computed(() => (mode.value === 'odd' ? '奇函数：f(−x)=−f(x)' : '偶函数：f(−x)=f(x)'))
 const example = computed(() => (mode.value === 'odd' ? 'y = x³' : 'y = x²'))
 </script>
@@ -64,21 +77,49 @@ const example = computed(() => (mode.value === 'odd' ? 'y = x³' : 'y = x²'))
     </div>
 
     <svg viewBox="0 0 640 320" role="img" aria-label="奇偶性图像" @wheel.prevent="onWheel">
-      <line :x1="LEFT" :y1="py(0)" :x2="RIGHT" :y2="py(0)" stroke="#64748b" stroke-width="1.5" />
-      <line :x1="px(0)" :y1="TOP" :x2="px(0)" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
-      <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3" />
+      <g stroke="#1e293b" stroke-width="1">
+        <line v-for="t in xTicks" :key="'v' + t" :x1="px(t)" :y1="TOP" :x2="px(t)" :y2="BOTTOM" />
+        <line v-for="t in yTicks" :key="'h' + t" :x1="LEFT" :y1="py(t)" :x2="RIGHT" :y2="py(t)" />
+      </g>
+
+      <line :x1="LEFT" :y1="axisScreenY" :x2="RIGHT" :y2="axisScreenY" stroke="#64748b" stroke-width="1.5" />
+      <line :x1="axisScreenX" :y1="TOP" :x2="axisScreenX" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
+
+      <g font-size="10" fill="#94a3b8">
+        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(BOTTOM - 2, axisScreenY + 14)" text-anchor="middle">{{ fmt(t) }}</text>
+        <text v-for="t in yTicks" :key="'yt' + t" :x="yLabelX" :y="py(t) + 3" :text-anchor="yLabelAnchor">{{ fmt(t) }}</text>
+      </g>
+
+      <text :x="LEFT + 8" :y="TOP + 14" font-size="12" fill="#93c5fd">{{ example }}</text>
+      <text :x="RIGHT + 4" :y="axisScreenY + 4" font-size="11" fill="#94a3b8">x</text>
+      <text :x="axisScreenX + 5" :y="TOP + 2" font-size="11" fill="#94a3b8">y</text>
+      <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3">
+        <title>{{ example }}</title>
+      </path>
 
       <g v-if="mode === 'odd'">
-        <line :x1="px(1)" :y1="py(1)" :x2="px(-1)" :y2="py(-1)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 4" />
-        <circle :cx="px(1)" :cy="py(1)" r="4" fill="#fbbf24" />
-        <circle :cx="px(-1)" :cy="py(-1)" r="4" fill="#fbbf24" />
+        <line :x1="px(1)" :y1="py(1)" :x2="px(-1)" :y2="py(-1)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 4">
+          <title>关于原点对称的对应点</title>
+        </line>
+        <circle :cx="px(1)" :cy="py(1)" r="4" fill="#fbbf24">
+          <title>点 (1,1)</title>
+        </circle>
+        <circle :cx="px(-1)" :cy="py(-1)" r="4" fill="#fbbf24">
+          <title>点 (−1,−1)</title>
+        </circle>
         <text :x="px(1) + 6" :y="py(1) - 6" font-size="11" fill="#fbbf24">(1,1)</text>
         <text :x="px(-1) - 52" :y="py(-1) - 6" font-size="11" fill="#fbbf24">(−1,−1)</text>
       </g>
       <g v-else>
-        <line :x1="px(1)" :y1="py(1)" :x2="px(-1)" :y2="py(1)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 4" />
-        <circle :cx="px(1)" :cy="py(1)" r="4" fill="#fbbf24" />
-        <circle :cx="px(-1)" :cy="py(1)" r="4" fill="#fbbf24" />
+        <line :x1="px(1)" :y1="py(1)" :x2="px(-1)" :y2="py(1)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 4">
+          <title>关于 y 轴对称的对应点</title>
+        </line>
+        <circle :cx="px(1)" :cy="py(1)" r="4" fill="#fbbf24">
+          <title>点 (1,1)</title>
+        </circle>
+        <circle :cx="px(-1)" :cy="py(1)" r="4" fill="#fbbf24">
+          <title>点 (−1,1)</title>
+        </circle>
         <text :x="px(1) + 6" :y="py(1) - 6" font-size="11" fill="#fbbf24">(1,1)</text>
         <text :x="px(-1) - 52" :y="py(1) - 6" font-size="11" fill="#fbbf24">(−1,1)</text>
       </g>

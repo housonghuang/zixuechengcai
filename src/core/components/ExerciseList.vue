@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import type { Exercise } from '../types'
-import { recordReview, recordWrong, type ExerciseContext } from '../storage/wrongbook'
+import { recordReview, recordWrong, useWrongBook, type ExerciseContext } from '../storage/wrongbook'
 
 const props = defineProps<{
   exercises: Exercise[]
@@ -21,6 +21,17 @@ const TYPE_LABELS: Record<string, string> = {
 const pageSize = computed(() => props.pageSize ?? 3)
 const order = ref<string[]>([])
 const visibleCount = ref(3)
+const onlyWrong = ref(false)
+
+const store = useWrongBook()
+
+const wrongExercises = computed(() => {
+  const ids = new Set(store.items.map((i) => i.id))
+  return props.exercises.filter((e) => ids.has(e.id))
+})
+
+const source = computed(() => (onlyWrong.value ? wrongExercises.value : props.exercises))
+const sourceKey = computed(() => source.value.map((e) => e.id).join('|'))
 
 const answers = reactive<Record<string, string>>({})
 const submitted = reactive<Record<string, boolean>>({})
@@ -44,8 +55,8 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 function rebuild(reset = true) {
-  order.value = shuffle(props.exercises.map((e) => e.id))
-  visibleCount.value = Math.min(pageSize.value, props.exercises.length)
+  order.value = shuffle(source.value.map((e) => e.id))
+  visibleCount.value = Math.min(pageSize.value, source.value.length)
   if (reset) resetAll()
 }
 
@@ -55,15 +66,21 @@ watch(
   () => rebuild(),
   { deep: false }
 )
+watch(sourceKey, () => rebuild())
 
-const byId = computed(() => new Map(props.exercises.map((e) => [e.id, e])))
+function toggleOnlyWrong() {
+  if (!onlyWrong.value && !wrongExercises.value.length) return
+  onlyWrong.value = !onlyWrong.value
+}
+
+const byId = computed(() => new Map(source.value.map((e) => [e.id, e])))
 const visible = computed(() =>
   order.value
     .slice(0, visibleCount.value)
     .map((id) => byId.value.get(id))
     .filter((e): e is Exercise => Boolean(e))
 )
-const hasMore = computed(() => visibleCount.value < props.exercises.length)
+const hasMore = computed(() => visibleCount.value < source.value.length)
 
 const submittedCount = computed(() => visible.value.filter((e) => submitted[e.id]).length)
 const correctCount = computed(
@@ -71,7 +88,7 @@ const correctCount = computed(
 )
 
 function showMore() {
-  visibleCount.value = Math.min(visibleCount.value + pageSize.value, props.exercises.length)
+  visibleCount.value = Math.min(visibleCount.value + pageSize.value, source.value.length)
 }
 
 function letter(i: number) {
@@ -164,14 +181,24 @@ function fillClass(ex: Exercise) {
 <template>
   <section class="quiz">
     <div class="quiz-head">
-      <h2>{{ title ?? '随堂练习' }}</h2>
+      <h2>{{ onlyWrong ? '错题重做' : (title ?? '随堂练习') }}</h2>
       <div class="head-right">
-        <span class="count">本批 {{ visible.length }} / {{ exercises.length }} 题</span>
+        <span class="count">本批 {{ visible.length }} / {{ source.length }} 题</span>
         <span v-if="submittedCount" class="score">已答 {{ submittedCount }}，答对 {{ correctCount }}</span>
         <button class="chip" @click="rebuild(true)">换一批</button>
         <button v-if="hasMore" class="chip" @click="showMore">更多题</button>
+        <button
+          class="chip wrong-chip"
+          :class="{ on: onlyWrong }"
+          :disabled="!onlyWrong && !wrongExercises.length"
+          @click="toggleOnlyWrong"
+        >
+          {{ onlyWrong ? '做全部' : `做错题${wrongExercises.length ? ` (${wrongExercises.length})` : ''}` }}
+        </button>
       </div>
     </div>
+
+    <div v-if="onlyWrong && !source.length" class="empty-hint">本节暂时没有错题。</div>
 
     <div v-for="(ex, i) in visible" :key="ex.id" class="q">
       <div class="stem">
@@ -315,6 +342,33 @@ function fillClass(ex: Exercise) {
 }
 .chip:hover {
   background: #475569;
+}
+.chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.wrong-chip {
+  background: #451a03;
+  color: #fbbf24;
+  border: 1px solid #92400e;
+}
+.wrong-chip:hover:not(:disabled) {
+  background: #5a2306;
+}
+.wrong-chip.on {
+  background: #f59e0b;
+  color: #1f2937;
+  border-color: #f59e0b;
+}
+.empty-hint {
+  margin-top: 12px;
+  background: #1e293b;
+  border: 1px dashed #334155;
+  border-radius: 10px;
+  padding: 18px;
+  text-align: center;
+  font-size: 13px;
+  color: #94a3b8;
 }
 .q {
   background: #1e293b;

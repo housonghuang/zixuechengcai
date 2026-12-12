@@ -116,3 +116,35 @@ a {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* 阅读字号：0 小 / 1 标准 / 2 大 */
+.app-root.font-0 .md {
+  font-size: 14px;
+}
+.app-root.font-1 .md {
+  font-size: 15px;
+}
+.app-root.font-2 .md {
+  font-size: 17px;
+}
+.app-root.font-2 .md h2 {
+  font-size: 21px;
+}
+.app-root.font-2 .md h3 {
+  font-size: 17px;
+}
+.app-root.font-0 .q .stem,
+.app-root.font-0 .q .opt,
+.app-root.font-0 .q .fill input,
+.app-root.font-0 .q .short textarea {
+  font-size: 13px;
+}
+.app-root.font-2 .q .stem,
+.app-root.font-2 .q .opt,
+.app-root.font-2 .q .fill input,
+.app-root.font-2 .q .short textarea {
+  font-size: 16px;
+}
+.app-root.font-2 .page-sub {
+  font-size: 14.5px;
+}

@@ -575,6 +575,37 @@ FeO 黑色、Fe₂O₃ 红棕色、Fe₃O₄ 黑色。
         anims: ['color-change']
       },
       {
+        id: 'iron-experiment',
+        title: '实验活动：铁及其化合物的性质',
+        body: `## 实验活动：铁及其化合物的性质
+
+### 1. Fe²⁺ 与 Fe³⁺ 的检验
+- Fe³⁺：加 KSCN 溶液，变血红色
+- Fe²⁺：先加 KSCN 不变色，再加氯水，变血红色
+
+### 2. Fe(OH)₂ 的制备
+- FeCl₂ + 2NaOH = Fe(OH)₂↓ + 2NaCl
+- 颜色：白色 → 灰绿色 → 红褐色
+- 防氧化：煮沸蒸馏水、液面覆油、长滴管伸入液面下加碱
+
+### 3. 铁与酸、盐的反应
+- Fe + 2HCl = FeCl₂ + H₂↑
+- Fe + CuSO₄ = FeSO₄ + Cu
+
+### 4. 铁与水蒸气
+3Fe + 4H₂O(g) =高温= Fe₃O₄ + 4H₂
+
+### 5. 实验注意
+- 亚铁盐溶液现配现用，防止被氧化
+- 检验 Fe²⁺ 必须先排除 Fe³⁺ 的干扰
+
+> ⚠️ **易错**：Fe²⁺ 遇 KSCN 不变色；Fe(OH)₂ 极易被氧化。
+
+> 🎯 **高考常考**：Fe²⁺ / Fe³⁺ 检验、Fe(OH)₂ 制备、铁与水蒸气反应。
+`,
+        anims: ['color-change']
+      },
+      {
         id: 'metals',
         title: '金属材料',
         body: `## 金属材料

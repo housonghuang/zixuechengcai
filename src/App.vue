@@ -1,11 +1,34 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { registerSW } from 'virtual:pwa-register'
 import { subjects, getSubject } from './core/registry'
 import { useWrongBook } from './core/storage/wrongbook'
 
 const route = useRoute()
+const router = useRouter()
+
+const q = ref('')
+function goSearch() {
+  const term = q.value.trim()
+  if (!term) return
+  router.push({ path: '/search', query: { q: term } })
+}
+
+function clampFont(n: number) {
+  return Math.min(2, Math.max(0, n))
+}
+
+const fontLevel = ref(clampFont(Number(localStorage.getItem('zixue:v1:font') ?? 1)))
+
+function setFont(delta: number) {
+  fontLevel.value = clampFont(fontLevel.value + delta)
+  try {
+    localStorage.setItem('zixue:v1:font', String(fontLevel.value))
+  } catch {
+    /* ignore */
+  }
+}
 
 const wrongBook = useWrongBook()
 const unmasteredCount = computed(() => wrongBook.items.filter((i) => !i.mastered).length)
@@ -55,6 +78,7 @@ function toggle(id: string) {
 </script>
 
 <template>
+  <div class="app-root" :class="'font-' + fontLevel">
   <div v-if="needRefresh" class="update-banner">
     <span class="ub-text">🔄 发现新版本</span>
     <button class="ub-btn" @click="refreshApp">点击刷新</button>
@@ -69,6 +93,10 @@ function toggle(id: string) {
         <span>📕 错题本</span>
         <span v-if="unmasteredCount" class="wrong-count">{{ unmasteredCount }}</span>
       </RouterLink>
+
+      <form class="side-search" @submit.prevent="goSearch">
+        <input v-model="q" placeholder="搜索知识点 / 题目" />
+      </form>
 
       <div class="subjects">
         <RouterLink
@@ -101,11 +129,18 @@ function toggle(id: string) {
         </div>
       </nav>
       <p v-else class="hint">选择一个学科查看目录</p>
+
+      <div class="font-ctrl">
+        <span>字号</span>
+        <button :disabled="fontLevel <= 0" @click="setFont(-1)">A-</button>
+        <button :disabled="fontLevel >= 2" @click="setFont(1)">A+</button>
+      </div>
     </aside>
 
     <main class="content">
       <RouterView />
     </main>
+  </div>
   </div>
 </template>
 
@@ -203,6 +238,51 @@ function toggle(id: string) {
   border-radius: 999px;
   padding: 1px 8px;
   font-size: 11px;
+}
+.side-search {
+  margin: 0 6px 12px;
+}
+.side-search input {
+  width: 100%;
+  background: #0b1220;
+  border: 1px solid #334155;
+  border-radius: 9px;
+  padding: 8px 12px;
+  color: #e2e8f0;
+  font-size: 12.5px;
+  outline: none;
+}
+.side-search input:focus {
+  border-color: #3b82f6;
+}
+.font-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 16px 6px 0;
+  padding-top: 12px;
+  border-top: 1px solid #1e293b;
+  font-size: 12px;
+  color: #64748b;
+}
+.font-ctrl button {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.font-ctrl button:hover:not(:disabled) {
+  border-color: #3b82f6;
+}
+.font-ctrl button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.app-root {
+  min-height: 100vh;
 }
 .subjects {
   display: flex;

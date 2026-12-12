@@ -103,13 +103,15 @@ src/
 │  │  └─ MindMap.vue            # markmap 思维导图（章节/小节共用）
 │  ├─ storage/
 │  │  ├─ wrongbook.ts           # 错题本 localStorage（版本化 + 导入导出）
-│  │  └─ unitResults.ts         # 单元过关成绩记录
+│  │  ├─ unitResults.ts         # 单元过关成绩记录
+│  │  └─ recent.ts              # 最近学习记录
 │  └─ views/
 │     ├─ Home.vue               # 学科选择
 │     ├─ SubjectView.vue        # 学科首页（章节列表）
 │     ├─ ChapterView.vue        # 章节页（章节导图 + 小节列表 + 单元过关入口）
 │     ├─ UnitTestView.vue       # 单元过关练习（独立页面）
 │     ├─ WrongBookView.vue      # 错题本
+│     ├─ SearchView.vue         # 全文搜索
 │     └─ LessonView.vue         # 小节页（导图 + 正文 + 动画 + 练习）
 ├─ subjects/
 │  ├─ chemistry/
@@ -147,6 +149,7 @@ src/
 /:subjectId/:chapterId/unit        单元过关练习（独立页面）
 /:subjectId/:chapterId/:lessonId   小节页（导图 + 正文 + 动画 + 练习）
 /wrongbook                         错题本（全局）
+/search?q=关键词                    全文搜索
 ```
 
 小节页底部提供 **上一节 / 目录 / 下一节** 导航，跨章节连续。
@@ -207,7 +210,7 @@ src/
 |---|---|
 | `ch1` | `classification`、`ions`、`redox` |
 | `ch2` | `sodium`、`sodium-amount`、`chlorine`、`chlorine-water`、`flame-test`、`mol`、`solution-prep` |
-| `ch3` | `iron-triangle`、`iron-acid-base`、`feoh2`、`metals` |
+| `ch3` | `iron-triangle`、`iron-acid-base`、`feoh2`、`iron-experiment`、`metals` |
 | `ch4` | `atom`、`periodic-law`、`bond` |
 | `appendix` | `periodic-table`、`element-names`、`atomic-mass`（无练习） |
 
@@ -353,6 +356,12 @@ anims: { 'my-anim': { component: MyAnim } }
   - 边框 `#334155`
   - 主色 `#3b82f6`
   - 强调文字 `#93c5fd`
+- 学习体验：
+  - 侧边栏搜索框，跳转 `/search?q=关键词`，搜索小节正文与题目；
+  - 小节页自动生成本节目录（`##` / `###`），点击平滑滚动；
+  - 字号 A- / A+（三档），写入 `localStorage` 的 `zixue:v1:font`；
+  - 首页显示最近学习的 5 个小节；
+  - 长页面右下角「回到顶部」。
 - 动画卡片、练习卡片、导图容器风格保持一致（圆角 16px、内边距 16px）。
 - 面向 iPad：
   - 触控目标足够大；
@@ -401,10 +410,10 @@ anims: { 'my-anim': { component: MyAnim } }
 
 ## 11. 当前状态
 
-- 化学必修第一册 + 附录：**5 章 20 节**，内容完整。附录含元素周期表、常用元素符号中英文对照、相对原子质量表。
+- 化学必修第一册 + 附录：**5 章 21 节**，内容完整。附录含元素周期表、常用元素符号中英文对照、相对原子质量表。
 - 每节包含：思维导图 + 正文（含易错/高考考点）+ 至少 1 个动画 + 3 道随堂练习。
-- 练习题：**154 道**（单选 / 多选 / 判断 / 填空 / 解答），含答案解析、难度与高考来源标注；每次展示 3 道，可按难度筛选、换一批或加载更多。
-- 难度分布：基础 42、中档 141、拔高 14。
+- 练习题：**160 道**（单选 / 多选 / 判断 / 填空 / 解答），含答案解析、难度与高考来源标注；每次展示 3 道，可按难度筛选、换一批或加载更多。
+- 难度分布：基础 42、中档 147、拔高 14。
 - 单元过关：**4 套，共 43 道**，随机抽 10 道，80% 通过，成绩记录在本地。
 - 错题本：答错自动收录，支持筛选、标记掌握、去重做、导出/导入备份。
 - 化学动画：**18 个**（新增焰色试验、氯水成分与漂白）。

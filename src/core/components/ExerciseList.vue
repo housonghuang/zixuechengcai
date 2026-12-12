@@ -230,6 +230,7 @@ function normalize(s: string) {
 }
 
 function submit(ex: Exercise) {
+  if (props.examMode) return
   if (submitted[ex.id]) return
   const gradable = ex.type !== 'short' || Boolean(ex.autoGradable)
   if (gradable && !answers[ex.id]) return
@@ -402,7 +403,7 @@ function fillClass(ex: Exercise) {
             @keyup.enter="submit(ex)"
           />
           <button
-            v-if="!submitted[ex.id]"
+            v-if="!submitted[ex.id] && !examMode"
             class="submit inline"
             :disabled="!answers[ex.id]"
             @click="submit(ex)"
@@ -426,7 +427,7 @@ function fillClass(ex: Exercise) {
             {{ ex.autoGradable ? '输入答案，提交后自动判分' : '写下你的思路（可选），或直接查看参考答案' }}
           </span>
           <button
-            v-if="!submitted[ex.id]"
+            v-if="!submitted[ex.id] && !examMode"
             class="submit inline"
             :disabled="ex.autoGradable && !answers[ex.id]"
             @click="submit(ex)"

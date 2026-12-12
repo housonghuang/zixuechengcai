@@ -462,5 +462,70 @@ export const exercisesMore: Record<string, Exercise[]> = {
       analysis: '如 NaOH、Na₂O₂、NH₄Cl 中既有离子键又有共价键。',
       difficulty: 2
     }
+  ],
+
+  'iron-experiment': [
+    {
+      id: 'iron-experiment-1',
+      type: 'single',
+      stem: '检验某溶液中是否含有 Fe²⁺，正确的操作顺序是：',
+      options: [
+        '先加 KSCN 溶液，不变色，再加氯水',
+        '先加氯水，再加 KSCN 溶液',
+        '先加 NaOH 溶液，再加 KSCN',
+        '只加 KSCN 溶液'
+      ],
+      answer: 'A',
+      analysis: '先加 KSCN 排除 Fe³⁺；不变色说明无 Fe³⁺，再加氯水氧化 Fe²⁺，变红即可证明。',
+      difficulty: 2
+    },
+    {
+      id: 'iron-experiment-2',
+      type: 'fill',
+      stem: '铁与水蒸气在高温下反应，生成____和 H₂。',
+      answer: 'Fe₃O₄',
+      accept: ['Fe3O4', '四氧化三铁'],
+      analysis: '3Fe + 4H₂O(g) =高温= Fe₃O₄ + 4H₂。',
+      difficulty: 2
+    },
+    {
+      id: 'iron-experiment-3',
+      type: 'multiple',
+      stem: '制备 Fe(OH)₂ 时，防止其被氧化的措施有：',
+      options: ['煮沸蒸馏水', '液面覆盖植物油', '用长胶头滴管伸入液面下加碱', '充分振荡'],
+      answer: 'ABC',
+      analysis: '充分振荡会增大与空气接触，加速氧化。',
+      difficulty: 2
+    },
+    {
+      id: 'iron-experiment-4',
+      type: 'single',
+      stem: '把铁片放入 CuSO₄ 溶液中，观察到的现象是：',
+      options: [
+        '铁片表面析出红色固体，溶液由蓝色变浅绿色',
+        '铁片表面析出银白色固体，溶液由浅绿色变蓝色',
+        '无明显现象',
+        '产生大量气泡'
+      ],
+      answer: 'A',
+      analysis: 'Fe + CuSO₄ = FeSO₄ + Cu，析出红色铜，Fe²⁺ 溶液呈浅绿色。',
+      difficulty: 1
+    },
+    {
+      id: 'iron-experiment-5',
+      type: 'judge',
+      stem: '检验 Fe²⁺ 时，可以直接向溶液中加入 KSCN 溶液。',
+      answer: '错',
+      analysis: 'Fe²⁺ 遇 KSCN 不变色，必须先排除 Fe³⁺，再加氧化剂。',
+      difficulty: 1
+    },
+    {
+      id: 'iron-experiment-6',
+      type: 'fill',
+      stem: 'Fe(OH)₂ 在空气中被氧化，颜色变化为白色 → ____ → 红褐色。',
+      answer: '灰绿色',
+      analysis: 'Fe(OH)₂ 白色，部分氧化呈灰绿色，最终生成红褐色 Fe(OH)₃。',
+      difficulty: 1
+    }
   ]
 }

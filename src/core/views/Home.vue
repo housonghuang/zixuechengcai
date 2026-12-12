@@ -1,11 +1,33 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { subjects } from '../registry'
+import { useRecent } from '../storage/recent'
+
+const recent = useRecent()
+const recentList = computed(() => recent.value.slice(0, 5))
 </script>
 
 <template>
   <div>
     <h1 class="page-title">自学成才</h1>
     <p class="page-sub">选择学科开始。当前从化学必修第一册开始，数学 / 物理框架已预留。</p>
+
+    <section v-if="recentList.length" class="recent">
+      <h2>最近学习</h2>
+      <div class="recent-list">
+        <RouterLink
+          v-for="r in recentList"
+          :key="`${r.subjectId}/${r.chapterId}/${r.lessonId}`"
+          :to="`/${r.subjectId}/${r.chapterId}/${r.lessonId}`"
+        >
+          <span class="r-title">{{ r.title }}</span>
+          <span class="r-meta">
+            {{ r.subjectName }} · {{ r.chapterTitle }} ·
+            {{ new Date(r.at).toLocaleDateString('zh-CN') }}
+          </span>
+        </RouterLink>
+      </div>
+    </section>
 
     <div class="subjects">
       <RouterLink
@@ -27,6 +49,41 @@ import { subjects } from '../registry'
 </template>
 
 <style scoped>
+.recent {
+  margin-top: 20px;
+}
+.recent h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #93c5fd;
+}
+.recent-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.recent-list a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 8px 12px;
+  text-decoration: none;
+  color: #e2e8f0;
+  font-size: 12.5px;
+}
+.recent-list a:hover {
+  border-color: #3b82f6;
+}
+.r-title {
+  font-weight: 700;
+}
+.r-meta {
+  color: #64748b;
+  font-size: 11px;
+}
 .subjects {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));

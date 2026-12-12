@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { marked } from 'marked'
 import { getChapter, getLesson, getSubject } from '../registry'
 import AnimHost from '../components/AnimHost.vue'
 import ExerciseList from '../components/ExerciseList.vue'
+import { recordRecent } from '../storage/recent'
 
 const MindMap = defineAsyncComponent(() => import('../components/MindMap.vue'))
 
@@ -41,8 +42,29 @@ const html = computed(() => {
       `data-molecular="${escapeAttr(pair.molecular)}">${escapeHtml(pair.ionic)}</span>`
     out = out.split(pair.molecular).join(span)
   }
+  let hidx = 0
+  out = out.replace(
+    /<h([23])>(.*?)<\/h\1>/g,
+    (_full, level, text) => `<h${level} id="sec-${hidx++}">${text}</h${level}>`
+  )
   return out
 })
+
+const toc = computed(() => {
+  const body = lesson.value?.body ?? ''
+  const out: { level: number; text: string; id: string }[] = []
+  const re = /^(#{2,3})\s+(.+)$/gm
+  let m: RegExpExecArray | null
+  let i = 0
+  while ((m = re.exec(body))) {
+    out.push({ level: m[1].length, text: m[2].replace(/[*`]/g, '').trim(), id: `sec-${i++}` })
+  }
+  return out
+})
+
+function gotoSection(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 
 const hasEqPairs = computed(() => html.value.includes('class="eq-pair"'))
 
@@ -67,7 +89,41 @@ watch(html, () => {
 
 onMounted(() => {
   applyEqMode()
+  window.addEventListener('scroll', onScroll, { passive: true })
+  onScroll()
 })
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+})
+
+watch(
+  () => [subjectId.value, route.params.chapterId, route.params.lessonId],
+  () => {
+    const l = lesson.value
+    const ch = chapter.value
+    const s = subject.value
+    if (l && ch && s) {
+      recordRecent({
+        subjectId: s.id,
+        subjectName: s.name,
+        chapterId: ch.id,
+        chapterTitle: ch.title,
+        lessonId: l.id,
+        title: l.title
+      })
+    }
+  },
+  { immediate: true }
+)
+
+const showTop = ref(false)
+function onScroll() {
+  showTop.value = window.scrollY > 600
+}
+function toTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
 
 const exercises = computed(() => {
   const id = String(route.params.lessonId)
@@ -112,6 +168,15 @@ const nextLesson = computed(() =>
     </div>
 
     <h1 class="page-title">{{ lesson.title }}</h1>
+
+    <details v-if="toc.length" class="toc">
+      <summary>本节目录</summary>
+      <ul>
+        <li v-for="h in toc" :key="h.id" :class="{ sub: h.level === 3 }">
+          <a href="#" @click.prevent="gotoSection(h.id)">{{ h.text }}</a>
+        </li>
+      </ul>
+    </details>
 
     <MindMap
       v-if="lesson.mindmap"
@@ -173,6 +238,8 @@ const nextLesson = computed(() =>
         <span class="nav-title">已经是最后一节</span>
       </span>
     </nav>
+
+    <button v-if="showTop" class="back-top" aria-label="回到顶部" @click="toTop">↑</button>
   </div>
   <div v-else class="empty">没有找到该内容。</div>
 </template>
@@ -283,5 +350,53 @@ const nextLesson = computed(() =>
     text-align: left;
     align-items: flex-start;
   }
+}
+.toc {
+  margin: 12px 0;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.toc summary {
+  cursor: pointer;
+  color: #93c5fd;
+  font-weight: 700;
+}
+.toc ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.toc li.sub {
+  padding-left: 16px;
+}
+.toc a {
+  color: #cbd5e1;
+  text-decoration: none;
+}
+.toc a:hover {
+  color: #60a5fa;
+}
+.back-top {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-size: 18px;
+  cursor: pointer;
+  z-index: 900;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.back-top:hover {
+  border-color: #3b82f6;
 }
 </style>

@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useViewport } from './useViewport'
 import GraphZoomBar from './GraphZoomBar.vue'
-import { fmtPi, makePiTicks } from './graphTicks'
+import { fmtPi, makePiTicks, fmtHookValue, fmtQuadraticRoot } from './graphTicks'
 
 type Mode = 'quadratic' | 'exponential' | 'log' | 'power' | 'hook' | 'sine' | 'cosine' | 'tangent'
 
@@ -231,8 +231,10 @@ const points = computed<Pt[]>(() => {
     if (d >= 0 && a.value !== 0) {
       const r1 = (-b.value - Math.sqrt(d)) / (2 * a.value)
       const r2 = (-b.value + Math.sqrt(d)) / (2 * a.value)
-      push(Math.min(r1, r2), 0, `零点(${fmt(Math.min(r1, r2))},0)`)
-      if (Math.abs(r2 - r1) > 1e-9) push(Math.max(r1, r2), 0, `零点(${fmt(Math.max(r1, r2))},0)`)
+      push(r1, 0, `零点(${fmtQuadraticRoot(a.value, b.value, c.value, false) ?? fmt(r1)},0)`)
+      if (Math.abs(r2 - r1) > 1e-9) {
+        push(r2, 0, `零点(${fmtQuadraticRoot(a.value, b.value, c.value, true) ?? fmt(r2)},0)`)
+      }
     }
     push(0, c.value, `(0,${fmt(c.value)})`)
   } else if (mode.value === 'exponential') {
@@ -279,8 +281,8 @@ const points = computed<Pt[]>(() => {
   } else if (mode.value === 'hook') {
     const s = Math.sqrt(Math.abs(k.value))
     if (k.value > 0) {
-      push(s, 2 * s, `极小值(${fmt(s)},${fmt(2 * s)})`)
-      push(-s, -2 * s, `极大值(${fmt(-s)},${fmt(-2 * s)})`)
+      push(s, 2 * s, `极小值(${fmtHookValue(k.value, 1, false)},${fmtHookValue(k.value, 2, false)})`)
+      push(-s, -2 * s, `极大值(${fmtHookValue(k.value, 1, true)},${fmtHookValue(k.value, 2, true)})`)
     }
   }
   return out
@@ -379,7 +381,7 @@ const summary = computed(() => {
     case 'tangent':
       return `周期 ${fmtPi(Math.PI / Math.abs(omega.value || 1))}；渐近线 ωx+φ=π/2+kπ，零点为对称中心`
     case 'hook':
-      return `k>0：x>0 时最小值 ${fmt(2 * Math.sqrt(k.value))}，渐近线 x=0、y=x`
+      return `k>0：x>0 时最小值 ${fmtHookValue(k.value, 2)}，渐近线 x=0、y=x`
   }
 })
 

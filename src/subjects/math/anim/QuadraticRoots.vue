@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useViewport } from './useViewport'
 import GraphZoomBar from './GraphZoomBar.vue'
-import { makeTicks, fmt } from './graphTicks'
+import { makeTicks, fmt, fmtQuadraticRoot } from './graphTicks'
 
 const a = ref(1)
 const b = ref(-2)
@@ -118,9 +118,23 @@ const points = computed<Pt[]>(() => {
     }
   }
   if (vertex.value) push(vertex.value.x, vertex.value.y, `顶点(${fmt(vertex.value.x)},${fmt(vertex.value.y)})`)
-  roots.value.forEach((r) => push(r, 0, `零点(${fmt(r)},0)`))
+  const sqrtD = Math.sqrt(delta.value)
+  const plusRoot = (-b.value + sqrtD) / (2 * a.value)
+  roots.value.forEach((r) => {
+    const isPlus = Math.abs(r - plusRoot) < 1e-9
+    push(r, 0, `零点(${fmtQuadraticRoot(a.value, b.value, c.value, isPlus) ?? fmt(r)},0)`)
+  })
   push(0, c.value, `(0,${fmt(c.value)})`)
   return out
+})
+
+const rootLabels = computed(() => {
+  if (!roots.value.length) return []
+  const sqrtD = Math.sqrt(delta.value)
+  const plusRoot = (-b.value + sqrtD) / (2 * a.value)
+  return roots.value.map(
+    (r) => fmtQuadraticRoot(a.value, b.value, c.value, Math.abs(r - plusRoot) < 1e-9) ?? fmt(r)
+  )
 })
 </script>
 
@@ -184,7 +198,7 @@ const points = computed<Pt[]>(() => {
     <div class="summary">
       Δ = b²−4ac = {{ delta }} ·
       {{ roots.length === 0 ? '无实根' : roots.length === 1 ? '两个相等实根' : '两个不等实根' }}
-      <span v-if="roots.length"> · x = {{ roots.map((r) => r.toFixed(2)).join('，') }}</span>
+      <span v-if="roots.length"> · x = {{ rootLabels.join('，') }}</span>
     </div>
 
     <div class="sliders">

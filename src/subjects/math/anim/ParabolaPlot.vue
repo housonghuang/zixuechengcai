@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useViewport } from './useViewport'
 import GraphZoomBar from './GraphZoomBar.vue'
-import { makeTicks, fmt } from './graphTicks'
+import { makeTicks, fmt, fmtQuadraticRoot } from './graphTicks'
 
 const a = ref(0.6)
 const b = ref(0)
@@ -86,8 +86,10 @@ const points = computed<Pt[]>(() => {
     if (d >= 0) {
       const r1 = (-b.value - Math.sqrt(d)) / (2 * a.value)
       const r2 = (-b.value + Math.sqrt(d)) / (2 * a.value)
-      push(Math.min(r1, r2), 0, `零点(${fmt(Math.min(r1, r2))},0)`)
-      if (Math.abs(r2 - r1) > 1e-9) push(Math.max(r1, r2), 0, `零点(${fmt(Math.max(r1, r2))},0)`)
+      push(r1, 0, `零点(${fmtQuadraticRoot(a.value, b.value, c.value, false) ?? fmt(r1)},0)`)
+      if (Math.abs(r2 - r1) > 1e-9) {
+        push(r2, 0, `零点(${fmtQuadraticRoot(a.value, b.value, c.value, true) ?? fmt(r2)},0)`)
+      }
     }
   }
   push(0, c.value, `(0,${fmt(c.value)})`)

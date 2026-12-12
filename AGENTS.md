@@ -75,7 +75,7 @@ gh run list --limit 3
 | 样式 | 原生 CSS（scoped），无 UI 框架 |
 | 动画 | **SVG + CSS + requestAnimationFrame**，仅 2D |
 | 思维导图 | **markmap**（`markmap-lib` + `markmap-view` 0.18.x） |
-| 内容渲染 | `marked` 渲染 Markdown |
+| 内容渲染 | `marked` 渲染 Markdown；数学正文通过 `marked-katex-extension` + `katex` 渲染公式 |
 | PWA | `vite-plugin-pwa`，`registerType: prompt` + 顶部更新提示 |
 | 部署 | GitHub Pages + GitHub Actions |
 
@@ -147,7 +147,7 @@ src/
 │  │  ├─ mindmaps.ts            # 章节导图
 │  │  ├─ lessonMindmaps.ts      # 小节导图
 │  │  ├─ tags.ts                # 知识点标签
-│  │  └─ anim/                  # 数学动画（函数/韦恩图/单位圆）
+│  │  └─ anim/                  # 数学动画（20 个：函数/韦恩图/单位圆/三角/对称等）
 │  └─ physics/
 │     ├─ index.ts               # 学科元信息 + 章节 + 动画/题库注册
 │     ├─ content.ts             # 4 章 21 节正文
@@ -192,11 +192,11 @@ src/
 
 ---
 
-## 6. 内容规范（化学 / 物理）
+## 6. 内容规范（数学 / 物理 / 化学）
 
 ### 6.1 内容定位
 
-- 教材：**人教版高中化学必修第一册**。
+- 教材：**人教版高中数学必修第一册、物理必修第一册、化学必修第一册**。
 - 每节结构统一为：
 
 ```md
@@ -217,7 +217,8 @@ src/
 ### 6.2 写作要求
 
 - 中文表述，简洁、准确，面向高中生。
-- 化学式使用 Unicode 上下标：`H₂O`、`Fe²⁺`、`SO₄²⁻`，**不要用 LaTeX**（当前未接入 KaTeX）。
+- 化学式使用 Unicode 上下标：`H₂O`、`Fe²⁺`、`SO₄²⁻`；化学、物理题目与正文不使用 LaTeX。
+- **只有数学正文使用 KaTeX**：行内 `$...$`、块级 `$$...$$`；数学题目文本仍用 Unicode 符号，保证判分稳定。
 - **离子反应默认展示离子方程式**，并提供“显示普通方程式”按钮切换。
 - 实现方式：`LessonView` 在 `marked` 渲染后，把正文中出现的分子方程式替换为内联 `.eq-pair` 元素（`data-ionic` / `data-molecular`），整节共用一个切换按钮；数据写在 `subjects/chemistry/equations.ts`。
 - 正文中必须出现与 `equations.ts` 里 `molecular` **完全一致**的方程式文本，才会被内联替换。
@@ -238,7 +239,7 @@ src/
 - 容量瓶**不能直接溶解**固体；定容俯视偏高、仰视偏低。
 - 电解质/非电解质必须是**化合物**；单质和混合物既不是电解质也不是非电解质。
 
-### 6.4 当前章节与 lessonId（**不要随意改名**）
+### 6.4 化学章节与 lessonId（**不要随意改名**）
 
 `lessonId` 是练习题、小节导图、附加动画的关联键，改名会导致内容丢失。
 
@@ -261,7 +262,26 @@ src/
 | `p3` | `gravity-elastic`、`hooke-law`、`friction`、`force-composition`、`force-experiment`、`equilibrium` |
 | `p4` | `newton-first`、`newton-second`、`acceleration-experiment`、`newton-third`、`weightlessness` |
 
-### 6.6 物理内容规范
+### 6.6 数学章节与 lessonId
+
+| chapterId | lessonId |
+|---|---|
+| `m1` | `sets`、`set-relations`、`set-operations`、`logic`、`set-parameter` |
+| `m2` | `inequality`、`basic-inequality`、`inequality-application`、`quadratic-inequality`、`quadratic-function` |
+| `m3` | `function-concept`、`function-representation`、`monotonicity`、`parity`、`power-function`、`function-comprehensive`、`function-symmetry` |
+| `m4` | `exponential`、`logarithm`、`exp-log-compare`、`function-application`、`zero-parameter` |
+| `m5` | `angle-radian`、`trig-concept`、`induction`、`trig-graph`、`trig-transform`、`trig-comprehensive` |
+
+### 6.7 数学内容规范
+
+- 正文公式用 KaTeX；题目文本用 Unicode，避免判分受排版影响。
+- 函数图像动画必须包含：坐标轴与刻度、关键点坐标、关键线方程；鼠标悬停显示点/线详情。
+- 函图关键线用虚线：对称轴、渐近线、振幅边界；曲线超出视图时必须断开，不能压成边界横线。
+- 三角函数关键点、对称轴、渐近线横坐标用 π 表示，如 `π/2`、`3π/4`；x 轴刻度按 π/2 间隔。
+- 对勾函数极值和二次函数无理根保留根号，如 `√2`、`3√2/2`、`(−2+√5)/2`。
+- 函数图像支持缩放：`useViewport.ts` + `GraphZoomBar.vue`；刻度、关键点、关键线随视图更新。
+
+### 6.8 物理内容规范
 
 - 使用 Unicode 符号：`v₀`、`m/s²`、`Δx`、`θ`、`μ`，不引入 LaTeX。
 - 区分**矢量与标量**，涉及方向时必须写明（如“竖直向下”）。
@@ -271,7 +291,7 @@ src/
 - 重点、易错、高考考点用 `> ⚠️` / `> 🎯` 标出。
 - 物理动画用 SVG/CSS，按物理规律实现，不做与规律矛盾的“好看效果”。
 
-### 6.7 物理实验与动画
+### 6.9 物理实验与动画
 
 - 纸带实验：`PaperTape.vue`，演示计数点间距与逐差法。
 - 胡克定律：`HookeLaw.vue`，F-x 图像与劲度系数。
@@ -360,7 +380,7 @@ anims: { 'my-anim': { component: MyAnim } }
 - 判断题用“正确 / 错误”按钮；填空题做归一化比对（全角/半角、上下标、离子写法、`Δ`/高温/点燃/箭头等）；解答题分两类：
   - **可自动判分**（方程式、数值等，`autoGradable`）：输入后提交判分，答错自动进错题本；
   - **开放式**（实验设计、说理等）：只提供“查看参考答案”，不会自动进错题本，需手动点“加入错题本”。
-- 填空 / 解答输入框聚焦时显示**化学符号栏**；也可直接输入 `H2O`、`Fe3+`、`SO42-`、`CO2` 等简写。
+- 填空 / 解答输入框聚焦时显示**对应学科的符号栏**（化学 / 物理 / 数学）；其他学科不显示符号栏；也可直接输入 `H2O`、`Fe3+`、`SO42-`、`π/3` 等简写。
 - 填空题「提交」按钮在输入框右侧，解答题「查看参考答案」在输入框上方，避免 iPad 键盘遮挡。
 - 可自动判分的解答题清单在 `chemistry/index.ts` 的 `AUTO_GRADABLE_SHORT` 集合中维护。
 
@@ -368,12 +388,13 @@ anims: { 'my-anim': { component: MyAnim } }
 
 ### 7.4 单元过关练习
 
-- 数据放在 `subjects/chemistry/chapterExercises.ts`，按 `chapterId` 组织；
-- 在 `chemistry/index.ts` 中合并到 `Chapter.exercises`；
-- 独立页面 `UnitTestView.vue`，路由 `/:subjectId/:chapterId/unit`，只显示练习；
-- 章节页底部、侧边栏每章小节列表末尾都有「📝 单元过关练习」入口，与 lesson 同级；
-- 复用 `ExerciseList` 的 `examMode`：随机抽 10 道，全部作答后交卷；80% 通过；计时；不自动判分的解答题会被过滤；
-- 成绩写入 `localStorage` 的 `zixue:v1:unit-results`，记录历史最佳、是否通过、练习次数。
+- 数据：物理 `unitExercises.ts`、数学 `unitExercises.ts`、化学 `chapterExercises.ts`，按 `chapterId` 组织；
+- 在学科 `index.ts` 中合并到 `Chapter.exercises`；
+- 独立页面 `UnitTestView.vue`，路由 `/:gradeId/:subjectId/:chapterId/unit`；
+- 章节页底部、侧边栏每章小节列表末尾都有「📝 单元过关练习」入口；
+- 章节有 ≥2 道多问综合题时，自动使用章节小整卷：物理/化学 60 分/30 分钟，数学 60 分/45 分钟；否则回退到传统 10 题短测；
+- 小整卷同样支持分区、限时、自动交卷、多选部分分、综合题自评；
+- 成绩写入 `localStorage` 的 `zixue:v1:unit-results`，统一按百分制记录历史最佳、是否通过、练习次数。
 
 ### 7.5 新增学科
 
@@ -381,7 +402,7 @@ anims: { 'my-anim': { component: MyAnim } }
 2. 在 `src/core/registry.ts` 的 `subjects` 数组中注册；
 3. 需要动画时，在学科自己的 `anims` 中注册。
 
-数学已按完整学科实现：正文公式使用 KaTeX（行内 `$...$`、块级 `$$...$$`），动画在 `math/anim/`（函数浏览器、韦恩图、单位圆、抛物线）。
+数学已按完整学科实现：正文公式使用 KaTeX（行内 `$...$`、块级 `$$...$$`），题目文本用 Unicode；动画在 `math/anim/`，共 20 个，包括函数浏览器、韦恩图、单位圆、抛物线、不等式数轴、判别式、单调性、奇偶性、指对对比、三角变换、弧度制、复合函数、区间包含、定义域、指数/对数运算律、三角函数符号、二分法、对称平移、诱导公式；函数图像统一支持缩放、坐标刻度、关键点/线标注和悬停提示。
 
 物理已按完整学科实现，可作为新增学科的主要参考：`physics/index.ts`、`content.ts`、`exercises.ts`、`exercisesMore.ts`、`exercisesMore2.ts`、`exercisesMore3.ts`、`exercisesMore4.ts`、`exercisesMore5.ts`、`exercisesMore6.ts`、`unitExercises.ts`、`mindmaps.ts`、`lessonMindmaps.ts`。
 
@@ -418,7 +439,7 @@ anims: { 'my-anim': { component: MyAnim } }
 
 - 年级定义在 `src/core/grades.ts`：`g1s1` 高一上（默认）、`g1s2`、`g2s1`、`g2s2`、`g3s1`、`g3s2`。
 - **界面只显示 `getAvailableGrades()` 返回的、确实有内容的年级**；当前只有高一上。
-- 章节可带 `gradeId`；缺省视为 `g1s1`。当前化学全部为 `g1s1`。
+- 章节可带 `gradeId`；缺省视为 `g1s1`。当前数学、物理、化学全部为 `g1s1`。
 - `getSubjectsForGrade(gradeId)` 返回该年级有章节的学科；`getChaptersForGrade(subjectId, gradeId)` 过滤章节。
 - 路由统一为 `/:gradeId/:subjectId/...`；非法 gradeId 会被路由守卫重定向到首页。
 - 上次年级/科目存 `zixue:v1:grade` / `zixue:v1:subject`；首页默认选中上次年级，并显示「继续上次」。
@@ -440,8 +461,11 @@ anims: { 'my-anim': { component: MyAnim } }
   - 避免同屏大量并发动画。
 - 可访问性：全局样式已包含 `prefers-reduced-motion` 处理，新增动画应尽量兼容。
 - 化学数据准确性优先于视觉效果。
+- 函数图像动画必须带坐标刻度、关键点坐标、关键线方程；关键线用虚线；支持缩放；鼠标悬停显示点/线详情。参考 `math/anim/useViewport.ts`、`GraphZoomBar.vue`、`graphTicks.ts`。
+- 函数曲线超出当前视图时应断开路径，不能把纵坐标截断到边界后连成横线。
+- 三角函数横坐标优先用 π 分数；对勾函数极值和二次函数无理根保留根号。
 
-### 当前动画清单（18 个）
+### 化学动画清单（18 个）
 
 丁达尔效应、离子方程式拆与不拆、电子转移、双线桥、钠与水、实验室制氯气、氯水成分与漂白、焰色试验、物质的量换算、配制溶液、铁三角、铁与稀硝酸的“量”、铁价类二维图、Fe(OH)₂ 变色、铝热反应、核外电子排布、元素周期律、化学键形成。
 
@@ -511,7 +535,7 @@ anims: { 'my-anim': { component: MyAnim } }
 
 ## 11. 当前状态
 
-- 化学必修第一册 + 附录：**5 章 21 节**，215 道题（练习 172 + 单元过关 43）。
+- 化学必修第一册 + 附录：**4 章 + 附录，共 21 节**，215 道题（练习 172 + 单元过关 43）。
 - 物理必修第一册：**4 章 21 节**，302 道题，13 个动画。
 - 物理题库：基础 60 + 中高难度 202 + 单元过关 40。
 - 数学必修第一册：**5 章 28 节**，347 道题（练习 297 + 单元过关 50），20 个动画。
@@ -521,8 +545,8 @@ anims: { 'my-anim': { component: MyAnim } }
 - 物理实验：纸带、胡克定律、力的合成、牛顿第二定律实验均有动画演示。
 - 年级：默认 **高一上（g1s1）**，界面只显示有内容的年级；自动记住上次年级与科目。
 - 小节结构：思维导图 + 正文（含易错/高考考点）+ 练习；多数小节配动画；附录 3 节为纯查阅资料。
-- 练习题：**172 道**（含 **15 道多选**），单元过关 **43 道**。
-- 难度分布：基础 54、中档 130、拔高 31。
+- 化学练习题：**172 道**（含 **15 道多选**），单元过关 **43 道**。
+- 化学难度分布：基础 54、中档 130、拔高 31。
 - 化学动画：**18 个**。
 - 物理动画：**13 个**（v-t 图像、自由落体、力的合成、超重失重、纸带、胡克定律、牛二实验、摩擦力、惯性、共点力平衡、追及问题、运动图像浏览器、追及图像）。
 - 数学动画：**20 个**（函数浏览器、韦恩图、单位圆、抛物线、不等式数轴、判别式、单调性、奇偶性、指对对比、三角变换、弧度制、复合函数、区间包含、定义域、指数运算律、对数运算律、三角函数符号、二分法、对称与平移、诱导公式）。
@@ -532,7 +556,7 @@ anims: { 'my-anim': { component: MyAnim } }
 - 三角函数关键点、对称轴、渐近线的横坐标用 π 表示（如 π/2、3π/4）；三角函数图像的 x 轴刻度按 π/2 间隔标注。
 - 弧度角显示尽量转换为 π 的分数形式；单位圆、弧度制、诱导公式和 φ 参数标签均按 π 显示，无法化简时才退回小数。
 - 对勾函数极值与二次函数无理根保留根号（如 √2、3√2/2、(−2+√5)/2），不强制转小数。
-- 思维导图：数学章节 5 张 + 小节 26 张；化学章节 4 张 + 小节 17 张；物理章节 4 张 + 小节 21 张。
+- 思维导图：数学章节 5 张 + 小节 28 张；化学章节 4 张 + 小节 17 张；物理章节 4 张 + 小节 21 张。
 - 错题本：答错自动收录，支持筛选、标记掌握、去重做、导出/导入备份。
 - 单元过关：有 2 道以上综合题的章节自动升级为章节整卷（物理/化学 60 分/30 分钟，数学 60 分/45 分钟），否则回退到 10 题短测；成绩按百分制记录。
 - 整卷限时训练：物理 17 题/90 分钟、化学 15 题/75 分钟、数学 19 题/120 分钟；物理/化学难度约 3:5:2，数学拔高题占比更高；物理“单选 8×4 + 多选 4×6 + 实验 2×10 + 计算 3×8”，化学“单选 10×3 + 非选择 5×14”，数学“单选 8×5 + 多选 3×6 + 填空 3×5 + 解答 5 题共 77 分”，物理/化学满分 100，数学满分 150；多选漏选给一半分，综合大题交卷后自评并计入总分。
@@ -549,9 +573,11 @@ anims: { 'my-anim': { component: MyAnim } }
 ## 12. Backlog（待办）
 
 - [x] 给数学补内容、导图与动画（必修第一册 5 章 28 节，347 道题，20 个动画）。
+- [x] 函数图像坐标刻度、关键点/线标注、悬停提示与缩放。
+- [x] 三角函数 π 表示、对勾函数/二次函数根号保留。
 - [ ] 物理继续补拔高题、实验题与更多动画。
 - [x] 错题本（localStorage，版本化 + 导出/导入）。
-- [x] 单元过关（随机 10 题、80% 通过、成绩记录）。
+- [x] 单元过关（章节小整卷 + 10 题短测回退，成绩百分制）。
 - [x] 整卷限时训练（跨章节、3:5:2 难度、含综合大题、自评）。
 - [x] 章节单元过关整卷化（有综合题的章节）。
 - [x] 知识点标签、按标签搜题、错题本薄弱知识点统计。

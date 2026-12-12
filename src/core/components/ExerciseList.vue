@@ -1,15 +1,28 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import type { Exercise } from '../types'
 import { recordReview, recordWrong, useWrongBook, type ExerciseContext } from '../storage/wrongbook'
 import SymbolPad from './SymbolPad.vue'
+
+interface ExamResult {
+  total: number
+  correct: number
+  score: number
+  passed: boolean
+  elapsedMs: number
+}
 
 const props = defineProps<{
   exercises: Exercise[]
   pageSize?: number
   title?: string
   context?: ExerciseContext
+  examMode?: boolean
+  examCount?: number
+  passScore?: number
 }>()
+
+const emit = defineEmits<{ finish: [result: ExamResult] }>()
 
 const TYPE_LABELS: Record<string, string> = {
   single: '单选',
@@ -33,6 +46,13 @@ const difficultyFilter = ref(0)
 const activePad = ref('')
 const inputEls: Record<string, HTMLInputElement | HTMLTextAreaElement | null> = {}
 
+const examPaper = ref<Exercise[]>([])
+const examFinished = ref(false)
+const examResult = ref<ExamResult | null>(null)
+const startedAt = ref(Date.now())
+const elapsed = ref(0)
+let timer: number | undefined
+
 const store = useWrongBook()
 
 const wrongExercises = computed(() => {
@@ -40,12 +60,16 @@ const wrongExercises = computed(() => {
   return props.exercises.filter((e) => ids.has(e.id))
 })
 
-const baseSource = computed(() => (onlyWrong.value ? wrongExercises.value : props.exercises))
-const source = computed(() =>
-  difficultyFilter.value === 0
+const baseSource = computed(() => {
+  if (props.examMode) return examPaper.value
+  return onlyWrong.value ? wrongExercises.value : props.exercises
+})
+const source = computed(() => {
+  if (props.examMode) return baseSource.value
+  return difficultyFilter.value === 0
     ? baseSource.value
     : baseSource.value.filter((e) => (e.difficulty ?? 1) === difficultyFilter.value)
-)
+})
 const sourceKey = computed(() => source.value.map((e) => e.id).join('|'))
 
 const answers = reactive<Record<string, string>>({})
@@ -71,14 +95,43 @@ function shuffle<T>(arr: T[]): T[] {
 
 function rebuild(reset = true) {
   order.value = shuffle(source.value.map((e) => e.id))
-  visibleCount.value = Math.min(pageSize.value, source.value.length)
+  visibleCount.value = props.examMode
+    ? source.value.length
+    : Math.min(pageSize.value, source.value.length)
   if (reset) resetAll()
 }
 
-onMounted(() => rebuild())
+function buildExamPaper() {
+  const pool = props.exercises.filter((e) => e.type !== 'short' || e.autoGradable)
+  examPaper.value = shuffle(pool).slice(0, Math.min(props.examCount ?? pool.length, pool.length))
+}
+
+onMounted(() => {
+  if (props.examMode) {
+    buildExamPaper()
+    timer = window.setInterval(() => {
+      if (!examFinished.value) elapsed.value = Math.floor((Date.now() - startedAt.value) / 1000)
+    }, 1000)
+  }
+  rebuild()
+})
+
+onBeforeUnmount(() => {
+  if (timer) window.clearInterval(timer)
+})
+
 watch(
   () => props.exercises,
-  () => rebuild(),
+  () => {
+    if (props.examMode) {
+      examFinished.value = false
+      examResult.value = null
+      startedAt.value = Date.now()
+      elapsed.value = 0
+      buildExamPaper()
+    }
+    rebuild()
+  },
   { deep: false }
 )
 watch(sourceKey, () => rebuild())
@@ -99,7 +152,10 @@ const hasMore = computed(() => visibleCount.value < source.value.length)
 
 const submittedCount = computed(() => visible.value.filter((e) => submitted[e.id]).length)
 const correctCount = computed(
-  () => visible.value.filter((e) => e.type !== 'short' && submitted[e.id] && results[e.id]).length
+  () =>
+    visible.value.filter(
+      (e) => (e.type !== 'short' || e.autoGradable) && submitted[e.id] && results[e.id]
+    ).length
 )
 
 function showMore() {
@@ -191,6 +247,53 @@ function submit(ex: Exercise) {
   }
 }
 
+function isCorrect(ex: Exercise) {
+  if (ex.type === 'fill' || (ex.type === 'short' && ex.autoGradable)) {
+    const accepted = [ex.answer, ...(ex.accept ?? [])].map(normalize)
+    return accepted.includes(normalize(answers[ex.id] || ''))
+  }
+  if (ex.type === 'judge' || ex.type === 'single' || ex.type === 'multiple') {
+    return answers[ex.id] === ex.answer
+  }
+  return false
+}
+
+function finishExam() {
+  if (!props.examMode || examFinished.value) return
+  let correct = 0
+  const total = source.value.length
+  source.value.forEach((ex) => {
+    const ok = isCorrect(ex)
+    submitted[ex.id] = true
+    results[ex.id] = ok
+    if (ok) correct++
+    if (props.context) {
+      if (ok) recordReview(ex.id, true)
+      else recordWrong(ex, props.context, answers[ex.id] || '（未作答）')
+    }
+  })
+  const score = total ? Math.round((correct / total) * 100) : 0
+  const passed = score >= (props.passScore ?? 80)
+  examResult.value = { total, correct, score, passed, elapsedMs: Date.now() - startedAt.value }
+  examFinished.value = true
+  emit('finish', examResult.value)
+}
+
+function retryExam() {
+  examFinished.value = false
+  examResult.value = null
+  startedAt.value = Date.now()
+  elapsed.value = 0
+  buildExamPaper()
+  rebuild(true)
+}
+
+function formatTime(sec: number) {
+  const m = Math.floor(sec / 60)
+  const s = sec % 60
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
 const addedShort = reactive<Record<string, boolean>>({})
 
 function addShortToWrong(ex: Exercise) {
@@ -227,31 +330,37 @@ function fillClass(ex: Exercise) {
 <template>
   <section class="quiz">
     <div class="quiz-head">
-      <h2>{{ onlyWrong ? '错题重做' : (title ?? '随堂练习') }}</h2>
+      <h2>{{ examMode ? (title ?? '单元过关') : onlyWrong ? '错题重做' : (title ?? '随堂练习') }}</h2>
       <div class="head-right">
-        <span class="count">本批 {{ visible.length }} / {{ source.length }} 题</span>
-        <span v-if="submittedCount" class="score">已答 {{ submittedCount }}，答对 {{ correctCount }}</span>
-        <select v-model.number="difficultyFilter" class="diff-select">
-          <option :value="0">全部难度</option>
-          <option :value="1">基础</option>
-          <option :value="2">中档</option>
-          <option :value="3">拔高</option>
-        </select>
-        <button class="chip" @click="rebuild(true)">换一批</button>
-        <button v-if="hasMore" class="chip" @click="showMore">更多题</button>
-        <button
-          class="chip wrong-chip"
-          :class="{ on: onlyWrong }"
-          :disabled="!onlyWrong && !wrongExercises.length"
-          @click="toggleOnlyWrong"
-        >
-          {{ onlyWrong ? '做全部' : `做错题${wrongExercises.length ? ` (${wrongExercises.length})` : ''}` }}
-        </button>
+        <template v-if="examMode">
+          <span class="count">共 {{ source.length }} 题</span>
+          <span v-if="!examFinished" class="score">⏱ {{ formatTime(elapsed) }}</span>
+        </template>
+        <template v-else>
+          <span class="count">本批 {{ visible.length }} / {{ source.length }} 题</span>
+          <span v-if="submittedCount" class="score">已答 {{ submittedCount }}，答对 {{ correctCount }}</span>
+          <select v-model.number="difficultyFilter" class="diff-select">
+            <option :value="0">全部难度</option>
+            <option :value="1">基础</option>
+            <option :value="2">中档</option>
+            <option :value="3">拔高</option>
+          </select>
+          <button class="chip" @click="rebuild(true)">换一批</button>
+          <button v-if="hasMore" class="chip" @click="showMore">更多题</button>
+          <button
+            class="chip wrong-chip"
+            :class="{ on: onlyWrong }"
+            :disabled="!onlyWrong && !wrongExercises.length"
+            @click="toggleOnlyWrong"
+          >
+            {{ onlyWrong ? '做全部' : `做错题${wrongExercises.length ? ` (${wrongExercises.length})` : ''}` }}
+          </button>
+        </template>
       </div>
     </div>
 
     <div v-if="!source.length" class="empty-hint">
-      {{ onlyWrong ? '本节暂时没有错题。' : '当前难度下没有题目。' }}
+      {{ examMode ? '当前没有可用的过关题目。' : onlyWrong ? '本节暂时没有错题。' : '当前难度下没有题目。' }}
     </div>
 
     <div v-for="(ex, i) in visible" :key="ex.id" class="q">
@@ -357,9 +466,9 @@ function fillClass(ex: Exercise) {
         </button>
       </div>
 
-      <div class="actions">
+      <div v-if="!examMode || examFinished" class="actions">
         <button
-          v-if="!submitted[ex.id] && ex.type !== 'fill' && ex.type !== 'short'"
+          v-if="!submitted[ex.id] && !examMode && ex.type !== 'fill' && ex.type !== 'short'"
           class="submit"
           :disabled="!answers[ex.id]"
           @click="submit(ex)"
@@ -391,6 +500,22 @@ function fillClass(ex: Exercise) {
             <div v-if="!results[ex.id] && context" class="wrong-hint">已自动加入错题本</div>
           </div>
         </template>
+      </div>
+    </div>
+
+    <div v-if="examMode" class="exam-footer">
+      <template v-if="!examFinished">
+        <button class="submit big" @click="finishExam">交卷</button>
+        <span class="exam-hint">共 {{ source.length }} 题 · 建议正确率 {{ passScore ?? 80 }}% 以上</span>
+      </template>
+      <div v-else-if="examResult" class="exam-result" :class="examResult.passed ? 'ok' : 'bad'">
+        <div class="er-score">{{ examResult.score }} 分</div>
+        <div class="er-line">
+          {{ examResult.passed ? '🎉 通过' : '未通过' }} · 答对
+          {{ examResult.correct }}/{{ examResult.total }} · 用时
+          {{ formatTime(Math.floor(examResult.elapsedMs / 1000)) }}
+        </div>
+        <button class="submit" @click="retryExam">再做一次</button>
       </div>
     </div>
 
@@ -469,6 +594,45 @@ function fillClass(ex: Exercise) {
   text-align: center;
   font-size: 13px;
   color: #94a3b8;
+}
+.exam-footer {
+  margin-top: 20px;
+  text-align: center;
+}
+.submit.big {
+  padding: 10px 38px;
+  font-size: 15px;
+}
+.exam-hint {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+.exam-result {
+  display: inline-block;
+  min-width: 280px;
+  border-radius: 14px;
+  padding: 16px 22px;
+  border: 1px solid;
+}
+.exam-result.ok {
+  background: #052e16;
+  border-color: #166534;
+  color: #bbf7d0;
+}
+.exam-result.bad {
+  background: #450a0a;
+  border-color: #991b1b;
+  color: #fecaca;
+}
+.er-score {
+  font-size: 30px;
+  font-weight: 800;
+}
+.er-line {
+  font-size: 13px;
+  margin: 6px 0 14px;
 }
 .q {
   background: #1e293b;

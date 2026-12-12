@@ -102,7 +102,8 @@ src/
 │  │  ├─ ExerciseList.vue       # 通用练习组件（含错题记录）
 │  │  └─ MindMap.vue            # markmap 思维导图（章节/小节共用）
 │  ├─ storage/
-│  │  └─ wrongbook.ts           # 错题本 localStorage（版本化 + 导入导出）
+│  │  ├─ wrongbook.ts           # 错题本 localStorage（版本化 + 导入导出）
+│  │  └─ unitResults.ts         # 单元过关成绩记录
 │  └─ views/
 │     ├─ Home.vue               # 学科选择
 │     ├─ SubjectView.vue        # 学科首页（章节列表）
@@ -118,6 +119,7 @@ src/
 │  │  ├─ equations.ts           # 离子/普通方程式对照（默认离子）
 │  │  ├─ exercises.ts           # 按 lessonId 组织的题库（基础）
 │  │  ├─ exercisesExtra.ts      # 补充题库（中档为主）
+│  │  ├─ exercisesMore.ts       # 扩充题库（多选、实验、计算）
 │  │  ├─ exercisesHard.ts       # 中高难度题库（拔高）
 │  │  ├─ chapterExercises.ts    # 按 chapterId 组织的单元过关练习
 │  │  ├─ mindmaps.ts            # 按 chapterId 组织的章节导图
@@ -204,7 +206,7 @@ src/
 | chapterId | lessonId |
 |---|---|
 | `ch1` | `classification`、`ions`、`redox` |
-| `ch2` | `sodium`、`sodium-amount`、`chlorine`、`mol`、`solution-prep` |
+| `ch2` | `sodium`、`sodium-amount`、`chlorine`、`chlorine-water`、`flame-test`、`mol`、`solution-prep` |
 | `ch3` | `iron-triangle`、`iron-acid-base`、`feoh2`、`metals` |
 | `ch4` | `atom`、`periodic-law`、`bond` |
 | `appendix` | `periodic-table`、`element-names`、`atomic-mass`（无练习） |
@@ -301,7 +303,8 @@ anims: { 'my-anim': { component: MyAnim } }
 - 在 `chemistry/index.ts` 中合并到 `Chapter.exercises`；
 - 独立页面 `UnitTestView.vue`，路由 `/:subjectId/:chapterId/unit`，只显示练习；
 - 章节页底部、侧边栏每章小节列表末尾都有「📝 单元过关练习」入口，与 lesson 同级；
-- 复用 `ExerciseList`，每批 5 道，标题为「单元过关」。
+- 复用 `ExerciseList` 的 `examMode`：随机抽 10 道，全部作答后交卷；80% 通过；计时；不自动判分的解答题会被过滤；
+- 成绩写入 `localStorage` 的 `zixue:v1:unit-results`，记录历史最佳、是否通过、练习次数。
 
 ### 7.5 新增学科
 
@@ -336,9 +339,9 @@ anims: { 'my-anim': { component: MyAnim } }
 - 可访问性：全局样式已包含 `prefers-reduced-motion` 处理，新增动画应尽量兼容。
 - 化学数据准确性优先于视觉效果。
 
-### 当前动画清单（16 个）
+### 当前动画清单（18 个）
 
-丁达尔效应、离子方程式拆与不拆、电子转移、双线桥、钠与水、实验室制氯气、物质的量换算、配制溶液、铁三角、铁与稀硝酸的“量”、铁价类二维图、Fe(OH)₂ 变色、铝热反应、核外电子排布、元素周期律、化学键形成。
+丁达尔效应、离子方程式拆与不拆、电子转移、双线桥、钠与水、实验室制氯气、氯水成分与漂白、焰色试验、物质的量换算、配制溶液、铁三角、铁与稀硝酸的“量”、铁价类二维图、Fe(OH)₂ 变色、铝热反应、核外电子排布、元素周期律、化学键形成。
 
 ---
 
@@ -398,13 +401,13 @@ anims: { 'my-anim': { component: MyAnim } }
 
 ## 11. 当前状态
 
-- 化学必修第一册 + 附录：**5 章 18 节**，内容完整。附录含元素周期表、常用元素符号中英文对照、相对原子质量表。
+- 化学必修第一册 + 附录：**5 章 20 节**，内容完整。附录含元素周期表、常用元素符号中英文对照、相对原子质量表。
 - 每节包含：思维导图 + 正文（含易错/高考考点）+ 至少 1 个动画 + 3 道随堂练习。
-- 练习题：**112 道**（单选 / 多选 / 判断 / 填空 / 解答），含答案解析、难度与高考来源标注；每次展示 3 道，可按难度筛选、换一批或加载更多。
-- 难度分布：基础 42、中档 96、拔高 14。
-- 单元过关：**4 套，共 40 道**，在每章页面底部与侧边栏入口。
+- 练习题：**154 道**（单选 / 多选 / 判断 / 填空 / 解答），含答案解析、难度与高考来源标注；每次展示 3 道，可按难度筛选、换一批或加载更多。
+- 难度分布：基础 42、中档 141、拔高 14。
+- 单元过关：**4 套，共 43 道**，随机抽 10 道，80% 通过，成绩记录在本地。
 - 错题本：答错自动收录，支持筛选、标记掌握、去重做、导出/导入备份。
-- 化学动画：**16 个**。
+- 化学动画：**18 个**（新增焰色试验、氯水成分与漂白）。
 - 思维导图：章节 4 张 + 小节 14 张。
 - 数学：二次函数示例（导图/动画）。
 - 物理：占位内容。

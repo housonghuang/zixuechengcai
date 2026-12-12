@@ -94,6 +94,14 @@ export const chapterExercises: Record<string, Exercise[]> = {
       stem: '置换反应一定是氧化还原反应。',
       answer: '对',
       analysis: '置换反应中一定有单质参加和生成，化合价必然变化。'
+    },
+    {
+      id: 'ch1-u11',
+      type: 'single',
+      stem: '下列基本反应类型中，一定属于氧化还原反应的是：',
+      options: ['化合反应', '分解反应', '置换反应', '复分解反应'],
+      answer: 'C',
+      analysis: '置换反应中一定有单质参加和生成，化合价必然变化。'
     }
   ],
 
@@ -174,6 +182,14 @@ export const chapterExercises: Record<string, Exercise[]> = {
       answer: 'CO₂ + OH⁻ = HCO₃⁻',
       accept: ['CO2+OH-=HCO3-', 'CO2 + OH- = HCO3-'],
       analysis: 'CO₂ 过量时最终生成碳酸氢盐。'
+    },
+    {
+      id: 'ch2-u11',
+      type: 'single',
+      stem: '新制氯水使紫色石蕊溶液先变红后褪色，说明氯水中含有：',
+      options: ['Cl₂ 和 HCl', 'H⁺ 和 HClO', 'Na⁺ 和 Cl⁻', 'HClO 和 ClO⁻'],
+      answer: 'B',
+      analysis: 'H⁺ 使石蕊变红，HClO 的强氧化性使红色褪去。'
     }
   ],
 
@@ -334,6 +350,14 @@ export const chapterExercises: Record<string, Exercise[]> = {
       options: ['NaCl', 'H₂O', 'NaOH', 'HCl'],
       answer: 'C',
       analysis: 'NaOH 中 Na⁺ 与 OH⁻ 之间是离子键，O—H 是共价键。'
+    },
+    {
+      id: 'ch4-u11',
+      type: 'single',
+      stem: '下列物质中，只含共价键的是：',
+      options: ['NaCl', 'HCl', 'NaOH', 'Na₂O₂'],
+      answer: 'B',
+      analysis: 'HCl 只含 H—Cl 共价键；其余均含离子键。'
     }
   ]
 }

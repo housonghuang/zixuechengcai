@@ -5,6 +5,7 @@ import { reactions } from './reactions'
 import { exercises } from './exercises'
 import { exercisesExtra } from './exercisesExtra'
 import { exercisesHard } from './exercisesHard'
+import { exercisesMore } from './exercisesMore'
 import { mindmaps } from './mindmaps'
 import { lessonMindmaps } from './lessonMindmaps'
 import { equations } from './equations'
@@ -27,6 +28,8 @@ const MoleConcept = defineAsyncComponent(() => import('./anim/MoleConcept.vue'))
 const ValenceGrid = defineAsyncComponent(() => import('./anim/ValenceGrid.vue'))
 const Thermite = defineAsyncComponent(() => import('./anim/Thermite.vue'))
 const PeriodicTableWidget = defineAsyncComponent(() => import('./anim/PeriodicTable.vue'))
+const FlameTestWidget = defineAsyncComponent(() => import('./anim/FlameTest.vue'))
+const ChlorineWaterWidget = defineAsyncComponent(() => import('./anim/ChlorineWater.vue'))
 
 /** 不写在 content.ts 里的附加动画，按 lessonId 挂载 */
 const extraAnims: Record<string, string[]> = {
@@ -81,6 +84,9 @@ for (const [key, list] of Object.entries(exercises)) {
   allExercises[key] = withDifficulty(list, 1)
 }
 for (const [key, list] of Object.entries(exercisesExtra)) {
+  allExercises[key] = [...(allExercises[key] ?? []), ...withDifficulty(list, 2)]
+}
+for (const [key, list] of Object.entries(exercisesMore)) {
   allExercises[key] = [...(allExercises[key] ?? []), ...withDifficulty(list, 2)]
 }
 for (const [key, list] of Object.entries(exercisesHard)) {
@@ -147,6 +153,12 @@ export const chemistry: Subject = {
     },
     'periodic-table': {
       component: PeriodicTableWidget
+    },
+    'flame-test': {
+      component: FlameTestWidget
+    },
+    'chlorine-water': {
+      component: ChlorineWaterWidget
     }
   },
   exercises: allExercises

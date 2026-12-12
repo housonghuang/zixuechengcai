@@ -3,12 +3,22 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { getChapter, getSubject } from '../registry'
 import ExerciseList from '../components/ExerciseList.vue'
+import { useUnitResults, recordUnitResult } from '../storage/unitResults'
 
 const route = useRoute()
-const subject = computed(() => getSubject(String(route.params.subjectId)))
+const subjectId = computed(() => String(route.params.subjectId))
+const subject = computed(() => getSubject(subjectId.value))
 const chapter = computed(() =>
-  getChapter(String(route.params.subjectId), String(route.params.chapterId))
+  getChapter(subjectId.value, String(route.params.chapterId))
 )
+
+const resultKey = computed(() => `${subjectId.value}:${route.params.chapterId}`)
+const results = useUnitResults()
+const record = computed(() => results[resultKey.value])
+
+function onFinish(r: { score: number; passed: boolean }) {
+  recordUnitResult(resultKey.value, r.score, r.passed)
+}
 </script>
 
 <template>
@@ -23,20 +33,28 @@ const chapter = computed(() =>
 
     <h1 class="page-title">📝 单元过关练习</h1>
     <p class="page-sub">
-      {{ chapter.title }} · {{ chapter.exercises?.length ?? 0 }} 道题 · 建议正确率 80% 以上
+      {{ chapter.title }} · 随机抽取 10 道 · 建议正确率 80% 以上
     </p>
+
+    <div v-if="record" class="record">
+      历史最佳 <b>{{ record.bestScore }}</b> 分 · 已练 {{ record.attempts }} 次 ·
+      <span :class="record.passed ? 'pass' : 'fail'">{{ record.passed ? '已通过' : '未通过' }}</span>
+    </div>
 
     <ExerciseList
       v-if="chapter.exercises?.length"
       :exercises="chapter.exercises"
-      :page-size="5"
       title="单元过关"
+      exam-mode
+      :exam-count="10"
+      :pass-score="80"
       :context="{
         subjectId,
         chapterId: chapter.id,
         lessonId: 'unit',
         lessonTitle: '单元过关练习'
       }"
+      @finish="onFinish"
     />
     <div v-else class="empty">本章暂未配置过关练习。</div>
 
@@ -73,5 +91,19 @@ const chapter = computed(() =>
 }
 .empty {
   color: #94a3b8;
+}
+.record {
+  margin: 12px 0 4px;
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+.record b {
+  color: #fbbf24;
+}
+.record .pass {
+  color: #86efac;
+}
+.record .fail {
+  color: #fca5a5;
 }
 </style>

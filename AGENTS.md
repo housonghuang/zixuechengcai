@@ -50,19 +50,51 @@ gh api repos/housonghuang/zixuechengcai
 - 提交与推送仍用 `git`；`gh` 不替代 `git` 的 commit / push。
 - `gh` 与 `git` 都依赖 `github.com`，网络不通时两者都会失败。
 
-### 提交与发布
+### 提交与发布（重要）
 
-```powershell
-git add -A
-git commit -m "feat: 说明"
-git -c http.version=HTTP/1.1 push origin main
-gh run list --limit 3
-```
-
-- 推送到 `main` 会自动触发 GitHub Actions 构建并部署到 GitHub Pages。
-- 国内网络访问 GitHub 不稳定：出现 `Failed to connect ... port 443` 时，**重试**，并优先使用上面的 `-c http.version=HTTP/1.1`。
+- **每次改动只提交到本地，禁止自动推送到 GitHub。**
+- 本地提交完成后，必须询问用户「是否推送到 GitHub？」；只有得到明确的肯定回复后才执行 `git push`。
+- 用户未回复、回复含糊或否定时，保持本地提交状态，不要推送。
+- 推送前确认 pre-commit 已通过（单元测试 + 全量覆盖率 + 本次改动文件覆盖率）。
+- 本地提交：
+  ```powershell
+  git add -A
+  git commit -m "feat: 说明"
+  ```
+  pre-commit 会自动运行：
+  - `npm run test:coverage`：全部单元测试 + 全局 80% 覆盖率门槛；
+  - `npm run check:changed-coverage`：本次暂存的逻辑文件语句/分支/函数/行覆盖率均需 ≥ 80%。
+- 得到用户确认后才推送：
+  ```powershell
+  git -c http.version=HTTP/1.1 -c http.sslBackend=openssl push origin main
+  gh run list --limit 3
+  ```
+- 推送到 `main` 会自动触发 GitHub Actions 测试、构建并部署到 GitHub Pages。
+- 国内网络访问 GitHub 不稳定：出现 `Failed to connect ... port 443` 或 `schannel: server closed abruptly` 时，**重试**，并优先使用上面的 `-c http.version=HTTP/1.1 -c http.sslBackend=openssl`。
 - 部署状态优先用 `gh run list` / `gh run watch <run-id> --exit-status` 查看。
 - CI 使用 `actions/checkout@v7`、`actions/setup-node@v7`、`actions/upload-pages-artifact@v5`、`actions/deploy-pages@v5`，构建环境 Node 24。
+
+### 测试与覆盖率
+
+- 测试框架：**Vitest 5 + jsdom + @vitest/coverage-v8**，配置在 `vitest.config.ts`。
+- 测试目录：`tests/unit/**/*.test.ts`。测试文件不参与 `vue-tsc` 类型检查（`tsconfig.json` 只包含 `src`）。
+- 常用命令：
+  ```powershell
+  npm run test          # 全部单元测试
+  npm run test:watch    # 监听模式
+  npm run test:coverage # 全部测试 + 覆盖率门槛
+  npm run test:changed  # 只跑与改动文件相关的测试（vitest related）
+  npm run check:changed-coverage  # 检查暂存改动中的逻辑文件覆盖率
+  ```
+- **覆盖率范围（逻辑代码）**：
+  - `src/core/**/*.ts`（排除纯类型 `src/core/types.ts`）；
+  - `src/subjects/math/anim/graphTicks.ts`、`graphLayout.ts`、`useEqualAxes.ts`；
+  - Vue 视图/组件、学科内容与题库数据、路由装配、`src/main.ts` 不计入覆盖率。
+- **全局门槛**：语句、分支、函数、行覆盖率均 ≥ 80%（`vitest.config.ts` 的 `coverage.thresholds`）。
+- **改动门槛**：`scripts/check-changed-coverage.mjs` 会读取 `coverage/coverage-final.json`，对本次暂存的逻辑文件逐一检查四项覆盖率；新逻辑文件如果没有测试数据会直接失败。
+- **pre-commit**：`.husky/pre-commit` 已配置为运行 `test:coverage` + `check:changed-coverage`。不要用 `--no-verify` 绕过；确需绕过时必须先征得用户同意。
+- 新增逻辑代码时必须同时新增或更新 `tests/unit/` 下的测试，保证改动文件覆盖率 ≥ 80%。
+- CI 在构建前也会运行 `npm run test:coverage`，覆盖率不达标不会部署。
 
 ---
 
@@ -628,6 +660,8 @@ anims: { 'my-anim': { component: MyAnim } }
 提交前确认：
 
 - [ ] `npm.cmd run build` 通过。
+- [ ] `npm.cmd run test:coverage` 通过（全局四项覆盖率 ≥ 80%）。
+- [ ] 本次改动的逻辑文件已补充测试，pre-commit 的 `check:changed-coverage` 通过。
 - [ ] 新增/修改的 `lessonId` 已同步题库、`lessonMindmaps.ts`、`extraAnims`。
 - [ ] 新增章节已确认 `gradeId`（缺省高一上），且所有链接带 `gradeId`。
 - [ ] 新小节已配练习题（附录类纯查阅小节除外）。
@@ -637,5 +671,6 @@ anims: { 'my-anim': { component: MyAnim } }
 - [ ] `examMode` 下单题提交被禁用，只有交卷后统一判分。
 - [ ] localStorage 新键带 `v1:` 前缀，并考虑迁移。
 - [ ] 深色主题与 iPad 布局正常。
-- [ ] 未提交 `node_modules` / `dist` / `*.zip`。
+- [ ] 未提交 `node_modules` / `dist` / `coverage` / `*.zip`。
 - [ ] commit message 使用中文 + 前缀（`feat:` / `content:` / `fix:` / `ci:`）。
+- [ ] **只提交到本地；推送 GitHub 前已询问用户并得到明确同意。**

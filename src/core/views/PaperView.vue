@@ -129,7 +129,7 @@ const primaryObjectiveCount = computed(() => allExercises.value.length - solveCo
 
     <p class="paper-note">
       <template v-if="subjectId === 'primary-math'">
-        按小学题型与顺序组卷：{{ patternNote }}。填空题和解决问题均按标准答案自动判分。
+        按小学题型与顺序组卷：{{ patternNote }}。填空题和可自动判分的解决问题按标准答案判分；多问解答题交卷后对照参考答案自评，自评结果计入总分。
       </template>
       <template v-else>
         按高考题型与顺序组卷：{{ patternNote }}。

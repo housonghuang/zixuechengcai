@@ -1,15 +1,22 @@
 ﻿import { describe, expect, it } from 'vitest'
+import type { Exercise } from '../../src/core/types'
 import { primaryMath } from '../../src/subjects/primary-math'
 import { chapters } from '../../src/subjects/primary-math/content'
 import { exercises } from '../../src/subjects/primary-math/exercises'
 import { exercisesMore } from '../../src/subjects/primary-math/exercisesMore'
+import { exercisesComprehensive } from '../../src/subjects/primary-math/exercisesComprehensive'
 import { unitExercises } from '../../src/subjects/primary-math/unitExercises'
 import { mindmaps } from '../../src/subjects/primary-math/mindmaps'
 import { lessonMindmaps } from '../../src/subjects/primary-math/lessonMindmaps'
 import { lessonTags, chapterTags } from '../../src/subjects/primary-math/tags'
 
 const allLessons = chapters.flatMap((c) => c.lessons)
-const allPractice = { ...exercises, ...exercisesMore }
+const allPractice: Record<string, Exercise[]> = {}
+for (const source of [exercises, exercisesMore, exercisesComprehensive]) {
+  for (const [key, list] of Object.entries(source)) {
+    allPractice[key] = [...(allPractice[key] ?? []), ...list]
+  }
+}
 
 describe('primary math content', () => {
   it('按 2024 人教版六年级上册组织单元', () => {
@@ -57,7 +64,11 @@ describe('primary math content', () => {
       expect(ex.stem.length, ex.id).toBeGreaterThan(0)
       expect(ex.answer.length, ex.id).toBeGreaterThan(0)
       if (ex.type === 'short') {
-        expect(Boolean(ex.autoGradable), `${ex.id} 需要 autoGradable`).toBe(true)
+        if (ex.autoGradable) {
+          expect(ex.answer.length, ex.id).toBeGreaterThan(0)
+        } else {
+          expect(ex.stem, `${ex.id} 多问解答题应包含小问`).toContain('（1）')
+        }
       }
       if (ex.type === 'single' || ex.type === 'multiple') {
         expect(ex.options?.length, ex.id).toBeGreaterThanOrEqual(2)

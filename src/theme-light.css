@@ -702,6 +702,12 @@ html.theme-light body {
 .app-root.theme-light .player svg text {
   fill: #334155 !important;
 }
+/* 铁三角等关系图中的连线标签：深色字 + 白色描边，避免深色描边在浅色底上糊成一团 */
+.app-root.theme-light .player svg .edge text {
+  fill: #0f172a !important;
+  stroke: #ffffff !important;
+  stroke-width: 5px !important;
+}
 .app-root.theme-light .player .readout span,
 .app-root.theme-light .player .interval span,
 .app-root.theme-light .player .signs span,

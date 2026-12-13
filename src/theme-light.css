@@ -632,6 +632,24 @@ html.theme-light body {
 .app-root.theme-light .player svg circle[fill='#e2e8f0'] {
   fill: #94a3b8 !important;
 }
+
+@media (max-width: 820px) {
+  .app-root.theme-light .mobile-bar {
+    background: #ffffff !important;
+    border-bottom-color: #e2e8f0 !important;
+  }
+  .app-root.theme-light .brand-mobile {
+    color: #0f172a !important;
+  }
+  .app-root.theme-light .menu-btn {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    color: #1d4ed8 !important;
+  }
+  .app-root.theme-light .sidebar.open {
+    background: #ffffff !important;
+  }
+}
 .app-root.theme-light .player svg .node text,
 .app-root.theme-light .player svg circle[fill='#1d4ed8'] + text,
 .app-root.theme-light .player svg circle[fill='#9a3412'] + text,

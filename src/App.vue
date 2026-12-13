@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { registerSW } from 'virtual:pwa-register'
 import { getSubject, getSubjectsForGrade, getChaptersForGrade, getAvailableGrades } from './core/registry'
@@ -40,6 +40,33 @@ const themeOptions: { id: ThemeChoice; icon: string; label: string }[] = [
   { id: 'system', icon: '💻', label: '跟随系统' }
 ]
 watch(resolvedTheme, () => applyThemeToDocument(), { immediate: true })
+
+const compactMedia =
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(max-width: 820px)')
+    : null
+const isCompact = ref(Boolean(compactMedia?.matches))
+const sidebarOpen = ref(false)
+
+function onCompactChange(e: MediaQueryListEvent) {
+  isCompact.value = e.matches
+  if (!e.matches) sidebarOpen.value = false
+}
+if (compactMedia) {
+  if (typeof compactMedia.addEventListener === 'function') {
+    compactMedia.addEventListener('change', onCompactChange)
+  } else if (typeof (compactMedia as MediaQueryList & { addListener?: Function }).addListener === 'function') {
+    ;(compactMedia as MediaQueryList & { addListener: Function }).addListener(onCompactChange)
+  }
+}
+onBeforeUnmount(() => {
+  if (!compactMedia) return
+  if (typeof compactMedia.removeEventListener === 'function') {
+    compactMedia.removeEventListener('change', onCompactChange)
+  } else if (typeof (compactMedia as MediaQueryList & { removeListener?: Function }).removeListener === 'function') {
+    ;(compactMedia as MediaQueryList & { removeListener: Function }).removeListener(onCompactChange)
+  }
+})
 
 const wrongBook = useWrongBook()
 const unmasteredCount = computed(() => wrongBook.items.filter((i) => !i.mastered).length)
@@ -121,8 +148,57 @@ watch(
 )
 
 function toggle(id: string) {
-  open[id] = !open[id]
+  const next = !open[id]
+  if (isCompact.value) {
+    for (const key of Object.keys(open)) open[key] = false
+  }
+  open[id] = next
 }
+
+function toggleSidebar() {
+  if (sidebarOpen.value) {
+    sidebarOpen.value = false
+    return
+  }
+  sidebarOpen.value = true
+  nextTick(() => {
+    window.setTimeout(() => {
+      document
+        .querySelector('.sidebar .lessons a.router-link-active')
+        ?.scrollIntoView({ block: 'center' })
+    }, 40)
+  })
+}
+
+function onNavigate(chapterId?: string) {
+  if (!isCompact.value) return
+  if (chapterId) {
+    for (const key of Object.keys(open)) open[key] = false
+    open[chapterId] = true
+  }
+  sidebarOpen.value = false
+}
+
+watch(
+  () => route.fullPath,
+  () => {
+    if (!isCompact.value) return
+    sidebarOpen.value = false
+    const chapterId = String(route.params.chapterId || '')
+    if (chapterId) {
+      for (const key of Object.keys(open)) open[key] = false
+      open[chapterId] = true
+    }
+    nextTick(() => {
+      window.setTimeout(() => {
+        const content = document.querySelector('.content') as HTMLElement | null
+        if (!content) return
+        const top = content.getBoundingClientRect().top + window.scrollY - 52
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+      }, 30)
+    })
+  }
+)
 </script>
 
 <template>
@@ -134,7 +210,14 @@ function toggle(id: string) {
   </div>
 
   <div class="layout">
-    <aside class="sidebar">
+    <div class="mobile-bar">
+      <RouterLink to="/" class="brand-mobile" @click="onNavigate()">📚 自学成才</RouterLink>
+      <button class="menu-btn" @click="toggleSidebar">
+        {{ sidebarOpen ? '关闭目录' : '目录' }}
+      </button>
+    </div>
+
+    <aside class="sidebar" :class="{ open: sidebarOpen }">
       <RouterLink to="/" class="brand">📚 自学成才</RouterLink>
 
       <div class="grade-row">
@@ -177,10 +260,20 @@ function toggle(id: string) {
           </button>
           <ul v-show="open[ch.id]" class="lessons">
             <li v-for="l in ch.lessons" :key="l.id">
-              <RouterLink :to="`/${activeGradeId}/${active.id}/${ch.id}/${l.id}`">{{ l.title }}</RouterLink>
+              <RouterLink
+                :to="`/${activeGradeId}/${active.id}/${ch.id}/${l.id}`"
+                @click="onNavigate(ch.id)"
+              >
+                {{ l.title }}
+              </RouterLink>
             </li>
             <li v-if="ch.exercises?.length" class="unit-item">
-              <RouterLink :to="`/${activeGradeId}/${active.id}/${ch.id}/unit`">📝 单元过关练习</RouterLink>
+              <RouterLink
+                :to="`/${activeGradeId}/${active.id}/${ch.id}/unit`"
+                @click="onNavigate(ch.id)"
+              >
+                📝 单元过关练习
+              </RouterLink>
             </li>
           </ul>
         </div>
@@ -188,6 +281,7 @@ function toggle(id: string) {
           v-if="active.exercises && Object.keys(active.exercises).length"
           :to="`/${activeGradeId}/${active.id}/paper`"
           class="paper-side"
+          @click="onNavigate()"
         >
           📄 整卷限时训练
         </RouterLink>
@@ -195,6 +289,7 @@ function toggle(id: string) {
           v-if="active.exercises && Object.keys(active.exercises).length"
           :to="`/${activeGradeId}/${active.id}/knowledge`"
           class="paper-side knowledge-side"
+          @click="onNavigate()"
         >
           🧠 知识点总览
         </RouterLink>
@@ -279,6 +374,9 @@ function toggle(id: string) {
 .layout {
   display: flex;
   min-height: 100vh;
+}
+.mobile-bar {
+  display: none;
 }
 .sidebar {
   width: 286px;
@@ -577,7 +675,36 @@ function toggle(id: string) {
   .layout {
     flex-direction: column;
   }
+  .mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 1100;
+    padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+    background: #0b1220;
+    border-bottom: 1px solid #1e293b;
+  }
+  .brand-mobile {
+    color: #e2e8f0;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .menu-btn {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #93c5fd;
+    border-radius: 8px;
+    padding: 6px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
   .sidebar {
+    display: none;
     width: auto;
     flex: none;
     height: auto;
@@ -585,8 +712,21 @@ function toggle(id: string) {
     border-right: 0;
     border-bottom: 1px solid #1e293b;
   }
+  .sidebar.open {
+    display: block;
+    position: fixed;
+    top: calc(48px + env(safe-area-inset-top));
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    overflow-y: auto;
+    padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+    background: #0b1220;
+    height: auto;
+  }
   .content {
-    padding: 22px 18px 48px;
+    padding: 18px 16px 48px;
   }
 }
 </style>

@@ -489,13 +489,14 @@ anims: { 'my-anim': { component: MyAnim } }
   - 通过 `html.theme-light` + `.app-root.theme-light` 启用；
   - 覆盖页面背景、侧栏、卡片、输入框、练习标签/选项、错题本、搜索、帮助页、思维导图；
   - 覆盖物理/化学/数学动画中的播放器、面板、物体、轨道、标签和 SVG 底色；
+  - 化学离子方程式的 `.eq-pair` 使用浅蓝底 + 深蓝字；符号键盘 `.pad` 使用浅灰面板 + 白色按键；
   - 函数图像网格线弱化为浅灰，不再形成明显深色格子；
   - 彩色节点内的白色文字、蓝色/橙色/绿色圆形内文字保留白色。
 - 主题选择：
   - 首页与侧栏均可选择深色 / 浅色 / 跟随系统；
-  - 默认深色；选择写入 `localStorage` 的 `zixue:v1:theme`；
+  - 默认跟随系统；选择写入 `localStorage` 的 `zixue:v1:theme`；
   - “跟随系统”通过 `matchMedia('(prefers-color-scheme: light)')` 监听系统变化；
-  - 启动时 `main.ts` 调用 `applyThemeToDocument()`，避免首屏主题闪烁。
+  - `index.html` 内联脚本在首屏前应用已保存/系统主题，`main.ts` 启动后再同步一次，避免闪烁。
 - 学习体验：
   - 侧边栏年级下拉，默认上次年级；
   - 首页年级 chips + 学科卡片 + 「继续上次」；

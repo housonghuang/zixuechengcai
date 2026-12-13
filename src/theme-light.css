@@ -258,6 +258,28 @@ html.theme-light body {
   background: #eff6ff !important;
   border-color: #93c5fd !important;
 }
+.app-root.theme-light .pad {
+  background: #f1f5f9 !important;
+  border-color: #bfdbfe !important;
+}
+.app-root.theme-light .pad .group {
+  border-right-color: #dbe3ee !important;
+}
+.app-root.theme-light .pad .key {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .pad .key:hover {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .pad .key:active {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1d4ed8 !important;
+}
 .app-root.theme-light .tabs button.on,
 .app-root.theme-light .theme-options button.on,
 .app-root.theme-light .grade-picks button.on {
@@ -428,6 +450,11 @@ html.theme-light body {
 }
 .app-root.theme-light .md strong {
   color: #0f172a !important;
+}
+.app-root.theme-light .md .eq-pair {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
 }
 
 /* 动画播放器 */

@@ -60,6 +60,7 @@ if (compactMedia) {
   }
 }
 onBeforeUnmount(() => {
+  if (updateMsgTimer) window.clearTimeout(updateMsgTimer)
   if (!compactMedia) return
   if (typeof compactMedia.removeEventListener === 'function') {
     compactMedia.removeEventListener('change', onCompactChange)
@@ -72,6 +73,10 @@ const wrongBook = useWrongBook()
 const unmasteredCount = computed(() => wrongBook.items.filter((i) => !i.mastered).length)
 
 const needRefresh = ref(false)
+const checkingUpdate = ref(false)
+const updateMessage = ref('')
+let swRegistration: ServiceWorkerRegistration | null = null
+let updateMsgTimer: number | undefined
 
 const updateSW = registerSW({
   immediate: true,
@@ -80,6 +85,7 @@ const updateSW = registerSW({
   },
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return
+    swRegistration = registration
     window.setInterval(() => registration.update(), 60 * 60 * 1000)
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') registration.update()
@@ -93,6 +99,47 @@ function refreshApp() {
 
 function dismissUpdate() {
   needRefresh.value = false
+}
+
+function flashUpdateMessage(text: string, ms = 3200) {
+  updateMessage.value = text
+  if (updateMsgTimer) window.clearTimeout(updateMsgTimer)
+  updateMsgTimer = window.setTimeout(() => {
+    updateMessage.value = ''
+  }, ms)
+}
+
+/** 主动检查更新：发现新版本时自动刷新到最新版本。 */
+async function checkForUpdate() {
+  if (checkingUpdate.value) return
+  if (!swRegistration) {
+    flashUpdateMessage('当前环境不支持自动更新')
+    return
+  }
+  checkingUpdate.value = true
+  updateMessage.value = '正在检查…'
+  try {
+    await swRegistration.update()
+    const startedAt = Date.now()
+    const waitForNewVersion = () => {
+      if (needRefresh.value || swRegistration?.waiting) {
+        checkingUpdate.value = false
+        updateMessage.value = '发现新版本，正在更新…'
+        window.setTimeout(() => refreshApp(), 900)
+        return
+      }
+      if (Date.now() - startedAt > 5000) {
+        checkingUpdate.value = false
+        flashUpdateMessage('已是最新版本')
+        return
+      }
+      window.setTimeout(waitForNewVersion, 250)
+    }
+    waitForNewVersion()
+  } catch {
+    checkingUpdate.value = false
+    flashUpdateMessage('检查失败，请稍后再试')
+  }
 }
 
 const availableGrades = computed(() => getAvailableGrades())
@@ -232,6 +279,10 @@ watch(
       </RouterLink>
 
       <RouterLink to="/help" class="help-link">❓ 使用说明</RouterLink>
+
+      <button class="check-update-btn" :disabled="checkingUpdate" @click="checkForUpdate">
+        {{ updateMessage || '🔄 检查更新' }}
+      </button>
 
       <form class="side-search" @submit.prevent="goSearch">
         <input v-model="q" placeholder="搜索知识点 / 题目" />
@@ -522,6 +573,27 @@ watch(
   background: #172554;
   border-color: #3b82f6;
   box-shadow: 0 0 0 1px #3b82f6 inset;
+}
+.check-update-btn {
+  display: block;
+  margin: 0 6px 12px;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  border-radius: 10px;
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.check-update-btn:hover:not(:disabled) {
+  border-color: #3b82f6;
+  color: #bfdbfe;
+  background: #172554;
+}
+.check-update-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
 }
 .app-root {
   min-height: 100vh;

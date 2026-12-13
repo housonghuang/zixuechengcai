@@ -8,6 +8,27 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="自学成才" />
   <title>自学成才</title>
+  <script>
+    // 首屏前先应用默认（跟随系统）或已保存主题，避免深色闪一下
+    ;(function () {
+      try {
+        var c = localStorage.getItem('zixue:v1:theme') || 'system'
+        var light =
+          c === 'light' ||
+          (c === 'system' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: light)').matches)
+        var t = light ? 'light' : 'dark'
+        document.documentElement.classList.add('theme-' + t)
+        document.documentElement.style.colorScheme = t
+        if (light) {
+          var s = document.createElement('style')
+          s.textContent = 'html.theme-light body{background:#f4f6fb;color:#1f2937}'
+          document.head.appendChild(s)
+        }
+      } catch (e) {}
+    })()
+  </script>
 </head>
 <body>
   <div id="app"></div>

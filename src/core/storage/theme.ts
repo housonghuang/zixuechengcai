@@ -12,7 +12,7 @@ function loadChoice(): ThemeChoice {
   } catch {
     /* ignore */
   }
-  return 'dark'
+  return 'system'
 }
 
 const media =

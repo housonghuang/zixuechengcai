@@ -35,6 +35,7 @@ const lastSubjectInfo = computed(() =>
 
 const recent = useRecent()
 const recentList = computed(() => recent.value.slice(0, 5))
+const recentExpanded = ref(false)
 
 const { choice: themeChoice, setTheme } = useTheme()
 const themeOptions: { id: ThemeChoice; icon: string; label: string }[] = [
@@ -97,11 +98,22 @@ function selectSubject(id: string) {
     </RouterLink>
 
     <section v-if="recentList.length" class="recent">
-      <h2>最近学习</h2>
-      <div class="recent-list">
+      <div class="recent-head">
+        <h2>最近学习</h2>
+        <button
+          v-if="recentList.length > 1"
+          class="recent-more"
+          :aria-expanded="recentExpanded"
+          @click="recentExpanded = !recentExpanded"
+        >
+          {{ recentExpanded ? '收起' : `更多（${recentList.length - 1}）` }}
+        </button>
+      </div>
+      <div class="recent-list" :class="{ 'show-all': recentExpanded }">
         <RouterLink
-          v-for="r in recentList"
+          v-for="(r, i) in recentList"
           :key="`${r.gradeId}/${r.subjectId}/${r.chapterId}/${r.lessonId}`"
+          :class="{ extra: i > 0 }"
           :to="`/${r.gradeId ?? DEFAULT_GRADE}/${r.subjectId}/${r.chapterId}/${r.lessonId}`"
         >
           <span class="r-title">{{ r.title }}</span>
@@ -231,10 +243,31 @@ function selectSubject(id: string) {
 .recent {
   margin-top: 20px;
 }
+.recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
 .recent h2 {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 14px;
   color: #93c5fd;
+}
+.recent-more {
+  display: none;
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #93c5fd;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 11.5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.recent-more:hover {
+  border-color: #3b82f6;
 }
 .recent-list {
   display: flex;
@@ -262,6 +295,17 @@ function selectSubject(id: string) {
 .r-meta {
   color: #64748b;
   font-size: 11px;
+}
+@media (max-width: 820px) {
+  .recent-list a.extra {
+    display: none;
+  }
+  .recent-list.show-all a.extra {
+    display: flex;
+  }
+  .recent-more {
+    display: inline-block;
+  }
 }
 .subjects {
   display: grid;

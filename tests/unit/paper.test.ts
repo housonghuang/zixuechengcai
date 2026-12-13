@@ -67,6 +67,7 @@ describe('paper specs', () => {
     expect(getPaperSpec('physics')).toEqual(PAPER_SPECS.physics)
     expect(getPaperSpec('chemistry').durationSec).toBe(75 * 60)
     expect(getPaperSpec('math').total).toBe(19)
+    expect(getPaperSpec('primary-math').durationSec).toBe(60 * 60)
     expect(getPaperSpec('biology')).toEqual(DEFAULT_PAPER_SPEC)
   })
 })
@@ -154,6 +155,24 @@ describe('buildFullPaper', () => {
     expect(paper.sections[0].exercises).toHaveLength(10)
     expect(paper.sections[1].exercises).toHaveLength(6)
     expect(paper.spec).toEqual(DEFAULT_PAPER_SPEC)
+  })
+
+  it('小学数学使用填空/选择/计算/解决问题四部分', () => {
+    const exercises: Record<string, Exercise[]> = {
+      l1: [
+        ...Array.from({ length: 5 }, (_, i) => ex(`f1-${i}`, 'fill', 1)),
+        ...Array.from({ length: 12 }, (_, i) => ex(`f2-${i}`, 'fill', 2)),
+        ...Array.from({ length: 8 }, (_, i) => ex(`s-${i}`, 'single', 1)),
+        ...Array.from({ length: 5 }, (_, i) => short(`c-${i}`, 2))
+      ]
+    }
+    const paper = buildFullPaper(subject('primary-math', exercises))
+    expect(paper.sections.map((s) => s.id)).toEqual(['fill', 'single', 'calculation', 'solve'])
+    expect(paper.sections.map((s) => s.exercises.length)).toEqual([8, 6, 6, 4])
+    expect(allExercises(paper)).toHaveLength(24)
+    expect(paper.sections[3].points).toEqual([7, 7, 8, 8])
+    expect(paper.durationSec).toBe(60 * 60)
+    expect(paper.spec.total).toBe(24)
   })
 
   it('题量不足时按现有题目组卷', () => {

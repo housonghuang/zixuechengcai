@@ -815,6 +815,45 @@ html.theme-light body {
 .app-root.theme-light .help .install-icon {
   filter: saturate(0.9);
 }
+/* 小学数学动画 */
+.app-root.theme-light .player .dirs button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player .dirs button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player .example {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .player .example b {
+  color: #334155 !important;
+}
+.app-root.theme-light .player .rules span {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player .row {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player .row b {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player .tips span {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player svg rect[fill='#0b1220'] {
+  fill: #f1f5f9 !important;
+}
 
 /* 思维导图 */
 .app-root.theme-light .mindmap {

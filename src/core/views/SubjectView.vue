@@ -31,7 +31,9 @@ const chapters = computed(() =>
     >
       <span class="paper-icon">📄</span>
       <span class="paper-name">整卷限时训练</span>
-      <span class="paper-meta">按高考难度比例 · 含综合大题</span>
+      <span class="paper-meta">
+        {{ subject.id === 'primary-math' ? '填空/选择/计算/解决问题 · 60 分钟' : '按高考难度比例 · 含综合大题' }}
+      </span>
       <span class="paper-arrow">→</span>
     </RouterLink>
 

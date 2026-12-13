@@ -46,7 +46,8 @@ export interface FullPaper extends Paper {
 export const PAPER_SPECS: Record<string, PaperSpec> = {
   physics: { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 90 * 60 },
   chemistry: { total: 15, basic: 5, medium: 7, hard: 3, shorts: 3, durationSec: 75 * 60 },
-  math: { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 }
+  math: { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
+  'primary-math': { total: 24, basic: 12, medium: 8, hard: 4, shorts: 4, durationSec: 60 * 60 }
 }
 
 export const DEFAULT_PAPER_SPEC: PaperSpec = {
@@ -130,7 +131,7 @@ function buildPhysicsPaper(all: Tagged[]): FullPaper {
     all,
     used,
     (t) =>
-      (isFill(t) || (t.ex.type === 'short' && t.ex.autoGradable)) &&
+      (isFill(t) || (t.ex.type === 'short' && Boolean(t.ex.autoGradable))) &&
       PHYSICS_EXPERIMENT_LESSONS.has(t.lessonId) &&
       byDiff(t, 2),
     1
@@ -139,7 +140,7 @@ function buildPhysicsPaper(all: Tagged[]): FullPaper {
     all,
     used,
     (t) =>
-      (isFill(t) || (t.ex.type === 'short' && t.ex.autoGradable)) &&
+      (isFill(t) || (t.ex.type === 'short' && Boolean(t.ex.autoGradable))) &&
       PHYSICS_EXPERIMENT_LESSONS.has(t.lessonId) &&
       byDiff(t, 1),
     1
@@ -281,11 +282,63 @@ function buildGenericPaper(all: Tagged[], subjectId: string): FullPaper {
   return { sections, spec, durationSec: spec.durationSec }
 }
 
+/** 小学：填空 → 选择 → 计算 → 解决问题 */
+function buildPrimaryPaper(all: Tagged[]): FullPaper {
+  const spec = getPaperSpec('primary-math')
+  const used = new Set<string>()
+
+  const fillBasic = pick(all, used, (t) => isFill(t) && byDiff(t, 1), 4)
+  const fillMedium = pick(all, used, (t) => isFill(t) && byDiff(t, 2), 4)
+  const single = pick(all, used, isSingle, 6)
+  const calculation = pick(
+    all,
+    used,
+    (t) => isFill(t) && (byDiff(t, 2) || byDiff(t, 3)),
+    6
+  )
+  const solve = pick(all, used, (t) => t.ex.type === 'short', 4)
+
+  const sections: PaperSection[] = [
+    {
+      id: 'fill',
+      title: '一、填空题',
+      instruction: `共 ${fillBasic.length + fillMedium.length} 题，每题 2 分，共 ${(fillBasic.length + fillMedium.length) * 2} 分`,
+      pointsPer: 2,
+      exercises: [...fillBasic, ...fillMedium]
+    },
+    {
+      id: 'single',
+      title: '二、选择题',
+      instruction: `共 ${single.length} 题，每题 3 分，共 ${single.length * 3} 分`,
+      pointsPer: 3,
+      exercises: single
+    },
+    {
+      id: 'calculation',
+      title: '三、计算题',
+      instruction: `共 ${calculation.length} 题，每题 6 分，共 ${calculation.length * 6} 分`,
+      pointsPer: 6,
+      exercises: calculation
+    },
+    {
+      id: 'solve',
+      title: '四、解决问题',
+      instruction: `共 ${solve.length} 题，共 30 分`,
+      pointsPer: 8,
+      points: [7, 7, 8, 8],
+      exercises: solve
+    }
+  ]
+
+  return { sections, spec, durationSec: spec.durationSec }
+}
+
 export function buildFullPaper(subject: Subject): FullPaper {
   const all = tagAll(subject)
   if (subject.id === 'physics') return buildPhysicsPaper(all)
   if (subject.id === 'chemistry') return buildChemistryPaper(all)
   if (subject.id === 'math') return buildMathPaper(all)
+  if (subject.id === 'primary-math') return buildPrimaryPaper(all)
   return buildGenericPaper(all, subject.id)
 }
 

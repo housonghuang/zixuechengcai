@@ -3,9 +3,10 @@ import { DEFAULT_GRADE, grades, type Grade } from './grades'
 import { chemistry } from '../subjects/chemistry'
 import { math } from '../subjects/math'
 import { physics } from '../subjects/physics'
+import { primaryMath } from '../subjects/primary-math'
 
 /** 学科注册表：新增学科只需在这里加一项 */
-export const subjects: Subject[] = [math, physics, chemistry]
+export const subjects: Subject[] = [math, physics, chemistry, primaryMath]
 
 export function getSubject(id: string): Subject | undefined {
   return subjects.find((s) => s.id === id)

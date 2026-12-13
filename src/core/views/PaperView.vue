@@ -75,19 +75,22 @@ const totalPoints = computed(
 const passScore = computed(() => Math.round(totalPoints.value * 0.6))
 
 function sectionPoints(s: { exercises: unknown[]; points?: number[]; pointsPer: number }) {
-  return s.exercises.reduce((n, _ex, i) => n + (s.points?.[i] ?? s.pointsPer), 0)
+  return s.exercises.reduce<number>((n, _ex, i) => n + (s.points?.[i] ?? s.pointsPer), 0)
 }
 const minutes = computed(() => Math.round(spec.value.durationSec / 60))
 const patternNote = computed(() => {
   if (subjectId.value === 'math') return '数学为“单选 → 多选 → 填空 → 解答”'
   if (subjectId.value === 'physics') return '物理为“单选 → 多选 → 实验 → 计算”'
   if (subjectId.value === 'chemistry') return '化学为“选择 → 非选择”'
+  if (subjectId.value === 'primary-math') return '小学为“填空 → 选择 → 计算 → 解决问题”'
   return '按“选择 → 非选择”组卷'
 })
 const shortCount = computed(
   () => allExercises.value.filter((e) => e.type === 'short' && !e.autoGradable).length
 )
+const solveCount = computed(() => allExercises.value.filter((e) => e.type === 'short').length)
 const objectiveCount = computed(() => allExercises.value.length - shortCount.value)
+const primaryObjectiveCount = computed(() => allExercises.value.length - solveCount.value)
 </script>
 
 <template>
@@ -111,7 +114,11 @@ const objectiveCount = computed(() => allExercises.value.length - shortCount.val
       <span class="bp d1">基础 {{ spec.basic }}</span>
       <span class="bp d2">中档 {{ spec.medium }}</span>
       <span class="bp d3">拔高 {{ spec.hard }}</span>
-      <span class="bp types">客观题 {{ objectiveCount }} + 综合大题 {{ shortCount }}</span>
+      <span class="bp types">
+        {{ subjectId === 'primary-math' ? primaryObjectiveCount : objectiveCount }} 客观题 +
+        {{ subjectId === 'primary-math' ? solveCount : shortCount }}
+        {{ subjectId === 'primary-math' ? '解答题' : '综合大题' }}
+      </span>
     </div>
 
     <div class="section-plan">
@@ -121,8 +128,13 @@ const objectiveCount = computed(() => allExercises.value.length - shortCount.val
     </div>
 
     <p class="paper-note">
-      按高考题型与顺序组卷：{{ patternNote }}。
-      多选题漏选给一半分，错选不得分；综合大题交卷后对照参考答案自评，自评结果计入总分。
+      <template v-if="subjectId === 'primary-math'">
+        按小学题型与顺序组卷：{{ patternNote }}。填空题和解决问题均按标准答案自动判分。
+      </template>
+      <template v-else>
+        按高考题型与顺序组卷：{{ patternNote }}。
+        多选题漏选给一半分，错选不得分；综合大题交卷后对照参考答案自评，自评结果计入总分。
+      </template>
     </p>
 
     <div v-if="record" class="record">

@@ -38,7 +38,7 @@ export interface AnimDef {
   props?: Record<string, unknown>
 }
 
-export type ExerciseType = 'single' | 'multiple' | 'judge' | 'fill'
+export type ExerciseType = 'single' | 'multiple' | 'judge' | 'fill' | 'short'
 
 export interface Exercise {
   id: string

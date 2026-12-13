@@ -13,9 +13,11 @@ import { DEFAULT_GRADE } from '../../src/core/grades'
 import type { Chapter } from '../../src/core/types'
 
 describe('registry', () => {
-  it('注册了数学、物理、化学', () => {
-    expect(subjects.map((s) => s.id)).toEqual(['math', 'physics', 'chemistry'])
+  it('注册了数学、物理、化学和小学六年级数学', () => {
+    expect(subjects.map((s) => s.id)).toEqual(['math', 'physics', 'chemistry', 'primary-math'])
     expect(getSubject('math')?.name).toBe('数学')
+    expect(getSubject('primary-math')?.name).toBe('数学')
+    expect(getSubject('primary-math')?.chapters.every((c) => c.gradeId === 'g6s1')).toBe(true)
     expect(getSubject('biology')).toBeUndefined()
   })
 
@@ -35,7 +37,7 @@ describe('registry', () => {
   it('只返回有内容的年级', () => {
     const available = getAvailableGrades()
     expect(available.length).toBeGreaterThan(0)
-    expect(available.every((g) => g.id === 'g1s1')).toBe(true)
+    expect(available.map((g) => g.id)).toEqual(expect.arrayContaining(['g1s1', 'g6s1']))
   })
 
   it('按学科和年级取章节', () => {

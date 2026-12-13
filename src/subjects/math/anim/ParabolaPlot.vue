@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useViewport } from './useViewport'
+import { useEqualAxes } from './useEqualAxes'
+import { GRAPH_HEIGHT, GRAPH_PLOT, GRAPH_WIDTH } from './graphLayout'
 import GraphZoomBar from './GraphZoomBar.vue'
 import { makeTicks, fmt, fmtQuadraticRoot } from './graphTicks'
 
@@ -8,24 +9,40 @@ const a = ref(0.6)
 const b = ref(0)
 const c = ref(-2)
 
+const vertexPoint = computed(() => {
+  if (a.value === 0) return null
+  const x = -b.value / (2 * a.value)
+  return { x, y: a.value * x * x + b.value * x + c.value }
+})
+
+const baseY = computed<[number, number]>(() => {
+  const vy = vertexPoint.value?.y ?? c.value
+  return [Math.min(vy, 0) - 2, Math.max(vy, 0) + 4]
+})
+
 const {
   zoom,
+  dragging,
   xMin,
   xMax,
   yMin,
   yMax,
+  px,
+  py,
   zoomIn,
   zoomOut,
   reset,
-  onWheel
-} = useViewport(() => [-6, 6], () => [-8, 12])
-
-function px(x: number) {
-  return 24 + ((x - xMin.value) / (xMax.value - xMin.value)) * 352
-}
-function py(y: number) {
-  return 300 - ((y - yMin.value) / (yMax.value - yMin.value)) * 260
-}
+  fit,
+  onWheel,
+  onPanStart,
+  onPanMove,
+  onPanEnd
+} = useEqualAxes({
+  baseX: () => [-4, 4],
+  baseY: () => baseY.value,
+  plot: GRAPH_PLOT,
+  viewWidth: GRAPH_WIDTH
+})
 
 const path = computed(() => {
   let d = ''
@@ -44,15 +61,13 @@ const path = computed(() => {
   return d
 })
 
-const PLOT = { left: 24, right: 376, top: 40, bottom: 300 }
-
-const axisScreenY = computed(() => Math.min(PLOT.bottom, Math.max(PLOT.top, py(0))))
-const axisScreenX = computed(() => Math.min(PLOT.right, Math.max(PLOT.left, px(0))))
+const axisScreenY = computed(() => Math.min(GRAPH_PLOT.bottom, Math.max(GRAPH_PLOT.top, py(0))))
+const axisScreenX = computed(() => Math.min(GRAPH_PLOT.right, Math.max(GRAPH_PLOT.left, px(0))))
 const yLabelX = computed(() =>
-  axisScreenX.value < PLOT.left + 36 ? axisScreenX.value + 5 : axisScreenX.value - 5
+  axisScreenX.value < GRAPH_PLOT.left + 36 ? axisScreenX.value + 5 : axisScreenX.value - 5
 )
 const yLabelAnchor = computed(() =>
-  axisScreenX.value < PLOT.left + 36 ? 'start' : 'end'
+  axisScreenX.value < GRAPH_PLOT.left + 36 ? 'start' : 'end'
 )
 
 const xTicks = computed(() => makeTicks(xMin.value, xMax.value))
@@ -102,6 +117,17 @@ const equation = computed(() => {
   const term = (n: number) => (n >= 0 ? `+ ${n.toFixed(1)}` : `- ${Math.abs(n).toFixed(1)}`)
   return `y = ${a.value.toFixed(1)}x² ${term(b.value)}x ${term(c.value)}`
 })
+
+function fitView() {
+  const vx = vertexPoint.value?.x ?? 0
+  const vy = vertexPoint.value?.y ?? c.value
+  fit({
+    xMin: vx - 3.5,
+    xMax: vx + 3.5,
+    yMin: Math.min(vy, 0) - 2,
+    yMax: Math.max(vy, 0) + 4
+  })
+}
 </script>
 
 <template>
@@ -111,26 +137,36 @@ const equation = computed(() => {
       <span class="eq">{{ equation }}</span>
     </div>
 
-    <svg viewBox="0 0 400 320" role="img" aria-label="二次函数图像" @wheel.prevent="onWheel">
+    <svg
+      :viewBox="`0 0 ${GRAPH_WIDTH} ${GRAPH_HEIGHT}`"
+      role="img"
+      aria-label="二次函数图像"
+      :class="{ dragging }"
+      @wheel.prevent="onWheel"
+      @pointerdown="onPanStart"
+      @pointermove="onPanMove"
+      @pointerup="onPanEnd"
+      @pointercancel="onPanEnd"
+    >
       <g stroke="#1e293b" stroke-width="1">
-        <line v-for="t in xTicks" :key="'v' + t" :x1="px(t)" :y1="PLOT.top" :x2="px(t)" :y2="PLOT.bottom" />
-        <line v-for="t in yTicks" :key="'h' + t" :x1="PLOT.left" :y1="py(t)" :x2="PLOT.right" :y2="py(t)" />
+        <line v-for="t in xTicks" :key="'v' + t" :x1="px(t)" :y1="GRAPH_PLOT.top" :x2="px(t)" :y2="GRAPH_PLOT.bottom" />
+        <line v-for="t in yTicks" :key="'h' + t" :x1="GRAPH_PLOT.left" :y1="py(t)" :x2="GRAPH_PLOT.right" :y2="py(t)" />
       </g>
 
-      <line :x1="PLOT.left" :y1="axisScreenY" :x2="PLOT.right" :y2="axisScreenY" stroke="#475569" stroke-width="1.5" />
-      <line :x1="axisScreenX" :y1="PLOT.top" :x2="axisScreenX" :y2="PLOT.bottom" stroke="#475569" stroke-width="1.5" />
+      <line :x1="GRAPH_PLOT.left" :y1="axisScreenY" :x2="GRAPH_PLOT.right" :y2="axisScreenY" stroke="#475569" stroke-width="1.5" />
+      <line :x1="axisScreenX" :y1="GRAPH_PLOT.top" :x2="axisScreenX" :y2="GRAPH_PLOT.bottom" stroke="#475569" stroke-width="1.5" />
 
       <g font-size="10" fill="#64748b">
-        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(PLOT.bottom - 2, axisScreenY + 14)" text-anchor="middle">{{ fmt(t) }}</text>
+        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(GRAPH_PLOT.bottom - 2, axisScreenY + 14)" text-anchor="middle">{{ fmt(t) }}</text>
         <text v-for="t in yTicks" :key="'yt' + t" :x="yLabelX" :y="py(t) + 3" :text-anchor="yLabelAnchor">{{ fmt(t) }}</text>
       </g>
 
       <line
         v-if="symmetryX !== null && symmetryX >= xMin && symmetryX <= xMax"
         :x1="px(symmetryX)"
-        :y1="PLOT.top"
+        :y1="GRAPH_PLOT.top"
         :x2="px(symmetryX)"
-        :y2="PLOT.bottom"
+        :y2="GRAPH_PLOT.bottom"
         stroke="#fbbf24"
         stroke-width="1.3"
         stroke-dasharray="5 4"
@@ -140,7 +176,7 @@ const equation = computed(() => {
       <text
         v-if="symmetryX !== null && symmetryX >= xMin && symmetryX <= xMax"
         :x="px(symmetryX) + 4"
-        :y="PLOT.top + 12"
+        :y="GRAPH_PLOT.top + 12"
         font-size="10"
         fill="#fbbf24"
       >
@@ -159,7 +195,7 @@ const equation = computed(() => {
       </g>
     </svg>
 
-    <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" />
+    <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" @fit="fitView" />
 
     <div class="controls">
       <label>
@@ -211,6 +247,11 @@ svg {
   display: block;
   background: #0b1220;
   border-radius: 12px;
+  touch-action: pan-y;
+  cursor: grab; user-select: none;
+}
+svg.dragging {
+  cursor: grabbing;
 }
 .controls {
   margin-top: 12px;

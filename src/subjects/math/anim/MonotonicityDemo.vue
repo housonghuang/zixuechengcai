@@ -1,35 +1,36 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useViewport } from './useViewport'
+import { useEqualAxes } from './useEqualAxes'
+import { GRAPH_HEIGHT, GRAPH_PLOT, GRAPH_WIDTH } from './graphLayout'
 import GraphZoomBar from './GraphZoomBar.vue'
 import { makeTicks, fmt } from './graphTicks'
 
 type Mode = 'increasing' | 'decreasing'
 const mode = ref<Mode>('increasing')
 
-const LEFT = 60
-const RIGHT = 600
-const TOP = 30
-const BOTTOM = 280
-
 const {
   zoom,
+  dragging,
   xMin,
   xMax,
   yMin,
   yMax,
+  px,
+  py,
   zoomIn,
   zoomOut,
   reset,
-  onWheel
-} = useViewport(() => [-3, 3], () => [-6, 6])
-
-function px(x: number) {
-  return LEFT + ((x - xMin.value) / (xMax.value - xMin.value)) * (RIGHT - LEFT)
-}
-function py(y: number) {
-  return BOTTOM - ((y - yMin.value) / (yMax.value - yMin.value)) * (BOTTOM - TOP)
-}
+  fit,
+  onWheel,
+  onPanStart,
+  onPanMove,
+  onPanEnd
+} = useEqualAxes({
+  baseX: () => [-3.5, 3.5],
+  baseY: () => [-3, 3],
+  plot: GRAPH_PLOT,
+  viewWidth: GRAPH_WIDTH
+})
 
 function f(x: number) {
   return x * x * x - 3 * x
@@ -51,13 +52,13 @@ const path = computed(() => {
   return d
 })
 
-const axisScreenY = computed(() => Math.min(BOTTOM, Math.max(TOP, py(0))))
-const axisScreenX = computed(() => Math.min(RIGHT, Math.max(LEFT, px(0))))
+const axisScreenY = computed(() => Math.min(GRAPH_PLOT.bottom, Math.max(GRAPH_PLOT.top, py(0))))
+const axisScreenX = computed(() => Math.min(GRAPH_PLOT.right, Math.max(GRAPH_PLOT.left, px(0))))
 const yLabelX = computed(() =>
-  axisScreenX.value < LEFT + 42 ? axisScreenX.value + 6 : axisScreenX.value - 6
+  axisScreenX.value < GRAPH_PLOT.left + 42 ? axisScreenX.value + 6 : axisScreenX.value - 6
 )
 const yLabelAnchor = computed(() =>
-  axisScreenX.value < LEFT + 42 ? 'start' : 'end'
+  axisScreenX.value < GRAPH_PLOT.left + 42 ? 'start' : 'end'
 )
 
 const xTicks = computed(() => makeTicks(xMin.value, xMax.value))
@@ -88,6 +89,10 @@ const title = computed(() =>
     ? '增区间：f′(x)>0，图像上升'
     : '减区间：f′(x)<0，图像下降'
 )
+
+function fitView() {
+  fit({ xMin: -2.5, xMax: 2.5, yMin: -2.5, yMax: 2.5 })
+}
 </script>
 
 <template>
@@ -102,44 +107,54 @@ const title = computed(() =>
       <button :class="{ on: mode === 'decreasing' }" @click="mode = 'decreasing'">看减区间</button>
     </div>
 
-    <svg viewBox="0 0 640 310" role="img" aria-label="单调性" @wheel.prevent="onWheel">
+    <svg
+      :viewBox="`0 0 ${GRAPH_WIDTH} ${GRAPH_HEIGHT}`"
+      role="img"
+      aria-label="单调性"
+      :class="{ dragging }"
+      @wheel.prevent="onWheel"
+      @pointerdown="onPanStart"
+      @pointermove="onPanMove"
+      @pointerup="onPanEnd"
+      @pointercancel="onPanEnd"
+    >
       <g stroke="#1e293b" stroke-width="1">
-        <line v-for="t in xTicks" :key="'v' + t" :x1="px(t)" :y1="TOP" :x2="px(t)" :y2="BOTTOM" />
-        <line v-for="t in yTicks" :key="'h' + t" :x1="LEFT" :y1="py(t)" :x2="RIGHT" :y2="py(t)" />
+        <line v-for="t in xTicks" :key="'v' + t" :x1="px(t)" :y1="GRAPH_PLOT.top" :x2="px(t)" :y2="GRAPH_PLOT.bottom" />
+        <line v-for="t in yTicks" :key="'h' + t" :x1="GRAPH_PLOT.left" :y1="py(t)" :x2="GRAPH_PLOT.right" :y2="py(t)" />
       </g>
 
-      <line :x1="LEFT" :y1="axisScreenY" :x2="RIGHT" :y2="axisScreenY" stroke="#64748b" stroke-width="1.5" />
-      <line :x1="axisScreenX" :y1="TOP" :x2="axisScreenX" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
+      <line :x1="GRAPH_PLOT.left" :y1="axisScreenY" :x2="GRAPH_PLOT.right" :y2="axisScreenY" stroke="#64748b" stroke-width="1.5" />
+      <line :x1="axisScreenX" :y1="GRAPH_PLOT.top" :x2="axisScreenX" :y2="GRAPH_PLOT.bottom" stroke="#64748b" stroke-width="1.5" />
 
       <g font-size="10" fill="#94a3b8">
-        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(BOTTOM - 2, axisScreenY + 14)" text-anchor="middle">{{ fmt(t) }}</text>
+        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(GRAPH_PLOT.bottom - 2, axisScreenY + 14)" text-anchor="middle">{{ fmt(t) }}</text>
         <text v-for="t in yTicks" :key="'yt' + t" :x="yLabelX" :y="py(t) + 3" :text-anchor="yLabelAnchor">{{ fmt(t) }}</text>
       </g>
 
       <rect
         v-if="mode === 'increasing'"
         :x="px(-3)"
-        :y="TOP"
+        :y="GRAPH_PLOT.top"
         :width="px(-1) - px(-3)"
-        :height="BOTTOM - TOP"
+        :height="GRAPH_PLOT.bottom - GRAPH_PLOT.top"
         fill="#3b82f6"
         opacity="0.16"
       />
       <rect
         v-if="mode === 'increasing'"
         :x="px(1)"
-        :y="TOP"
+        :y="GRAPH_PLOT.top"
         :width="px(3) - px(1)"
-        :height="BOTTOM - TOP"
+        :height="GRAPH_PLOT.bottom - GRAPH_PLOT.top"
         fill="#3b82f6"
         opacity="0.16"
       />
       <rect
         v-if="mode === 'decreasing'"
         :x="px(-1)"
-        :y="TOP"
+        :y="GRAPH_PLOT.top"
         :width="px(1) - px(-1)"
-        :height="BOTTOM - TOP"
+        :height="GRAPH_PLOT.bottom - GRAPH_PLOT.top"
         fill="#f472b6"
         opacity="0.16"
       />
@@ -148,16 +163,16 @@ const title = computed(() =>
         v-for="g in vGuides"
         :key="'g' + g.x"
         :x1="px(g.x)"
-        :y1="TOP"
+        :y1="GRAPH_PLOT.top"
         :x2="px(g.x)"
-        :y2="BOTTOM"
+        :y2="GRAPH_PLOT.bottom"
         stroke="#fbbf24"
         stroke-width="1.2"
         stroke-dasharray="5 4"
       >
         <title>关键线：{{ g.label }}</title>
       </line>
-      <text v-for="g in vGuides" :key="'gt' + g.x" :x="px(g.x) + 4" :y="TOP + 12" font-size="10" fill="#fbbf24">{{ g.label }}</text>
+      <text v-for="g in vGuides" :key="'gt' + g.x" :x="px(g.x) + 4" :y="GRAPH_PLOT.top + 12" font-size="10" fill="#fbbf24">{{ g.label }}</text>
 
       <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3">
         <title>f(x) = x³ − 3x</title>
@@ -171,7 +186,7 @@ const title = computed(() =>
       </g>
     </svg>
 
-    <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" />
+    <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" @fit="fitView" />
 
     <div class="summary">{{ title }}</div>
     <div class="note">
@@ -188,7 +203,8 @@ const title = computed(() =>
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
 .tabs button { background: #0b1220; border: 1px solid #334155; color: #94a3b8; border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
 .tabs button.on { background: #172554; border-color: #3b82f6; color: #bfdbfe; font-weight: 700; }
-svg { width: 100%; height: auto; display: block; background: #0b1220; border-radius: 12px; }
+svg { width: 100%; height: auto; display: block; background: #0b1220; border-radius: 12px; touch-action: pan-y; cursor: grab; user-select: none; }
+svg.dragging { cursor: grabbing; }
 .summary { margin-top: 10px; font-size: 12.5px; color: #fbbf24; }
 .note { margin-top: 6px; font-size: 12.5px; color: #94a3b8; line-height: 1.7; }
 </style>

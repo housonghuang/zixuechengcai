@@ -1,16 +1,17 @@
 <script setup lang="ts">
 defineProps<{ zoom: number }>()
-defineEmits<{ 'zoom-in': []; 'zoom-out': []; reset: [] }>()
+defineEmits<{ 'zoom-in': []; 'zoom-out': []; reset: []; fit: [] }>()
 </script>
 
 <template>
   <div class="zoom-bar">
-    <span class="hint">缩放</span>
+    <span class="hint">视图</span>
     <button type="button" aria-label="缩小" @click="$emit('zoom-out')">−</button>
     <span class="value">{{ Math.round(zoom * 100) }}%</span>
     <button type="button" aria-label="放大" @click="$emit('zoom-in')">+</button>
+    <button type="button" class="fit" @click="$emit('fit')">适应图像</button>
     <button type="button" class="reset" @click="$emit('reset')">重置</button>
-    <span class="tip">也可用鼠标滚轮 / 触控板缩放</span>
+    <span class="tip">拖动可平移 · 滚轮 / 触控板缩放</span>
   </div>
 </template>
 
@@ -48,6 +49,11 @@ defineEmits<{ 'zoom-in': []; 'zoom-out': []; reset: [] }>()
   border-color: #3b82f6;
   background: #172554;
   color: #dbeafe;
+}
+.zoom-bar button.fit {
+  border-color: #1d4ed8;
+  color: #93c5fd;
+  font-size: 11.5px;
 }
 .zoom-bar button.reset {
   font-size: 11.5px;

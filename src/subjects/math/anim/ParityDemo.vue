@@ -1,35 +1,38 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useViewport } from './useViewport'
+import { computed, ref, watch } from 'vue'
+import { useEqualAxes } from './useEqualAxes'
+import { GRAPH_HEIGHT, GRAPH_PLOT, GRAPH_WIDTH } from './graphLayout'
 import GraphZoomBar from './GraphZoomBar.vue'
 import { makeTicks, fmt } from './graphTicks'
 
 type Mode = 'odd' | 'even'
 const mode = ref<Mode>('odd')
 
-const LEFT = 60
-const RIGHT = 600
-const TOP = 30
-const BOTTOM = 290
-
 const {
   zoom,
+  dragging,
   xMin,
   xMax,
   yMin,
   yMax,
+  px,
+  py,
   zoomIn,
   zoomOut,
   reset,
-  onWheel
-} = useViewport(() => [-3, 3], () => [-10, 10])
+  fit,
+  onWheel,
+  onPanStart,
+  onPanMove,
+  onPanEnd
+} = useEqualAxes({
+  baseX: () => [-3, 3],
+  baseY: () => (mode.value === 'odd' ? [-4, 4] : [-1, 9]),
+  plot: GRAPH_PLOT,
+  viewWidth: GRAPH_WIDTH
+})
 
-function px(x: number) {
-  return LEFT + ((x - xMin.value) / (xMax.value - xMin.value)) * (RIGHT - LEFT)
-}
-function py(y: number) {
-  return BOTTOM - ((y - yMin.value) / (yMax.value - yMin.value)) * (BOTTOM - TOP)
-}
+watch(mode, () => reset())
 
 function pathOf(fn: (x: number) => number) {
   let d = ''
@@ -48,13 +51,13 @@ function pathOf(fn: (x: number) => number) {
 }
 
 const path = computed(() => (mode.value === 'odd' ? pathOf((x) => x * x * x) : pathOf((x) => x * x)))
-const axisScreenY = computed(() => Math.min(BOTTOM, Math.max(TOP, py(0))))
-const axisScreenX = computed(() => Math.min(RIGHT, Math.max(LEFT, px(0))))
+const axisScreenY = computed(() => Math.min(GRAPH_PLOT.bottom, Math.max(GRAPH_PLOT.top, py(0))))
+const axisScreenX = computed(() => Math.min(GRAPH_PLOT.right, Math.max(GRAPH_PLOT.left, px(0))))
 const yLabelX = computed(() =>
-  axisScreenX.value < LEFT + 42 ? axisScreenX.value + 6 : axisScreenX.value - 6
+  axisScreenX.value < GRAPH_PLOT.left + 42 ? axisScreenX.value + 6 : axisScreenX.value - 6
 )
 const yLabelAnchor = computed(() =>
-  axisScreenX.value < LEFT + 42 ? 'start' : 'end'
+  axisScreenX.value < GRAPH_PLOT.left + 42 ? 'start' : 'end'
 )
 
 const xTicks = computed(() => makeTicks(xMin.value, xMax.value))
@@ -62,6 +65,14 @@ const yTicks = computed(() => makeTicks(yMin.value, yMax.value))
 
 const title = computed(() => (mode.value === 'odd' ? '奇函数：f(−x)=−f(x)' : '偶函数：f(−x)=f(x)'))
 const example = computed(() => (mode.value === 'odd' ? 'y = x³' : 'y = x²'))
+
+function fitView() {
+  if (mode.value === 'odd') {
+    fit({ xMin: -2.5, xMax: 2.5, yMin: -2.5, yMax: 2.5 })
+  } else {
+    fit({ xMin: -3, xMax: 3, yMin: -1, yMax: 8 })
+  }
+}
 </script>
 
 <template>
@@ -76,23 +87,33 @@ const example = computed(() => (mode.value === 'odd' ? 'y = x³' : 'y = x²'))
       <button :class="{ on: mode === 'even' }" @click="mode = 'even'">偶函数 y=x²</button>
     </div>
 
-    <svg viewBox="0 0 640 320" role="img" aria-label="奇偶性图像" @wheel.prevent="onWheel">
+    <svg
+      :viewBox="`0 0 ${GRAPH_WIDTH} ${GRAPH_HEIGHT}`"
+      role="img"
+      aria-label="奇偶性图像"
+      :class="{ dragging }"
+      @wheel.prevent="onWheel"
+      @pointerdown="onPanStart"
+      @pointermove="onPanMove"
+      @pointerup="onPanEnd"
+      @pointercancel="onPanEnd"
+    >
       <g stroke="#1e293b" stroke-width="1">
-        <line v-for="t in xTicks" :key="'v' + t" :x1="px(t)" :y1="TOP" :x2="px(t)" :y2="BOTTOM" />
-        <line v-for="t in yTicks" :key="'h' + t" :x1="LEFT" :y1="py(t)" :x2="RIGHT" :y2="py(t)" />
+        <line v-for="t in xTicks" :key="'v' + t" :x1="px(t)" :y1="GRAPH_PLOT.top" :x2="px(t)" :y2="GRAPH_PLOT.bottom" />
+        <line v-for="t in yTicks" :key="'h' + t" :x1="GRAPH_PLOT.left" :y1="py(t)" :x2="GRAPH_PLOT.right" :y2="py(t)" />
       </g>
 
-      <line :x1="LEFT" :y1="axisScreenY" :x2="RIGHT" :y2="axisScreenY" stroke="#64748b" stroke-width="1.5" />
-      <line :x1="axisScreenX" :y1="TOP" :x2="axisScreenX" :y2="BOTTOM" stroke="#64748b" stroke-width="1.5" />
+      <line :x1="GRAPH_PLOT.left" :y1="axisScreenY" :x2="GRAPH_PLOT.right" :y2="axisScreenY" stroke="#64748b" stroke-width="1.5" />
+      <line :x1="axisScreenX" :y1="GRAPH_PLOT.top" :x2="axisScreenX" :y2="GRAPH_PLOT.bottom" stroke="#64748b" stroke-width="1.5" />
 
       <g font-size="10" fill="#94a3b8">
-        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(BOTTOM - 2, axisScreenY + 14)" text-anchor="middle">{{ fmt(t) }}</text>
+        <text v-for="t in xTicks" :key="'xt' + t" :x="px(t)" :y="Math.min(GRAPH_PLOT.bottom - 2, axisScreenY + 14)" text-anchor="middle">{{ fmt(t) }}</text>
         <text v-for="t in yTicks" :key="'yt' + t" :x="yLabelX" :y="py(t) + 3" :text-anchor="yLabelAnchor">{{ fmt(t) }}</text>
       </g>
 
-      <text :x="LEFT + 8" :y="TOP + 14" font-size="12" fill="#93c5fd">{{ example }}</text>
-      <text :x="RIGHT + 4" :y="axisScreenY + 4" font-size="11" fill="#94a3b8">x</text>
-      <text :x="axisScreenX + 5" :y="TOP + 2" font-size="11" fill="#94a3b8">y</text>
+      <text :x="GRAPH_PLOT.left + 8" :y="GRAPH_PLOT.top + 14" font-size="12" fill="#93c5fd">{{ example }}</text>
+      <text :x="GRAPH_PLOT.right + 4" :y="axisScreenY + 4" font-size="11" fill="#94a3b8">x</text>
+      <text :x="axisScreenX + 5" :y="GRAPH_PLOT.top + 2" font-size="11" fill="#94a3b8">y</text>
       <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3">
         <title>{{ example }}</title>
       </path>
@@ -125,7 +146,7 @@ const example = computed(() => (mode.value === 'odd' ? 'y = x³' : 'y = x²'))
       </g>
     </svg>
 
-    <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" />
+    <GraphZoomBar :zoom="zoom" @zoom-in="zoomIn" @zoom-out="zoomOut" @reset="reset" @fit="fitView" />
 
     <div class="note">
       {{ example }}：{{ mode === 'odd' ? '图像关于原点对称' : '图像关于 y 轴对称' }}。判断前先看定义域是否关于原点对称。
@@ -141,6 +162,7 @@ const example = computed(() => (mode.value === 'odd' ? 'y = x³' : 'y = x²'))
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
 .tabs button { background: #0b1220; border: 1px solid #334155; color: #94a3b8; border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
 .tabs button.on { background: #172554; border-color: #3b82f6; color: #bfdbfe; font-weight: 700; }
-svg { width: 100%; height: auto; display: block; background: #0b1220; border-radius: 12px; }
+svg { width: 100%; height: auto; display: block; background: #0b1220; border-radius: 12px; touch-action: pan-y; cursor: grab; user-select: none; }
+svg.dragging { cursor: grabbing; }
 .note { margin-top: 10px; font-size: 12.5px; color: #94a3b8; line-height: 1.7; }
 </style>

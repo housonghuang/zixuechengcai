@@ -5,7 +5,9 @@ import { mindmaps } from './mindmaps'
 import { lessonMindmaps } from './lessonMindmaps'
 import { exercises } from './exercises'
 import { exercisesMore } from './exercisesMore'
+import { exercisesHard } from './exercisesHard'
 import { exercisesComprehensive } from './exercisesComprehensive'
+import { exercisesComprehensiveMore } from './exercisesComprehensiveMore'
 import { unitExercises } from './unitExercises'
 import { lessonTags, chapterTags } from './tags'
 
@@ -83,7 +85,19 @@ for (const [key, list] of Object.entries(exercisesMore)) {
     ...withMeta(list, 2, lessonTags[key] ?? [])
   ]
 }
+for (const [key, list] of Object.entries(exercisesHard)) {
+  allExercises[key] = [
+    ...withMeta(list, 3, lessonTags[key] ?? []),
+    ...(allExercises[key] ?? [])
+  ]
+}
 for (const [key, list] of Object.entries(exercisesComprehensive)) {
+  allExercises[key] = [
+    ...withMeta(list, 3, lessonTags[key] ?? []),
+    ...(allExercises[key] ?? [])
+  ]
+}
+for (const [key, list] of Object.entries(exercisesComprehensiveMore)) {
   allExercises[key] = [
     ...withMeta(list, 3, lessonTags[key] ?? []),
     ...(allExercises[key] ?? [])

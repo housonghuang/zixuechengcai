@@ -4,7 +4,9 @@ import { primaryMath2 } from '../../src/subjects/primary-math-2'
 import { chapters } from '../../src/subjects/primary-math-2/content'
 import { exercises } from '../../src/subjects/primary-math-2/exercises'
 import { exercisesMore } from '../../src/subjects/primary-math-2/exercisesMore'
+import { exercisesHard } from '../../src/subjects/primary-math-2/exercisesHard'
 import { exercisesComprehensive } from '../../src/subjects/primary-math-2/exercisesComprehensive'
+import { exercisesComprehensiveMore } from '../../src/subjects/primary-math-2/exercisesComprehensiveMore'
 import { unitExercises } from '../../src/subjects/primary-math-2/unitExercises'
 import { mindmaps } from '../../src/subjects/primary-math-2/mindmaps'
 import { lessonMindmaps } from '../../src/subjects/primary-math-2/lessonMindmaps'
@@ -12,7 +14,13 @@ import { lessonTags, chapterTags } from '../../src/subjects/primary-math-2/tags'
 
 const allLessons = chapters.flatMap((c) => c.lessons)
 const allPractice: Record<string, Exercise[]> = {}
-for (const source of [exercises, exercisesMore, exercisesComprehensive]) {
+for (const source of [
+  exercises,
+  exercisesMore,
+  exercisesHard,
+  exercisesComprehensive,
+  exercisesComprehensiveMore
+]) {
   for (const [key, list] of Object.entries(source)) {
     allPractice[key] = [...(allPractice[key] ?? []), ...list]
   }

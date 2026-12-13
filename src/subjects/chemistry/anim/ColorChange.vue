@@ -50,8 +50,9 @@ onUnmounted(reset)
       <span class="sub">白 → 灰绿 → 红褐</span>
     </div>
 
-    <svg viewBox="0 0 640 320" role="img" aria-label="氢氧化亚铁变色">
+    <svg class="beaker" viewBox="0 0 640 320" role="img" aria-label="氢氧化亚铁变色">
       <path
+        class="glass-outline"
         d="M 220 60 L 220 240 Q 220 270 250 270 L 390 270 Q 420 270 420 240 L 420 60"
         fill="none"
         stroke="#94a3b8"
@@ -59,6 +60,7 @@ onUnmounted(reset)
         stroke-linecap="round"
       />
       <rect
+        class="liquid"
         x="230"
         y="150"
         width="180"
@@ -69,13 +71,13 @@ onUnmounted(reset)
       />
       <line x1="230" y1="150" x2="410" y2="150" stroke="#cbd5e1" stroke-width="2" />
       <g opacity="0.85">
-        <circle cx="280" cy="220" r="5" :fill="particleColor" style="transition: fill 1.2s" />
-        <circle cx="320" cy="235" r="6" :fill="particleColor" style="transition: fill 1.2s" />
-        <circle cx="360" cy="215" r="5" :fill="particleColor" style="transition: fill 1.2s" />
-        <circle cx="300" cy="200" r="4" :fill="particleColor" style="transition: fill 1.2s" />
-        <circle cx="345" cy="195" r="4" :fill="particleColor" style="transition: fill 1.2s" />
-        <circle cx="255" cy="240" r="4" :fill="particleColor" style="transition: fill 1.2s" />
-        <circle cx="390" cy="240" r="4" :fill="particleColor" style="transition: fill 1.2s" />
+        <circle class="particle" cx="280" cy="220" r="5" :fill="particleColor" style="transition: fill 1.2s" />
+        <circle class="particle" cx="320" cy="235" r="6" :fill="particleColor" style="transition: fill 1.2s" />
+        <circle class="particle" cx="360" cy="215" r="5" :fill="particleColor" style="transition: fill 1.2s" />
+        <circle class="particle" cx="300" cy="200" r="4" :fill="particleColor" style="transition: fill 1.2s" />
+        <circle class="particle" cx="345" cy="195" r="4" :fill="particleColor" style="transition: fill 1.2s" />
+        <circle class="particle" cx="255" cy="240" r="4" :fill="particleColor" style="transition: fill 1.2s" />
+        <circle class="particle" cx="390" cy="240" r="4" :fill="particleColor" style="transition: fill 1.2s" />
       </g>
       <text x="320" y="105" text-anchor="middle" font-size="14" fill="#94a3b8">
         FeCl₂ 溶液 + NaOH

@@ -33,7 +33,11 @@ const rows = [
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(r, ri) in rows" :key="r.v">
+        <tr
+          v-for="(r, ri) in rows"
+          :key="r.v"
+          :class="'valence-' + r.v.replace('+', 'p')"
+        >
           <th :style="{ background: r.color }">{{ r.v }}</th>
           <td
             v-for="(cell, ci) in r.cells"

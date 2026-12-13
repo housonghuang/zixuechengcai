@@ -654,6 +654,37 @@ html.theme-light body {
 .app-root.theme-light .player .grid td.empty {
   color: #94a3b8 !important;
 }
+/* 价类二维图：行首价态块加深底色，保证白字对比度；说明中的强调字改为深琥珀色 */
+.app-root.theme-light .player .grid tbody th {
+  color: #ffffff !important;
+}
+.app-root.theme-light .player .grid tbody tr.valence-p3 th {
+  background: #b45309 !important;
+}
+.app-root.theme-light .player .grid tbody tr.valence-p2 th {
+  background: #15803d !important;
+}
+.app-root.theme-light .player .grid tbody tr.valence-0 th {
+  background: #1d4ed8 !important;
+}
+.app-root.theme-light .player .caption b {
+  color: #b45309 !important;
+}
+/* Fe(OH)₂ 变色：浅色下给烧杯一层淡蓝底，白色沉淀和颗粒才有对比 */
+.app-root.theme-light .player svg.beaker {
+  background: #eef4fb !important;
+}
+.app-root.theme-light .player svg.beaker .glass-outline {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player svg.beaker .liquid {
+  stroke: #94a3b8 !important;
+  stroke-width: 1.5px !important;
+}
+.app-root.theme-light .player svg.beaker .particle {
+  stroke: #94a3b8 !important;
+  stroke-width: 1px !important;
+}
 .app-root.theme-light .player svg rect[fill='#1e293b'],
 .app-root.theme-light .player svg path[fill='#1e293b'] {
   fill: #f1f5f9 !important;

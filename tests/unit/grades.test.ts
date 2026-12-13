@@ -19,8 +19,9 @@ describe('grades', () => {
   })
 
   it('年级列表包含六个高中学期和六年级上册', () => {
-    expect(grades).toHaveLength(7)
+    expect(grades).toHaveLength(8)
     expect(grades[0].id).toBe('g6s1')
-    expect(new Set(grades.map((g) => g.id)).size).toBe(7)
+    expect(grades[1].id).toBe('g6s2')
+    expect(new Set(grades.map((g) => g.id)).size).toBe(8)
   })
 })

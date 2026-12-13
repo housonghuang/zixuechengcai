@@ -12,6 +12,9 @@ const route = useRoute()
 const gradeId = computed(() => String(route.params.gradeId))
 const grade = computed(() => getGrade(gradeId.value))
 const subjectId = computed(() => String(route.params.subjectId))
+const isPrimary = computed(
+  () => subjectId.value === 'primary-math' || subjectId.value === 'primary-math-2'
+)
 const subject = computed(() => getSubject(subjectId.value))
 const spec = computed(() => getPaperSpec(subjectId.value))
 
@@ -82,7 +85,7 @@ const patternNote = computed(() => {
   if (subjectId.value === 'math') return '数学为“单选 → 多选 → 填空 → 解答”'
   if (subjectId.value === 'physics') return '物理为“单选 → 多选 → 实验 → 计算”'
   if (subjectId.value === 'chemistry') return '化学为“选择 → 非选择”'
-  if (subjectId.value === 'primary-math') return '小学为“填空 → 选择 → 计算 → 解决问题”'
+  if (isPrimary.value) return '小学为“填空 → 选择 → 计算 → 解决问题”'
   return '按“选择 → 非选择”组卷'
 })
 const shortCount = computed(
@@ -115,9 +118,9 @@ const primaryObjectiveCount = computed(() => allExercises.value.length - solveCo
       <span class="bp d2">中档 {{ spec.medium }}</span>
       <span class="bp d3">拔高 {{ spec.hard }}</span>
       <span class="bp types">
-        {{ subjectId === 'primary-math' ? primaryObjectiveCount : objectiveCount }} 客观题 +
-        {{ subjectId === 'primary-math' ? solveCount : shortCount }}
-        {{ subjectId === 'primary-math' ? '解答题' : '综合大题' }}
+        {{ isPrimary ? primaryObjectiveCount : objectiveCount }} 客观题 +
+        {{ isPrimary ? solveCount : shortCount }}
+        {{ isPrimary ? '解答题' : '综合大题' }}
       </span>
     </div>
 
@@ -128,7 +131,7 @@ const primaryObjectiveCount = computed(() => allExercises.value.length - solveCo
     </div>
 
     <p class="paper-note">
-      <template v-if="subjectId === 'primary-math'">
+      <template v-if="isPrimary">
         按小学题型与顺序组卷：{{ patternNote }}。填空题和可自动判分的解决问题按标准答案判分；多问解答题交卷后对照参考答案自评，自评结果计入总分。
       </template>
       <template v-else>

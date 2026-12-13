@@ -14,10 +14,11 @@ import type { Chapter } from '../../src/core/types'
 
 describe('registry', () => {
   it('注册了数学、物理、化学和小学六年级数学', () => {
-    expect(subjects.map((s) => s.id)).toEqual(['math', 'physics', 'chemistry', 'primary-math'])
+    expect(subjects.map((s) => s.id)).toEqual(['math', 'physics', 'chemistry', 'primary-math', 'primary-math-2'])
     expect(getSubject('math')?.name).toBe('数学')
     expect(getSubject('primary-math')?.name).toBe('数学')
     expect(getSubject('primary-math')?.chapters.every((c) => c.gradeId === 'g6s1')).toBe(true)
+    expect(getSubject('primary-math-2')?.chapters.every((c) => c.gradeId === 'g6s2')).toBe(true)
     expect(getSubject('biology')).toBeUndefined()
   })
 

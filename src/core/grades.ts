@@ -8,6 +8,7 @@ export const DEFAULT_GRADE = 'g1s1'
 
 export const grades: Grade[] = [
   { id: 'g6s1', name: '六年级上册', short: '六年级上' },
+  { id: 'g6s2', name: '六年级下册', short: '六年级下' },
   { id: 'g1s1', name: '高一上学期', short: '高一上' },
   { id: 'g1s2', name: '高一下学期', short: '高一下' },
   { id: 'g2s1', name: '高二上学期', short: '高二上' },

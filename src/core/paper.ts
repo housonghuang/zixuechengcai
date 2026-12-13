@@ -47,7 +47,8 @@ export const PAPER_SPECS: Record<string, PaperSpec> = {
   physics: { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 90 * 60 },
   chemistry: { total: 15, basic: 5, medium: 7, hard: 3, shorts: 3, durationSec: 75 * 60 },
   math: { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
-  'primary-math': { total: 24, basic: 12, medium: 8, hard: 4, shorts: 4, durationSec: 60 * 60 }
+  'primary-math': { total: 24, basic: 12, medium: 8, hard: 4, shorts: 4, durationSec: 60 * 60 },
+  'primary-math-2': { total: 24, basic: 12, medium: 8, hard: 4, shorts: 4, durationSec: 60 * 60 }
 }
 
 export const DEFAULT_PAPER_SPEC: PaperSpec = {
@@ -283,8 +284,8 @@ function buildGenericPaper(all: Tagged[], subjectId: string): FullPaper {
 }
 
 /** 小学：填空 → 选择 → 计算 → 解决问题 */
-function buildPrimaryPaper(all: Tagged[]): FullPaper {
-  const spec = getPaperSpec('primary-math')
+function buildPrimaryPaper(all: Tagged[], subjectId: string): FullPaper {
+  const spec = getPaperSpec(subjectId)
   const used = new Set<string>()
 
   const fillBasic = pick(all, used, (t) => isFill(t) && byDiff(t, 1), 4)
@@ -338,7 +339,8 @@ export function buildFullPaper(subject: Subject): FullPaper {
   if (subject.id === 'physics') return buildPhysicsPaper(all)
   if (subject.id === 'chemistry') return buildChemistryPaper(all)
   if (subject.id === 'math') return buildMathPaper(all)
-  if (subject.id === 'primary-math') return buildPrimaryPaper(all)
+  if (subject.id === 'primary-math') return buildPrimaryPaper(all, 'primary-math')
+  if (subject.id === 'primary-math-2') return buildPrimaryPaper(all, 'primary-math-2')
   return buildGenericPaper(all, subject.id)
 }
 

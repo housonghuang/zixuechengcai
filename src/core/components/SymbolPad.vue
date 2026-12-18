@@ -26,17 +26,19 @@ const mathGroups = [
   ['+', '−', '=', '(', ')', '{', '}']
 ]
 
+const isMath = computed(() => props.subject === 'math' || props.subject === 'junior-math')
+
 const groups = computed(() => {
   if (props.subject === 'chemistry') return chemistryGroups
   if (props.subject === 'physics') return physicsGroups
-  if (props.subject === 'math') return mathGroups
+  if (isMath.value) return mathGroups
   return []
 })
 
 const label = computed(() => {
   if (props.subject === 'chemistry') return '化学符号'
   if (props.subject === 'physics') return '物理符号'
-  if (props.subject === 'math') return '数学符号'
+  if (isMath.value) return '数学符号'
   return '符号'
 })
 </script>

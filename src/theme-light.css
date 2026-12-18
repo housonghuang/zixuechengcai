@@ -1479,3 +1479,18 @@ html.theme-light body {
 }
 
 
+
+/* 初中数学动画 */
+.app-root.theme-light .player .step {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player .step.active {
+  background: #fffbeb !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+}
+.app-root.theme-light .player .picks button:disabled {
+  opacity: 0.5 !important;
+}

@@ -1,0 +1,138 @@
+import { defineAsyncComponent } from 'vue'
+import type { Exercise, Subject } from '../../core/types'
+import { chapters } from './content'
+import { mindmaps } from './mindmaps'
+import { lessonMindmaps } from './lessonMindmaps'
+import { exercises } from './exercises'
+import { exercisesMore } from './exercisesMore'
+import { exercisesHard } from './exercisesHard'
+import { exercisesComprehensive } from './exercisesComprehensive'
+import { unitExercises } from './unitExercises'
+import { lessonTags, chapterTags } from './tags'
+
+const NumberLineLab = defineAsyncComponent(() => import('./anim/NumberLineLab.vue'))
+const RationalOpsLab = defineAsyncComponent(() => import('./anim/RationalOpsLab.vue'))
+const AlgebraLab = defineAsyncComponent(() => import('./anim/AlgebraLab.vue'))
+const PolyLab = defineAsyncComponent(() => import('./anim/PolyLab.vue'))
+const EquationLab = defineAsyncComponent(() => import('./anim/EquationLab.vue'))
+const GeometryLab = defineAsyncComponent(() => import('./anim/GeometryLab.vue'))
+
+const GRADE = 'g7s1'
+
+const lessonAnims: Record<string, string[]> = {
+  'jm-positive-negative': ['number-line'],
+  'jm-rational': ['number-line', 'compare-number'],
+  'jm-number-line': ['number-line'],
+  'jm-opposite-absolute': ['opposite-absolute', 'absolute-value'],
+  'jm-compare': ['compare-number'],
+  'jm-topic-number-line': ['move-point', 'compare-number'],
+  'jm-add-sub': ['rational-add'],
+  'jm-mul-div': ['rational-mul'],
+  'jm-power': ['rational-power'],
+  'jm-mixed-ops': ['rational-mixed'],
+  'jm-scientific': ['scientific-notation'],
+  'jm-topic-ops': ['rational-mixed', 'rational-power'],
+  'jm-algebraic-expr': ['algebra-expr'],
+  'jm-algebraic-value': ['algebra-value'],
+  'jm-topic-algebra': ['pattern-rule', 'algebra-value'],
+  'jm-monomial': ['monomial-poly'],
+  'jm-like-terms': ['like-terms'],
+  'jm-bracket': ['bracket-remove', 'like-terms'],
+  'jm-topic-poly': ['poly-value', 'bracket-remove'],
+  'jm-equation-concept': ['equation-concept'],
+  'jm-equation-property': ['equation-property'],
+  'jm-solve-merge': ['solve-equation', 'equation-property'],
+  'jm-solve-bracket': ['solve-equation'],
+  'jm-solve-denominator': ['solve-equation'],
+  'jm-word-basic': ['word-equation'],
+  'jm-word-sales': ['word-equation'],
+  'jm-topic-equation': ['word-equation', 'solve-equation'],
+  'jm-solid-plane': ['solid-plane'],
+  'jm-point-line-body': ['solid-plane'],
+  'jm-line-segment': ['line-segment'],
+  'jm-angle': ['angle-bisector'],
+  'jm-angle-compare': ['angle-bisector'],
+  'jm-complement': ['complement-angle'],
+  'jm-topic-geometry': ['line-segment', 'angle-bisector']
+}
+
+function withMeta(list: Exercise[], fallback: 1 | 2 | 3, tags: string[]): Exercise[] {
+  return list.map((e) => ({
+    ...e,
+    difficulty: e.difficulty ?? fallback,
+    tags: [...new Set([...tags, ...(e.tags ?? [])])]
+  }))
+}
+
+const chaptersWithExtras = chapters.map((c) => ({
+  ...c,
+  gradeId: GRADE,
+  mindmap: mindmaps[c.id],
+  exercises: unitExercises[c.id]?.map((e) => withMeta([e], 2, chapterTags[c.id] ?? [])[0]),
+  lessons: c.lessons.map((l) => ({
+    ...l,
+    mindmap: lessonMindmaps[l.id],
+    anims: lessonAnims[l.id] ?? []
+  }))
+}))
+
+const allExercises: Record<string, Exercise[]> = {}
+for (const [key, list] of Object.entries(exercises)) {
+  allExercises[key] = withMeta(list, 1, lessonTags[key] ?? [])
+}
+for (const [key, list] of Object.entries(exercisesMore)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withMeta(list, 2, lessonTags[key] ?? [])
+  ]
+}
+for (const [key, list] of Object.entries(exercisesHard)) {
+  allExercises[key] = [
+    ...withMeta(list, 3, lessonTags[key] ?? []),
+    ...(allExercises[key] ?? [])
+  ]
+}
+for (const [key, list] of Object.entries(exercisesComprehensive)) {
+  allExercises[key] = [
+    ...withMeta(list, 3, lessonTags[key] ?? []),
+    ...(allExercises[key] ?? [])
+  ]
+}
+
+export const juniorMath: Subject = {
+  id: 'junior-math',
+  name: '数学',
+  short: '数',
+  icon: '📐',
+  color: '#f97316',
+  description: '人教版七年级上册（初一上册）：有理数、有理数的运算、代数式、整式的加减、一元一次方程、几何图形初步',
+  chapters: chaptersWithExtras,
+  anims: {
+    'number-line': { component: NumberLineLab, props: { initialTab: 'line' } },
+    'opposite-absolute': { component: NumberLineLab, props: { initialTab: 'opposite' } },
+    'absolute-value': { component: NumberLineLab, props: { initialTab: 'absolute' } },
+    'compare-number': { component: NumberLineLab, props: { initialTab: 'compare' } },
+    'move-point': { component: NumberLineLab, props: { initialTab: 'move' } },
+    'rational-add': { component: RationalOpsLab, props: { initialTab: 'add' } },
+    'rational-mul': { component: RationalOpsLab, props: { initialTab: 'mul' } },
+    'rational-power': { component: RationalOpsLab, props: { initialTab: 'power' } },
+    'rational-mixed': { component: RationalOpsLab, props: { initialTab: 'mixed' } },
+    'scientific-notation': { component: RationalOpsLab, props: { initialTab: 'scientific' } },
+    'algebra-expr': { component: AlgebraLab, props: { initialTab: 'expr' } },
+    'algebra-value': { component: AlgebraLab, props: { initialTab: 'value' } },
+    'pattern-rule': { component: AlgebraLab, props: { initialTab: 'pattern' } },
+    'monomial-poly': { component: PolyLab, props: { initialTab: 'monomial' } },
+    'like-terms': { component: PolyLab, props: { initialTab: 'like' } },
+    'bracket-remove': { component: PolyLab, props: { initialTab: 'bracket' } },
+    'poly-value': { component: PolyLab, props: { initialTab: 'value' } },
+    'equation-concept': { component: EquationLab, props: { initialTab: 'concept' } },
+    'equation-property': { component: EquationLab, props: { initialTab: 'property' } },
+    'solve-equation': { component: EquationLab, props: { initialTab: 'solve' } },
+    'word-equation': { component: EquationLab, props: { initialTab: 'word' } },
+    'solid-plane': { component: GeometryLab, props: { initialTab: 'solid' } },
+    'line-segment': { component: GeometryLab, props: { initialTab: 'line' } },
+    'angle-bisector': { component: GeometryLab, props: { initialTab: 'angle' } },
+    'complement-angle': { component: GeometryLab, props: { initialTab: 'complement' } }
+  },
+  exercises: allExercises
+}

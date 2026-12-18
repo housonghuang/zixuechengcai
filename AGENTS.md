@@ -6,10 +6,10 @@
 
 ## 1. 项目定位
 
-**自学成才**（仓库名 `zixuechengcai`）是一个面向小学六年级到高中的**多学科可视化学习资料站**。
+**自学成才**（仓库名 `zixuechengcai`）是一个面向小学、初中到高中的**多学科可视化学习资料站**。
 
 - 使用者：家长在 PC 上制作内容，孩子在 **iPad** 上阅读、做题。
-- 当前内容：**高中数学、高中物理、高中化学、高中生物、小学六年级数学**；高中数学 5 章 28 节、物理 4 章 21 节、化学 4 章 + 附录 21 节、生物（必修第一册）6 章 19 节、小学数学（人教版 2024 六上）9 个单元/实践 31 节、六下 6 个单元 31 节。
+- 当前内容：**高中数学、高中物理、高中化学、高中生物、小学六年级数学、初中七年级（初一）数学**；高中数学 5 章 28 节、物理 4 章 21 节、化学 4 章 + 附录 21 节、生物（必修第一册）6 章 19 节、小学数学（人教版 2024 六上）9 个单元/实践 31 节、六下 6 个单元 31 节、初中数学（人教版 2024 七上 / 初一上册）6 章 34 节。
 - 形态：静态站点 + PWA，可“添加到主屏幕”当 App 用。
 - 长期计划：错题间隔复习、更多真题/流程题、学习统计，可能引入后端同步（目前练习与记录均为本地）。
 
@@ -214,6 +214,16 @@ src/
 │  │  ├─ unitExercises.ts       # 6 个单元各 10 题
 │  │  ├─ mindmaps.ts / lessonMindmaps.ts / tags.ts
 │  │  └─ anim/                  # 5 个下册新动画（另复用负数、鸽巢）
+│  ├─ junior-math/              # 人教版初中七年级上册（初一上册）数学
+│  │  ├─ index.ts               # 学科元信息 + 章节 + 动画/题库注册（gradeId: g7s1）
+│  │  ├─ content.ts             # 6 章 34 节正文（Markdown + KaTeX）
+│  │  ├─ exercises.ts           # 基础题库（每节 3 题：单选/填空/判断）
+│  │  ├─ exercisesMore.ts       # 中档题库（每节 3 题，含多选）
+│  │  ├─ exercisesHard.ts       # 拔高题库（每节 1 题）
+│  │  ├─ exercisesComprehensive.ts # 多问综合题（18 道，每章 3 道）
+│  │  ├─ unitExercises.ts       # 6 章各 10 题单元过关
+│  │  ├─ tags.ts / mindmaps.ts / lessonMindmaps.ts
+│  │  └─ anim/                  # 6 个交互组件（NumberLineLab / RationalOpsLab / AlgebraLab / PolyLab / EquationLab / GeometryLab），通过 initialTab 复用为 25 个动画 key
 │  └─ physics/
 │     ├─ index.ts               # 学科元信息 + 章节 + 动画/题库注册
 │     ├─ content.ts             # 4 章 21 节正文
@@ -259,11 +269,11 @@ src/
 
 ---
 
-## 6. 内容规范（数学 / 物理 / 化学 / 生物）
+## 6. 内容规范（数学 / 物理 / 化学 / 生物 / 初中数学）
 
 ### 6.1 内容定位
 
-- 教材：**人教版高中数学必修第一册、物理必修第一册、化学必修第一册、生物必修第一册《分子与细胞》；人教版（2024 审定）小学数学六年级上册、下册**。
+- 教材：**人教版高中数学必修第一册、物理必修第一册、化学必修第一册、生物必修第一册《分子与细胞》；人教版（2024 审定）小学数学六年级上册、下册；人教版（2024）初中数学七年级上册（初一上册）**。
 - 每节结构统一为：
 
 ```md
@@ -338,6 +348,25 @@ src/
 | `m3` | `function-concept`、`function-representation`、`monotonicity`、`parity`、`power-function`、`function-comprehensive`、`function-symmetry` |
 | `m4` | `exponential`、`logarithm`、`exp-log-compare`、`function-application`、`zero-parameter` |
 | `m5` | `angle-radian`、`trig-concept`、`induction`、`trig-graph`、`trig-transform`、`trig-comprehensive` |
+
+### 6.6b 初中数学（初一上册）章节与 lessonId
+
+初中数学内部学科 id 为 `junior-math`，显示名“数学”，全部章节属于七年级上学期 `g7s1`。教程按人教版（2024）七年级上册 6 章 34 节组织，正文使用 KaTeX，题目文本使用 Unicode。
+
+| chapterId | lessonId |
+|---|---|
+| `jm1`（有理数） | `jm-positive-negative`、`jm-rational`、`jm-number-line`、`jm-opposite-absolute`、`jm-compare`、`jm-topic-number-line` |
+| `jm2`（有理数的运算） | `jm-add-sub`、`jm-mul-div`、`jm-power`、`jm-mixed-ops`、`jm-scientific`、`jm-topic-ops` |
+| `jm3`（代数式） | `jm-algebraic-expr`、`jm-algebraic-value`、`jm-topic-algebra` |
+| `jm4`（整式的加减） | `jm-monomial`、`jm-like-terms`、`jm-bracket`、`jm-topic-poly` |
+| `jm5`（一元一次方程） | `jm-equation-concept`、`jm-equation-property`、`jm-solve-merge`、`jm-solve-bracket`、`jm-solve-denominator`、`jm-word-basic`、`jm-word-sales`、`jm-topic-equation` |
+| `jm6`（几何图形初步） | `jm-solid-plane`、`jm-point-line-body`、`jm-line-segment`、`jm-angle`、`jm-angle-compare`、`jm-complement`、`jm-topic-geometry` |
+
+- 题库：`exercises.ts`（基础，每节 3 题）、`exercisesMore.ts`（中档，每节 3 题）、`exercisesHard.ts`（拔高，每节 1 题）、`exercisesComprehensive.ts`（多问综合 18 道，每章 3 道，`type: 'short'`、不设 `autoGradable`、题干含 `（1）`）、`unitExercises.ts`（每章 10 题），题目 id 全局唯一。
+- 整卷：单选 10 题×3 分 + 填空 6 题×3 分 + 解答 6 题（8+8+8+8+10+10），共 22 题 / 100 分 / 120 分钟（`PAPER_SPECS['junior-math']`）。
+- 章节小整卷：单选 6 题×4 分 + 填空 4 题×4 分 + 解答 2 题×10 分，共 60 分 / 45 分钟；填空或综合题不足时用同类型题目补足，总题量不足 8 题回退到普通单元过关。
+- 动画：`anim/` 下 6 个组件（`NumberLineLab`、`RationalOpsLab`、`AlgebraLab`、`PolyLab`、`EquationLab`、`GeometryLab`），在 `index.ts` 中通过 `initialTab` 注册为 25 个动画 key，并按小节挂到 `lessonAnims`；浅色主题覆盖在 `theme-light.css` 的“初中数学动画”一节。
+- `PaperView.vue` 的 `isJunior` 分支、`SubjectView.vue` 的整卷说明、`SymbolPad.vue` 与 `ExerciseList.vue` 的数学判断均已包含 `junior-math`。
 
 ### 6.7 数学内容规范
 
@@ -478,7 +507,7 @@ anims: { 'my-anim': { component: MyAnim } }
 - 在学科 `index.ts` 中合并到 `Chapter.exercises`；
 - 独立页面 `UnitTestView.vue`，路由 `/:gradeId/:subjectId/:chapterId/unit`；
 - 章节页底部、侧边栏每章小节列表末尾都有「📝 单元过关练习」入口；
-- 章节有 ≥2 道多问综合题时，自动使用章节小整卷：物理/化学/生物 60 分/30 分钟（生物 6 单选×4 + 2 填空×5 + 2 综合×9，填空不足时回退到其他填空），数学 60 分/45 分钟；否则回退到传统 10 题短测；
+- 章节有 ≥2 道多问综合题时，自动使用章节小整卷：物理/化学/生物 60 分/30 分钟（生物 6 单选×4 + 2 填空×5 + 2 综合×9，填空不足时回退到其他填空），数学 60 分/45 分钟，初中数学 60 分/45 分钟（单选 6 + 填空 4 + 解答 2）；否则回退到传统 10 题短测；
 - 小整卷同样支持分区、限时、自动交卷、多选部分分、综合题自评；
 - 成绩写入 `localStorage` 的 `zixue:v1:unit-results`，统一按百分制记录历史最佳、是否通过、练习次数。
 
@@ -489,6 +518,8 @@ anims: { 'my-anim': { component: MyAnim } }
 3. 需要动画时，在学科自己的 `anims` 中注册。
 
 数学已按完整学科实现：正文公式使用 KaTeX（行内 `$...$`、块级 `$$...$$`），题目文本用 Unicode；动画在 `math/anim/`，共 20 个组件（函数浏览器通过 6 个带 `initialMode` 的动画 key 复用），包括函数浏览器、韦恩图、单位圆、抛物线、不等式数轴、判别式、单调性、奇偶性、指对对比、三角变换、弧度制、复合函数、区间包含、定义域、指数/对数运算律、三角函数符号、二分法、对称平移、诱导公式；函数图像统一支持缩放、坐标刻度，关键点/线标注默认隐藏、可在函数浏览器中按需开关，鼠标悬停关键点/线显示坐标或方程。
+
+初中数学（`junior-math`，七年级上册 `g7s1`）也已按完整学科实现：`junior-math/index.ts`、`content.ts`、`exercises.ts`、`exercisesMore.ts`、`exercisesHard.ts`、`exercisesComprehensive.ts`、`unitExercises.ts`、`mindmaps.ts`、`lessonMindmaps.ts`、`tags.ts`、`anim/`，并在 `paper.ts` 中配置独立的整卷与单元卷组卷分支。
 
 物理已按完整学科实现，可作为新增学科的主要参考：`physics/index.ts`、`content.ts`、`exercises.ts`、`exercisesMore.ts`、`exercisesMore2.ts`、`exercisesMore3.ts`、`exercisesMore4.ts`、`exercisesMore5.ts`、`exercisesMore6.ts`、`unitExercises.ts`、`mindmaps.ts`、`lessonMindmaps.ts`。
 
@@ -524,9 +555,9 @@ anims: { 'my-anim': { component: MyAnim } }
 
 ### 7.9 年级 / 学期
 
-- 年级定义在 `src/core/grades.ts`：`g1s1` 高一上（默认）、`g1s2`、`g2s1`、`g2s2`、`g3s1`、`g3s2`。
-- **界面只显示 `getAvailableGrades()` 返回的、确实有内容的年级**；当前只有高一上。
-- 章节可带 `gradeId`；缺省视为 `g1s1`。当前数学、物理、化学、生物全部为 `g1s1`。
+- 年级定义在 `src/core/grades.ts`：`g6s1` 六年级上、`g6s2` 六年级下、`g7s1` 七年级上（初一上）、`g1s1` 高一上（默认）、`g1s2`、`g2s1`、`g2s2`、`g3s1`、`g3s2`。
+- **界面只显示 `getAvailableGrades()` 返回的、确实有内容的年级**；当前有 `g6s1`、`g6s2`、`g7s1`、`g1s1`。
+- 章节可带 `gradeId`；缺省视为 `g1s1`。当前高中数学、物理、化学、生物为 `g1s1`，小学六上为 `g6s1`、六下为 `g6s2`，初中数学（初一上册）为 `g7s1`。
 - `getSubjectsForGrade(gradeId)` 返回该年级有章节的学科；`getChaptersForGrade(subjectId, gradeId)` 过滤章节。
 - 路由统一为 `/:gradeId/:subjectId/...`；非法 gradeId 会被路由守卫重定向到首页。
 - 上次年级/科目存 `zixue:v1:grade` / `zixue:v1:subject`；首页默认选中上次年级，并显示「继续上次」。

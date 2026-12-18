@@ -18,10 +18,13 @@ describe('grades', () => {
     expect(isGrade('')).toBe(false)
   })
 
-  it('年级列表包含六个高中学期和六年级上册', () => {
-    expect(grades).toHaveLength(8)
+  it('年级列表包含六个高中学期、小学六年级和初一上学期', () => {
+    expect(grades).toHaveLength(9)
     expect(grades[0].id).toBe('g6s1')
     expect(grades[1].id).toBe('g6s2')
-    expect(new Set(grades.map((g) => g.id)).size).toBe(8)
+    expect(grades[2].id).toBe('g7s1')
+    expect(getGrade('g7s1')?.name).toBe('七年级上学期')
+    expect(getGrade('g7s1')?.short).toBe('七年级上')
+    expect(new Set(grades.map((g) => g.id)).size).toBe(9)
   })
 })

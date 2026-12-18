@@ -72,6 +72,9 @@ describe('paper specs', () => {
     expect(getPaperSpec('math').total).toBe(19)
     expect(getPaperSpec('primary-math').durationSec).toBe(60 * 60)
     expect(getPaperSpec('primary-math-2').durationSec).toBe(60 * 60)
+    expect(getPaperSpec('junior-math')).toEqual(PAPER_SPECS['junior-math'])
+    expect(getPaperSpec('junior-math').total).toBe(22)
+    expect(getPaperSpec('junior-math').durationSec).toBe(120 * 60)
     expect(getPaperSpec('history')).toEqual(DEFAULT_PAPER_SPEC)
   })
 })
@@ -168,6 +171,40 @@ describe('buildFullPaper', () => {
     expect(paper.spec).toEqual(PAPER_SPECS.biology)
   })
 
+  it('初中数学整卷包含单选/填空/解答三部分，满分 100 分', () => {
+    const exercises: Record<string, Exercise[]> = {
+      l1: [
+        ...Array.from({ length: 8 }, (_, i) => ex(`s1-${i}`, 'single', 1)),
+        ...Array.from({ length: 6 }, (_, i) => ex(`s2-${i}`, 'single', 2)),
+        ...Array.from({ length: 4 }, (_, i) => ex(`f1-${i}`, 'fill', 1)),
+        ...Array.from({ length: 5 }, (_, i) => ex(`f2-${i}`, 'fill', 2)),
+        ...Array.from({ length: 8 }, (_, i) => short(`c-${i}`, 3))
+      ]
+    }
+    const paper = buildFullPaper(subject('junior-math', exercises))
+    expect(paper.sections.map((s) => s.id)).toEqual(['single', 'fill', 'short'])
+    expect(paper.sections.map((s) => s.exercises.length)).toEqual([10, 6, 6])
+    expect(paper.sections[0].pointsPer).toBe(3)
+    expect(paper.sections[1].pointsPer).toBe(3)
+    expect(paper.sections[2].points).toEqual([8, 8, 8, 8, 10, 10])
+    expect(paper.sections[2].instruction).toContain('52 分')
+    const total = paper.sections.reduce(
+      (sum, s) =>
+        sum + s.exercises.reduce((n, _ex, i) => n + (s.points?.[i] ?? s.pointsPer), 0),
+      0
+    )
+    expect(total).toBe(100)
+    expect(paper.durationSec).toBe(120 * 60)
+    expect(paper.spec).toEqual(PAPER_SPECS['junior-math'])
+  })
+
+  it('初中数学题量不足时按现有题目组卷', () => {
+    const paper = buildFullPaper(subject('junior-math', {}))
+    expect(paper.sections.map((s) => s.id)).toEqual(['single', 'fill', 'short'])
+    expect(allExercises(paper)).toEqual([])
+    expect(paper.sections[2].instruction).toContain('0 分')
+  })
+
   it('其他学科使用通用组卷', () => {
     const exercises: Record<string, Exercise[]> = {
       l1: [
@@ -224,6 +261,56 @@ describe('buildFullPaper', () => {
 describe('buildUnitPaper', () => {
   it('综合题不足 2 道时回退到普通单元过关', () => {
     const s = subject('math', { l1: [ex('s', 'single', 1), short('c1')] }, [chapter('ch', ['l1'])])
+    expect(buildUnitPaper(s, s.chapters[0])).toBeNull()
+  })
+
+  it('初中数学章节小整卷使用单选 + 填空 + 解答', () => {
+    const exercises: Record<string, Exercise[]> = {
+      l1: [
+        ...Array.from({ length: 4 }, (_, i) => ex(`s1-${i}`, 'single', 1)),
+        ...Array.from({ length: 4 }, (_, i) => ex(`s2-${i}`, 'single', 2)),
+        ...Array.from({ length: 3 }, (_, i) => ex(`f1-${i}`, 'fill', 1)),
+        ...Array.from({ length: 3 }, (_, i) => ex(`f2-${i}`, 'fill', 2)),
+        ...Array.from({ length: 3 }, (_, i) => short(`c-${i}`, 3))
+      ]
+    }
+    const s = subject('junior-math', exercises, [chapter('ch', ['l1'])])
+    const paper = buildUnitPaper(s, s.chapters[0])!
+    expect(paper).not.toBeNull()
+    expect(paper.sections.map((x) => x.id)).toEqual(['single', 'fill', 'short'])
+    expect(paper.sections.map((x) => x.exercises.length)).toEqual([6, 4, 2])
+    expect(paper.durationSec).toBe(45 * 60)
+    expect(allExercises(paper)).toHaveLength(12)
+    const total = paper.sections.reduce((sum, sec) => sum + sec.exercises.length * sec.pointsPer, 0)
+    expect(total).toBe(60)
+  })
+
+  it('初中数学高难题不足时用其他综合题补足', () => {
+    const exercises: Record<string, Exercise[]> = {
+      l1: [
+        ...Array.from({ length: 3 }, (_, i) => ex(`s1-${i}`, 'single', 1)),
+        ...Array.from({ length: 3 }, (_, i) => ex(`s2-${i}`, 'single', 2)),
+        ...Array.from({ length: 2 }, (_, i) => ex(`f1-${i}`, 'fill', 1)),
+        ...Array.from({ length: 2 }, (_, i) => ex(`f2-${i}`, 'fill', 2)),
+        short('c-1', 1),
+        short('c-2', 1)
+      ]
+    }
+    const s = subject('junior-math', exercises, [chapter('ch', ['l1'])])
+    const paper = buildUnitPaper(s, s.chapters[0])!
+    expect(paper.sections[2].exercises).toHaveLength(2)
+    expect(paper.sections[2].exercises.map((e) => e.id).sort()).toEqual(['c-1', 'c-2'])
+  })
+
+  it('初中数学题量不足 8 题时返回 null', () => {
+    const exercises: Record<string, Exercise[]> = {
+      l1: [
+        ...Array.from({ length: 4 }, (_, i) => ex(`s-${i}`, 'single', 1)),
+        short('c-1', 3),
+        short('c-2', 3)
+      ]
+    }
+    const s = subject('junior-math', exercises, [chapter('ch', ['l1'])])
     expect(buildUnitPaper(s, s.chapters[0])).toBeNull()
   })
 

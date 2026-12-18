@@ -63,12 +63,13 @@ let timer: number | undefined
 const store = useWrongBook()
 
 const subjectId = computed(() => props.context?.subjectId ?? '')
+const isMath = computed(() => subjectId.value === 'math' || subjectId.value === 'junior-math')
 const hasSymbolPad = computed(() =>
-  ['chemistry', 'physics', 'math'].includes(subjectId.value)
+  ['chemistry', 'physics', 'math', 'junior-math'].includes(subjectId.value)
 )
 const fillPlaceholder = computed(() => {
   if (subjectId.value === 'chemistry') return '输入答案（可用简写）'
-  if (subjectId.value === 'math') return '输入数值、区间或表达式'
+  if (isMath.value) return '输入数值、区间或表达式'
   if (subjectId.value === 'physics') return '输入数值和单位'
   return '输入答案'
 })
@@ -76,7 +77,7 @@ const fillHint = computed(() => {
   if (subjectId.value === 'chemistry') {
     return '可直接输入简写：H2O、Fe3+、SO42-、CO2，系统会自动识别；也可以点上面的符号栏。'
   }
-  if (subjectId.value === 'math') {
+  if (isMath.value) {
     return '可输入数值、集合、区间或表达式，如 {1,2}、x≥1、π/3；也可点符号栏。'
   }
   if (subjectId.value === 'physics') {
@@ -85,7 +86,7 @@ const fillHint = computed(() => {
   return '输入答案后提交。'
 })
 const shortHint = computed(() => {
-  if (subjectId.value === 'math') return '可输入表达式或结论，如 x>2、−1<x<3。'
+  if (isMath.value) return '可输入表达式或结论，如 x>2、−1<x<3。'
   if (subjectId.value === 'physics') return '可输入数值、单位和方向，如 4 m/s、水平向右。'
   if (subjectId.value === 'chemistry') return '可输入化学式、方程式或结论。'
   return '输入答案或结论。'
@@ -495,7 +496,7 @@ function fillClass(ex: Exercise) {
       <h2>{{ examMode ? (title ?? '单元过关') : onlyWrong ? '错题重做' : (title ?? '随堂练习') }}</h2>
       <div class="head-right">
         <template v-if="examMode">
-          <span class="count">共 {{ source.length }} 题{{ paperMode ? ' · 满分 100' : '' }}</span>
+          <span class="count">共 {{ source.length }} 题{{ paperMode ? ` · 满分 ${totalPoints}` : '' }}</span>
           <span v-if="!examFinished" class="score">
             ⏱ {{ formatTime(durationSec ? remaining : elapsed) }}
           </span>

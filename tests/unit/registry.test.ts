@@ -13,14 +13,15 @@ import { DEFAULT_GRADE } from '../../src/core/grades'
 import type { Chapter } from '../../src/core/types'
 
 describe('registry', () => {
-  it('注册了数学、物理、化学、生物和小学六年级数学', () => {
+  it('注册了高中数学、物理、化学、生物、小学六年级数学和初一上册数学', () => {
     expect(subjects.map((s) => s.id)).toEqual([
       'math',
       'physics',
       'chemistry',
       'biology',
       'primary-math',
-      'primary-math-2'
+      'primary-math-2',
+      'junior-math'
     ])
     expect(getSubject('math')?.name).toBe('数学')
     expect(getSubject('biology')?.name).toBe('生物')
@@ -28,6 +29,9 @@ describe('registry', () => {
     expect(getSubject('primary-math')?.name).toBe('数学')
     expect(getSubject('primary-math')?.chapters.every((c) => c.gradeId === 'g6s1')).toBe(true)
     expect(getSubject('primary-math-2')?.chapters.every((c) => c.gradeId === 'g6s2')).toBe(true)
+    expect(getSubject('junior-math')?.name).toBe('数学')
+    expect(getSubject('junior-math')?.chapters.every((c) => c.gradeId === 'g7s1')).toBe(true)
+    expect(getSubject('junior-math')?.chapters).toHaveLength(6)
   })
 
   it('gradeOf 缺省使用默认年级', () => {
@@ -43,12 +47,13 @@ describe('registry', () => {
       expect.arrayContaining(['math', 'physics', 'chemistry', 'biology'])
     )
     expect(getSubjectsForGrade('g9s9')).toEqual([])
+    expect(getSubjectsForGrade('g7s1').map((s) => s.id)).toEqual(['junior-math'])
   })
 
   it('只返回有内容的年级', () => {
     const available = getAvailableGrades()
     expect(available.length).toBeGreaterThan(0)
-    expect(available.map((g) => g.id)).toEqual(expect.arrayContaining(['g1s1', 'g6s1']))
+    expect(available.map((g) => g.id)).toEqual(expect.arrayContaining(['g1s1', 'g6s1', 'g7s1']))
   })
 
   it('按学科和年级取章节', () => {
@@ -67,8 +72,11 @@ describe('registry', () => {
     expect(getChapter('math', 'missing')).toBeUndefined()
     expect(getChapter('biology', 'b1')?.title).toContain('走近细胞')
     expect(getChapter('biology', 'm1')).toBeUndefined()
+    expect(getChapter('junior-math', 'jm1')?.title).toBe('第一章 有理数')
+    expect(getChaptersForGrade('junior-math', 'g7s1')).toHaveLength(6)
     expect(getLesson('math', 'm1', 'sets')?.title).toBe('集合的概念与表示')
     expect(getLesson('biology', 'b1', 'cell-unit')?.title).toBe('细胞是生命活动的基本单位')
+    expect(getLesson('junior-math', 'jm5', 'jm-solve-merge')?.title).toContain('移项')
     expect(getLesson('math', 'm1', 'missing')).toBeUndefined()
     expect(getLesson('math', 'missing', 'sets')).toBeUndefined()
   })

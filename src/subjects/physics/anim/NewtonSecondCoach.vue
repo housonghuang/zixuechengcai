@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 type Tab = 'motion' | 'fa' | 'instant' | 'models'
@@ -192,6 +192,7 @@ function pickInstant(key: string) {
   instantChecked.value = false
 }
 const cut = ref(false)
+const showInstantForce = ref(false)
 const instantStep = ref(0)
 const instantSteps = [
   '① 剪断前，对 B、C、D 整体分析：弹簧 A-B 的拉力 F_AB = (3m + 2m + m)g = 6mg。',
@@ -223,6 +224,7 @@ const instantSpringCD = springPath(320, 271, 329, 12, 4)
 
 /* ================= 例 4：轻绳与轻弹簧模型对比 ================= */
 const modelsCut = ref(false)
+const showModelForce = ref(false)
 const modelSpring = springPath(470, 101, 147, 10, 4)
 
 function stopAll() {
@@ -512,6 +514,13 @@ onBeforeUnmount(() => {
           <button :disabled="!instantSel" @click="instantChecked = true">提交答案</button>
           <button v-if="!cut" @click="doCut">✂ 剪断 B、C 间细线</button>
           <button v-else @click="resetCut">↺ 复原</button>
+          <button
+            :class="{ on: showInstantForce }"
+            :aria-pressed="showInstantForce"
+            @click="showInstantForce = !showInstantForce"
+          >
+            {{ showInstantForce ? '隐藏受力分析' : '受力分析' }}
+          </button>
         </div>
         <div v-if="instantChecked" class="row" :class="instantOk ? 'ok' : 'bad'">
           <b>{{ instantOk ? '回答正确！答案 A' : '再想一想：剪断瞬间哪些力突变、哪些力不变？' }}</b>
@@ -519,7 +528,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-            ﻿      ﻿      ﻿      <svg viewBox="0 0 640 430" role="img" aria-label="剪断细线瞬时加速度与受力">
+      <svg viewBox="0 0 640 430" role="img" aria-label="剪断细线瞬时加速度与受力">
         <defs>
           <marker id="ns3-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
             <path d="M0,0 L10,5 L0,10 z" fill="#60a5fa" />
@@ -540,7 +549,15 @@ onBeforeUnmount(() => {
 
         <!-- 顶部状态标题 -->
         <text x="462" y="42" text-anchor="middle" font-size="12.5" font-weight="700" :fill="cut ? '#fb923c' : '#86efac'">
-          {{ cut ? '剪断瞬间：细线拉力 T = 0，弹簧弹力不变' : '初始状态（剪断前）：静止平衡，合力为 0' }}
+          {{
+            showInstantForce
+              ? cut
+                ? '剪断瞬间：细线拉力 T = 0，弹簧弹力不变'
+                : '初始状态（剪断前）：静止平衡，合力为 0'
+              : cut
+                ? '剪断瞬间'
+                : '初始状态（剪断前）：静止平衡'
+          }}
         </text>
 
         <!-- 悬挂系统 -->
@@ -575,6 +592,7 @@ onBeforeUnmount(() => {
         <text x="320" y="351" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">D</text>
         <text x="346" y="351" font-size="12" fill="#d8b4fe">m</text>
 
+        <template v-if="showInstantForce">
         <!-- 直接标在 B 上的受力 -->
         <line x1="272" y1="172" x2="272" y2="112" stroke="#60a5fa" stroke-width="3" marker-end="url(#ns3-blue)" />
         <text x="264" y="132" text-anchor="end" font-size="11" fill="#93c5fd">{{ cut ? 'F_AB = 6mg（不变）' : 'F_AB = 6mg' }}</text>
@@ -600,24 +618,33 @@ onBeforeUnmount(() => {
         <text x="232" y="288" text-anchor="end" font-size="11" fill="#cbd5e1">重力 2mg</text>
         <line x1="266" y1="270" x2="266" y2="284" stroke="#c4b5fd" stroke-width="3" marker-end="url(#ns3-purple)" />
         <text x="258" y="306" text-anchor="end" font-size="11" fill="#c4b5fd">{{ cut ? 'F_CD = mg（不变）' : 'F_CD = mg' }}</text>
+        </template>
 
         <!-- 剪断瞬间的加速度（保留显示） -->
         <template v-if="cut">
           <line x1="386" y1="170" x2="386" y2="128" stroke="#f97316" stroke-width="3.5" marker-end="url(#ns3-orange)" />
           <text x="396" y="146" font-size="13" font-weight="700" fill="#fb923c">a_B = g ↑</text>
-          <text x="396" y="162" font-size="10.5" fill="#fb923c">F合 = 3mg ↑</text>
+          <text v-if="showInstantForce" x="396" y="162" font-size="10.5" fill="#fb923c">F合 = 3mg ↑</text>
           <line x1="386" y1="262" x2="386" y2="304" stroke="#f97316" stroke-width="3.5" marker-end="url(#ns3-orange)" />
           <text x="396" y="280" font-size="13" font-weight="700" fill="#fb923c">a_C = 1.5g ↓</text>
-          <text x="396" y="296" font-size="10.5" fill="#fb923c">F合 = 3mg ↓</text>
+          <text v-if="showInstantForce" x="396" y="296" font-size="10.5" fill="#fb923c">F合 = 3mg ↓</text>
         </template>
-        <template v-else>
+        <template v-else-if="showInstantForce">
           <text x="396" y="168" font-size="12" fill="#86efac">B：合力 0，静止</text>
           <text x="396" y="270" font-size="12" fill="#86efac">C：合力 0，静止</text>
         </template>
 
-        <text x="320" y="402" text-anchor="middle" font-size="10" fill="#94a3b8">蓝/紫：弹簧弹力（剪断瞬间不变）　黄：细线拉力（可突变）　灰：重力</text>
+        <text v-if="showInstantForce" x="320" y="402" text-anchor="middle" font-size="10" fill="#94a3b8">蓝/紫：弹簧弹力（剪断瞬间不变）　黄：细线拉力（可突变）　灰：重力</text>
         <text x="320" y="420" text-anchor="middle" font-size="10.5" :fill="cut ? '#fbbf24' : '#86efac'">
-          {{ cut ? '剪断瞬间：B 向上加速，C 向下加速（弹簧形变来不及改变）' : '点击「✂ 剪断 B、C 间细线」查看剪断瞬间的受力与加速度' }}
+          {{
+            cut
+              ? showInstantForce
+                ? '剪断瞬间：B 向上加速，C 向下加速（弹簧形变来不及改变）'
+                : '剪断瞬间：B 向上加速，C 向下加速'
+              : showInstantForce
+                ? '点击「✂ 剪断 B、C 间细线」查看剪断瞬间的受力与加速度'
+                : '点击「受力分析」查看受力情况，点击「✂ 剪断 B、C 间细线」查看剪断瞬间'
+          }}
         </text>
       </svg>
 
@@ -630,12 +657,12 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="readout">
-        <span>{{ cut ? '剪断瞬间：B 合力 3mg ↑，C 合力 3mg ↓' : '剪断前：系统静止平衡' }}</span>
+        <span>{{ cut ? (showInstantForce ? '剪断瞬间：B 合力 3mg ↑，C 合力 3mg ↓' : '剪断瞬间：细线剪断') : '剪断前：系统静止平衡' }}</span>
         <span v-if="cut">a_B = g（向上）</span>
         <span v-if="cut">a_C = 1.5g（向下）</span>
       </div>
 
-      <div class="row">
+      <div v-if="showInstantForce" class="row">
         <b>{{ cut ? '剪断瞬间受力（T = 0，弹簧弹力不变）' : '初始状态受力（剪断前）' }}</b>
         <span v-if="!cut">B：弹簧 A-B 拉力 F_AB = 6mg ↑，重力 3mg ↓，细线 B-C 拉力 T = 3mg ↓，合力为 0；C：细线 B-C 拉力 T = 3mg ↑，重力 2mg ↓，弹簧 C-D 拉力 F_CD = mg ↓，合力为 0。</span>
         <span v-else>B：细线拉力突变为 0，F_AB = 6mg ↑ 不变，重力 3mg ↓ → 合力 3mg ↑，a_B = 3mg / 3m = g（向上）；C：细线拉力突变为 0，重力 2mg ↓，F_CD = mg ↓ 不变 → 合力 3mg ↓，a_C = 3mg / 2m = 1.5g（向下）。</span>
@@ -672,10 +699,17 @@ onBeforeUnmount(() => {
         <div class="picks">
           <button v-if="!modelsCut" @click="modelsCut = true">✂ 剪断 O、A 间细线</button>
           <button v-else @click="modelsCut = false">↺ 复原</button>
+          <button
+            :class="{ on: showModelForce }"
+            :aria-pressed="showModelForce"
+            @click="showModelForce = !showModelForce"
+          >
+            {{ showModelForce ? '隐藏受力分析' : '受力分析' }}
+          </button>
         </div>
       </div>
 
-                  <svg viewBox="0 0 640 342" role="img" aria-label="轻绳与轻弹簧模型对比受力图">
+      <svg viewBox="0 0 640 342" role="img" aria-label="轻绳与轻弹簧模型对比受力图">
         <defs>
           <marker id="ns4-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
             <path d="M0,0 L10,5 L0,10 z" fill="#60a5fa" />
@@ -708,6 +742,7 @@ onBeforeUnmount(() => {
         <circle cx="170" cy="164" r="17" fill="#0f766e" stroke="#5eead4" stroke-width="2" />
         <text x="170" y="169" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">B</text>
         <text x="192" y="154" font-size="10.5" fill="#5eead4">m</text>
+        <template v-if="showModelForce">
         <!-- 甲：直接标在 A 上的受力 -->
         <template v-if="!modelsCut">
           <line x1="136" y1="78" x2="136" y2="38" stroke="#60a5fa" stroke-width="3" marker-end="url(#ns4-blue)" />
@@ -721,6 +756,8 @@ onBeforeUnmount(() => {
         </template>
         <line x1="136" y1="94" x2="136" y2="114" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns4-gray)" />
         <text x="128" y="110" text-anchor="end" font-size="10.5" fill="#cbd5e1">mg</text>
+        </template>
+        <template v-if="showModelForce">
         <!-- 甲：直接标在 B 上的受力 -->
         <template v-if="!modelsCut">
           <line x1="136" y1="158" x2="136" y2="140" stroke="#fbbf24" stroke-width="3" marker-end="url(#ns4-amber)" />
@@ -729,6 +766,7 @@ onBeforeUnmount(() => {
         <text v-else x="128" y="154" text-anchor="end" font-size="10.5" fill="#f87171">0</text>
         <line x1="136" y1="172" x2="136" y2="192" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns4-gray)" />
         <text x="128" y="188" text-anchor="end" font-size="10.5" fill="#cbd5e1">mg</text>
+        </template>
         <!-- 甲：剪断瞬间的加速度 -->
         <template v-if="modelsCut">
           <line x1="236" y1="74" x2="236" y2="114" stroke="#f97316" stroke-width="3.5" marker-end="url(#ns4-orange)" />
@@ -752,6 +790,7 @@ onBeforeUnmount(() => {
         <circle cx="470" cy="164" r="17" fill="#0f766e" stroke="#5eead4" stroke-width="2" />
         <text x="470" y="169" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">B</text>
         <text x="492" y="154" font-size="10.5" fill="#5eead4">m</text>
+        <template v-if="showModelForce">
         <!-- 乙：直接标在 A 上的受力 -->
         <template v-if="!modelsCut">
           <line x1="436" y1="78" x2="436" y2="38" stroke="#60a5fa" stroke-width="3" marker-end="url(#ns4-blue)" />
@@ -762,11 +801,14 @@ onBeforeUnmount(() => {
         <text x="428" y="110" text-anchor="end" font-size="10.5" fill="#cbd5e1">mg</text>
         <line x1="504" y1="94" x2="504" y2="114" stroke="#c4b5fd" stroke-width="3" marker-end="url(#ns4-purple)" />
         <text x="512" y="110" font-size="10.5" fill="#c4b5fd">mg</text>
+        </template>
+        <template v-if="showModelForce">
         <!-- 乙：直接标在 B 上的受力（弹簧弹力始终不变） -->
         <line x1="436" y1="158" x2="436" y2="140" stroke="#c4b5fd" stroke-width="3" marker-end="url(#ns4-purple)" />
         <text x="428" y="154" text-anchor="end" font-size="10.5" fill="#c4b5fd">mg</text>
         <line x1="436" y1="172" x2="436" y2="192" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns4-gray)" />
         <text x="428" y="188" text-anchor="end" font-size="10.5" fill="#cbd5e1">mg</text>
+        </template>
         <!-- 乙：剪断瞬间的加速度 -->
         <template v-if="modelsCut">
           <line x1="536" y1="74" x2="536" y2="114" stroke="#f97316" stroke-width="3.5" marker-end="url(#ns4-orange)" />
@@ -778,13 +820,14 @@ onBeforeUnmount(() => {
         <line x1="320" y1="204" x2="320" y2="306" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 5" />
         <text x="170" y="222" text-anchor="middle" font-size="12.5" font-weight="700" fill="#93c5fd">甲 · 轻绳连接</text>
         <text x="170" y="240" text-anchor="middle" font-size="11" font-weight="700" :fill="modelsCut ? '#fb923c' : '#86efac'">
-          {{ modelsCut ? '剪断瞬间：轻绳张力突变为 0' : '初始状态：静止平衡' }}
+          {{ showModelForce ? (modelsCut ? '剪断瞬间：轻绳张力突变为 0' : '初始状态：静止平衡') : modelsCut ? '剪断瞬间' : '初始状态：静止平衡' }}
         </text>
         <text x="470" y="222" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fbbf24">乙 · 轻弹簧连接</text>
         <text x="470" y="240" text-anchor="middle" font-size="11" font-weight="700" :fill="modelsCut ? '#fb923c' : '#86efac'">
-          {{ modelsCut ? '剪断瞬间：弹簧弹力 F = mg 不变' : '初始状态：静止平衡' }}
+          {{ showModelForce ? (modelsCut ? '剪断瞬间：弹簧弹力 F = mg 不变' : '初始状态：静止平衡') : modelsCut ? '剪断瞬间' : '初始状态：静止平衡' }}
         </text>
 
+        <template v-if="showModelForce">
         <template v-if="!modelsCut">
           <text x="170" y="274" text-anchor="middle" font-size="10.5" fill="#cbd5e1">A：2mg ↑ = mg ↓ + mg ↓</text>
           <text x="170" y="290" text-anchor="middle" font-size="10.5" fill="#cbd5e1">B：mg ↑ = mg ↓</text>
@@ -797,8 +840,9 @@ onBeforeUnmount(() => {
           <text x="470" y="274" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fb923c">A：mg ↓ + mg ↓ → a_A = 2g ↓</text>
           <text x="470" y="290" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fb923c">B：mg ↑ = mg ↓ → a_B = 0</text>
         </template>
+        </template>
 
-        <text x="320" y="326" text-anchor="middle" font-size="10" fill="#94a3b8">
+        <text v-if="showModelForce" x="320" y="326" text-anchor="middle" font-size="10" fill="#94a3b8">
           蓝：绳 OA 拉力　灰：重力　黄：轻绳 A-B 张力　紫：弹簧 A-B 弹力（剪断瞬间：绳张力可突变，弹簧弹力不变）
         </text>
       </svg>

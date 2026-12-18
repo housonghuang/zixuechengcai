@@ -1435,4 +1435,47 @@ html.theme-light body {
   fill: #1e293b !important;
 }
 
+/* ============ 函数浏览器：可选性质开关与性质面板 ============ */
+.app-root.theme-light .player .features-label,
+.app-root.theme-light .player .features-tip {
+  color: #64748b !important;
+}
+.app-root.theme-light .player .features button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player .features button:hover {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player .features button.on {
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+}
+.app-root.theme-light .player .props {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .player .prop-label {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player .prop-value {
+  color: #334155 !important;
+}
+.app-root.theme-light .player svg .mono-band.up {
+  fill: rgba(22, 163, 74, 0.14) !important;
+}
+.app-root.theme-light .player svg .mono-band.down {
+  fill: rgba(234, 88, 12, 0.13) !important;
+}
+.app-root.theme-light .player svg .period-mark line {
+  stroke: #7c3aed !important;
+}
+.app-root.theme-light .player svg .period-mark text {
+  fill: #6d28d9 !important;
+}
+
 

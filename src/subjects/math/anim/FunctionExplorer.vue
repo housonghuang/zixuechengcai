@@ -3,20 +3,21 @@ import { computed, ref, watch } from 'vue'
 import { useEqualAxes } from './useEqualAxes'
 import { GRAPH_HEIGHT, GRAPH_PLOT, GRAPH_WIDTH } from './graphLayout'
 import GraphZoomBar from './GraphZoomBar.vue'
-import { fmtPi, makePiTicks, fmtHookValue, fmtQuadraticRoot } from './graphTicks'
+import {
+  fmtPi,
+  makePiTicks,
+  fmtHookValue,
+  fmtQuadraticRoot,
+  monotonicIntervals,
+  monotonicBands,
+  trigPeriod,
+  trigZeroExpr,
+  trigAxisExpr,
+  trigAsymptoteExpr,
+  type FunctionMode
+} from './graphTicks'
 
-type Mode = 'quadratic' | 'exponential' | 'log' | 'power' | 'hook' | 'sine' | 'cosine' | 'tangent'
-
-const mode = ref<Mode>('quadratic')
-const a = ref(1)
-const b = ref(0)
-const c = ref(0)
-const base = ref(2)
-const alpha = ref(2)
-const amp = ref(1)
-const omega = ref(1)
-const phi = ref(0)
-const k = ref(2)
+type Mode = FunctionMode
 
 const TABS: { id: Mode; label: string }[] = [
   { id: 'quadratic', label: '二次函数' },
@@ -28,6 +29,97 @@ const TABS: { id: Mode; label: string }[] = [
   { id: 'cosine', label: '余弦型' },
   { id: 'tangent', label: '正切型' }
 ]
+
+type FeatureId =
+  | 'vertex'
+  | 'zeros'
+  | 'axes'
+  | 'monotonic'
+  | 'period'
+  | 'centers'
+  | 'extrema'
+  | 'asymptotes'
+  | 'key'
+  | 'intercept'
+
+interface FeatureOption {
+  id: FeatureId
+  label: string
+}
+
+const TRIG_FEATURES: FeatureOption[] = [
+  { id: 'zeros', label: '零点' },
+  { id: 'centers', label: '对称中心' },
+  { id: 'axes', label: '对称轴' },
+  { id: 'extrema', label: '极值点' },
+  { id: 'period', label: '周期' },
+  { id: 'monotonic', label: '单调区间' }
+]
+
+const FEATURES: Record<Mode, FeatureOption[]> = {
+  quadratic: [
+    { id: 'vertex', label: '顶点' },
+    { id: 'zeros', label: '零点' },
+    { id: 'axes', label: '对称轴' },
+    { id: 'monotonic', label: '单调区间' },
+    { id: 'intercept', label: 'y 轴交点' }
+  ],
+  exponential: [
+    { id: 'key', label: '定点' },
+    { id: 'asymptotes', label: '渐近线' },
+    { id: 'monotonic', label: '单调区间' }
+  ],
+  log: [
+    { id: 'key', label: '定点' },
+    { id: 'asymptotes', label: '渐近线' },
+    { id: 'monotonic', label: '单调区间' }
+  ],
+  power: [
+    { id: 'key', label: '定点' },
+    { id: 'asymptotes', label: '渐近线' },
+    { id: 'monotonic', label: '单调区间' }
+  ],
+  hook: [
+    { id: 'extrema', label: '极值点' },
+    { id: 'centers', label: '对称中心' },
+    { id: 'asymptotes', label: '渐近线' },
+    { id: 'monotonic', label: '单调区间' }
+  ],
+  sine: TRIG_FEATURES,
+  cosine: TRIG_FEATURES,
+  tangent: [
+    { id: 'zeros', label: '零点' },
+    { id: 'centers', label: '对称中心' },
+    { id: 'asymptotes', label: '渐近线' },
+    { id: 'period', label: '周期' },
+    { id: 'monotonic', label: '单调区间' }
+  ]
+}
+
+const props = defineProps<{ initialMode?: Mode }>()
+
+const mode = ref<Mode>(props.initialMode ?? 'quadratic')
+const a = ref(1)
+const b = ref(0)
+const c = ref(0)
+const base = ref(2)
+const alpha = ref(2)
+const amp = ref(1)
+const omega = ref(1)
+const phi = ref(0)
+const k = ref(2)
+
+const active = ref<Partial<Record<FeatureId, boolean>>>({})
+
+function isActive(id: FeatureId) {
+  return Boolean(active.value[id])
+}
+
+function toggleFeature(id: FeatureId) {
+  active.value = { ...active.value, [id]: !active.value[id] }
+}
+
+const featureOptions = computed(() => FEATURES[mode.value])
 
 const BASE_X_MIN = -6
 const BASE_X_MAX = 6
@@ -139,7 +231,10 @@ const {
   viewWidth: GRAPH_WIDTH
 })
 
-watch(mode, () => reset())
+watch(mode, () => {
+  active.value = {}
+  reset()
+})
 
 const samples = computed(() => {
   const out: { x: number; y: number }[] = []
@@ -216,6 +311,12 @@ function fmtX(v: number) {
   return fmt(v)
 }
 
+function pickBoth<T>(arr: T[], max: number): T[] {
+  if (arr.length <= max) return arr
+  const half = Math.floor(max / 2)
+  return [...arr.slice(0, half), ...arr.slice(-half)]
+}
+
 interface Pt {
   x: number
   y: number
@@ -223,85 +324,136 @@ interface Pt {
 }
 
 const points = computed<Pt[]>(() => {
-  const out: Pt[] = []
-  const push = (x: number, y: number, label: string) => {
-    if (
-      Number.isFinite(x) &&
-      Number.isFinite(y) &&
-      x >= xMin.value &&
-      x <= xMax.value &&
-      y >= yMin.value &&
-      y <= yMax.value
-    ) {
-      out.push({ x, y, label })
-    }
+  const raw: { x: number; y: number; name: string; coord?: string }[] = []
+  const inView = (x: number, y: number) =>
+    Number.isFinite(x) &&
+    Number.isFinite(y) &&
+    x >= xMin.value &&
+    x <= xMax.value &&
+    y >= yMin.value &&
+    y <= yMax.value
+  const addPoint = (
+    feature: FeatureId,
+    x: number,
+    y: number,
+    name: string,
+    coord?: string
+  ) => {
+    if (!isActive(feature) || !inView(x, y)) return
+    raw.push({ x, y, name, coord })
   }
 
-  if (mode.value === 'quadratic') {
+  const m = mode.value
+  if (m === 'quadratic') {
     if (a.value !== 0) {
       const vx = -b.value / (2 * a.value)
       const vy = a.value * vx * vx + b.value * vx + c.value
-      push(vx, vy, `顶点(${fmt(vx)},${fmt(vy)})`)
+      addPoint('vertex', vx, vy, '顶点')
     }
-    const d = b.value * b.value - 4 * a.value * c.value
-    if (d >= 0 && a.value !== 0) {
-      const r1 = (-b.value - Math.sqrt(d)) / (2 * a.value)
-      const r2 = (-b.value + Math.sqrt(d)) / (2 * a.value)
-      push(r1, 0, `零点(${fmtQuadraticRoot(a.value, b.value, c.value, false) ?? fmt(r1)},0)`)
-      if (Math.abs(r2 - r1) > 1e-9) {
-        push(r2, 0, `零点(${fmtQuadraticRoot(a.value, b.value, c.value, true) ?? fmt(r2)},0)`)
+    if (isActive('zeros')) {
+      if (a.value !== 0) {
+        const d = b.value * b.value - 4 * a.value * c.value
+        if (d >= 0) {
+          const r1 = (-b.value - Math.sqrt(d)) / (2 * a.value)
+          const r2 = (-b.value + Math.sqrt(d)) / (2 * a.value)
+          addPoint(
+            'zeros',
+            r1,
+            0,
+            '零点',
+            `(${fmtQuadraticRoot(a.value, b.value, c.value, false) ?? fmt(r1)},0)`
+          )
+          if (Math.abs(r2 - r1) > 1e-9) {
+            addPoint(
+              'zeros',
+              r2,
+              0,
+              '零点',
+              `(${fmtQuadraticRoot(a.value, b.value, c.value, true) ?? fmt(r2)},0)`
+            )
+          }
+        }
+      } else if (b.value !== 0) {
+        addPoint('zeros', -c.value / b.value, 0, '零点')
       }
     }
-    push(0, c.value, `(0,${fmt(c.value)})`)
-  } else if (mode.value === 'exponential') {
-    push(0, 1, '(0,1)')
-  } else if (mode.value === 'log') {
-    push(1, 0, '(1,0)')
-  } else if (mode.value === 'power') {
-    push(1, 1, '(1,1)')
-    if (alpha.value > 0) push(0, 0, '(0,0)')
-  } else if (mode.value === 'sine' || mode.value === 'cosine' || mode.value === 'tangent') {
-    const w = omega.value || 1
-    const pickBoth = (arr: number[], max: number) => {
-      if (arr.length <= max) return arr
-      const half = Math.floor(max / 2)
-      return [...arr.slice(0, half), ...arr.slice(-half)]
+    addPoint('intercept', 0, c.value, 'y 轴交点', `(0,${fmt(c.value)})`)
+  } else if (m === 'exponential') {
+    addPoint('key', 0, 1, '定点', '(0,1)')
+  } else if (m === 'log') {
+    addPoint('key', 1, 0, '定点', '(1,0)')
+  } else if (m === 'power') {
+    addPoint('key', 1, 1, '定点', '(1,1)')
+    if (alpha.value > 0) addPoint('key', 0, 0, '定点', '(0,0)')
+  } else if (m === 'hook') {
+    if (k.value > 0) {
+      const s = Math.sqrt(Math.abs(k.value))
+      addPoint(
+        'extrema',
+        s,
+        2 * s,
+        '极小值点',
+        `(${fmtHookValue(k.value, 1, false)},${fmtHookValue(k.value, 2, false)})`
+      )
+      addPoint(
+        'extrema',
+        -s,
+        -2 * s,
+        '极大值点',
+        `(${fmtHookValue(k.value, 1, true)},${fmtHookValue(k.value, 2, true)})`
+      )
     }
-
-    if (mode.value === 'tangent') {
+    addPoint('centers', 0, 0, '对称中心', '(0,0)')
+  } else {
+    const w = omega.value || 1
+    const wantZero = isActive('zeros')
+    const wantCenter = isActive('centers')
+    const constantZero = m !== 'tangent' && amp.value === 0
+    if ((wantZero || wantCenter) && !constantZero) {
+      const zeroOffset = m === 'cosine' ? Math.PI / 2 : 0
       const zeros: number[] = []
       for (let n = -30; n <= 30; n++) {
-        const x = (n * Math.PI - phi.value) / w
+        const x = (n * Math.PI + zeroOffset - phi.value) / w
         if (x >= xMin.value && x <= xMax.value) zeros.push(x)
       }
-      pickBoth(zeros, 6).forEach((x, i) => push(x, 0, `零点/对称中心(${fmtX(x)},0)`))
-    } else {
-      const zeroOffset = mode.value === 'sine' ? 0 : Math.PI / 2
-      const extremeOffset = mode.value === 'sine' ? Math.PI / 2 : 0
-      const zeros: number[] = []
+      for (const x of pickBoth(zeros, 6)) {
+        addPoint('zeros', x, 0, '零点')
+        addPoint('centers', x, 0, '对称中心')
+      }
+    }
+    if (m !== 'tangent' && isActive('extrema') && amp.value !== 0) {
+      const extOffset = m === 'sine' ? Math.PI / 2 : 0
       const extrema: number[] = []
       for (let n = -30; n <= 30; n++) {
-        const zx = (n * Math.PI + zeroOffset - phi.value) / w
-        if (zx >= xMin.value && zx <= xMax.value) zeros.push(zx)
-        const ex = (n * Math.PI + extremeOffset - phi.value) / w
-        if (ex >= xMin.value && ex <= xMax.value) extrema.push(ex)
+        const x = (n * Math.PI + extOffset - phi.value) / w
+        if (x >= xMin.value && x <= xMax.value) extrema.push(x)
       }
-      pickBoth(zeros, 6).forEach((x, i) =>
-        push(x, 0, i === 0 ? `对称中心(${fmtX(x)},0)` : `零点(${fmtX(x)},0)`)
-      )
-      pickBoth(extrema, 6).forEach((x) => {
-        const y = valueAt(x)
-        push(x, y, `极值点(${fmtX(x)},${fmt(y)})`)
-      })
-    }
-  } else if (mode.value === 'hook') {
-    const s = Math.sqrt(Math.abs(k.value))
-    if (k.value > 0) {
-      push(s, 2 * s, `极小值(${fmtHookValue(k.value, 1, false)},${fmtHookValue(k.value, 2, false)})`)
-      push(-s, -2 * s, `极大值(${fmtHookValue(k.value, 1, true)},${fmtHookValue(k.value, 2, true)})`)
+      for (const x of pickBoth(extrema, 6)) {
+        addPoint('extrema', x, valueAt(x), '极值点')
+      }
     }
   }
-  return out
+
+  const merged = new Map<
+    string,
+    { x: number; y: number; names: string[]; coord: string }
+  >()
+  for (const p of raw) {
+    const key = `${p.x.toFixed(6)}|${p.y.toFixed(6)}`
+    const coord = p.coord ?? `(${fmtX(p.x)},${fmt(p.y)})`
+    const hit = merged.get(key)
+    if (hit) {
+      if (!hit.names.includes(p.name)) hit.names.push(p.name)
+      if (p.coord) hit.coord = p.coord
+    } else {
+      merged.set(key, { x: p.x, y: p.y, names: [p.name], coord })
+    }
+  }
+  return [...merged.values()].map((p) => ({
+    x: p.x,
+    y: p.y,
+    label: `${p.names.join('/')}${p.coord}`
+  }))
 })
 
 interface VGuide {
@@ -315,41 +467,57 @@ interface HGuide {
 
 const vGuides = computed<VGuide[]>(() => {
   const inX = (x: number) => x >= xMin.value && x <= xMax.value
-  if (mode.value === 'quadratic' && a.value !== 0) {
+  if (mode.value === 'quadratic') {
+    if (!isActive('axes') || a.value === 0) return []
     const x = -b.value / (2 * a.value)
     return inX(x) ? [{ x, label: `对称轴 x=${fmt(x)}` }] : []
   }
-  if (mode.value === 'log') return inX(0) ? [{ x: 0, label: '渐近线 x=0' }] : []
-  if (mode.value === 'power' && alpha.value < 0) return inX(0) ? [{ x: 0, label: '渐近线 x=0' }] : []
-  if (mode.value === 'hook') return inX(0) ? [{ x: 0, label: '渐近线 x=0' }] : []
-  if (mode.value === 'sine' || mode.value === 'cosine' || mode.value === 'tangent') {
+  if (mode.value === 'log') {
+    return isActive('asymptotes') && inX(0) ? [{ x: 0, label: '渐近线 x=0' }] : []
+  }
+  if (mode.value === 'power') {
+    return isActive('asymptotes') && alpha.value < 0 && inX(0)
+      ? [{ x: 0, label: '渐近线 x=0' }]
+      : []
+  }
+  if (mode.value === 'hook') {
+    return isActive('asymptotes') && inX(0) ? [{ x: 0, label: '渐近线 x=0' }] : []
+  }
+  if (mode.value === 'sine' || mode.value === 'cosine') {
+    if (!isActive('axes')) return []
     const w = omega.value || 1
-    const offset = mode.value === 'cosine' ? 0 : Math.PI / 2
+    const offset = mode.value === 'sine' ? Math.PI / 2 : 0
     const arr: VGuide[] = []
     for (let n = -30; n <= 30; n++) {
       const x = (n * Math.PI + offset - phi.value) / w
-      if (inX(x)) {
-        arr.push({
-          x,
-          label: mode.value === 'tangent' ? `渐近线 x=${fmtX(x)}` : `对称轴 x=${fmtX(x)}`
-        })
-      }
+      if (inX(x)) arr.push({ x, label: `对称轴 x=${fmtX(x)}` })
     }
-    if (arr.length <= 6) return arr
-    const half = 3
-    return [...arr.slice(0, half), ...arr.slice(-half)]
+    return pickBoth(arr, 6)
+  }
+  if (mode.value === 'tangent') {
+    if (!isActive('asymptotes')) return []
+    const w = omega.value || 1
+    const arr: VGuide[] = []
+    for (let n = -30; n <= 30; n++) {
+      const x = (n * Math.PI + Math.PI / 2 - phi.value) / w
+      if (inX(x)) arr.push({ x, label: `渐近线 x=${fmtX(x)}` })
+    }
+    return pickBoth(arr, 6)
   }
   return []
 })
 
 const hGuides = computed<HGuide[]>(() => {
+  if (!isActive('asymptotes')) return []
   const inY = (y: number) => y >= yMin.value && y <= yMax.value
   if (mode.value === 'exponential') return inY(0) ? [{ y: 0, label: '渐近线 y=0' }] : []
-  if (mode.value === 'power' && alpha.value < 0) return inY(0) ? [{ y: 0, label: '渐近线 y=0' }] : []
+  if (mode.value === 'power' && alpha.value < 0) {
+    return inY(0) ? [{ y: 0, label: '渐近线 y=0' }] : []
+  }
   return []
 })
 
-const oblique = computed(() => mode.value === 'hook')
+const oblique = computed(() => mode.value === 'hook' && isActive('asymptotes'))
 
 const obliqueLine = computed(() => {
   if (!oblique.value) return null
@@ -357,6 +525,199 @@ const obliqueLine = computed(() => {
   const x2 = Math.min(xMax.value, yMax.value)
   if (x2 <= x1) return null
   return { x1, y1: x1, x2, y2: x2 }
+})
+
+const mono = computed(() =>
+  monotonicIntervals({
+    mode: mode.value,
+    a: a.value,
+    b: b.value,
+    base: base.value,
+    alpha: alpha.value,
+    k: k.value,
+    amp: amp.value,
+    omega: omega.value,
+    phi: phi.value
+  })
+)
+
+const monoBands = computed(() => {
+  if (!isActive('monotonic')) return []
+  return monotonicBands(
+    {
+      mode: mode.value,
+      a: a.value,
+      b: b.value,
+      base: base.value,
+      alpha: alpha.value,
+      k: k.value,
+      amp: amp.value,
+      omega: omega.value,
+      phi: phi.value
+    },
+    xMin.value,
+    xMax.value
+  )
+})
+
+const periodMark = computed(() => {
+  if (!isActive('period')) return null
+  if (mode.value !== 'sine' && mode.value !== 'cosine' && mode.value !== 'tangent') return null
+  if (mode.value !== 'tangent' && amp.value === 0) return null
+  const T = (mode.value === 'tangent' ? Math.PI : 2 * Math.PI) / (omega.value || 1)
+  if (T > xMax.value - xMin.value + 1e-9) return null
+  const center = (xMin.value + xMax.value) / 2
+  return {
+    x0: center - T / 2,
+    x1: center + T / 2,
+    y: GRAPH_PLOT.bottom - 18,
+    label: `T = ${trigPeriod(mode.value, omega.value)}`
+  }
+})
+
+function monoLines(periodic: boolean) {
+  const suffix = periodic ? '（k∈Z）' : ''
+  const out: string[] = []
+  if (mono.value.up.length) out.push(`增区间：${mono.value.up.join(' ∪ ')}${suffix}`)
+  if (mono.value.down.length) out.push(`减区间：${mono.value.down.join(' ∪ ')}${suffix}`)
+  if (!out.length) out.push('常函数，无单调区间')
+  return out
+}
+
+interface PropRow {
+  label: string
+  lines: string[]
+}
+
+const propRows = computed<PropRow[]>(() => {
+  const rows: PropRow[] = []
+  const addRow = (label: string, lines: string[]) => rows.push({ label, lines })
+  const m = mode.value
+
+  if (m === 'quadratic') {
+    if (isActive('vertex')) {
+      if (a.value !== 0) {
+        const vx = -b.value / (2 * a.value)
+        const vy = a.value * vx * vx + b.value * vx + c.value
+        addRow('顶点', [`(${fmt(vx)}, ${fmt(vy)})`])
+      } else {
+        addRow('顶点', ['a = 0 时不是二次函数，无顶点'])
+      }
+    }
+    if (isActive('zeros')) {
+      if (a.value !== 0) {
+        const d = b.value * b.value - 4 * a.value * c.value
+        if (d < 0) {
+          addRow('零点', [`无实零点（Δ = ${fmt(d)} < 0）`])
+        } else {
+          const r1 =
+            fmtQuadraticRoot(a.value, b.value, c.value, false) ??
+            fmt((-b.value - Math.sqrt(d)) / (2 * a.value))
+          const r2 =
+            fmtQuadraticRoot(a.value, b.value, c.value, true) ??
+            fmt((-b.value + Math.sqrt(d)) / (2 * a.value))
+          addRow('零点', r1 === r2 ? [`x = ${r1}`] : [`x₁ = ${r1}`, `x₂ = ${r2}`])
+        }
+      } else if (b.value !== 0) {
+        addRow('零点', [`x = ${fmt(-c.value / b.value)}`])
+      } else if (c.value === 0) {
+        addRow('零点', ['恒为 0，定义域内每个 x 都是零点'])
+      } else {
+        addRow('零点', ['无零点'])
+      }
+    }
+    if (isActive('axes')) {
+      addRow(
+        '对称轴',
+        a.value !== 0
+          ? [`x = ${fmt(-b.value / (2 * a.value))}`]
+          : ['a = 0 时不是二次函数，无对称轴']
+      )
+    }
+    if (isActive('monotonic')) addRow('单调区间', monoLines(false))
+    if (isActive('intercept')) addRow('y 轴交点', [`(0, ${fmt(c.value)})`])
+  } else if (m === 'exponential') {
+    if (isActive('key')) addRow('定点', ['(0, 1)'])
+    if (isActive('asymptotes')) addRow('渐近线', ['y = 0'])
+    if (isActive('monotonic')) addRow('单调区间', monoLines(false))
+  } else if (m === 'log') {
+    if (isActive('key')) addRow('定点', ['(1, 0)'])
+    if (isActive('asymptotes')) addRow('渐近线', ['x = 0'])
+    if (isActive('monotonic')) addRow('单调区间', monoLines(false))
+  } else if (m === 'power') {
+    if (isActive('key')) {
+      addRow('定点', alpha.value > 0 ? ['(1, 1)', '(0, 0)'] : ['(1, 1)'])
+    }
+    if (isActive('asymptotes')) {
+      addRow('渐近线', alpha.value < 0 ? ['x = 0、y = 0'] : ['无渐近线'])
+    }
+    if (isActive('monotonic')) addRow('单调区间', monoLines(false))
+  } else if (m === 'hook') {
+    if (isActive('extrema')) {
+      if (k.value > 0) {
+        addRow('极值点', [
+          `极小值点 (${fmtHookValue(k.value, 1, false)}, ${fmtHookValue(k.value, 2, false)})`,
+          `极大值点 (${fmtHookValue(k.value, 1, true)}, ${fmtHookValue(k.value, 2, true)})`
+        ])
+      } else {
+        addRow('极值点', ['k ≤ 0 时无局部极值'])
+      }
+    }
+    if (isActive('centers')) addRow('对称中心', ['(0, 0)'])
+    if (isActive('asymptotes')) addRow('渐近线', ['x = 0、y = x'])
+    if (isActive('monotonic')) addRow('单调区间', monoLines(false))
+  } else if (m === 'sine' || m === 'cosine') {
+    const constFn = amp.value === 0
+    if (isActive('zeros')) {
+      addRow('零点', [
+        constFn
+          ? 'A = 0 时为常函数 y = 0，每个 x 都是零点'
+          : `x = ${trigZeroExpr(m, omega.value, phi.value)}（k∈Z）`
+      ])
+    }
+    if (isActive('centers')) {
+      addRow('对称中心', [
+        constFn
+          ? '图像为 x 轴，无孤立的对称中心'
+          : `(${trigZeroExpr(m, omega.value, phi.value)}, 0)（k∈Z）`
+      ])
+    }
+    if (isActive('axes')) {
+      addRow('对称轴', [
+        constFn
+          ? '常函数图像为 x 轴，无竖直对称轴'
+          : `x = ${trigAxisExpr(m, omega.value, phi.value)}（k∈Z）`
+      ])
+    }
+    if (isActive('extrema')) {
+      const A = fmt(Math.abs(amp.value))
+      addRow('极值点', [
+        constFn ? '常函数，无极大/极小值点' : `x 同对称轴，最大值 ${A}、最小值 −${A}`
+      ])
+    }
+    if (isActive('period')) {
+      addRow('周期', [constFn ? '常函数，无最小正周期' : `T = ${trigPeriod(m, omega.value)}`])
+    }
+    if (isActive('monotonic')) addRow('单调区间', monoLines(!constFn))
+  } else if (m === 'tangent') {
+    if (isActive('zeros')) {
+      addRow('零点', [`x = ${trigZeroExpr('tangent', omega.value, phi.value)}（k∈Z）`])
+    }
+    if (isActive('centers')) {
+      addRow('对称中心', [
+        `(${trigZeroExpr('tangent', omega.value, phi.value)}, 0)（k∈Z）`
+      ])
+    }
+    if (isActive('asymptotes')) {
+      addRow('渐近线', [
+        `x = ${trigAsymptoteExpr(omega.value, phi.value)}（k∈Z）`
+      ])
+    }
+    if (isActive('period')) addRow('周期', [`T = ${trigPeriod('tangent', omega.value)}`])
+    if (isActive('monotonic')) addRow('单调区间', monoLines(true))
+  }
+
+  return rows
 })
 
 const formula = computed(() => {
@@ -383,21 +744,33 @@ const formula = computed(() => {
 const summary = computed(() => {
   switch (mode.value) {
     case 'quadratic':
-      return `对称轴 x = ${fmt(-b.value / (2 * a.value || 1))}，${a.value > 0 ? '开口向上，有最小值' : '开口向下，有最大值'}`
+      if (a.value === 0) {
+        return b.value === 0 ? 'a = 0、b = 0 时为常函数 y = c' : 'a = 0 时退化为一次函数'
+      }
+      return a.value > 0 ? '二次函数，开口向上' : '二次函数，开口向下'
     case 'exponential':
-      return base.value > 1 ? '底数 > 1：在 R 上单调递增；渐近线 y=0' : '底数在 (0,1)：在 R 上单调递减；渐近线 y=0'
+      return base.value > 1
+        ? '底数 > 1（增长型）'
+        : base.value > 0 && base.value < 1
+          ? '底数在 (0, 1)（衰减型）'
+          : '底数为 1，退化为常函数 y = 1'
     case 'log':
-      return `定义域 x > 0，${base.value > 1 ? '单调递增' : '单调递减'}；渐近线 x=0`
+      return '定义域 x > 0'
     case 'power':
-      return alpha.value > 0 ? '在第一象限单调递增' : '在第一象限单调递减；渐近线 x=0、y=0'
+      return '幂函数（第一象限有图像）'
     case 'sine':
-      return `振幅 ${amp.value}，周期 ${fmtPi((2 * Math.PI) / Math.abs(omega.value || 1))}，初相 ${fmtPi(phi.value)}；零点为对称中心，极值点为对称轴`
     case 'cosine':
-      return `振幅 ${amp.value}，周期 ${fmtPi((2 * Math.PI) / Math.abs(omega.value || 1))}，初相 ${fmtPi(phi.value)}；零点为对称中心，极值点为对称轴`
+      return amp.value === 0
+        ? 'A = 0 时为常函数 y = 0'
+        : `振幅 ${amp.value}，初相 ${fmtPi(phi.value)}`
     case 'tangent':
-      return `周期 ${fmtPi(Math.PI / Math.abs(omega.value || 1))}，初相 ${fmtPi(phi.value)}；渐近线 ωx+φ=π/2+kπ，零点为对称中心`
+      return `初相 ${fmtPi(phi.value)}`
     case 'hook':
-      return `k>0：x>0 时最小值 ${fmtHookValue(k.value, 2)}，渐近线 x=0、y=x`
+      return k.value > 0
+        ? 'k > 0：图像位于第一、三象限'
+        : k.value < 0
+          ? 'k < 0：图像位于第二、四象限'
+          : 'k = 0：x ≠ 0 时 y = x'
   }
 })
 
@@ -462,6 +835,21 @@ function fitView() {
       </button>
     </div>
 
+    <div class="features">
+      <span class="features-label">显示性质</span>
+      <button
+        v-for="f in featureOptions"
+        :key="f.id"
+        type="button"
+        :class="{ on: isActive(f.id) }"
+        :aria-pressed="isActive(f.id)"
+        @click="toggleFeature(f.id)"
+      >
+        {{ f.label }}
+      </button>
+      <span class="features-tip">默认隐藏，点击显示</span>
+    </div>
+
     <svg
       :viewBox="`0 0 ${GRAPH_WIDTH} ${GRAPH_HEIGHT}`"
       role="img"
@@ -474,6 +862,19 @@ function fitView() {
       @pointerup="onPanEnd"
       @pointercancel="onPanEnd"
     >
+      <g v-if="monoBands.length" pointer-events="none">
+        <rect
+          v-for="(band, i) in monoBands"
+          :key="'mb' + i"
+          :x="px(band.x0)"
+          :y="GRAPH_PLOT.top"
+          :width="Math.max(0, px(band.x1) - px(band.x0))"
+          :height="GRAPH_PLOT.bottom - GRAPH_PLOT.top"
+          class="mono-band"
+          :class="band.dir"
+        />
+      </g>
+
       <g stroke="#1e293b" stroke-width="1">
         <line v-for="t in xTicks" :key="'v' + t" :x1="px(t)" :y1="GRAPH_PLOT.top" :x2="px(t)" :y2="GRAPH_PLOT.bottom" />
         <line v-for="t in yTicks" :key="'h' + t" :x1="GRAPH_PLOT.left" :y1="py(t)" :x2="GRAPH_PLOT.right" :y2="py(t)" />
@@ -536,6 +937,13 @@ function fitView() {
       </line>
       <text v-if="obliqueLine" :x="px(obliqueLine.x2) - 4" :y="py(obliqueLine.y2) - 4" font-size="10" fill="#fbbf24" text-anchor="end">y=x</text>
 
+      <g v-if="periodMark" class="period-mark" pointer-events="none">
+        <line :x1="px(periodMark.x0)" :y1="periodMark.y" :x2="px(periodMark.x1)" :y2="periodMark.y" />
+        <line :x1="px(periodMark.x0)" :y1="periodMark.y - 4" :x2="px(periodMark.x0)" :y2="periodMark.y + 4" />
+        <line :x1="px(periodMark.x1)" :y1="periodMark.y - 4" :x2="px(periodMark.x1)" :y2="periodMark.y + 4" />
+        <text :x="(px(periodMark.x0) + px(periodMark.x1)) / 2" :y="periodMark.y - 6" text-anchor="middle">{{ periodMark.label }}</text>
+      </g>
+
       <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3">
         <title>{{ formula }}</title>
       </path>
@@ -552,6 +960,15 @@ function fitView() {
 
     <div class="formula">{{ formula }}</div>
     <div class="summary">{{ summary }}</div>
+
+    <div v-if="propRows.length" class="props">
+      <div v-for="row in propRows" :key="row.label" class="prop-row">
+        <span class="prop-label">{{ row.label }}</span>
+        <div class="prop-values">
+          <span v-for="(line, i) in row.lines" :key="i" class="prop-value">{{ line }}</span>
+        </div>
+      </div>
+    </div>
 
     <div class="sliders">
       <template v-if="mode === 'quadratic'">
@@ -626,6 +1043,40 @@ function fitView() {
   color: #bfdbfe;
   font-weight: 700;
 }
+.features {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 2px 0 10px;
+}
+.features-label {
+  font-size: 12px;
+  color: #94a3b8;
+}
+.features button {
+  background: #0b1220;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.features button:hover {
+  border-color: #f59e0b;
+  color: #fde68a;
+}
+.features button.on {
+  background: #422006;
+  border-color: #f59e0b;
+  color: #fde68a;
+  font-weight: 700;
+}
+.features-tip {
+  font-size: 11px;
+  color: #64748b;
+}
 svg {
   width: 100%;
   height: auto;
@@ -638,6 +1089,20 @@ svg {
 svg.dragging {
   cursor: grabbing;
 }
+.mono-band.up {
+  fill: rgba(34, 197, 94, 0.13);
+}
+.mono-band.down {
+  fill: rgba(251, 146, 60, 0.13);
+}
+.period-mark line {
+  stroke: #c084fc;
+  stroke-width: 1.6;
+}
+.period-mark text {
+  fill: #d8b4fe;
+  font-size: 10px;
+}
 .formula {
   margin-top: 10px;
   font-family: Consolas, 'Courier New', monospace;
@@ -648,6 +1113,37 @@ svg.dragging {
   margin-top: 4px;
   font-size: 12.5px;
   color: #94a3b8;
+}
+.props {
+  margin-top: 10px;
+  background: #0b1220;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+}
+.prop-row {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 12.5px;
+}
+.prop-label {
+  flex: 0 0 68px;
+  color: #93c5fd;
+  font-weight: 600;
+}
+.prop-values {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.prop-value {
+  color: #e2e8f0;
+  font-family: Consolas, 'Courier New', monospace;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 .sliders {
   display: grid;

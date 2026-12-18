@@ -201,7 +201,7 @@ const nextLesson = computed(() =>
 
     <article ref="articleRef" class="md" v-html="html"></article>
 
-    <AnimHost v-for="a in lesson.anims" :key="a" :subject-id="subjectId" :name="a" />
+    <AnimHost v-for="a in lesson.anims" :key="`${lesson.id}-${a}`" :subject-id="subjectId" :name="a" />
 
     <ExerciseList
       v-if="exercises.length"

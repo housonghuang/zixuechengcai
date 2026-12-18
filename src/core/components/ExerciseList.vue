@@ -49,6 +49,7 @@ const pageSize = computed(() => props.pageSize ?? 3)
 const order = ref<string[]>([])
 const visibleCount = ref(3)
 const onlyWrong = ref(false)
+const onlyKey = ref(false)
 const difficultyFilter = ref(0)
 const activePad = ref('')
 const inputEls: Record<string, HTMLInputElement | HTMLTextAreaElement | null> = {}
@@ -97,15 +98,20 @@ const wrongExercises = computed(() => {
   return props.exercises.filter((e) => ids.has(e.id))
 })
 
+const keyExercises = computed(() => props.exercises.filter((e) => e.tags?.includes('重点题型')))
+const keyCount = computed(() => keyExercises.value.length)
+
 const baseSource = computed(() => {
   if (props.examMode) return examPaper.value
   return onlyWrong.value ? wrongExercises.value : props.exercises
 })
 const source = computed(() => {
   if (props.examMode) return baseSource.value
-  return difficultyFilter.value === 0
-    ? baseSource.value
-    : baseSource.value.filter((e) => (e.difficulty ?? 1) === difficultyFilter.value)
+  const byDiff =
+    difficultyFilter.value === 0
+      ? baseSource.value
+      : baseSource.value.filter((e) => (e.difficulty ?? 1) === difficultyFilter.value)
+  return onlyKey.value ? byDiff.filter((e) => e.tags?.includes('重点题型')) : byDiff
 })
 const sourceKey = computed(() => source.value.map((e) => e.id).join('|'))
 
@@ -184,6 +190,7 @@ onBeforeUnmount(() => {
 watch(
   () => props.exercises,
   () => {
+    onlyKey.value = false
     if (props.examMode) {
       examFinished.value = false
       examResult.value = null
@@ -200,6 +207,11 @@ watch(sourceKey, () => rebuild())
 function toggleOnlyWrong() {
   if (!onlyWrong.value && !wrongExercises.value.length) return
   onlyWrong.value = !onlyWrong.value
+}
+
+function toggleOnlyKey() {
+  if (!onlyKey.value && !keyCount.value) return
+  onlyKey.value = !onlyKey.value
 }
 
 const byId = computed(() => new Map(source.value.map((e) => [e.id, e])))
@@ -513,6 +525,16 @@ function fillClass(ex: Exercise) {
           <button class="chip" @click="rebuild(true)">换一批</button>
           <button v-if="hasMore" class="chip" @click="showMore">更多题</button>
           <button
+            class="chip key-chip"
+            :class="{ on: onlyKey }"
+            :disabled="!onlyKey && !keyCount"
+            :aria-pressed="onlyKey"
+            :title="onlyKey ? '取消重点题筛选，显示全部题目' : '只显示带「重点题型」标签的题目'"
+            @click="toggleOnlyKey"
+          >
+            {{ onlyKey ? '取消重点' : `重点题${keyCount ? ` (${keyCount})` : ''}` }}
+          </button>
+          <button
             class="chip wrong-chip"
             :class="{ on: onlyWrong }"
             :disabled="!onlyWrong && !wrongExercises.length"
@@ -525,7 +547,7 @@ function fillClass(ex: Exercise) {
     </div>
 
     <div v-if="!source.length" class="empty-hint">
-      {{ examMode ? '当前没有可用的过关题目。' : onlyWrong ? '本节暂时没有错题。' : '当前难度下没有题目。' }}
+      {{ examMode ? '当前没有可用的过关题目。' : onlyKey ? '当前筛选条件下没有重点题。' : onlyWrong ? '本节暂时没有错题。' : '当前难度下没有题目。' }}
     </div>
 
     <div v-for="(ex, i) in visible" :key="ex.id" class="q">
@@ -763,6 +785,20 @@ function fillClass(ex: Exercise) {
 .chip:disabled {
   opacity: 0.5;
   cursor: default;
+}
+.key-chip {
+  border: 1px solid #3b82f6;
+  background: #172554;
+  color: #93c5fd;
+}
+.key-chip:hover:not(:disabled) {
+  background: #1e3a8a;
+}
+.key-chip.on {
+  background: #3b82f6;
+  color: #ffffff;
+  border-color: #3b82f6;
+  font-weight: 700;
 }
 .wrong-chip {
   background: #451a03;

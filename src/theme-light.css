@@ -1011,6 +1011,19 @@ html.theme-light body {
   border-color: #cbd5e1 !important;
   color: #64748b !important;
 }
+.app-root.theme-light .key-chip {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .key-chip:hover:not(:disabled) {
+  background: #dbeafe !important;
+}
+.app-root.theme-light .key-chip.on {
+  background: #3b82f6 !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
 .app-root.theme-light .wrong-chip {
   background: #fffbeb !important;
   color: #b45309 !important;

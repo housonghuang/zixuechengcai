@@ -226,7 +226,7 @@ src/
 │  │  └─ anim/                  # 6 个交互组件（NumberLineLab / RationalOpsLab / AlgebraLab / PolyLab / EquationLab / GeometryLab），通过 initialTab 复用为 25 个动画 key
 │  └─ physics/
 │     ├─ index.ts               # 学科元信息 + 章节 + 动画/题库注册
-│     ├─ content.ts             # 4 章 21 节正文
+│     ├─ content.ts             # 4 章 22 节正文
 │     ├─ exercises.ts           # 基础题库
 │     ├─ exercisesMore.ts       # 中高难度
 │     ├─ exercisesMore2.ts      # 第二批高考改编
@@ -401,9 +401,10 @@ src/
 - 图像/追及专题：`GraphExplorer.vue`（x-t / v-t / a-t 切换）、`PursuitGraph.vue`（四类追及 v-t 对照）。
 - 实验小节必须包含：原理、步骤、注意事项、误差/易错、高考常考。
 - 牛顿第二定律例题精讲：`NewtonSecondCoach.vue`（`newton-second` 小节的 `anims: ['newton-second-coach']`），4 个标签页分别对应“例 1 力与运动方向实验室”“例 2 2023 全国甲卷 F-a 图像（斜率/截距/探针 + 分步解析）”“例 3 2024 湖南卷剪断细线瞬时受力动画”“例 4 轻绳与轻弹簧模型对比”；图像、受力图、动画和选项作答均在同一组件内联动。
-- 例题涉及的高考原题/改编题（2023 全国甲卷 F-a 图像、2024 湖南卷瞬时加速度、轻绳与弹簧模型对比、力和运动定性关系）已同步加入题库（`exercisesMore.ts` 的 `newton-second-5`、`exercisesMore6.ts` 的 `newton-second-25` ~ `newton-second-28`），并带 `重点题型` 标签；物理 `withTags` 将题目自带标签排在继承的小节标签之前，保证 `重点题型` 在列表中优先显示。
-- 专题「牛顿第二定律的应用」：`newton-second-applications` 小节紧接在 `newton-second` 之后（p4 章第 3 节），覆盖两类动力学问题、解题步骤、超重/失重/完全失重比较与解释、判断技巧；交互例题 `NewtonSecondApplicationsCoach.vue`（`anims: ['newton-second-applications-coach']`）含 4 个标签页：例 1 电梯 a-t 图像（超重/失重动画与 v、视重实时读数）、例 2 台秤与斜面（烧线动画、θ 滑块、系统整体法）、例 3 拉篮与最省力（运动动画 + F-β 极值曲线）、例 4 物流滑轨（多过程动画 + l₂ 临界检验）。每页均有「答案解析 / 方法提炼」。配套题库在 `exercisesApplications.ts`（11 题，其中 4 题带 `重点题型` 标签：id `newton-second-applications-8` ~ `newton-second-applications-11`）。
-- 正文不再重复列典型例题文字题，例题的答案、逐项解析、分步演示与方法提炼统一放在 `NewtonSecondCoach.vue` 各标签页的“答案解析 / 方法提炼”区。
+- 牛顿第二定律变力分析精讲：`NewtonSecondVariableCoach.vue`（`newton-second` 小节的 `anims: ['newton-second-coach', 'newton-second-variable-coach']`），3 个标签页：例 5 竖直弹簧与小球（下落、压缩、平衡位置 a = 0 且 v 最大、最低点受力不平衡，实时显示 v、a、弹力）、例 6 蹦极（O→A 自由落体、A 点速度不是最大、平衡位置速度最大、B 点弹力大于重力）、例 7 双滑块与弹簧（压缩、恢复、伸长、收缩四阶段动画，分第（1）（2）问切换）。3 个例题同步加入 `exercisesSupplement.ts` 的 `newton-second-30` ~ `newton-second-32`。
+- 例题涉及的高考原题/改编题与补充重点题（2023 全国甲卷 F-a 图像、2024 湖南卷瞬时加速度、轻绳与弹簧模型对比、力和运动定性关系、桌面滑轮连接体、竖直弹簧、蹦极、双滑块弹簧）已同步加入题库（`exercisesMore.ts` 的 `newton-second-5`、`exercisesMore6.ts` 的 `newton-second-25` ~ `newton-second-28`、`exercisesSupplement.ts` 的 `newton-second-29` ~ `newton-second-32`），并带 `重点题型` 标签；物理 `withTags` 将题目自带标签排在继承的小节标签之前，保证 `重点题型` 在列表中优先显示。
+- 专题「牛顿第二定律的应用」：`newton-second-applications` 小节紧接在 `newton-second` 之后（p4 章第 3 节），覆盖两类动力学问题、解题步骤、超重/失重/完全失重比较与解释、判断技巧、临界问题与图像多过程；交互例题 `NewtonSecondApplicationsCoach.vue`（`anims: ['newton-second-applications-coach']`）含 6 个标签页：例 1 电梯 a-t 图像（超重/失重动画与 v、视重实时读数）、例 2 台秤与斜面（烧线动画、θ 滑块、系统整体法）、例 3 拉篮与最省力（运动动画 + F-β 极值曲线）、例 4 物流滑轨（多过程动画 + l₂ 临界检验）、例 5 临界问题（斜劈与小球，F 滑块实时显示 N、T、轻线与水平方向夹角，临界 F = 160/3 N 时 N = 0，F = 60 N 时小球脱离斜面）、例 6 斜面 v-t 多过程（加速度上滑—撤力减速上滑—下滑三段图线探针 + 物块运动动画，斜率与面积法求 μ、F、t₂）。每页均有「答案解析 / 方法提炼」。配套题库在 `exercisesApplications.ts`（11 题，其中 4 题带 `重点题型` 标签：id `newton-second-applications-8` ~ `newton-second-applications-11`）与 `exercisesSupplement.ts`（`newton-second-applications-12` ~ `newton-second-applications-21`，10 道全部为 `重点题型`：临界斜劈小球、斜面 v-t 多过程、斜杆匀速与水平推力、斜杆 F-t/v-t 多过程、冰壶两段滑行、滑雪板上冲斜面、滑雪下滑、气囊斜面、推轮胎斜向下推力多过程、低空跳伞 f = kv²）。
+- 补充练习题统一放在 `exercisesSupplement.ts`，由 `physics/index.ts` 合并进 `allExercises`；正文不再重复列典型例题文字题，例题的答案、逐项解析、分步演示与方法提炼统一放在各 Coach 组件标签页的“答案解析 / 方法提炼”区。
 
 ### 6.10 生物章节与 lessonId
 
@@ -505,6 +506,8 @@ anims: { 'my-anim': { component: MyAnim } }
 
 > 「高考真题改编」表示依据经典高考题型改写，**不是逐字原题**。若要标注具体年份/卷别，必须先核对来源再写。
 
+- **外部补充题目约定**：用户额外提供的题目编入题库时，**一律带 `重点题型` 标签**，不需要再向用户强调；若来自学校练习卷/学案，题目、选项、解析、来源和语音讲稿中不得出现学校名称、考试名称（如期中/期末校名）等来源信息，也不必特别说明。补充题统一放入 `src/subjects/physics/exercisesSupplement.ts`（其他学科可按需新建同类补充文件），并注意不要让重复 key 覆盖已有题库。
+
 ### 7.4 单元过关练习
 
 - 数据：物理 `unitExercises.ts`、数学 `unitExercises.ts`、化学 `chapterExercises.ts`、生物 `unitExercises.ts`，按 `chapterId` 组织；
@@ -527,10 +530,11 @@ anims: { 'my-anim': { component: MyAnim } }
 ### 7.5.1 精讲例题语音讲解
 
 - 复用组件：`src/core/components/NarrationButton.vue` 按段顺序播放 `public/audio/<coach>/<tab>-<i>.mp3`，暴露 `start / step / end / stop / pause / resume` 事件；路径自动拼接 `import.meta.env.BASE_URL`，适配 GitHub Pages 子路径。
-- 已接入 3 个精讲组件、12 个标签页、59 段音频（`public/audio/` 随站点发布，总计约 4.9 MB）：
-  - `physics/anim/NewtonSecondCoach.vue` → `newton-second/{motion,fa,instant,models}`
-  - `physics/anim/NewtonSecondApplicationsCoach.vue` → `newton-second-applications/{elevator,scale,luggage,slide}`
-  - `math/anim/TrigGraphCoach.vue` → `trig-graph/{range,mono,sym,parity}`
+- 已接入 4 个精讲组件、17 个标签页、81 段音频（`public/audio/` 随站点发布，总计约 8.6 MB）：
+  - `physics/anim/NewtonSecondCoach.vue` → `newton-second/{motion,fa,instant,models}`（每页 4 / 5 / 5 / 5 段）
+  - `physics/anim/NewtonSecondVariableCoach.vue` → `newton-second-variable/{spring,bungee,blocks}`（各 4 段）
+  - `physics/anim/NewtonSecondApplicationsCoach.vue` → `newton-second-applications/{elevator,scale,luggage,slide,critical,vtIncline}`（各 5 段）
+  - `math/anim/TrigGraphCoach.vue` → `trig-graph/{range,mono,sym,parity}`（各 5 段）
 - 各 Coach 监听 `NarrationButton` 的 `step` 事件，把步骤高亮、动画状态（剪断/复原、受力分析显示、图像绘制、滑块位置、时间预设等）与语音同步；切换标签页时音频自动停止。
 - 讲稿在 `scripts/narration.json`（每个数组的每一项对应一段音频）；需要更新语音时安装 `edge-tts` 后运行 `python scripts/generate-narration.py [--force]`。该脚本仅用于生成素材，CI 构建和站点运行都不依赖 TTS 服务。
 - `vite.config.ts` 的 Workbox 配置为 `/audio/*.mp3` 增加 `CacheFirst` 运行时缓存（`narration-audio`），首次播放后离线可听。
@@ -691,8 +695,8 @@ anims: { 'my-anim': { component: MyAnim } }
 - 化学必修第一册 + 附录：**4 章 + 附录，共 21 节**，215 道题（练习 172 + 单元过关 43）。
 - 生物必修第一册（人教版 2019《分子与细胞》）：**6 章 19 节**，306 道题（练习 246 + 单元过关 60，含 18 道多问综合题），16 个动画组件（19 个动画 key）；6 张章节导图 + 19 张小节导图。
 - 生物题库：基础 76 单选 + 中档 57 单选 + 多选 38/填空 19 + 拔高 38 单选 + 综合 18 + 单元过关 60（36 单选 + 12 填空 + 12 多选）；有效难度分布为基础 115、中档 135、拔高 56；学科内部 id `biology`。
-- 物理必修第一册：**4 章 21 节**，302 道题，13 个动画。
-- 物理题库：基础 60 + 中高难度 202 + 单元过关 40。
+- 物理必修第一册：**4 章 22 节**，331 道题，16 个动画。
+- 物理题库：小节练习 291 题 + 单元过关 40 题，共 331 题（其中 `exercisesSupplement.ts` 补充练习 14 题，全部带 `重点题型` 标签）。
 - 小学数学（人教版 2024 审定六年级上册）：**9 个单元/实践，31 节**，308 道题（练习 218 + 单元过关 90，含 32 道综合应用/多问解答），12 个动画；学科显示名称为“数学”，内部 id 为 `primary-math`。
 - 小学数学（人教版 2024 审定六年级下册）：**6 个单元，31 节**，376 道题（练习 316 + 单元过关 60，含 37 道综合应用/多问解答，另含 93 道提高题），7 个动画组件；内部 id 为 `primary-math-2`。
 - 小学数学下册单元：负数、百分数（二）（折扣/成数/税率/利率）、圆柱与圆锥、比例（正反比例、比例尺、放大缩小）、鸽巢问题、整理和复习。
@@ -700,7 +704,7 @@ anims: { 'my-anim': { component: MyAnim } }
 - 小学数学严格按 2024 审定教材目录编排，不再包含旧教材的“比”“扇形统计图”“数与形”单元。
 - 数学必修第一册：**5 章 28 节**，347 道题（练习 297 + 单元过关 50），20 个动画。
 - 数学精讲专题：**7 个**（集合含参、基本不等式应用、函数性质综合、指对比较大小、三角函数综合、零点/恒成立/含参讨论、轴对称/中心对称/平移）。
-- 多问综合大题：物理 26 道 + 化学 12 道 + 数学 32 道 + 生物 18 道（每题 2~4 问，含分步详解）。
+- 多问综合大题：物理 37 道 + 化学 12 道 + 数学 32 道 + 生物 18 道（每题 2~4 问，含分步详解）。
 - 数学公式：正文使用 KaTeX 渲染，支持 `$...$` 行内与 `$$...$$` 块级公式。
 - 物理实验：纸带、胡克定律、力的合成、牛顿第二定律实验均有动画演示。
 - 年级：支持 **六年级上册（g6s1）、六年级下册（g6s2）** 和高中各学期；默认 **高一上（g1s1）**，界面只显示有内容的年级；自动记住上次年级与科目。
@@ -708,7 +712,7 @@ anims: { 'my-anim': { component: MyAnim } }
 - 化学练习题：**172 道**（含 **15 道多选**），单元过关 **43 道**。
 - 化学难度分布：基础 54、中档 130、拔高 31。
 - 化学动画：**18 个**。
-- 物理动画：**13 个**（v-t 图像、自由落体、力的合成、超重失重、纸带、胡克定律、牛二实验、摩擦力、惯性、共点力平衡、追及问题、运动图像浏览器、追及图像）。
+- 物理动画：**16 个**（v-t 图像、自由落体、力的合成、超重失重、纸带、胡克定律、牛二实验、牛顿第二定律例题精讲、牛顿第二定律变力分析精讲、牛顿第二定律应用专题精讲、摩擦力、惯性、共点力平衡、追及问题、运动图像浏览器、追及图像）。
 - 数学动画：**20 个**（函数浏览器、韦恩图、单位圆、抛物线、不等式数轴、判别式、单调性、奇偶性、指对对比、三角变换、弧度制、复合函数、区间包含、定义域、指数运算律、对数运算律、三角函数符号、二分法、对称与平移、诱导公式）。
 - 小学数学动画：上册 **12 个**、下册 **7 个组件**（负数、百分数二、圆柱圆锥、比例、比例尺/缩放、自行车、鸽巢）。
 - 数学函数图像动画统一使用等比例坐标与近方形绘图区，支持缩放（+/−、滚轮/触控板）、拖动平移和“适应图像”，可重置。

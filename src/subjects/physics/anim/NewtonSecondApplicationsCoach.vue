@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import NarrationButton from '../../../core/components/NarrationButton.vue'
 
-type Tab = 'elevator' | 'scale' | 'luggage' | 'slide'
+type Tab = 'elevator' | 'scale' | 'luggage' | 'slide' | 'critical' | 'vtIncline'
 const tab = ref<Tab>('elevator')
 
 interface OptionItem {
@@ -373,6 +373,173 @@ const slideSteps = [
 ]
 const slideStep = ref(0)
 
+/* ================= 例 5：临界问题（斜劈与小球） ================= */
+const CRIT_M = 3
+const CRIT_m = 1
+const CRIT_RAD = (37 * Math.PI) / 180
+const CRIT_SIN = 0.6
+const CRIT_COS = 0.8
+const CRIT_FC = 160 / 3
+const critF = ref(0)
+const critA = computed(() => critF.value / (CRIT_M + CRIT_m))
+const critContact = computed(() => critF.value <= CRIT_FC + 1e-6)
+const critN = computed(() =>
+  critContact.value
+    ? Math.max(0, CRIT_m * (10 * CRIT_COS - critA.value * CRIT_SIN))
+    : 0
+)
+const critT = computed(() =>
+  critContact.value
+    ? CRIT_m * (critA.value * CRIT_COS + 10 * CRIT_SIN)
+    : CRIT_m * Math.sqrt(critA.value * critA.value + 100)
+)
+const critPhi = computed(() =>
+  critContact.value ? CRIT_RAD : Math.atan2(10, Math.max(critA.value, 1e-6))
+)
+const critState = computed(() => {
+  if (critF.value < CRIT_FC - 0.05) return 'B 与斜面接触：支持力 N > 0，轻线张紧'
+  if (Math.abs(critF.value - CRIT_FC) <= 0.05) return '临界状态：N = 0，B 与斜面恰好无挤压'
+  return 'B 离开斜面：N = 0，轻线张紧，拉力 T = m√(a²+g²)'
+})
+function critPreset(f: number) {
+  critF.value = Math.max(0, Math.min(80, f))
+}
+const CRIT_AX = 104
+const CRIT_AY = 300
+const CRIT_W = 230
+const CRIT_H = CRIT_W * Math.tan(CRIT_RAD)
+const CRIT_CX = CRIT_AX + CRIT_W
+const CRIT_CY = CRIT_AY - CRIT_H
+const CRIT_L = 140
+const critBallRest = {
+  x: CRIT_CX - CRIT_L * Math.cos(CRIT_RAD),
+  y: CRIT_CY + CRIT_L * Math.sin(CRIT_RAD)
+}
+const critBall = computed(() => ({
+  x: CRIT_CX - CRIT_L * Math.cos(critPhi.value),
+  y: CRIT_CY + CRIT_L * Math.sin(critPhi.value)
+}))
+const critSteps = [
+  '① 判断状态：B 与 A 相对静止一起向右加速，对整体 F = (M+m)a，a = F/(M+m)。隔离 B：受重力 mg、支持力 F_N、轻线拉力 T。',
+  '② 建系列式：水平 T cos37° − F_N sin37° = ma，竖直 T sin37° + F_N cos37° = mg，解得 T = m(a cos37° + g sin37°)，F_N = m(g cos37° − a sin37°)。',
+  '③ 临界条件：B 与 A 恰好无挤压时 F_N = 0，由 mg cos37° = ma sin37° 得 a临 = g/tan37° = 40/3 m/s²，所以 F临 = (M+m)a临 = 160/3 N ≈ 53.3 N。',
+  '④ 当 F = 60 N > F临 时，小球离开斜面，F_N = 0：整体 a = F/(M+m) = 15 m/s²；对 B：T sinφ = mg，T cosφ = ma，T = m√(a²+g²) = 5√13 N ≈ 18.0 N，B 对斜面压力为 0。',
+  '⑤ 方法提炼：临界问题的关键词是“恰好无挤压（F_N = 0）”“恰好分离”“恰好松弛”；先找临界条件求临界加速度，再用整体法求临界力；实际 F 超过临界值后小球已脱离斜面，不能继续套用接触时的公式。'
+]
+const critStep = ref(0)
+
+/* ================= 例 6：斜面 v-t 多过程（上滑撤力后下滑） ================= */
+const VT_A1 = 6
+const VT_AUP = 12
+const VT_ADOWN = 4
+const VT_T1 = 0.5
+const VT_T2 = 0.75
+const VT_TT = 1.5
+const VT_SMAX = 1.125
+interface VtSample {
+  t: number
+  v: number
+  a: number
+  s: number
+  phase: string
+  powered: boolean
+}
+function vtStateAt(tRaw: number): VtSample {
+  const t = Math.max(0, Math.min(VT_TT, tRaw))
+  if (t <= VT_T1) {
+    return {
+      t,
+      v: VT_A1 * t,
+      a: VT_A1,
+      s: 0.5 * VT_A1 * t * t,
+      phase: '有拉力：沿斜面向上匀加速（a₁ = 6 m/s²）',
+      powered: true
+    }
+  }
+  if (t <= VT_T2) {
+    const tau = t - VT_T1
+    return {
+      t,
+      v: 3 - VT_AUP * tau,
+      a: -VT_AUP,
+      s: 0.75 + 3 * tau - 0.5 * VT_AUP * tau * tau,
+      phase: '撤去拉力：继续上滑，匀减速（12 m/s²）',
+      powered: false
+    }
+  }
+  const tau = t - VT_T2
+  return {
+    t,
+    v: -VT_ADOWN * tau,
+    a: -VT_ADOWN,
+    s: VT_SMAX - 0.5 * VT_ADOWN * tau * tau,
+    phase: '沿斜面下滑：匀加速（a₂ = 4 m/s²）',
+    powered: false
+  }
+}
+const vtT = ref(0)
+const vtPlaying = ref(false)
+let vtRaf = 0
+let vtLast = 0
+const vtSample = computed(() => vtStateAt(vtT.value))
+function stopVt() {
+  vtPlaying.value = false
+  if (vtRaf) cancelAnimationFrame(vtRaf)
+  vtRaf = 0
+  vtLast = 0
+}
+function vtReset() {
+  stopVt()
+  vtT.value = 0
+}
+function vtTick(now: number) {
+  if (!vtPlaying.value) return
+  if (!vtLast) vtLast = now
+  const dt = Math.min(0.05, (now - vtLast) / 1000)
+  vtLast = now
+  vtT.value += dt * 0.85
+  if (vtT.value >= VT_TT) {
+    vtT.value = VT_TT
+    stopVt()
+    return
+  }
+  vtRaf = requestAnimationFrame(vtTick)
+}
+function vtToggle() {
+  if (vtPlaying.value) {
+    stopVt()
+    return
+  }
+  if (vtT.value >= VT_TT - 1e-4) vtT.value = 0
+  vtPlaying.value = true
+  vtLast = 0
+  vtRaf = requestAnimationFrame(vtTick)
+}
+function vtPreset(t: number) {
+  stopVt()
+  vtT.value = Math.max(0, Math.min(VT_TT, t))
+}
+const VTG_X0 = 76
+const VTG_Y0 = 146
+const VTG_W = 500
+const VTG_H = 32
+const vtgX = (t: number) => VTG_X0 + (t / VT_TT) * VTG_W
+const vtgY = (v: number) => VTG_Y0 - v * VTG_H
+const vtgCurve = `M ${vtgX(0)} ${vtgY(0)} L ${vtgX(VT_T1)} ${vtgY(3)} L ${vtgX(VT_T2)} ${vtgY(0)} L ${vtgX(VT_TT)} ${vtgY(-3)}`
+const vtgArea = `M ${vtgX(0)} ${vtgY(0)} L ${vtgX(VT_T1)} ${vtgY(3)} L ${vtgX(VT_T2)} ${vtgY(0)} Z`
+const vtBlock = computed(() => {
+  const u = Math.max(0, Math.min(1, vtSample.value.s / VT_SMAX))
+  return { x: 104 + 120 * u, y: 204 - 160 * u }
+})
+const vtSteps = [
+  '① v-t 图像斜率表示加速度：0~0.5 s 内 a₁ = Δv/Δt = 3/0.5 = 6 m/s²，方向沿斜面向上。',
+  '② 0.5 s 末撤去拉力后先继续上滑减速，0.5~0.75 s 内斜率大小 = 3/0.25 = 12 m/s²；0.75 s 后速度反向，进入下滑阶段，0.75~1 s 内斜率大小 = 1/0.25 = 4 m/s²，所以下滑加速度 a₂ = 4 m/s²。',
+  '③ 下滑时 mg sin53° − μmg cos53° = m a₂，即 16 − 12μ = 2×4，解得 μ = 2/3；上滑减速时 mg sin53° + μmg cos53° = 24 N = m×12，与图像一致。',
+  '④ 加速上滑阶段：F − mg sin53° − μmg cos53° = m a₁，即 F − 16 − 8 = 2×6，解得 F = 36 N。',
+  '⑤ 上滑最大距离等于 v-t 图线在 t 轴上方的面积：s = ½×0.5×3 + ½×0.25×3 = 1.125 m。下滑：s = ½ a₂ t₂²，所以 t₂ = √(2×1.125/4) = 0.75 s。'
+]
+const vtStep = ref(0)
+
 function stopAll() {
   stopElev()
   if (scaleRaf) {
@@ -381,6 +548,7 @@ function stopAll() {
   }
   stopLug()
   stopSlide()
+  stopVt()
 }
 
 /* ================= 语音讲解与动画联动 ================= */
@@ -391,6 +559,8 @@ const narrationSrcs = computed(() => narrationAudio('newton-second-applications'
 const ELEV_NARRATION_TIMES = [2, 6.5, 12.5, 18.5, 23]
 const LUG_NARRATION_TIMES = [1.2, 1.2, 2.5, 2.6, 2.6]
 const SLIDE_NARRATION_TIMES = [1.2, 2, 2.4, 2.9, 2.9]
+const CRIT_NARRATION_FS = [0, 0, CRIT_FC, 60, 60]
+const VT_NARRATION_TIMES = [0.25, 0.625, 0.9, 0.25, 1.5]
 function onNarrationStart() {
   if (tab.value === 'elevator') {
     stopElev()
@@ -405,10 +575,16 @@ function onNarrationStart() {
     lugStep.value = 0
     lugT.value = LUG_NARRATION_TIMES[0]
     lugBeta.value = 20
-  } else {
+  } else if (tab.value === 'slide') {
     stopSlide()
     slideStep.value = 0
     slideT.value = 1.2
+  } else if (tab.value === 'critical') {
+    critStep.value = 0
+    critPreset(CRIT_NARRATION_FS[0])
+  } else {
+    vtStep.value = 0
+    vtPreset(VT_NARRATION_TIMES[0])
   }
 }
 function onNarrationStep(step: number) {
@@ -425,10 +601,16 @@ function onNarrationStep(step: number) {
     stopLug()
     lugT.value = LUG_NARRATION_TIMES[s]
     lugBeta.value = s >= 4 ? 18 : 20
-  } else {
+  } else if (tab.value === 'slide') {
     slideStep.value = s
     stopSlide()
     slideT.value = Math.min(SLIDE_NARRATION_TIMES[s], slideTotalT.value)
+  } else if (tab.value === 'critical') {
+    critStep.value = s
+    critPreset(CRIT_NARRATION_FS[s])
+  } else {
+    vtStep.value = s
+    vtPreset(VT_NARRATION_TIMES[s])
   }
 }
 watch(tab, () => {
@@ -443,7 +625,7 @@ onBeforeUnmount(() => {
   <div class="player coach">
     <div class="head">
       <span class="title">牛顿第二定律的应用 · 例题精讲</span>
-      <span class="sub">两类动力学问题与超重、失重：图像、受力分析、动画和分步解析</span>
+      <span class="sub">两类动力学问题、超重失重、临界问题与图像多过程：动画和分步解析</span>
     </div>
 
     <div class="tabs">
@@ -451,6 +633,8 @@ onBeforeUnmount(() => {
       <button :class="{ on: tab === 'scale' }" @click="tab = 'scale'">例 2 · 台秤与斜面</button>
       <button :class="{ on: tab === 'luggage' }" @click="tab = 'luggage'">例 3 · 拉篮与最省力</button>
       <button :class="{ on: tab === 'slide' }" @click="tab = 'slide'">例 4 · 物流滑轨</button>
+      <button :class="{ on: tab === 'critical' }" @click="tab = 'critical'">例 5 · 临界：斜劈与小球</button>
+      <button :class="{ on: tab === 'vtIncline' }" @click="tab = 'vtIncline'">例 6 · 斜面 v-t 多过程</button>
     </div>
 
     <NarrationButton
@@ -851,6 +1035,305 @@ onBeforeUnmount(() => {
       </div>
     </template>
 
+    <!-- ============ 例 5 ============ -->
+    <template v-else-if="tab === 'critical'">
+      <div class="qbox">
+        <div class="qtitle">
+          例 5 光滑水平地面上放着一个质量为 M = 3 kg、倾角 θ = 37° 的光滑斜劈 A，斜劈顶端钉有一枚钉子，一条与斜面平行的轻线一端系在钉子上，另一端拴着一个质量为 m = 1 kg 的小球 B，小球靠在斜面上。现用水平向右的恒力 F 拉斜劈，取 g = 10 m/s²，sin37° = 0.6，cos37° = 0.8。求：<br />
+          （1）B 与 A 之间恰好无挤压时，拉力 F 的大小；<br />
+          （2）若 F = 60 N，求此时轻线对 B 的拉力大小和 B 对斜面的压力大小。
+        </div>
+      </div>
+
+      <div class="formula">{{ critState }}</div>
+      <svg viewBox="0 0 640 340" role="img" aria-label="临界问题斜劈与小球动画">
+        <defs>
+          <marker id="nsa-arrow-cg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#f87171" />
+          </marker>
+          <marker id="nsa-arrow-cn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#38bdf8" />
+          </marker>
+          <marker id="nsa-arrow-ct" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#34d399" />
+          </marker>
+          <marker id="nsa-arrow-cf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#f97316" />
+          </marker>
+        </defs>
+        <!-- 光滑水平面 -->
+        <line x1="54" y1="302" x2="596" y2="302" stroke="#475569" stroke-width="3" stroke-dasharray="6 4" />
+        <text x="60" y="324" font-size="11" fill="#94a3b8">光滑水平面</text>
+        <!-- 斜劈 -->
+        <polygon
+          :points="`${CRIT_AX},${CRIT_AY} ${CRIT_CX},${CRIT_AY} ${CRIT_CX},${CRIT_CY}`"
+          fill="#1e3a8a"
+          opacity="0.4"
+          stroke="#60a5fa"
+          stroke-width="1.5"
+        />
+        <line :x1="CRIT_AX" :y1="CRIT_AY" :x2="CRIT_CX" :y2="CRIT_CY" stroke="#93c5fd" stroke-width="4" />
+        <text :x="CRIT_AX + 46" :y="CRIT_AY - 22" font-size="12" fill="#bfdbfe">斜劈 A（M = 3 kg）</text>
+        <!-- 倾角 -->
+        <path
+          :d="`M ${CRIT_AX + 42} ${CRIT_AY} A 42 42 0 0 0 ${CRIT_AX + 42 * Math.cos(CRIT_RAD)} ${CRIT_AY - 42 * Math.sin(CRIT_RAD)}`"
+          fill="none"
+          stroke="#fbbf24"
+          stroke-width="2"
+        />
+        <text :x="CRIT_AX + 48" :y="CRIT_AY - 10" font-size="11" fill="#fbbf24">θ = 37°</text>
+        <!-- 钉子 -->
+        <circle :cx="CRIT_CX" :cy="CRIT_CY" r="4" fill="#e2e8f0" />
+        <text :x="CRIT_CX + 10" :y="CRIT_CY + 4" font-size="11" fill="#e2e8f0">钉子</text>
+        <!-- 脱离前位置 -->
+        <circle
+          v-if="!critContact"
+          :cx="critBallRest.x"
+          :cy="critBallRest.y"
+          r="11"
+          fill="none"
+          stroke="#64748b"
+          stroke-width="1.5"
+          stroke-dasharray="4 4"
+        />
+        <!-- 轻线 -->
+        <line :x1="CRIT_CX" :y1="CRIT_CY" :x2="critBall.x" :y2="critBall.y" stroke="#fbbf24" stroke-width="2.5" />
+        <!-- 小球 -->
+        <circle :cx="critBall.x" :cy="critBall.y" r="11" fill="#fbbf24" stroke="#fde68a" stroke-width="2" />
+        <text :x="critBall.x" :y="critBall.y + 4" text-anchor="middle" font-size="10" font-weight="700" fill="#0b1220">B</text>
+        <text :x="critBall.x - 14" :y="critBall.y - 16" text-anchor="end" font-size="10" fill="#fde68a">m = 1 kg</text>
+        <!-- 重力 -->
+        <line :x1="critBall.x" :y1="critBall.y + 8" :x2="critBall.x" :y2="critBall.y + 38" stroke="#f87171" stroke-width="3" marker-end="url(#nsa-arrow-cg)" />
+        <text :x="critBall.x + 6" :y="critBall.y + 44" font-size="10" fill="#fca5a5">mg = 10 N</text>
+        <!-- 支持力 -->
+        <template v-if="critN > 0.05">
+          <line
+            :x1="critBall.x"
+            :y1="critBall.y"
+            :x2="critBall.x - Math.sin(CRIT_RAD) * critN * 4.2"
+            :y2="critBall.y - Math.cos(CRIT_RAD) * critN * 4.2"
+            stroke="#38bdf8"
+            stroke-width="3"
+            marker-end="url(#nsa-arrow-cn)"
+          />
+          <text
+            :x="critBall.x - Math.sin(CRIT_RAD) * critN * 4.2 - 6"
+            :y="critBall.y - Math.cos(CRIT_RAD) * critN * 4.2 - 4"
+            text-anchor="end"
+            font-size="10"
+            fill="#7dd3fc"
+          >
+            N = {{ critN.toFixed(1) }} N
+          </text>
+        </template>
+        <!-- 轻线拉力 -->
+        <line
+          :x1="critBall.x + Math.cos(critPhi) * 10"
+          :y1="critBall.y - Math.sin(critPhi) * 10"
+          :x2="critBall.x + Math.cos(critPhi) * (10 + critT * 2.2)"
+          :y2="critBall.y - Math.sin(critPhi) * (10 + critT * 2.2)"
+          stroke="#34d399"
+          stroke-width="3"
+          marker-end="url(#nsa-arrow-ct)"
+        />
+        <text
+          :x="Math.min(608, critBall.x + Math.cos(critPhi) * (22 + critT * 2.2))"
+          :y="critBall.y - Math.sin(critPhi) * (22 + critT * 2.2)"
+          font-size="10"
+          fill="#86efac"
+        >
+          T = {{ critT.toFixed(1) }} N
+        </text>
+        <!-- 拉斜劈的力 -->
+        <line :x1="CRIT_CX + 20" y1="238" :x2="CRIT_CX + 66" y2="238" stroke="#f97316" stroke-width="4" marker-end="url(#nsa-arrow-cf)" />
+        <text :x="CRIT_CX + 24" y="228" font-size="11" fill="#fb923c">F = {{ critF.toFixed(1) }} N</text>
+        <text v-if="!critContact" x="374" y="64" font-size="12" font-weight="700" fill="#f87171">N = 0：小球已离开斜面</text>
+        <text v-else-if="Math.abs(critF - CRIT_FC) <= 0.05" x="374" y="64" font-size="12" font-weight="700" fill="#fbbf24">恰好无挤压（临界）</text>
+      </svg>
+
+      <div class="readout">
+        <span>{{ critState }}</span>
+        <span>F = {{ critF.toFixed(1) }} N</span>
+        <span>a = F/(M+m) = {{ critA.toFixed(2) }} m/s²</span>
+        <span>支持力 N = {{ critN.toFixed(2) }} N</span>
+        <span>轻线拉力 T = {{ critT.toFixed(2) }} N</span>
+        <span>轻线与水平方向夹角 = {{ ((critPhi * 180) / Math.PI).toFixed(1) }}°</span>
+      </div>
+      <div class="picks">
+        <button :class="{ on: critF === 0 }" @click="critPreset(0)">F = 0（静止）</button>
+        <button :class="{ on: Math.abs(critF - CRIT_FC) < 0.05 }" @click="critPreset(CRIT_FC)">F = 160/3 N（临界）</button>
+        <button :class="{ on: Math.abs(critF - 60) < 0.05 }" @click="critPreset(60)">F = 60 N（脱离）</button>
+      </div>
+      <div class="sliders">
+        <label><span>水平拉力 F = {{ critF.toFixed(1) }} N</span><input v-model.number="critF" type="range" min="0" max="80" step="1" /></label>
+      </div>
+
+      <div class="analysis-head">答案解析</div>
+      <div class="row">
+        <b>答案</b>
+        <span>（1）F = 160/3 N ≈ 53.3 N；（2）轻线拉力 T = 5√13 N ≈ 18.0 N，B 对斜面的压力为 0。</span>
+      </div>
+      <div class="row">
+        <b>解析</b>
+        <span>
+          （1）B 与 A 相对静止，一起向右加速，整体加速度 a = F/(M+m)。隔离 B，受重力 mg、斜面支持力 F_N、轻线拉力 T。水平方向：T cos37° − F_N sin37° = ma；竖直方向：T sin37° + F_N cos37° = mg。恰好无挤压时 F_N = 0，所以 a = g/tan37° = 40/3 m/s²，F = (M+m)a = 160/3 N ≈ 53.3 N。<br />
+          （2）F = 60 N 时所需 a = 15 m/s² &gt; 40/3 m/s²，小球已离开斜面，F_N = 0。整体 a = 60/4 = 15 m/s²。对 B：T cosφ = ma，T sinφ = mg，所以 T = m√(a²+g²) = 5√13 N ≈ 18.0 N，B 对斜面的压力为 0。
+        </span>
+      </div>
+      <div class="steps">
+        <div v-for="(s, i) in critSteps" :key="s" class="step" :class="{ active: i === critStep }">{{ s }}</div>
+      </div>
+      <div class="picks">
+        <button :disabled="critStep === 0" @click="critStep--">上一步</button>
+        <button :disabled="critStep >= critSteps.length - 1" @click="critStep++">下一步</button>
+      </div>
+      <div class="row">
+        <b>方法提炼</b>
+        <span>临界问题抓“恰好无挤压（F_N = 0）”“恰好分离”“恰好松弛”等临界条件：先用整体法求 a = F/(M+m)，再隔离小球列方程求 F_N、T；令 F_N = 0 求出临界加速度和临界力，实际 F 超过临界值后小球已脱离接触面，不能再用接触时的公式。</span>
+      </div>
+    </template>
+
+    <!-- ============ 例 6 ============ -->
+    <template v-else-if="tab === 'vtIncline'">
+      <div class="qbox">
+        <div class="qtitle">
+          例 6 质量 m = 2 kg 的物块在平行于斜面向上的拉力 F 作用下，从固定斜面底端由静止开始沿斜面向上运动，斜面倾角 θ = 53°，t = 0.5 s 时撤去拉力，物块最终滑回斜面底端。速度—时间图像中：取沿斜面向上为正方向，0~0.5 s 内图线为过原点的直线，0.5 s 时速度为 3 m/s；0.5~0.75 s 内图线为直线且速度减小到 0；0.75 s 后图线速度反向，0.75~1 s 内速度由 0 均匀变为 −1 m/s。已知 sin53° = 0.8，cos53° = 0.6，g 取 10 m/s²。求：<br />
+          （1）0~0.5 s 内物块加速度 a₁ 的大小和物块沿斜面下滑的加速度 a₂ 的大小；<br />
+          （2）物块与斜面间的动摩擦因数 μ 和拉力 F 的大小；<br />
+          （3）物块沿斜面下滑所用的时间 t₂。
+        </div>
+      </div>
+
+      <div class="formula">{{ vtSample.phase }}</div>
+      <svg viewBox="0 0 640 292" role="img" aria-label="斜面多过程速度时间图像">
+        <defs>
+          <marker id="nsa-arrow-vtg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8" />
+          </marker>
+        </defs>
+        <line :x1="VTG_X0" :y1="VTG_Y0" :x2="620" :y2="VTG_Y0" stroke="#94a3b8" stroke-width="2" marker-end="url(#nsa-arrow-vtg)" />
+        <line :x1="VTG_X0" y1="266" :x2="VTG_X0" y2="38" stroke="#94a3b8" stroke-width="2" marker-end="url(#nsa-arrow-vtg)" />
+        <text x="626" :y="VTG_Y0 + 5" text-anchor="end" font-size="11" fill="#94a3b8">t/s</text>
+        <text :x="VTG_X0 - 8" y="34" text-anchor="end" font-size="11" fill="#94a3b8">v/(m·s⁻¹)</text>
+        <!-- 网格与刻度 -->
+        <g v-for="v in [-3, -2, -1, 1, 2, 3]" :key="'vg' + v">
+          <line :x1="VTG_X0" :y1="vtgY(v)" x2="612" :y2="vtgY(v)" stroke="#334155" stroke-width="1" stroke-dasharray="3 5" />
+          <text :x="VTG_X0 - 8" :y="vtgY(v) + 4" text-anchor="end" font-size="11" fill="#64748b">{{ v }}</text>
+        </g>
+        <g v-for="tt in [0.25, 0.5, 0.75, 1, 1.25, 1.5]" :key="'vt' + tt">
+          <line :x1="vtgX(tt)" :y1="VTG_Y0 - 4" :x2="vtgX(tt)" :y2="VTG_Y0 + 4" stroke="#64748b" />
+          <text :x="vtgX(tt)" :y="VTG_Y0 + 18" text-anchor="middle" font-size="11" fill="#64748b">{{ tt }}</text>
+        </g>
+        <text :x="VTG_X0 - 8" :y="VTG_Y0 + 4" text-anchor="end" font-size="11" fill="#94a3b8">O</text>
+        <!-- 上滑面积 -->
+        <path :d="vtgArea" fill="#3b82f6" opacity="0.16" />
+        <text :x="vtgX(0.36)" :y="vtgY(0.75)" text-anchor="middle" font-size="11" fill="#93c5fd">面积 = 上滑最大距离 1.125 m</text>
+        <!-- 三段图线 -->
+        <line :x1="vtgX(0)" :y1="vtgY(0)" :x2="vtgX(VT_T1)" :y2="vtgY(3)" stroke="#60a5fa" stroke-width="3.5" stroke-linecap="round" />
+        <line :x1="vtgX(VT_T1)" :y1="vtgY(3)" :x2="vtgX(VT_T2)" :y2="vtgY(0)" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round" />
+        <line :x1="vtgX(VT_T2)" :y1="vtgY(0)" :x2="vtgX(VT_TT)" :y2="vtgY(-3)" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" />
+        <text :x="vtgX(0.17)" :y="vtgY(1.75) - 8" text-anchor="middle" font-size="11" fill="#93c5fd">a₁ = 6 m/s²</text>
+        <text :x="vtgX(0.59)" :y="vtgY(2.25) - 8" text-anchor="middle" font-size="11" fill="#fbbf24">12 m/s²</text>
+        <text :x="vtgX(1.18)" :y="vtgY(-1.25) + 4" text-anchor="middle" font-size="11" fill="#86efac">a₂ = 4 m/s²</text>
+        <text :x="vtgX(0.75)" :y="vtgY(0) - 8" text-anchor="middle" font-size="10" fill="#fbbf24">0.75 s 最高点 v = 0</text>
+        <!-- 探针 -->
+        <line :x1="vtgX(vtSample.t)" y1="40" :x2="vtgX(vtSample.t)" y2="262" stroke="#fbbf24" stroke-width="1.5" />
+        <circle :cx="vtgX(vtSample.t)" :cy="vtgY(vtSample.v)" r="5" fill="#fbbf24" />
+        <text :x="Math.max(110, Math.min(590, vtgX(vtSample.t)))" y="30" text-anchor="middle" font-size="11" fill="#fbbf24">
+          t = {{ vtSample.t.toFixed(2) }} s，v = {{ vtSample.v.toFixed(2) }} m/s
+        </text>
+      </svg>
+
+      <svg viewBox="0 0 640 230" role="img" aria-label="物块沿斜面上滑与下滑动画">
+        <defs>
+          <marker id="nsa-arrow-vtf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#fbbf24" />
+          </marker>
+          <marker id="nsa-arrow-vtv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#38bdf8" />
+          </marker>
+        </defs>
+        <line x1="50" y1="208" x2="592" y2="208" stroke="#475569" stroke-width="2" stroke-dasharray="6 5" />
+        <!-- 斜面 -->
+        <polygon points="104,204 224,44 224,204" fill="#1e3a8a" opacity="0.35" stroke="#60a5fa" stroke-width="1.5" />
+        <line x1="104" y1="204" x2="224" y2="44" stroke="#93c5fd" stroke-width="4" />
+        <text x="92" y="224" font-size="11" fill="#94a3b8">底端</text>
+        <text x="232" y="46" font-size="11" fill="#94a3b8">最高点</text>
+        <text x="150" y="192" font-size="11" fill="#fbbf24">θ = 53°</text>
+        <!-- 物块 -->
+        <g :transform="`translate(${vtBlock.x}, ${vtBlock.y}) rotate(-53)`">
+          <rect x="-21" y="-14" width="42" height="28" rx="5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+          <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">物块</text>
+        </g>
+        <!-- 拉力 -->
+        <template v-if="vtSample.powered">
+          <line :x1="vtBlock.x + 8" :y1="vtBlock.y - 27" :x2="vtBlock.x + 36" :y2="vtBlock.y - 64" stroke="#fbbf24" stroke-width="3.5" marker-end="url(#nsa-arrow-vtf)" />
+          <text :x="vtBlock.x + 42" :y="vtBlock.y - 64" font-size="11" fill="#fbbf24">F = 36 N</text>
+        </template>
+        <!-- 速度箭头 -->
+        <template v-if="Math.abs(vtSample.v) > 0.05">
+          <line
+            :x1="vtBlock.x - 10 - Math.sign(vtSample.v) * 6"
+            :y1="vtBlock.y + 10 + Math.sign(vtSample.v) * 8"
+            :x2="vtBlock.x - 10 + Math.sign(vtSample.v) * 0.6 * (vtSample.v * 13 + 10)"
+            :y2="vtBlock.y + 10 - Math.sign(vtSample.v) * 0.8 * (vtSample.v * 13 + 10)"
+            stroke="#38bdf8"
+            stroke-width="3"
+            marker-end="url(#nsa-arrow-vtv)"
+          />
+        </template>
+        <text x="320" y="44" font-size="12" fill="#e2e8f0">t = {{ vtSample.t.toFixed(2) }} s　v = {{ vtSample.v.toFixed(2) }} m/s</text>
+        <text x="320" y="66" font-size="12" fill="#94a3b8">沿斜面位移 s = {{ vtSample.s.toFixed(3) }} m</text>
+        <text x="320" y="88" font-size="12" fill="#94a3b8">a = {{ vtSample.a.toFixed(1) }} m/s²（沿斜面向上为正）</text>
+        <text x="320" y="110" font-size="12" fill="#94a3b8">t = 0.5 s 撤去拉力；t = 0.75 s 到达最高点；t = 1.5 s 回到斜面底端</text>
+      </svg>
+
+      <div class="readout">
+        <span>{{ vtSample.phase }}</span>
+        <span>t = {{ vtSample.t.toFixed(3) }} s</span>
+        <span>v = {{ vtSample.v.toFixed(2) }} m/s</span>
+        <span>a = {{ vtSample.a.toFixed(1) }} m/s²</span>
+        <span>沿斜面位移 s = {{ vtSample.s.toFixed(3) }} m</span>
+        <span v-if="vtT >= VT_TT - 1e-3">物块回到斜面底端（t₂ = 0.75 s）</span>
+      </div>
+      <div class="picks">
+        <button @click="vtToggle">{{ vtPlaying ? '⏸ 暂停' : '▶ 播放' }}</button>
+        <button @click="vtReset">↺ 重置</button>
+        <button :class="{ on: Math.abs(vtT - 0.25) < 0.01 }" @click="vtPreset(0.25)">t = 0.25 s（加速上滑）</button>
+        <button :class="{ on: Math.abs(vtT - 0.625) < 0.01 }" @click="vtPreset(0.625)">t = 0.625 s（撤力减速）</button>
+        <button :class="{ on: Math.abs(vtT - 0.9) < 0.01 }" @click="vtPreset(0.9)">t = 0.9 s（下滑）</button>
+        <button :class="{ on: Math.abs(vtT - 1.5) < 0.01 }" @click="vtPreset(1.5)">t = 1.5 s（回到底端）</button>
+      </div>
+      <div class="sliders">
+        <label><span>时间 t = {{ vtSample.t.toFixed(3) }} s</span><input v-model.number="vtT" type="range" min="0" max="1.5" step="0.005" /></label>
+      </div>
+
+      <div class="analysis-head">答案解析</div>
+      <div class="row">
+        <b>答案</b>
+        <span>（1）a₁ = 6 m/s²，a₂ = 4 m/s²（方向沿斜面向下）；（2）μ = 2/3，F = 36 N；（3）t₂ = 0.75 s。</span>
+      </div>
+      <div class="row">
+        <b>解析</b>
+        <span>
+          （1）0~0.5 s 上滑加速：a₁ = Δv/Δt = 3/0.5 = 6 m/s²。0.5 s 末撤去 F 后先继续上滑减速，0.5~0.75 s 图线斜率大小为 3/0.25 = 12 m/s²；0.75 s 后速度反向，沿斜面下滑，0.75~1 s 图线斜率大小为 1/0.25 = 4 m/s²，所以下滑加速度 a₂ = 4 m/s²，方向沿斜面向下。<br />
+          （2）下滑时：mg sin53° − μmg cos53° = m a₂，即 16 − 12μ = 8，解得 μ = 2/3。上滑减速时：mg sin53° + μmg cos53° = 16 + 8 = 24 N = m×12，与图线相符。加速上滑时：F − mg sin53° − μmg cos53° = m a₁，即 F − 16 − 8 = 2×6，解得 F = 36 N。<br />
+          （3）物块沿斜面上滑的最大距离等于 v-t 图线在 t 轴上方围成的面积：s = ½×0.5×3 + ½×0.25×3 = 1.125 m。下滑阶段由 s = ½ a₂ t₂² 得 t₂ = √(2×1.125/4) = 0.75 s。
+        </span>
+      </div>
+      <div class="steps">
+        <div v-for="(s, i) in vtSteps" :key="s" class="step" :class="{ active: i === vtStep }">{{ s }}</div>
+      </div>
+      <div class="picks">
+        <button :disabled="vtStep === 0" @click="vtStep--">上一步</button>
+        <button :disabled="vtStep >= vtSteps.length - 1" @click="vtStep++">下一步</button>
+      </div>
+      <div class="row">
+        <b>方法提炼</b>
+        <span>v-t 图像的斜率表示加速度、图线与 t 轴围成的面积表示位移；斜面上上滑减速与下滑加速时摩擦力方向相反，要分段列式。注意 t = 0.75 s 速度为零对应的是最高点，不是回到斜面底端。</span>
+      </div>
+    </template>
+
     <!-- ============ 例 4 ============ -->
     <template v-else>
       <div class="qbox">
@@ -932,7 +1415,7 @@ onBeforeUnmount(() => {
     </template>
 
     <p class="note">
-      通用思路：两类动力学问题都以加速度为桥梁——已知力求运动，或已知运动求力；超重、失重只看加速度方向（向上超重、向下失重、a = g 向下完全失重），与速度方向无关。典例来源：2024 福建三明模拟、台秤斜面模型、2024 浙江嘉兴模拟、2022 浙江 6 月选考。
+      通用思路：两类动力学问题都以加速度为桥梁——已知力求运动，或已知运动求力；超重、失重只看加速度方向（向上超重、向下失重、a = g 向下完全失重），与速度方向无关；临界问题先找“支持力为零或绳恰好松弛”的临界条件；v-t 图像问题抓住斜率为加速度、面积为位移并注意分段。精讲例题：电梯 a-t 图像、台秤与斜面、拉篮与最省力、物流滑轨、临界（斜劈与小球）、斜面 v-t 多过程。
     </p>
   </div>
 </template>

@@ -529,12 +529,13 @@ anims: { 'my-anim': { component: MyAnim } }
 - 任意角与弧度制例题精讲：`AngleRadianCoach.vue`（`angle-radian` 小节增挂 `angle-radian-coach`），2 个标签页：例 1 扇形周长、面积与弓形（动态扇形绘制、扇形/三角形/弓形阴影分区）、例 2 终边相同角、象限与对称（选项 A/B/C/D 单位圆逐项演示，直线 y=−x 两条射线，关于 y 轴对称 α+β=(2k+1)·180° 可拖动 α 滑块）；配套题库在 `exercisesTrigBasics.ts` 的 `angle-radian-6` ~ `angle-radian-12`（7 题，全部 `重点题型`）。
 - 三角函数的概念例题精讲：`TrigConceptCoach.vue`（`trig-concept` 小节增挂 `trig-concept-coach`），3 个标签页：例 1 同角关系与齐次式（tanα=2，第一/第三象限切换验证 sinα+cosα 符号）、例 2 单位圆上的对称点（α=π/6 与 A(4/5,3/5) 两问、α 滑块探索）、例 3 sinα+cosα 与 sinαcosα（直线 x+y=1/5 与单位圆两交点，舍去 sinα<0 的点）；配套题库 `trig-concept-7` ~ `trig-concept-18`（12 题，全部 `重点题型`）。
 - 诱导公式例题精讲：`InductionCoach.vue`（`induction` 小节增挂 `induction-coach`），2 个标签页：例 1 化简求值与弦化切（5 个诱导公式在单位圆逐项变换，第（2）（3）问对应角一键定位）、例 2 角的变换（整体角 θ，选项 A/B/C/D 探索互余、互补、3π/2−θ 关系）；配套题库 `induction-6` ~ `induction-15`（10 题，全部 `重点题型`）。
+- 诱导公式推导动画：`InductionFormula.vue`（`induction` 小节原有 `induction-formula`）已升级为完整推导：7 种终边关系（α+2kπ、π+α、−α、π−α、π/2−α、π/2+α、2π−α），同时显示 P、P′ 的坐标投影与对称轴/对称中心/旋转 90° 辅助线（修复了原 π/2+α 无辅助线的问题），每个模式有 4 步推导与三组公式结论，6 段语音按公式一至公式六逐段讲解；正文「诱导公式」新增「诱导公式的推导（单位圆）」小节，用坐标变换 $(x,y)\\to(\\pm x,\\pm y)$、$(y,x)$、$(-y,x)$ 完整推出公式一至六。
 - 数学三角函数基础补充题库 `exercisesTrigBasics.ts` 共 29 题（由 `math/index.ts` 合并进 `allExercises`），全部带 `重点题型` 标签；其中原卷第 21、23 题含不同知识点小问，按知识点拆成单题分别放入 `angle-radian` 与 `trig-concept`。
 
 ### 7.5.1 精讲例题语音讲解
 
 - 复用组件：`src/core/components/NarrationButton.vue` 按段顺序播放 `public/audio/<coach>/<tab>-<i>.mp3`，暴露 `start / step / end / stop / pause / resume` 事件；路径自动拼接 `import.meta.env.BASE_URL`，适配 GitHub Pages 子路径。
-- 已接入 7 个精讲组件、24 个标签页、116 段音频（`public/audio/` 随站点发布，总计约 12.3 MB）：
+- 已接入 7 个精讲组件（24 个精讲例题页）+ 1 个诱导公式推导动画，共 122 段音频（`public/audio/` 随站点发布，总计约 13.4 MB）：
   - `physics/anim/NewtonSecondCoach.vue` → `newton-second/{motion,fa,instant,models}`（每页 4 / 5 / 5 / 5 段）
   - `physics/anim/NewtonSecondVariableCoach.vue` → `newton-second-variable/{spring,bungee,blocks}`（各 4 段）
   - `physics/anim/NewtonSecondApplicationsCoach.vue` → `newton-second-applications/{elevator,scale,luggage,slide,critical,vtIncline}`（各 5 段）
@@ -542,6 +543,7 @@ anims: { 'my-anim': { component: MyAnim } }
   - `math/anim/TrigConceptCoach.vue` → `trig-concept-coach/{homogeneous,unit-circle,sum-product}`（各 5 段）
   - `math/anim/InductionCoach.vue` → `induction-coach/{simplify,angle-transform}`（各 5 段）
   - `math/anim/TrigGraphCoach.vue` → `trig-graph/{range,mono,sym,parity}`（各 5 段）
+  - `math/anim/InductionFormula.vue` → `induction-formula/overview`（6 段：公式一至公式六的单位圆推导）
 - 各 Coach 监听 `NarrationButton` 的 `step` 事件，把步骤高亮、动画状态（剪断/复原、受力分析显示、图像绘制、滑块位置、时间预设、选项切换等）与语音同步；切换标签页时音频自动停止。
 - 讲稿在 `scripts/narration.json`（每个数组的每一项对应一段音频）；需要更新语音时安装 `edge-tts` 后运行 `python scripts/generate-narration.py [--force]`。该脚本仅用于生成素材，CI 构建和站点运行都不依赖 TTS 服务。数学讲稿中的角写“阿尔法/贝塔”，π 写“派”，√ 写“根号”，不要把 `m`、`f`、`g` 等字母留在正文中（TTS 易误读为“米/克”等）；生成后需重新生成对应 MP3 并核对路径。
 - `vite.config.ts` 的 Workbox 配置为 `/audio/*.mp3` 增加 `CacheFirst` 运行时缓存（`narration-audio`），首次播放后离线可听。

@@ -855,29 +855,48 @@ $$(\\sin\\alpha\\pm\\cos\\alpha)^2=1\\pm2\\sin\\alpha\\cos\\alpha$$
         title: '诱导公式',
         body: `## 诱导公式
 
-### 1. 公式一
+### 1. 诱导公式的推导（单位圆）
+设角 $\\alpha$ 的终边与单位圆交于点 $P(\\cos\\alpha,\\sin\\alpha)$，记 $x=\\cos\\alpha$，$y=\\sin\\alpha$；角 $\\beta$ 的终边与单位圆交于点 $P'(x',y')$，则 $\\sin\\beta=y'$，$\\cos\\beta=x'$，$\\tan\\beta=\\dfrac{y'}{x'}$（$x'\\ne0$）。只要找到两终边的对称或旋转关系，就得到坐标变换，从而推出公式：
+
+- **公式一（终边相同）**：$\\alpha+2k\\pi$ 与 $\\alpha$ 终边相同，$P'=P$，坐标不变。
+- **公式二（关于原点中心对称）**：$\\pi+\\alpha$ 的终边与 $\\alpha$ 的终边关于原点对称，$(x,y)\\to(-x,-y)$。
+$$\\sin(\\pi+\\alpha)=-y=-\\sin\\alpha,\\quad \\cos(\\pi+\\alpha)=-x=-\\cos\\alpha$$
+$$\\tan(\\pi+\\alpha)=\\frac{-y}{-x}=\\tan\\alpha$$
+- **公式三（关于 $x$ 轴对称）**：$-\\alpha$ 的终边与 $\\alpha$ 的终边关于 $x$ 轴对称，$(x,y)\\to(x,-y)$。
+$$\\sin(-\\alpha)=-y=-\\sin\\alpha,\\quad \\cos(-\\alpha)=x=\\cos\\alpha,\\quad \\tan(-\\alpha)=-\\tan\\alpha$$
+- **公式四（关于 $y$ 轴对称）**：$\\pi-\\alpha$ 的终边与 $\\alpha$ 的终边关于 $y$ 轴对称，$(x,y)\\to(-x,y)$。
+$$\\sin(\\pi-\\alpha)=y=\\sin\\alpha,\\quad \\cos(\\pi-\\alpha)=-x=-\\cos\\alpha,\\quad \\tan(\\pi-\\alpha)=-\\tan\\alpha$$
+- **公式五（关于直线 $y=x$ 对称）**：$\\dfrac{\\pi}{2}-\\alpha$ 的终边与 $\\alpha$ 的终边关于直线 $y=x$ 对称，$(x,y)\\to(y,x)$。
+$$\\sin\\left(\\frac{\\pi}{2}-\\alpha\\right)=x=\\cos\\alpha,\\quad \\cos\\left(\\frac{\\pi}{2}-\\alpha\\right)=y=\\sin\\alpha$$
+- **公式六（绕原点逆时针旋转 $90^\\circ$）**：$\\dfrac{\\pi}{2}+\\alpha$ 的终边由 $\\alpha$ 的终边旋转 $90^\\circ$ 得到，$(x,y)\\to(-y,x)$。
+$$\\sin\\left(\\frac{\\pi}{2}+\\alpha\\right)=x=\\cos\\alpha,\\quad \\cos\\left(\\frac{\\pi}{2}+\\alpha\\right)=-y=-\\sin\\alpha$$
+  也可由公式五、公式三推出：$\\dfrac{\\pi}{2}+\\alpha=\\dfrac{\\pi}{2}-(-\\alpha)$。
+
+> 📌 **推导动画**：拖动 $\\alpha$ 同时观察点 $P$、$P'$ 的坐标投影与对称/旋转辅助线，配有分步推导、公式结论和语音讲解，见下方「诱导公式 · 单位圆推导」。
+
+### 2. 公式一
 $$\\sin(\\alpha+2k\\pi)=\\sin\\alpha,\\quad \\cos(\\alpha+2k\\pi)=\\cos\\alpha,\\quad \\tan(\\alpha+2k\\pi)=\\tan\\alpha$$
 
-### 2. 公式二
+### 3. 公式二
 $$\\sin(\\pi+\\alpha)=-\\sin\\alpha,\\quad \\cos(\\pi+\\alpha)=-\\cos\\alpha,\\quad \\tan(\\pi+\\alpha)=\\tan\\alpha$$
 
-### 3. 公式三
+### 4. 公式三
 $$\\sin(-\\alpha)=-\\sin\\alpha,\\quad \\cos(-\\alpha)=\\cos\\alpha,\\quad \\tan(-\\alpha)=-\\tan\\alpha$$
 
-### 4. 公式四
+### 5. 公式四
 $$\\sin(\\pi-\\alpha)=\\sin\\alpha,\\quad \\cos(\\pi-\\alpha)=-\\cos\\alpha,\\quad \\tan(\\pi-\\alpha)=-\\tan\\alpha$$
 
-### 5. 公式五、六
+### 6. 公式五、六
 $$\\sin\\left(\\frac{\\pi}{2}-\\alpha\\right)=\\cos\\alpha,\\quad \\cos\\left(\\frac{\\pi}{2}-\\alpha\\right)=\\sin\\alpha$$
 $$\\sin\\left(\\frac{\\pi}{2}+\\alpha\\right)=\\cos\\alpha,\\quad \\cos\\left(\\frac{\\pi}{2}+\\alpha\\right)=-\\sin\\alpha$$
 
 口诀：奇变偶不变，符号看象限。
 
-### 6. 例题
+### 7. 例题
 求 $\\sin\\dfrac{7\\pi}{6}$：
 $$\\sin\\frac{7\\pi}{6}=\\sin\\left(\\pi+\\frac{\\pi}{6}\\right)=-\\sin\\frac{\\pi}{6}=-\\frac12$$
 
-### 7. 化简与角的变换
+### 8. 化简与角的变换
 - **化简三步**：负角化正角、大角化小角、化到同名同角；分式化简要先保证分母不为零。
 - **角的变换**：遇到 $\\sin(\\alpha\\pm\\beta)$ 型条件时，不要急着展开，先把已知角和目标角都表示成同一个“整体角” $\\theta$：观察两角互余（和为 $\\frac\\pi2$）、互补（和为 $\\pi$）或相差 $\\pi$、$2\\pi$ 的关系，再用诱导公式整体代换；求 $\\cos\\theta$ 时还要用角的范围确定正负。
 - **三角形中的诱导公式**：在 $\\triangle ABC$ 中 $A+B=\\pi-C$，所以

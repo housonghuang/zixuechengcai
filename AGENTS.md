@@ -400,6 +400,9 @@ src/
 - 概念动画：惯性、共点力平衡、追及问题（`Inertia.vue`、`Equilibrium.vue`、`Pursuit.vue`）。
 - 图像/追及专题：`GraphExplorer.vue`（x-t / v-t / a-t 切换）、`PursuitGraph.vue`（四类追及 v-t 对照）。
 - 实验小节必须包含：原理、步骤、注意事项、误差/易错、高考常考。
+- 牛顿第二定律例题精讲：`NewtonSecondCoach.vue`（`newton-second` 小节的 `anims: ['newton-second-coach']`），4 个标签页分别对应“例 1 力与运动方向实验室”“例 2 2023 全国甲卷 F-a 图像（斜率/截距/探针 + 分步解析）”“例 3 2024 湖南卷剪断细线瞬时受力动画”“例 4 轻绳与轻弹簧模型对比”；图像、受力图、动画和选项作答均在同一组件内联动。
+- 例题涉及的高考原题/改编题（2023 全国甲卷 F-a 图像、2024 湖南卷瞬时加速度、轻绳与弹簧模型对比、力和运动定性关系）已同步加入题库（`exercisesMore.ts` 的 `newton-second-5`、`exercisesMore6.ts` 的 `newton-second-25` ~ `newton-second-28`），并带 `重点题型` 标签；物理 `withTags` 将题目自带标签排在继承的小节标签之前，保证 `重点题型` 在列表中优先显示。
+- 正文不再重复列典型例题文字题，例题的答案、逐项解析、分步演示与方法提炼统一放在 `NewtonSecondCoach.vue` 各标签页的“答案解析 / 方法提炼”区。
 
 ### 6.10 生物章节与 lessonId
 

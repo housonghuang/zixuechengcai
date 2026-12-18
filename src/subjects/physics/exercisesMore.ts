@@ -236,34 +236,6 @@ export const exercisesMore: Record<string, Exercise[]> = {
     }
   ],
 
-  'newton-second': [
-    {
-      id: 'newton-second-4',
-      type: 'short',
-      stem: '质量 2 kg 的物体放在水平面上，受到 6 N 的水平拉力，摩擦力为 2 N。求物体的加速度和 2 s 末的速度（初速度为零）。',
-      answer: 'a = 2 m/s²；v = 4 m/s。',
-      analysis:
-        '合力 F合 = 6−2 = 4 N，a = F合/m = 4/2 = 2 m/s²。由 v = at = 2×2 = 4 m/s。',
-      source: '高考常考',
-      difficulty: 3
-    },
-    {
-      id: 'newton-second-5',
-      type: 'multiple',
-      stem: '关于牛顿第二定律，下列说法正确的是：',
-      options: [
-        'F合 = ma 中 F合 是物体受到的合外力',
-        '加速度方向与合外力方向相同',
-        '加速度方向一定与速度方向相同',
-        '质量是惯性大小的量度'
-      ],
-      answer: 'ABD',
-      analysis:
-        'a 与 F合 同向，但不一定与速度同向；减速时 a 与 v 反向。质量是惯性大小的量度。',
-      difficulty: 2
-    }
-  ],
-
   'acceleration-experiment': [
     {
       id: 'acceleration-experiment-4',
@@ -590,7 +562,8 @@ export const exercisesMore: Record<string, Exercise[]> = {
       answer: 'ABD',
       analysis:
         'a 与 F合 同向，但不一定与速度同向；减速时 a 与 v 反向。质量是惯性大小的量度。',
-      difficulty: 2
+      difficulty: 2,
+      tags: ['重点题型', '力与运动关系']
     },
     {
       id: 'newton-second-6',

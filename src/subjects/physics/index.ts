@@ -20,6 +20,7 @@ const ElevatorWeight = defineAsyncComponent(() => import('./anim/ElevatorWeight.
 const PaperTape = defineAsyncComponent(() => import('./anim/PaperTape.vue'))
 const HookeLaw = defineAsyncComponent(() => import('./anim/HookeLaw.vue'))
 const NewtonSecondExperiment = defineAsyncComponent(() => import('./anim/NewtonSecondExperiment.vue'))
+const NewtonSecondCoach = defineAsyncComponent(() => import('./anim/NewtonSecondCoach.vue'))
 const Friction = defineAsyncComponent(() => import('./anim/Friction.vue'))
 const Inertia = defineAsyncComponent(() => import('./anim/Inertia.vue'))
 const Equilibrium = defineAsyncComponent(() => import('./anim/Equilibrium.vue'))
@@ -30,7 +31,7 @@ const PursuitGraph = defineAsyncComponent(() => import('./anim/PursuitGraph.vue'
 const GRADE = 'g1s1'
 
 function withTags(e: Exercise, fallback: string[]): Exercise {
-  return { ...e, tags: [...new Set([...(fallback ?? []), ...(e.tags ?? [])])] }
+  return { ...e, tags: [...new Set([...(e.tags ?? []), ...(fallback ?? [])])] }
 }
 
 const chaptersWithExtras = chapters.map((c) => ({
@@ -83,6 +84,7 @@ export const physics: Subject = {
     'paper-tape': { component: PaperTape },
     'hooke-law': { component: HookeLaw },
     'newton-second-experiment': { component: NewtonSecondExperiment },
+    'newton-second-coach': { component: NewtonSecondCoach },
     friction: { component: Friction },
     inertia: { component: Inertia },
     equilibrium: { component: Equilibrium },

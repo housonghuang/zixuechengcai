@@ -1494,3 +1494,45 @@ html.theme-light body {
 .app-root.theme-light .player .picks button:disabled {
   opacity: 0.5 !important;
 }
+
+/* 物理：牛顿第二定律例题精讲 */
+.app-root.theme-light .player.coach .analysis-head {
+  color: #b45309 !important;
+  border-left-color: #d97706 !important;
+}
+.app-root.theme-light .player.coach .qbox {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .player.coach .qtitle {
+  color: #1f2937 !important;
+}
+.app-root.theme-light .player.coach .row.ok {
+  background: #f0fdf4 !important;
+  border-color: #86efac !important;
+  color: #166534 !important;
+}
+.app-root.theme-light .player.coach .row.ok b {
+  color: #15803d !important;
+}
+.app-root.theme-light .player.coach .row.bad {
+  background: #fef2f2 !important;
+  border-color: #fca5a5 !important;
+  color: #991b1b !important;
+}
+.app-root.theme-light .player.coach .row.bad b {
+  color: #b91c1c !important;
+}
+.app-root.theme-light .player.coach .picks.opts button b {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.coach .picks.opts button.on b {
+  color: #1e40af !important;
+}
+.app-root.theme-light .player.coach svg text[fill='#ffffff'] {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.coach svg line[stroke='#fbbf24'],
+.app-root.theme-light .player.coach svg path[stroke='#fbbf24'] {
+  stroke: #d97706 !important;
+}

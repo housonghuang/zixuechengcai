@@ -10,6 +10,7 @@ import { exercisesComprehensive } from './exercisesComprehensive'
 import { exercisesComprehensive2 } from './exercisesComprehensive2'
 import { unitExercises } from './unitExercises'
 import { exercisesTrigGraph } from './exercisesTrigGraph'
+import { exercisesTrigBasics } from './exercisesTrigBasics'
 import { lessonTags, chapterTags } from './tags'
 
 const ParabolaPlot = defineAsyncComponent(() => import('./anim/ParabolaPlot.vue'))
@@ -33,6 +34,9 @@ const FunctionZero = defineAsyncComponent(() => import('./anim/FunctionZero.vue'
 const SymmetryTranslation = defineAsyncComponent(() => import('./anim/SymmetryTranslation.vue'))
 const InductionFormula = defineAsyncComponent(() => import('./anim/InductionFormula.vue'))
 const TrigGraphCoach = defineAsyncComponent(() => import('./anim/TrigGraphCoach.vue'))
+const AngleRadianCoach = defineAsyncComponent(() => import('./anim/AngleRadianCoach.vue'))
+const TrigConceptCoach = defineAsyncComponent(() => import('./anim/TrigConceptCoach.vue'))
+const InductionCoach = defineAsyncComponent(() => import('./anim/InductionCoach.vue'))
 
 const GRADE = 'g1s1'
 
@@ -53,9 +57,9 @@ const lessonAnims: Record<string, string[]> = {
   exponential: ['function-explorer-exp', 'exp-log-compare', 'exponent-laws'],
   logarithm: ['function-explorer-log', 'exp-log-compare', 'log-laws'],
   'function-application': ['function-explorer', 'function-zero'],
-  'angle-radian': ['unit-circle', 'arc-length'],
-  'trig-concept': ['unit-circle', 'trig-signs'],
-  induction: ['unit-circle', 'induction-formula'],
+  'angle-radian': ['unit-circle', 'arc-length', 'angle-radian-coach'],
+  'trig-concept': ['unit-circle', 'trig-signs', 'trig-concept-coach'],
+  induction: ['unit-circle', 'induction-formula', 'induction-coach'],
   'trig-graph': ['unit-circle', 'function-explorer-sine', 'trig-graph-coach'],
   'trig-transform': ['trig-transform', 'function-explorer-sine'],
   'set-parameter': ['set-venn', 'interval-containment'],
@@ -105,6 +109,12 @@ for (const [key, list] of Object.entries(exercisesMore2)) {
   ]
 }
 for (const [key, list] of Object.entries(exercisesTrigGraph)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withMeta(list, 2, lessonTags[key] ?? [])
+  ]
+}
+for (const [key, list] of Object.entries(exercisesTrigBasics)) {
   allExercises[key] = [
     ...(allExercises[key] ?? []),
     ...withMeta(list, 2, lessonTags[key] ?? [])
@@ -171,6 +181,9 @@ export const math: Subject = {
     'set-venn': { component: SetVenn },
     'unit-circle': { component: UnitCircle },
     'trig-graph-coach': { component: TrigGraphCoach },
+    'angle-radian-coach': { component: AngleRadianCoach },
+    'trig-concept-coach': { component: TrigConceptCoach },
+    'induction-coach': { component: InductionCoach },
     'inequality-line': { component: InequalityLine },
     'exp-log-compare': { component: ExpLogCompare },
     'trig-transform': { component: TrigTransform },

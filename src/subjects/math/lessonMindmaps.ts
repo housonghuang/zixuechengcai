@@ -224,7 +224,12 @@ export const lessonMindmaps: Record<string, string> = {
 ## 弧度制
 - 180°=π
 - 弧长 l=|α|r
-- 面积 S=½lr`,
+- 面积 S=½lr
+- 弓形 S弓=S扇−S△
+## 对称与直线
+- 一条直线含两条射线
+- y 轴对称：α+β=(2k+1)π
+- 扇形、弓形精讲：例1、例2`,
   'trig-concept': `# 三角函数概念
 ## 单位圆
 - sin=y
@@ -237,7 +242,13 @@ export const lessonMindmaps: Record<string, string> = {
 - 四余弦
 ## 同角关系
 - sin²+cos²=1
-- tan=sin/cos`,
+- tan=sin/cos
+- 齐次式化切
+- (sin±cos)²=1±2sincos
+## 单位圆精讲
+- 坐标 (cos, sin)
+- 对称点横反纵同
+- 例1同角关系、例2单位圆、例3 sin+cos`,
   induction: `# 诱导公式
 ## 公式一
 - 加 2kπ
@@ -251,7 +262,12 @@ export const lessonMindmaps: Record<string, string> = {
 - π/2±α
 ## 口诀
 - 奇变偶不变
-- 符号看象限`,
+- 符号看象限
+## 化简与变换
+- 负化正、大化小、化同名同角
+- 整体角：互余 / 互补 / 差 π
+- 三角形中 A+B=π−C
+- 精讲：例1化简求值、例2角的变换`,
   'trig-graph': `# 三角函数的图像与性质
 ## 定义域与值域
 - sin x / cos x：R，[−1,1]

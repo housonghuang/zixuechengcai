@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 type Tab = 'motion' | 'fa' | 'instant' | 'models'
@@ -218,12 +218,12 @@ function springPath(x: number, y1: number, y2: number, width = 12, coils = 5) {
   }
   return pts.join(' ')
 }
-const instantSpringAB = springPath(165, 117, 161, 12, 4)
-const instantSpringCD = springPath(165, 271, 329, 12, 4)
+const instantSpringAB = springPath(320, 117, 161, 12, 4)
+const instantSpringCD = springPath(320, 271, 329, 12, 4)
 
 /* ================= 例 4：轻绳与轻弹簧模型对比 ================= */
 const modelsCut = ref(false)
-const modelSpring = springPath(470, 96, 134, 10, 4)
+const modelSpring = springPath(470, 101, 147, 10, 4)
 
 function stopAll() {
   stopDemo()
@@ -519,7 +519,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-            <svg viewBox="0 0 640 440" role="img" aria-label="剪断细线瞬时加速度">
+            ﻿      ﻿      ﻿      <svg viewBox="0 0 640 430" role="img" aria-label="剪断细线瞬时加速度与受力">
         <defs>
           <marker id="ns3-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
             <path d="M0,0 L10,5 L0,10 z" fill="#60a5fa" />
@@ -537,95 +537,86 @@ onBeforeUnmount(() => {
             <path d="M0,0 L10,5 L0,10 z" fill="#f97316" />
           </marker>
         </defs>
-        <!-- 左侧：悬挂系统 -->
-        <line x1="80" y1="22" x2="250" y2="22" stroke="#94a3b8" stroke-width="3" />
-        <g stroke="#64748b" stroke-width="1.5">
-          <line v-for="i in 10" :key="'hatch' + i" :x1="74 + i * 17" y1="22" :x2="66 + i * 17" y2="34" />
-        </g>
-        <text x="165" y="16" text-anchor="middle" font-size="11" fill="#94a3b8">天花板</text>
-        <circle cx="165" cy="44" r="4" fill="#fbbf24" />
-        <text x="147" y="48" font-size="12" fill="#fbbf24">O</text>
-        <line x1="165" y1="48" x2="165" y2="82" stroke="#cbd5e1" stroke-width="2.5" />
-        <circle cx="165" cy="100" r="17" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
-        <text x="165" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">A</text>
-        <text x="190" y="105" font-size="12" fill="#93c5fd">4m</text>
-        <path :d="instantSpringAB" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linejoin="round" />
-        <text x="184" y="143" font-size="11" fill="#c4b5fd">弹簧</text>
-        <circle cx="165" cy="178" r="17" fill="#0f766e" stroke="#5eead4" stroke-width="2" />
-        <text x="165" y="183" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">B</text>
-        <text x="190" y="183" font-size="12" fill="#5eead4">3m</text>
-        <line v-if="!cut" x1="165" y1="195" x2="165" y2="237" stroke="#cbd5e1" stroke-width="2.5" />
-        <template v-else>
-          <line x1="165" y1="195" x2="165" y2="203" stroke="#f87171" stroke-width="2.5" stroke-dasharray="3 5" />
-          <line x1="165" y1="237" x2="165" y2="229" stroke="#f87171" stroke-width="2.5" stroke-dasharray="3 5" />
-          <text x="180" y="220" font-size="12" fill="#f87171">✂ 细线剪断</text>
-        </template>
-        <circle cx="165" cy="254" r="17" fill="#b45309" stroke="#fcd34d" stroke-width="2" />
-        <text x="165" y="259" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">C</text>
-        <text x="190" y="259" font-size="12" fill="#fcd34d">2m</text>
-        <path :d="instantSpringCD" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linejoin="round" />
-        <text x="184" y="304" font-size="11" fill="#c4b5fd">弹簧</text>
-        <circle cx="165" cy="346" r="17" fill="#7e22ce" stroke="#d8b4fe" stroke-width="2" />
-        <text x="165" y="351" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">D</text>
-        <text x="190" y="351" font-size="12" fill="#d8b4fe">m</text>
-        <!-- 剪断瞬间的加速度（保留显示） -->
-        <template v-if="cut">
-          <line x1="116" y1="172" x2="116" y2="132" stroke="#f97316" stroke-width="3.5" marker-end="url(#ns3-orange)" />
-          <text x="106" y="150" text-anchor="end" font-size="13" font-weight="700" fill="#fb923c">a_B = g ↑</text>
-          <line x1="116" y1="260" x2="116" y2="300" stroke="#f97316" stroke-width="3.5" marker-end="url(#ns3-orange)" />
-          <text x="106" y="280" text-anchor="end" font-size="13" font-weight="700" fill="#fb923c">a_C = 1.5g ↓</text>
-        </template>
 
-        <line x1="286" y1="24" x2="286" y2="426" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 5" />
-        <!-- 右侧：变化前后的受力情况 -->
-        <text x="460" y="38" text-anchor="middle" font-size="12.5" font-weight="700" :fill="cut ? '#fb923c' : '#86efac'">
+        <!-- 顶部状态标题 -->
+        <text x="462" y="42" text-anchor="middle" font-size="12.5" font-weight="700" :fill="cut ? '#fb923c' : '#86efac'">
           {{ cut ? '剪断瞬间：细线拉力 T = 0，弹簧弹力不变' : '初始状态（剪断前）：静止平衡，合力为 0' }}
         </text>
-        <text x="378" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#5eead4">B（3m）受力</text>
-        <text x="548" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#fcd34d">C（2m）受力</text>
 
-        <!-- B 受力 -->
-        <circle cx="378" cy="248" r="4" fill="#cbd5e1" />
-        <text x="378" y="242" text-anchor="middle" font-size="10" fill="#64748b">B</text>
-        <line x1="378" y1="242" x2="378" y2="176" stroke="#60a5fa" stroke-width="3" marker-end="url(#ns3-blue)" />
-        <text x="388" y="198" font-size="11" fill="#93c5fd">{{ cut ? 'F_AB = 6mg（不变）' : 'F_AB = 6mg' }}</text>
+        <!-- 悬挂系统 -->
+        <line x1="210" y1="22" x2="430" y2="22" stroke="#94a3b8" stroke-width="3" />
+        <g stroke="#64748b" stroke-width="1.5">
+          <line v-for="i in 12" :key="'hatch' + i" :x1="204 + i * 18" y1="22" :x2="196 + i * 18" y2="34" />
+        </g>
+        <text x="320" y="16" text-anchor="middle" font-size="11" fill="#94a3b8">天花板</text>
+        <circle cx="320" cy="44" r="4" fill="#fbbf24" />
+        <text x="302" y="48" font-size="12" fill="#fbbf24">O</text>
+        <line x1="320" y1="48" x2="320" y2="82" stroke="#cbd5e1" stroke-width="2.5" />
+        <circle cx="320" cy="100" r="17" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+        <text x="320" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">A</text>
+        <text x="346" y="105" font-size="12" fill="#93c5fd">4m</text>
+        <path :d="instantSpringAB" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linejoin="round" />
+        <text x="338" y="140" font-size="11" fill="#c4b5fd">弹簧</text>
+        <circle cx="320" cy="178" r="17" fill="#0f766e" stroke="#5eead4" stroke-width="2" />
+        <text x="320" y="183" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">B</text>
+        <text x="346" y="183" font-size="12" fill="#5eead4">3m</text>
+        <line v-if="!cut" x1="320" y1="195" x2="320" y2="237" stroke="#cbd5e1" stroke-width="2.5" />
+        <template v-else>
+          <line x1="320" y1="195" x2="320" y2="203" stroke="#f87171" stroke-width="2.5" stroke-dasharray="3 5" />
+          <line x1="320" y1="237" x2="320" y2="229" stroke="#f87171" stroke-width="2.5" stroke-dasharray="3 5" />
+          <text x="334" y="220" font-size="12" fill="#f87171">✂ 细线剪断</text>
+        </template>
+        <circle cx="320" cy="254" r="17" fill="#b45309" stroke="#fcd34d" stroke-width="2" />
+        <text x="320" y="259" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">C</text>
+        <text x="346" y="259" font-size="12" fill="#fcd34d">2m</text>
+        <path :d="instantSpringCD" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linejoin="round" />
+        <text x="338" y="304" font-size="11" fill="#c4b5fd">弹簧</text>
+        <circle cx="320" cy="346" r="17" fill="#7e22ce" stroke="#d8b4fe" stroke-width="2" />
+        <text x="320" y="351" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">D</text>
+        <text x="346" y="351" font-size="12" fill="#d8b4fe">m</text>
+
+        <!-- 直接标在 B 上的受力 -->
+        <line x1="272" y1="172" x2="272" y2="112" stroke="#60a5fa" stroke-width="3" marker-end="url(#ns3-blue)" />
+        <text x="264" y="132" text-anchor="end" font-size="11" fill="#93c5fd">{{ cut ? 'F_AB = 6mg（不变）' : 'F_AB = 6mg' }}</text>
         <template v-if="!cut">
-          <line x1="364" y1="254" x2="364" y2="287" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns3-gray)" />
-          <text x="356" y="280" text-anchor="end" font-size="11" fill="#cbd5e1">3mg</text>
-          <line x1="392" y1="254" x2="392" y2="287" stroke="#fbbf24" stroke-width="3" marker-end="url(#ns3-amber)" />
-          <text x="400" y="280" font-size="11" fill="#fbbf24">T = 3mg</text>
-          <text x="378" y="322" text-anchor="middle" font-size="11.5" fill="#86efac">合力 = 0，静止</text>
+          <line x1="240" y1="190" x2="240" y2="222" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns3-gray)" />
+          <text x="232" y="210" text-anchor="end" font-size="11" fill="#cbd5e1">重力 3mg</text>
+          <line x1="266" y1="190" x2="266" y2="222" stroke="#fbbf24" stroke-width="3" marker-end="url(#ns3-amber)" />
+          <text x="258" y="232" text-anchor="end" font-size="11" fill="#fbbf24">T = 3mg</text>
         </template>
         <template v-else>
-          <line x1="378" y1="254" x2="378" y2="287" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns3-gray)" />
-          <text x="388" y="280" font-size="11" fill="#cbd5e1">3mg</text>
-          <text x="392" y="264" font-size="11" fill="#f87171">细线 B-C：T = 0</text>
-          <text x="378" y="322" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fb923c">合力 = 3mg ↑，a_B = g ↑</text>
+          <line x1="246" y1="190" x2="246" y2="222" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns3-gray)" />
+          <text x="238" y="210" text-anchor="end" font-size="11" fill="#cbd5e1">重力 3mg</text>
+          <text x="258" y="232" text-anchor="end" font-size="11" fill="#f87171">T = 0</text>
         </template>
 
-        <!-- C 受力 -->
-        <circle cx="548" cy="248" r="4" fill="#cbd5e1" />
-        <text x="548" y="242" text-anchor="middle" font-size="10" fill="#64748b">C</text>
+        <!-- 直接标在 C 上的受力 -->
         <template v-if="!cut">
-          <line x1="548" y1="242" x2="548" y2="209" stroke="#fbbf24" stroke-width="3" marker-end="url(#ns3-amber)" />
-          <text x="558" y="224" font-size="11" fill="#fbbf24">T = 3mg</text>
-          <line x1="534" y1="254" x2="534" y2="276" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns3-gray)" />
-          <text x="526" y="274" text-anchor="end" font-size="11" fill="#cbd5e1">2mg</text>
-          <line x1="562" y1="254" x2="562" y2="266" stroke="#c4b5fd" stroke-width="3" marker-end="url(#ns3-purple)" />
-          <text x="570" y="270" font-size="11" fill="#c4b5fd">F_CD = mg</text>
-          <text x="548" y="322" text-anchor="middle" font-size="11.5" fill="#86efac">合力 = 0，静止</text>
+          <line x1="280" y1="248" x2="280" y2="218" stroke="#fbbf24" stroke-width="3" marker-end="url(#ns3-amber)" />
+          <text x="272" y="250" text-anchor="end" font-size="11" fill="#fbbf24">T = 3mg</text>
+        </template>
+        <text v-else x="272" y="250" text-anchor="end" font-size="11" fill="#f87171">T = 0</text>
+        <line x1="240" y1="270" x2="240" y2="296" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns3-gray)" />
+        <text x="232" y="288" text-anchor="end" font-size="11" fill="#cbd5e1">重力 2mg</text>
+        <line x1="266" y1="270" x2="266" y2="284" stroke="#c4b5fd" stroke-width="3" marker-end="url(#ns3-purple)" />
+        <text x="258" y="306" text-anchor="end" font-size="11" fill="#c4b5fd">{{ cut ? 'F_CD = mg（不变）' : 'F_CD = mg' }}</text>
+
+        <!-- 剪断瞬间的加速度（保留显示） -->
+        <template v-if="cut">
+          <line x1="386" y1="170" x2="386" y2="128" stroke="#f97316" stroke-width="3.5" marker-end="url(#ns3-orange)" />
+          <text x="396" y="146" font-size="13" font-weight="700" fill="#fb923c">a_B = g ↑</text>
+          <text x="396" y="162" font-size="10.5" fill="#fb923c">F合 = 3mg ↑</text>
+          <line x1="386" y1="262" x2="386" y2="304" stroke="#f97316" stroke-width="3.5" marker-end="url(#ns3-orange)" />
+          <text x="396" y="280" font-size="13" font-weight="700" fill="#fb923c">a_C = 1.5g ↓</text>
+          <text x="396" y="296" font-size="10.5" fill="#fb923c">F合 = 3mg ↓</text>
         </template>
         <template v-else>
-          <text x="548" y="208" text-anchor="middle" font-size="11" fill="#f87171">细线 B-C：T = 0</text>
-          <line x1="536" y1="254" x2="536" y2="276" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns3-gray)" />
-          <text x="528" y="274" text-anchor="end" font-size="11" fill="#cbd5e1">2mg</text>
-          <line x1="564" y1="254" x2="564" y2="266" stroke="#c4b5fd" stroke-width="3" marker-end="url(#ns3-purple)" />
-          <text x="572" y="270" font-size="11" fill="#c4b5fd">F_CD = mg</text>
-          <text x="548" y="322" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fb923c">合力 = 3mg ↓，a_C = 1.5g ↓</text>
+          <text x="396" y="168" font-size="12" fill="#86efac">B：合力 0，静止</text>
+          <text x="396" y="270" font-size="12" fill="#86efac">C：合力 0，静止</text>
         </template>
 
-        <text x="460" y="366" text-anchor="middle" font-size="10" fill="#94a3b8">蓝/紫：弹簧弹力（瞬间不变）　黄：细线拉力（可突变）　灰：重力</text>
-        <text x="460" y="390" text-anchor="middle" font-size="10.5" :fill="cut ? '#fbbf24' : '#86efac'">
+        <text x="320" y="402" text-anchor="middle" font-size="10" fill="#94a3b8">蓝/紫：弹簧弹力（剪断瞬间不变）　黄：细线拉力（可突变）　灰：重力</text>
+        <text x="320" y="420" text-anchor="middle" font-size="10.5" :fill="cut ? '#fbbf24' : '#86efac'">
           {{ cut ? '剪断瞬间：B 向上加速，C 向下加速（弹簧形变来不及改变）' : '点击「✂ 剪断 B、C 间细线」查看剪断瞬间的受力与加速度' }}
         </text>
       </svg>
@@ -684,7 +675,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-            <svg viewBox="0 0 640 450" role="img" aria-label="轻绳与轻弹簧模型对比">
+                  <svg viewBox="0 0 640 342" role="img" aria-label="轻绳与轻弹簧模型对比受力图">
         <defs>
           <marker id="ns4-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
             <path d="M0,0 L10,5 L0,10 z" fill="#60a5fa" />
@@ -702,134 +693,112 @@ onBeforeUnmount(() => {
             <path d="M0,0 L10,5 L0,10 z" fill="#f97316" />
           </marker>
         </defs>
-        <!-- ===== 甲：轻绳连接（上方模型） ===== -->
-        <line x1="100" y1="22" x2="240" y2="22" stroke="#94a3b8" stroke-width="3" />
+
+        <!-- ===== 甲 · 轻绳连接 ===== -->
+        <line x1="112" y1="22" x2="228" y2="22" stroke="#94a3b8" stroke-width="3" />
         <g stroke="#64748b" stroke-width="1.5">
-          <line v-for="i in 8" :key="'hl' + i" :x1="96 + i * 17" y1="22" :x2="88 + i * 17" y2="34" />
+          <line v-for="i in 7" :key="'hl' + i" :x1="108 + i * 17" y1="22" :x2="100 + i * 17" y2="34" />
         </g>
         <text x="170" y="16" text-anchor="middle" font-size="11" fill="#94a3b8">O</text>
-        <line v-if="!modelsCut" x1="170" y1="24" x2="170" y2="62" stroke="#cbd5e1" stroke-width="2.5" />
-        <circle cx="170" cy="80" r="16" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
-        <text x="170" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">A</text>
-        <text x="194" y="85" font-size="11" fill="#93c5fd">m</text>
-        <line x1="170" y1="96" x2="170" y2="134" :stroke="modelsCut ? '#64748b' : '#cbd5e1'" stroke-width="2.5" :stroke-dasharray="modelsCut ? '4 5' : undefined" />
-        <text v-if="modelsCut" x="146" y="120" text-anchor="end" font-size="10.5" fill="#94a3b8">绳 T_AB = 0</text>
-        <circle cx="170" cy="150" r="16" fill="#0f766e" stroke="#5eead4" stroke-width="2" />
-        <text x="170" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">B</text>
-        <text x="194" y="155" font-size="11" fill="#5eead4">m</text>
+        <line v-if="!modelsCut" x1="170" y1="24" x2="170" y2="66" stroke="#cbd5e1" stroke-width="2.5" />
+        <circle cx="170" cy="84" r="17" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+        <text x="170" y="89" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">A</text>
+        <text x="192" y="74" font-size="10.5" fill="#93c5fd">m</text>
+        <line x1="170" y1="101" x2="170" y2="147" :stroke="modelsCut ? '#64748b' : '#cbd5e1'" stroke-width="2.5" :stroke-dasharray="modelsCut ? '4 5' : undefined" />
+        <circle cx="170" cy="164" r="17" fill="#0f766e" stroke="#5eead4" stroke-width="2" />
+        <text x="170" y="169" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">B</text>
+        <text x="192" y="154" font-size="10.5" fill="#5eead4">m</text>
+        <!-- 甲：直接标在 A 上的受力 -->
+        <template v-if="!modelsCut">
+          <line x1="136" y1="78" x2="136" y2="38" stroke="#60a5fa" stroke-width="3" marker-end="url(#ns4-blue)" />
+          <text x="128" y="58" text-anchor="end" font-size="10.5" fill="#93c5fd">2mg</text>
+          <line x1="204" y1="94" x2="204" y2="114" stroke="#fbbf24" stroke-width="3" marker-end="url(#ns4-amber)" />
+          <text x="212" y="110" font-size="10.5" fill="#fbbf24">mg</text>
+        </template>
+        <template v-else>
+          <text x="128" y="58" text-anchor="end" font-size="10.5" fill="#f87171">0</text>
+          <text x="212" y="110" font-size="10.5" fill="#f87171">0</text>
+        </template>
+        <line x1="136" y1="94" x2="136" y2="114" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns4-gray)" />
+        <text x="128" y="110" text-anchor="end" font-size="10.5" fill="#cbd5e1">mg</text>
+        <!-- 甲：直接标在 B 上的受力 -->
+        <template v-if="!modelsCut">
+          <line x1="136" y1="158" x2="136" y2="140" stroke="#fbbf24" stroke-width="3" marker-end="url(#ns4-amber)" />
+          <text x="128" y="154" text-anchor="end" font-size="10.5" fill="#fbbf24">mg</text>
+        </template>
+        <text v-else x="128" y="154" text-anchor="end" font-size="10.5" fill="#f87171">0</text>
+        <line x1="136" y1="172" x2="136" y2="192" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns4-gray)" />
+        <text x="128" y="188" text-anchor="end" font-size="10.5" fill="#cbd5e1">mg</text>
+        <!-- 甲：剪断瞬间的加速度 -->
         <template v-if="modelsCut">
-          <line x1="222" y1="76" x2="222" y2="116" stroke="#f97316" stroke-width="3.5" marker-end="url(#ns4-orange)" />
-          <text x="232" y="100" font-size="12" font-weight="700" fill="#fb923c">a_A = g ↓</text>
-          <line x1="222" y1="146" x2="222" y2="186" stroke="#f97316" stroke-width="3.5" marker-end="url(#ns4-orange)" />
-          <text x="232" y="170" font-size="12" font-weight="700" fill="#fb923c">a_B = g ↓</text>
+          <line x1="236" y1="74" x2="236" y2="114" stroke="#f97316" stroke-width="3.5" marker-end="url(#ns4-orange)" />
+          <text x="246" y="96" font-size="12" font-weight="700" fill="#fb923c">a_A = g ↓</text>
+          <line x1="236" y1="154" x2="236" y2="194" stroke="#f97316" stroke-width="3.5" marker-end="url(#ns4-orange)" />
+          <text x="246" y="176" font-size="12" font-weight="700" fill="#fb923c">a_B = g ↓</text>
         </template>
 
-        <!-- ===== 乙：轻弹簧连接（上方模型） ===== -->
-        <line x1="400" y1="22" x2="540" y2="22" stroke="#94a3b8" stroke-width="3" />
+        <!-- ===== 乙 · 轻弹簧连接 ===== -->
+        <line x1="412" y1="22" x2="528" y2="22" stroke="#94a3b8" stroke-width="3" />
         <g stroke="#64748b" stroke-width="1.5">
-          <line v-for="i in 8" :key="'hr' + i" :x1="396 + i * 17" y1="22" :x2="388 + i * 17" y2="34" />
+          <line v-for="i in 7" :key="'hr' + i" :x1="408 + i * 17" y1="22" :x2="400 + i * 17" y2="34" />
         </g>
         <text x="470" y="16" text-anchor="middle" font-size="11" fill="#94a3b8">O</text>
-        <line v-if="!modelsCut" x1="470" y1="24" x2="470" y2="62" stroke="#cbd5e1" stroke-width="2.5" />
-        <circle cx="470" cy="80" r="16" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
-        <text x="470" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">A</text>
-        <text x="494" y="85" font-size="11" fill="#93c5fd">m</text>
+        <line v-if="!modelsCut" x1="470" y1="24" x2="470" y2="66" stroke="#cbd5e1" stroke-width="2.5" />
+        <circle cx="470" cy="84" r="17" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+        <text x="470" y="89" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">A</text>
+        <text x="492" y="74" font-size="10.5" fill="#93c5fd">m</text>
         <path :d="modelSpring" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linejoin="round" />
-        <text x="446" y="120" text-anchor="end" font-size="10.5" fill="#c4b5fd">F = mg</text>
-        <circle cx="470" cy="150" r="16" fill="#0f766e" stroke="#5eead4" stroke-width="2" />
-        <text x="470" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">B</text>
-        <text x="494" y="155" font-size="11" fill="#5eead4">m</text>
+        <text x="484" y="130" font-size="10" fill="#c4b5fd">弹簧</text>
+        <circle cx="470" cy="164" r="17" fill="#0f766e" stroke="#5eead4" stroke-width="2" />
+        <text x="470" y="169" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">B</text>
+        <text x="492" y="154" font-size="10.5" fill="#5eead4">m</text>
+        <!-- 乙：直接标在 A 上的受力 -->
+        <template v-if="!modelsCut">
+          <line x1="436" y1="78" x2="436" y2="38" stroke="#60a5fa" stroke-width="3" marker-end="url(#ns4-blue)" />
+          <text x="428" y="58" text-anchor="end" font-size="10.5" fill="#93c5fd">2mg</text>
+        </template>
+        <text v-else x="428" y="58" text-anchor="end" font-size="10.5" fill="#f87171">0</text>
+        <line x1="436" y1="94" x2="436" y2="114" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns4-gray)" />
+        <text x="428" y="110" text-anchor="end" font-size="10.5" fill="#cbd5e1">mg</text>
+        <line x1="504" y1="94" x2="504" y2="114" stroke="#c4b5fd" stroke-width="3" marker-end="url(#ns4-purple)" />
+        <text x="512" y="110" font-size="10.5" fill="#c4b5fd">mg</text>
+        <!-- 乙：直接标在 B 上的受力（弹簧弹力始终不变） -->
+        <line x1="436" y1="158" x2="436" y2="140" stroke="#c4b5fd" stroke-width="3" marker-end="url(#ns4-purple)" />
+        <text x="428" y="154" text-anchor="end" font-size="10.5" fill="#c4b5fd">mg</text>
+        <line x1="436" y1="172" x2="436" y2="192" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns4-gray)" />
+        <text x="428" y="188" text-anchor="end" font-size="10.5" fill="#cbd5e1">mg</text>
+        <!-- 乙：剪断瞬间的加速度 -->
         <template v-if="modelsCut">
-          <line x1="522" y1="76" x2="522" y2="116" stroke="#f97316" stroke-width="3.5" marker-end="url(#ns4-orange)" />
-          <text x="532" y="100" font-size="12" font-weight="700" fill="#fb923c">a_A = 2g ↓</text>
-          <text x="532" y="170" font-size="12" font-weight="700" fill="#fb923c">a_B = 0</text>
+          <line x1="536" y1="74" x2="536" y2="114" stroke="#f97316" stroke-width="3.5" marker-end="url(#ns4-orange)" />
+          <text x="546" y="96" font-size="12" font-weight="700" fill="#fb923c">a_A = 2g ↓</text>
+          <text x="546" y="170" font-size="12" font-weight="700" fill="#fb923c">a_B = 0</text>
         </template>
 
-        <line x1="320" y1="196" x2="320" y2="412" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 5" />
-        <!-- 状态标题 -->
-        <text x="170" y="208" text-anchor="middle" font-size="12.5" font-weight="700" fill="#93c5fd">甲 · 轻绳连接</text>
-        <text x="170" y="226" text-anchor="middle" font-size="11" font-weight="700" :fill="modelsCut ? '#fb923c' : '#86efac'">
+        <!-- 状态与合力说明 -->
+        <line x1="320" y1="204" x2="320" y2="306" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 5" />
+        <text x="170" y="222" text-anchor="middle" font-size="12.5" font-weight="700" fill="#93c5fd">甲 · 轻绳连接</text>
+        <text x="170" y="240" text-anchor="middle" font-size="11" font-weight="700" :fill="modelsCut ? '#fb923c' : '#86efac'">
           {{ modelsCut ? '剪断瞬间：轻绳张力突变为 0' : '初始状态：静止平衡' }}
         </text>
-        <text x="470" y="208" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fbbf24">乙 · 轻弹簧连接</text>
-        <text x="470" y="226" text-anchor="middle" font-size="11" font-weight="700" :fill="modelsCut ? '#fb923c' : '#86efac'">
+        <text x="470" y="222" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fbbf24">乙 · 轻弹簧连接</text>
+        <text x="470" y="240" text-anchor="middle" font-size="11" font-weight="700" :fill="modelsCut ? '#fb923c' : '#86efac'">
           {{ modelsCut ? '剪断瞬间：弹簧弹力 F = mg 不变' : '初始状态：静止平衡' }}
         </text>
 
-        <!-- ===== 甲：受力情况（A 在 x=100，B 在 x=240） ===== -->
-        <text x="100" y="266" text-anchor="middle" font-size="11" font-weight="700" fill="#93c5fd">A 受力</text>
-        <text x="240" y="266" text-anchor="middle" font-size="11" font-weight="700" fill="#5eead4">B 受力</text>
-        <circle cx="100" cy="330" r="4" fill="#cbd5e1" />
-        <circle cx="240" cy="330" r="4" fill="#cbd5e1" />
         <template v-if="!modelsCut">
-          <!-- A：向上 2mg，向下 mg（重力）+ mg（绳 AB） -->
-          <line x1="100" y1="324" x2="100" y2="280" stroke="#60a5fa" stroke-width="3" marker-end="url(#ns4-blue)" />
-          <text x="108" y="300" font-size="10.5" fill="#93c5fd">2mg</text>
-          <line x1="86" y1="336" x2="86" y2="358" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns4-gray)" />
-          <text x="78" y="354" text-anchor="end" font-size="10.5" fill="#cbd5e1">mg</text>
-          <line x1="114" y1="336" x2="114" y2="358" stroke="#fbbf24" stroke-width="3" marker-end="url(#ns4-amber)" />
-          <text x="122" y="354" font-size="10.5" fill="#fbbf24">mg</text>
-          <text x="100" y="390" text-anchor="middle" font-size="11" fill="#86efac">F合 = 0</text>
-          <!-- B：向上 mg（绳 AB），向下 mg（重力） -->
-          <line x1="240" y1="324" x2="240" y2="302" stroke="#fbbf24" stroke-width="3" marker-end="url(#ns4-amber)" />
-          <text x="248" y="316" font-size="10.5" fill="#fbbf24">mg</text>
-          <line x1="240" y1="336" x2="240" y2="358" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns4-gray)" />
-          <text x="248" y="354" font-size="10.5" fill="#cbd5e1">mg</text>
-          <text x="240" y="390" text-anchor="middle" font-size="11" fill="#86efac">F合 = 0</text>
+          <text x="170" y="274" text-anchor="middle" font-size="10.5" fill="#cbd5e1">A：2mg ↑ = mg ↓ + mg ↓</text>
+          <text x="170" y="290" text-anchor="middle" font-size="10.5" fill="#cbd5e1">B：mg ↑ = mg ↓</text>
+          <text x="470" y="274" text-anchor="middle" font-size="10.5" fill="#cbd5e1">A：2mg ↑ = mg ↓ + mg ↓</text>
+          <text x="470" y="290" text-anchor="middle" font-size="10.5" fill="#cbd5e1">B：mg ↑ = mg ↓</text>
         </template>
         <template v-else>
-          <!-- 甲剪断瞬间：A、B 都只受重力 -->
-          <text x="100" y="292" text-anchor="middle" font-size="10" fill="#f87171">绳 OA：0</text>
-          <line x1="100" y1="336" x2="100" y2="358" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns4-gray)" />
-          <text x="108" y="354" font-size="10.5" fill="#cbd5e1">mg</text>
-          <text x="100" y="388" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fb923c">F合 = mg ↓</text>
-          <text x="100" y="404" text-anchor="middle" font-size="10.5" fill="#fb923c">a_A = g ↓</text>
-          <text x="240" y="292" text-anchor="middle" font-size="10" fill="#f87171">绳 AB：0</text>
-          <line x1="240" y1="336" x2="240" y2="358" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns4-gray)" />
-          <text x="248" y="354" font-size="10.5" fill="#cbd5e1">mg</text>
-          <text x="240" y="388" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fb923c">F合 = mg ↓</text>
-          <text x="240" y="404" text-anchor="middle" font-size="10.5" fill="#fb923c">a_B = g ↓</text>
+          <text x="170" y="274" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fb923c">A：mg ↓ → a_A = g ↓</text>
+          <text x="170" y="290" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fb923c">B：mg ↓ → a_B = g ↓</text>
+          <text x="470" y="274" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fb923c">A：mg ↓ + mg ↓ → a_A = 2g ↓</text>
+          <text x="470" y="290" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fb923c">B：mg ↑ = mg ↓ → a_B = 0</text>
         </template>
 
-        <!-- ===== 乙：受力情况（A 在 x=400，B 在 x=540） ===== -->
-        <text x="400" y="266" text-anchor="middle" font-size="11" font-weight="700" fill="#93c5fd">A 受力</text>
-        <text x="540" y="266" text-anchor="middle" font-size="11" font-weight="700" fill="#5eead4">B 受力</text>
-        <circle cx="400" cy="330" r="4" fill="#cbd5e1" />
-        <circle cx="540" cy="330" r="4" fill="#cbd5e1" />
-        <template v-if="!modelsCut">
-          <!-- A：向上 2mg，向下 mg（重力）+ mg（弹簧） -->
-          <line x1="400" y1="324" x2="400" y2="280" stroke="#60a5fa" stroke-width="3" marker-end="url(#ns4-blue)" />
-          <text x="408" y="300" font-size="10.5" fill="#93c5fd">2mg</text>
-          <line x1="386" y1="336" x2="386" y2="358" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns4-gray)" />
-          <text x="378" y="354" text-anchor="end" font-size="10.5" fill="#cbd5e1">mg</text>
-          <line x1="414" y1="336" x2="414" y2="358" stroke="#c4b5fd" stroke-width="3" marker-end="url(#ns4-purple)" />
-          <text x="422" y="354" font-size="10.5" fill="#c4b5fd">mg</text>
-          <text x="400" y="390" text-anchor="middle" font-size="11" fill="#86efac">F合 = 0</text>
-          <!-- B：向上 mg（弹簧），向下 mg（重力） -->
-          <line x1="540" y1="324" x2="540" y2="302" stroke="#c4b5fd" stroke-width="3" marker-end="url(#ns4-purple)" />
-          <text x="548" y="316" font-size="10.5" fill="#c4b5fd">mg</text>
-          <line x1="540" y1="336" x2="540" y2="358" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns4-gray)" />
-          <text x="548" y="354" font-size="10.5" fill="#cbd5e1">mg</text>
-          <text x="540" y="390" text-anchor="middle" font-size="11" fill="#86efac">F合 = 0</text>
-        </template>
-        <template v-else>
-          <!-- 乙剪断瞬间：弹簧弹力 F = mg 不变 -->
-          <text x="400" y="292" text-anchor="middle" font-size="10" fill="#f87171">绳 OA：0</text>
-          <line x1="386" y1="336" x2="386" y2="358" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns4-gray)" />
-          <text x="378" y="354" text-anchor="end" font-size="10.5" fill="#cbd5e1">mg</text>
-          <line x1="414" y1="336" x2="414" y2="358" stroke="#c4b5fd" stroke-width="3" marker-end="url(#ns4-purple)" />
-          <text x="422" y="354" font-size="10.5" fill="#c4b5fd">mg</text>
-          <text x="400" y="388" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fb923c">F合 = 2mg ↓</text>
-          <text x="400" y="404" text-anchor="middle" font-size="10.5" fill="#fb923c">a_A = 2g ↓</text>
-          <line x1="540" y1="324" x2="540" y2="302" stroke="#c4b5fd" stroke-width="3" marker-end="url(#ns4-purple)" />
-          <text x="548" y="316" font-size="10.5" fill="#c4b5fd">mg</text>
-          <line x1="540" y1="336" x2="540" y2="358" stroke="#94a3b8" stroke-width="3" marker-end="url(#ns4-gray)" />
-          <text x="548" y="354" font-size="10.5" fill="#cbd5e1">mg</text>
-          <text x="540" y="388" text-anchor="middle" font-size="10.5" font-weight="700" fill="#86efac">F合 = 0</text>
-          <text x="540" y="404" text-anchor="middle" font-size="10.5" fill="#86efac">a_B = 0</text>
-        </template>
-
-        <text x="320" y="434" text-anchor="middle" font-size="10" fill="#94a3b8">
+        <text x="320" y="326" text-anchor="middle" font-size="10" fill="#94a3b8">
           蓝：绳 OA 拉力　灰：重力　黄：轻绳 A-B 张力　紫：弹簧 A-B 弹力（剪断瞬间：绳张力可突变，弹簧弹力不变）
         </text>
       </svg>

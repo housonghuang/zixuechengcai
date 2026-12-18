@@ -521,7 +521,8 @@ anims: { 'my-anim': { component: MyAnim } }
 2. 在 `src/core/registry.ts` 的 `subjects` 数组中注册；
 3. 需要动画时，在学科自己的 `anims` 中注册。
 
-数学已按完整学科实现：正文公式使用 KaTeX（行内 `$...$`、块级 `$$...$$`），题目文本用 Unicode；动画在 `math/anim/`，共 20 个组件（函数浏览器通过 6 个带 `initialMode` 的动画 key 复用），包括函数浏览器、韦恩图、单位圆、抛物线、不等式数轴、判别式、单调性、奇偶性、指对对比、三角变换、弧度制、复合函数、区间包含、定义域、指数/对数运算律、三角函数符号、二分法、对称平移、诱导公式；函数图像统一支持缩放、坐标刻度，关键点/线标注默认隐藏、可在函数浏览器中按需开关，鼠标悬停关键点/线显示坐标或方程。
+数学已按完整学科实现：正文公式使用 KaTeX（行内 `$...$`、块级 `$$...$$`），题目文本用 Unicode；动画在 `math/anim/`，共 21 个组件（函数浏览器通过 6 个带 `initialMode` 的动画 key 复用），包括函数浏览器、韦恩图、单位圆、抛物线、不等式数轴、判别式、单调性、奇偶性、指对对比、三角变换、弧度制、复合函数、区间包含、定义域、指数/对数运算律、三角函数符号、二分法、对称平移、诱导公式、三角函数图像性质例题精讲；函数图像统一支持缩放、坐标刻度，关键点/线标注默认隐藏、可在函数浏览器中按需开关，鼠标悬停关键点/线显示坐标或方程。
+- 三角函数的图像与性质例题精讲：`TrigGraphCoach.vue`（`trig-graph` 小节 `lessonAnims` 增挂 `trig-graph-coach`），4 个标签页分别对应“例 1 整体代换求值域（动点扫描 + 区间高亮）”“例 2 单调性与参数 ω（ω 滑块、单调状态判定）”“例 3 2023 全国乙卷周期与对称轴（曲线绘制动画 + 对称轴/单调区间/目标点）”“例 4 奇偶性与参数 φ（φ 连续变化演示奇偶性切换）”；每页均有「答案解析 / 方法提炼」。配套题库在 `exercisesTrigGraph.ts`（13 题，其中 10 题带 `重点题型` 标签：id `trig-graph-7` ~ `trig-graph-14`、`trig-graph-18`、`trig-graph-19`）；数学 `withMeta` 也把题目自带标签排在继承的小节标签之前。
 
 初中数学（`junior-math`，七年级上册 `g7s1`）也已按完整学科实现：`junior-math/index.ts`、`content.ts`、`exercises.ts`、`exercisesMore.ts`、`exercisesHard.ts`、`exercisesComprehensive.ts`、`unitExercises.ts`、`mindmaps.ts`、`lessonMindmaps.ts`、`tags.ts`、`anim/`，并在 `paper.ts` 中配置独立的整卷与单元卷组卷分支。
 

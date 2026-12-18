@@ -9,6 +9,7 @@ import { exercisesMore2 } from './exercisesMore2'
 import { exercisesComprehensive } from './exercisesComprehensive'
 import { exercisesComprehensive2 } from './exercisesComprehensive2'
 import { unitExercises } from './unitExercises'
+import { exercisesTrigGraph } from './exercisesTrigGraph'
 import { lessonTags, chapterTags } from './tags'
 
 const ParabolaPlot = defineAsyncComponent(() => import('./anim/ParabolaPlot.vue'))
@@ -31,6 +32,7 @@ const TrigSigns = defineAsyncComponent(() => import('./anim/TrigSigns.vue'))
 const FunctionZero = defineAsyncComponent(() => import('./anim/FunctionZero.vue'))
 const SymmetryTranslation = defineAsyncComponent(() => import('./anim/SymmetryTranslation.vue'))
 const InductionFormula = defineAsyncComponent(() => import('./anim/InductionFormula.vue'))
+const TrigGraphCoach = defineAsyncComponent(() => import('./anim/TrigGraphCoach.vue'))
 
 const GRADE = 'g1s1'
 
@@ -54,7 +56,7 @@ const lessonAnims: Record<string, string[]> = {
   'angle-radian': ['unit-circle', 'arc-length'],
   'trig-concept': ['unit-circle', 'trig-signs'],
   induction: ['unit-circle', 'induction-formula'],
-  'trig-graph': ['unit-circle', 'function-explorer-sine'],
+  'trig-graph': ['unit-circle', 'function-explorer-sine', 'trig-graph-coach'],
   'trig-transform': ['trig-transform', 'function-explorer-sine'],
   'set-parameter': ['set-venn', 'interval-containment'],
   'function-comprehensive': ['function-explorer', 'parity', 'monotonicity', 'composite-function'],
@@ -68,7 +70,7 @@ function withMeta(list: Exercise[], fallback: 1 | 2 | 3, tags: string[]): Exerci
   return list.map((e) => ({
     ...e,
     difficulty: e.difficulty ?? fallback,
-    tags: [...new Set([...tags, ...(e.tags ?? [])])]
+    tags: [...new Set([...(e.tags ?? []), ...tags])]
   }))
 }
 
@@ -100,6 +102,12 @@ for (const [key, list] of Object.entries(exercisesMore2)) {
   allExercises[key] = [
     ...(allExercises[key] ?? []),
     ...withMeta(list, 3, lessonTags[key] ?? [])
+  ]
+}
+for (const [key, list] of Object.entries(exercisesTrigGraph)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withMeta(list, 2, lessonTags[key] ?? [])
   ]
 }
 for (const [key, list] of Object.entries(exercisesComprehensive)) {
@@ -162,6 +170,7 @@ export const math: Subject = {
     'function-explorer-sine': { component: FunctionExplorer, props: { initialMode: 'sine' } },
     'set-venn': { component: SetVenn },
     'unit-circle': { component: UnitCircle },
+    'trig-graph-coach': { component: TrigGraphCoach },
     'inequality-line': { component: InequalityLine },
     'exp-log-compare': { component: ExpLogCompare },
     'trig-transform': { component: TrigTransform },

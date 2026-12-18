@@ -110,6 +110,15 @@ a {
   color: #fff;
 }
 
+@media (max-width: 640px) {
+  .md table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.001ms !important;

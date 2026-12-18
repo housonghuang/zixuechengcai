@@ -1,5 +1,6 @@
 import type { Chapter, Subject } from './types'
 import { DEFAULT_GRADE, grades, type Grade } from './grades'
+import { biology } from '../subjects/biology'
 import { chemistry } from '../subjects/chemistry'
 import { math } from '../subjects/math'
 import { physics } from '../subjects/physics'
@@ -7,7 +8,7 @@ import { primaryMath } from '../subjects/primary-math'
 import { primaryMath2 } from '../subjects/primary-math-2'
 
 /** 学科注册表：新增学科只需在这里加一项 */
-export const subjects: Subject[] = [math, physics, chemistry, primaryMath, primaryMath2]
+export const subjects: Subject[] = [math, physics, chemistry, biology, primaryMath, primaryMath2]
 
 export function getSubject(id: string): Subject | undefined {
   return subjects.find((s) => s.id === id)

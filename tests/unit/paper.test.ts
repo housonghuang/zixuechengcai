@@ -66,10 +66,13 @@ describe('paper specs', () => {
   it('按学科返回整卷规格', () => {
     expect(getPaperSpec('physics')).toEqual(PAPER_SPECS.physics)
     expect(getPaperSpec('chemistry').durationSec).toBe(75 * 60)
+    expect(getPaperSpec('biology')).toEqual(PAPER_SPECS.biology)
+    expect(getPaperSpec('biology').total).toBe(16)
+    expect(getPaperSpec('biology').durationSec).toBe(75 * 60)
     expect(getPaperSpec('math').total).toBe(19)
     expect(getPaperSpec('primary-math').durationSec).toBe(60 * 60)
     expect(getPaperSpec('primary-math-2').durationSec).toBe(60 * 60)
-    expect(getPaperSpec('biology')).toEqual(DEFAULT_PAPER_SPEC)
+    expect(getPaperSpec('history')).toEqual(DEFAULT_PAPER_SPEC)
   })
 })
 
@@ -143,6 +146,28 @@ describe('buildFullPaper', () => {
     expect(paper.durationSec).toBe(120 * 60)
   })
 
+  it('生物整卷包含 12 道单选和 4 道多问非选择题', () => {
+    const exercises: Record<string, Exercise[]> = {
+      l1: [
+        ...Array.from({ length: 5 }, (_, i) => ex(`s1-${i}`, 'single', 1)),
+        ...Array.from({ length: 9 }, (_, i) => ex(`s2-${i}`, 'single', 2)),
+        ...Array.from({ length: 3 }, (_, i) => ex(`f-${i}`, 'fill', 2)),
+        ...Array.from({ length: 5 }, (_, i) => short(`c-${i}`, 3))
+      ]
+    }
+    const paper = buildFullPaper(subject('biology', exercises))
+    expect(paper.sections.map((s) => s.id)).toEqual(['single', 'non-choice'])
+    expect(paper.sections[0].exercises).toHaveLength(12)
+    expect(paper.sections[1].exercises).toHaveLength(4)
+    expect(allExercises(paper)).toHaveLength(16)
+    expect(paper.sections[0].pointsPer).toBe(3)
+    expect(paper.sections[1].pointsPer).toBe(16)
+    expect(paper.sections[0].instruction).toContain('36 分')
+    expect(paper.sections[1].instruction).toContain('64 分')
+    expect(paper.durationSec).toBe(75 * 60)
+    expect(paper.spec).toEqual(PAPER_SPECS.biology)
+  })
+
   it('其他学科使用通用组卷', () => {
     const exercises: Record<string, Exercise[]> = {
       l1: [
@@ -151,7 +176,7 @@ describe('buildFullPaper', () => {
         ...Array.from({ length: 3 }, (_, i) => short(`c-${i}`, 2))
       ]
     }
-    const paper = buildFullPaper(subject('biology', exercises))
+    const paper = buildFullPaper(subject('history', exercises))
     expect(paper.sections).toHaveLength(2)
     expect(paper.sections[0].exercises).toHaveLength(10)
     expect(paper.sections[1].exercises).toHaveLength(6)
@@ -271,6 +296,37 @@ describe('buildUnitPaper', () => {
       ]
     }
     const s = subject('chemistry', exercises, [chapter('ch', ['l1'])])
+    const paper = buildUnitPaper(s, s.chapters[0])!
+    expect(paper.sections[1].exercises.map((e) => e.id)).toEqual(expect.arrayContaining(['f2', 'f1']))
+  })
+
+  it('生物章节小整卷使用选择 + 非选择', () => {
+    const exercises: Record<string, Exercise[]> = {
+      l1: [
+        ...Array.from({ length: 6 }, (_, i) => ex(`s-${i}`, 'single', i % 2 === 0 ? 1 : 2)),
+        ...Array.from({ length: 2 }, (_, i) => ex(`f-${i}`, 'fill', 2)),
+        ...Array.from({ length: 2 }, (_, i) => short(`c-${i}`, 3))
+      ]
+    }
+    const s = subject('biology', exercises, [chapter('ch', ['l1'])])
+    const paper = buildUnitPaper(s, s.chapters[0])!
+    expect(paper.sections.map((x) => x.id)).toEqual(['single', 'non-choice'])
+    expect(paper.sections[0].exercises).toHaveLength(6)
+    expect(paper.sections[1].exercises).toHaveLength(4)
+    expect(paper.durationSec).toBe(30 * 60)
+  })
+
+  it('生物中档填空不足时用其他填空补足', () => {
+    const exercises: Record<string, Exercise[]> = {
+      l1: [
+        ...Array.from({ length: 4 }, (_, i) => ex(`s1-${i}`, 'single', 1)),
+        ...Array.from({ length: 4 }, (_, i) => ex(`s2-${i}`, 'single', 2)),
+        ex('f2', 'fill', 2),
+        ex('f1', 'fill', 1),
+        ...Array.from({ length: 2 }, (_, i) => short(`c-${i}`, 3))
+      ]
+    }
+    const s = subject('biology', exercises, [chapter('ch', ['l1'])])
     const paper = buildUnitPaper(s, s.chapters[0])!
     expect(paper.sections[1].exercises.map((e) => e.id)).toEqual(expect.arrayContaining(['f2', 'f1']))
   })

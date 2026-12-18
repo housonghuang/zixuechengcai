@@ -1064,4 +1064,375 @@ html.theme-light body {
   color: #991b1b !important;
 }
 
+/* ============ 生物动画（.bio-player）浅色覆盖 ============ */
+.app-root.theme-light .player.bio-player {
+  color: #334155 !important;
+}
+.app-root.theme-light .player.bio-player .hint,
+.app-root.theme-light .player.bio-player .role,
+.app-root.theme-light .player.bio-player .fn-list,
+.app-root.theme-light .player.bio-player .salt-title,
+.app-root.theme-light .player.bio-player .slider-label,
+.app-root.theme-light .player.bio-player .slider-row label,
+.app-root.theme-light .player.bio-player .controls label,
+.app-root.theme-light .player.bio-player .feature,
+.app-root.theme-light .player.bio-player .progress,
+.app-root.theme-light .player.bio-player .aa,
+.app-root.theme-light .player.bio-player .energy,
+.app-root.theme-light .player.bio-player .total,
+.app-root.theme-light .player.bio-player .meter,
+.app-root.theme-light .player.bio-player .legend span,
+.app-root.theme-light .player.bio-player .rank-row,
+.app-root.theme-light .player.bio-player .readout,
+.app-root.theme-light .player.bio-player .bond,
+.app-root.theme-light .player.bio-player .legend-line,
+.app-root.theme-light .player.bio-player .lv-pill,
+.app-root.theme-light .player.bio-player .tr,
+.app-root.theme-light .player.bio-player .tr .k,
+.app-root.theme-light .player.bio-player p,
+.app-root.theme-light .player.bio-player li,
+.app-root.theme-light .player.bio-player ul {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.bio-player label,
+.app-root.theme-light .player.bio-player small {
+  color: #64748b !important;
+}
+.app-root.theme-light .player.bio-player b,
+.app-root.theme-light .player.bio-player strong {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player.bio-player .d-sub,
+.app-root.theme-light .player.bio-player .s-name,
+.app-root.theme-light .player.bio-player .p-title,
+.app-root.theme-light .player.bio-player .flow-title,
+.app-root.theme-light .player.bio-player .m-title,
+.app-root.theme-light .player.bio-player .ratio,
+.app-root.theme-light .player.bio-player .flow-arrow,
+.app-root.theme-light .player.bio-player .legend-line b,
+.app-root.theme-light .player.bio-player .tr .k,
+.app-root.theme-light .player.bio-player .stem-card b,
+.app-root.theme-light .player.bio-player .stem-top ul b,
+.app-root.theme-light .player.bio-player .fn-list b,
+.app-root.theme-light .player.bio-player .salt-title b,
+.app-root.theme-light .player.bio-player .aging-top .box > p b,
+.app-root.theme-light .player.bio-player .autophagy p b,
+.app-root.theme-light .player.bio-player .rules b,
+.app-root.theme-light .player.bio-player .compare b,
+.app-root.theme-light .player.bio-player .comm-head b,
+.app-root.theme-light .player.bio-player .step-title b,
+.app-root.theme-light .player.bio-player .w-head small {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player.bio-player .d-sub,
+.app-root.theme-light .player.bio-player .s-name,
+.app-root.theme-light .player.bio-player .p-title,
+.app-root.theme-light .player.bio-player .flow-title,
+.app-root.theme-light .player.bio-player .m-title,
+.app-root.theme-light .player.bio-player .ratio,
+.app-root.theme-light .player.bio-player .flow-arrow {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player.bio-player .basis b,
+.app-root.theme-light .player.bio-player .theory-core b,
+.app-root.theme-light .player.bio-player .fn-card b,
+.app-root.theme-light .player.bio-player .info-panel p b,
+.app-root.theme-light .player.bio-player .detail .genes b,
+.app-root.theme-light .player.bio-player .cards .box b,
+.app-root.theme-light .player.bio-player .stem-top .box b,
+.app-root.theme-light .player.bio-player .aging-top .box b,
+.app-root.theme-light .player.bio-player .yeast-grid .box b,
+.app-root.theme-light .player.bio-player .change-grid .box > b,
+.app-root.theme-light .player.bio-player .pigment-grid .box > b,
+.app-root.theme-light .player.bio-player .pigment-grid ul b,
+.app-root.theme-light .player.bio-player .exp b,
+.app-root.theme-light .player.bio-player .factors b,
+.app-root.theme-light .player.bio-player .cards b,
+.app-root.theme-light .player.bio-player .c-title,
+.app-root.theme-light .player.bio-player .w-head b,
+.app-root.theme-light .player.bio-player .row-head b,
+.app-root.theme-light .player.bio-player .water-box b,
+.app-root.theme-light .player.bio-player .box > b,
+.app-root.theme-light .player.bio-player .sugar-head b,
+.app-root.theme-light .player.bio-player .legend-line b,
+.app-root.theme-light .player.bio-player .unity b,
+.app-root.theme-light .player.bio-player .info-head b,
+.app-root.theme-light .player.bio-player .name-row b,
+.app-root.theme-light .player.bio-player .step-title b,
+.app-root.theme-light .player.bio-player .notes b {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio-player .notes p b,
+.app-root.theme-light .player.bio-player .detail b,
+.app-root.theme-light .player.bio-player .flow-step b,
+.app-root.theme-light .player.bio-player .theory-core p b {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player.bio-player .pi,
+.app-root.theme-light .player.bio-player .water,
+.app-root.theme-light .player.bio-player .exp .conclusion,
+.app-root.theme-light .player.bio-player .tr .ap,
+.app-root.theme-light .player.bio-player .apoptosis-box b {
+  color: #15803d !important;
+}
+.app-root.theme-light .player.bio-player .bad,
+.app-root.theme-light .player.bio-player .necrosis-box b,
+.app-root.theme-light .player.bio-player .tr .ne {
+  color: #b91c1c !important;
+}
+
+/* 面板、卡片与输入状态 */
+.app-root.theme-light .player.bio-player .panel,
+.app-root.theme-light .player.bio-player .info,
+.app-root.theme-light .player.bio-player .info-panel,
+.app-root.theme-light .player.bio-player .detail,
+.app-root.theme-light .player.bio-player .flow-panel,
+.app-root.theme-light .player.bio-player .formula,
+.app-root.theme-light .player.bio-player .notes,
+.app-root.theme-light .player.bio-player .state,
+.app-root.theme-light .player.bio-player .rules div,
+.app-root.theme-light .player.bio-player .paper-strip,
+.app-root.theme-light .player.bio-player .lv-pill,
+.app-root.theme-light .player.bio-player .flow-step,
+.app-root.theme-light .player.bio-player .cell-card,
+.app-root.theme-light .player.bio-player .sign {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.bio-player .paper-strip {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.bio-player .flow-step.on,
+.app-root.theme-light .player.bio-player .cell-card.on,
+.app-root.theme-light .player.bio-player .lv-pill.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player.bio-player .lv-pill.on small {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio-player .sign.on {
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+}
+.app-root.theme-light .player.bio-player .sign.on b {
+  color: #166534 !important;
+}
+.app-root.theme-light .player.bio-player .state.ok {
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+  color: #166534 !important;
+}
+.app-root.theme-light .player.bio-player .state.cool {
+  background: #e0f2fe !important;
+  border-color: #7dd3fc !important;
+  color: #075985 !important;
+}
+.app-root.theme-light .player.bio-player .state.hot {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+  color: #991b1b !important;
+}
+.app-root.theme-light .player.bio-player .state.mid {
+  background: #fef3c7 !important;
+  border-color: #fcd34d !important;
+  color: #92400e !important;
+}
+.app-root.theme-light .player.bio-player .result.ok {
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+  color: #166534 !important;
+}
+.app-root.theme-light .player.bio-player .result.bad {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+  color: #991b1b !important;
+}
+.app-root.theme-light .player.bio-player .result.ok b,
+.app-root.theme-light .player.bio-player .result.bad b {
+  color: #92400e !important;
+}
+.app-root.theme-light .player.bio-player .reaction {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player.bio-player .track,
+.app-root.theme-light .player.bio-player .e-track,
+.app-root.theme-light .player.bio-player .b-track,
+.app-root.theme-light .player.bio-player .bar {
+  background: #e2e8f0 !important;
+}
+
+/* 彩色标签、浅色胶囊 */
+.app-root.theme-light .player.bio-player .type,
+.app-root.theme-light .player.bio-player .tag,
+.app-root.theme-light .player.bio-player .chips span,
+.app-root.theme-light .player.bio-player .red.yes {
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+  color: #166534 !important;
+}
+.app-root.theme-light .player.bio-player .type.pro,
+.app-root.theme-light .player.bio-player .tag.none,
+.app-root.theme-light .player.bio-player .tag.hot,
+.app-root.theme-light .player.bio-player .ans,
+.app-root.theme-light .player.bio-player .tip,
+.app-root.theme-light .player.bio-player .ion {
+  background: #fef3c7 !important;
+  border-color: #fcd34d !important;
+  color: #92400e !important;
+}
+.app-root.theme-light .player.bio-player .tips span,
+.app-root.theme-light .player.bio-player .cat,
+.app-root.theme-light .player.bio-player .mem span {
+  background: #dbeafe !important;
+  border-color: #93c5fd !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player.bio-player .red {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.bio-player .flow-step .n,
+.app-root.theme-light .player.bio-player .step .n {
+  background: #e2e8f0 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.bio-player .flow-step.on .n {
+  background: #3b82f6 !important;
+  color: #ffffff !important;
+}
+.app-root.theme-light .player.bio-player .rank {
+  background: #e2e8f0 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.bio-player .table {
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.bio-player .th {
+  background: #f1f5f9 !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio-player .tr {
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .player.bio-player .btn:not(.ghost) {
+  background: #3b82f6 !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+}
+.app-root.theme-light .player.bio-player .btn:not(.ghost):hover {
+  background: #2563eb !important;
+}
+
+/* 生物 SVG：深色底改浅色、深色文字保持可读 */
+.app-root.theme-light .player.bio-player svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[fill='#0b1220'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[fill='#1e293b'] {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[fill='#0e2a3a'] {
+  fill: #e0f2fe !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[fill='#0e1726'] {
+  fill: #f0fdf4 !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[fill='#111c33'] {
+  fill: #f1f5f9 !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[fill='#312e81'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[fill='#4338ca'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[fill='#1e1b4b'] {
+  fill: #e0e7ff !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[fill='#4c1d95'] {
+  fill: #ede9fe !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[fill='#431407'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[fill='#7c2d12'] {
+  fill: #ffedd5 !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[fill='#14532d'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[fill='#052e16'] {
+  fill: #dcfce7 !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[fill='#172554'] {
+  fill: #dbeafe !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[fill='#64748b'] {
+  fill: #cbd5e1 !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#e2e8f0'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fef3c7'] {
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#bfdbfe'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#bae6fd'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#7dd3fc'] {
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fbcfe8'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#f9a8d4'] {
+  stroke: #ec4899 !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#a7f3d0'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#86efac'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#4ade80'] {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#ddd6fe'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#a5b4fc'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#c4b5fd'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#c084fc'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#a78bfa'] {
+  stroke: #7c3aed !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fdba74'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fb923c'] {
+  stroke: #ea580c !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fde68a'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fde047'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fbbf24'] {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fca5a5'],
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#f87171'] {
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#818cf8'] {
+  stroke: #4f46e5 !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#60a5fa'] {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#84cc16'] {
+  stroke: #4d7c0f !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#22c55e'] {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#f472b6'] {
+  stroke: #db2777 !important;
+}
+.app-root.theme-light .player.bio-player svg text {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.bio-player svg text[fill='#0f172a'] {
+  fill: #0f172a !important;
+}
+.app-root.theme-light .player.bio-player svg text[fill='#e0e7ff'],
+.app-root.theme-light .player.bio-player svg text[fill='#c7d2fe'],
+.app-root.theme-light .player.bio-player svg text[fill='#fed7aa'],
+.app-root.theme-light .player.bio-player svg text[fill='#fde68a'],
+.app-root.theme-light .player.bio-player svg text[fill='#fdba74'] {
+  fill: #1e293b !important;
+}
+
 

@@ -41,11 +41,13 @@ export interface FullPaper extends Paper {
  * 按高考题型与顺序组卷：
  * - 物理：单选 → 多选 → 实验 → 计算
  * - 化学：选择 → 非选择
+ * - 生物：单选 → 非选择
  * 难度按题量约 3:5:2。
  */
 export const PAPER_SPECS: Record<string, PaperSpec> = {
   physics: { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 90 * 60 },
   chemistry: { total: 15, basic: 5, medium: 7, hard: 3, shorts: 3, durationSec: 75 * 60 },
+  biology: { total: 16, basic: 4, medium: 8, hard: 4, shorts: 4, durationSec: 75 * 60 },
   math: { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
   'primary-math': { total: 24, basic: 12, medium: 8, hard: 4, shorts: 4, durationSec: 60 * 60 },
   'primary-math-2': { total: 24, basic: 12, medium: 8, hard: 4, shorts: 4, durationSec: 60 * 60 }
@@ -211,6 +213,33 @@ function buildChemistryPaper(all: Tagged[]): FullPaper {
   return { sections, spec: getPaperSpec('chemistry'), durationSec: getPaperSpec('chemistry').durationSec }
 }
 
+function buildBiologyPaper(all: Tagged[]): FullPaper {
+  const used = new Set<string>()
+
+  const singleBasic = pick(all, used, (t) => isSingle(t) && byDiff(t, 1), 4)
+  const singleMedium = pick(all, used, (t) => isSingle(t) && byDiff(t, 2), 8)
+  const short = pick(all, used, (t) => isMultiPartShort(t) && byDiff(t, 3), 4)
+
+  const sections: PaperSection[] = [
+    {
+      id: 'single',
+      title: '一、单项选择题',
+      instruction: `共 ${singleBasic.length + singleMedium.length} 题，每题 3 分，共 ${(singleBasic.length + singleMedium.length) * 3} 分`,
+      pointsPer: 3,
+      exercises: [...singleBasic, ...singleMedium]
+    },
+    {
+      id: 'non-choice',
+      title: '二、非选择题',
+      instruction: `共 ${short.length} 题，每题 16 分，共 ${short.length * 16} 分`,
+      pointsPer: 16,
+      exercises: short
+    }
+  ]
+
+  return { sections, spec: getPaperSpec('biology'), durationSec: getPaperSpec('biology').durationSec }
+}
+
 function buildMathPaper(all: Tagged[]): FullPaper {
   const used = new Set<string>()
 
@@ -338,6 +367,7 @@ export function buildFullPaper(subject: Subject): FullPaper {
   const all = tagAll(subject)
   if (subject.id === 'physics') return buildPhysicsPaper(all)
   if (subject.id === 'chemistry') return buildChemistryPaper(all)
+  if (subject.id === 'biology') return buildBiologyPaper(all)
   if (subject.id === 'math') return buildMathPaper(all)
   if (subject.id === 'primary-math') return buildPrimaryPaper(all, 'primary-math')
   if (subject.id === 'primary-math-2') return buildPrimaryPaper(all, 'primary-math-2')
@@ -364,7 +394,7 @@ function tagChapter(subject: Subject, chapter: Chapter): Tagged[] {
  * 章节单元过关的“小整卷”：
  * - 至少需要 2 道多问综合题，否则返回 null，回退到传统 10 题单元过关；
  * - 物理：单选 6 + 多选 2 + 综合 2，共 60 分 / 30 分钟；
- * - 化学：单选 6 + 非选择 2 填空 + 2 综合，共 60 分 / 30 分钟；
+ * - 化学/生物：单选 6 + 非选择 2 填空 + 2 综合，共 60 分 / 30 分钟；
  * - 数学：单选 4 + 多选 2 + 填空 2 + 解答 2，共 60 分 / 45 分钟。
  */
 export function buildUnitPaper(subject: Subject, chapter: Chapter): Paper | null {
@@ -438,7 +468,7 @@ export function buildUnitPaper(subject: Subject, chapter: Chapter): Paper | null
     }
   ]
 
-  if (subject.id === 'chemistry') {
+  if (subject.id === 'chemistry' || subject.id === 'biology') {
     let fill = pick(all, used, (t) => isFill(t) && byDiff(t, 2), 2)
     if (fill.length < 2) fill = [...fill, ...pick(all, used, isFill, 2 - fill.length)]
     sections.push({

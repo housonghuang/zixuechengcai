@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import NarrationButton from '../../../core/components/NarrationButton.vue'
 
 type Tab = 'motion' | 'fa' | 'instant' | 'models'
 const props = defineProps<{ initialTab?: Tab }>()
@@ -234,6 +235,65 @@ function stopAll() {
     faRaf = 0
   }
 }
+
+/* ================= 语音讲解与动画联动 ================= */
+function narrationAudio(coach: string, name: string, count: number) {
+  return Array.from({ length: count }, (_, i) => `audio/${coach}/${name}-${i}.mp3`)
+}
+const narrationSrcs = computed(() => {
+  if (tab.value === 'motion') return narrationAudio('newton-second', 'motion', 4)
+  if (tab.value === 'fa') return narrationAudio('newton-second', 'fa', 5)
+  if (tab.value === 'instant') return narrationAudio('newton-second', 'instant', 5)
+  return narrationAudio('newton-second', 'models', 5)
+})
+function onNarrationStart() {
+  if (tab.value === 'motion') {
+    dirMode.value = 'zero'
+    demoReset()
+    if (!demoPlaying.value) demoToggle()
+  } else if (tab.value === 'fa') {
+    showSlope.value = false
+    showIntercept.value = false
+    faStep.value = 0
+    playFa()
+  } else if (tab.value === 'instant') {
+    showInstantForce.value = true
+    cut.value = false
+    instantStep.value = 0
+  } else {
+    showModelForce.value = true
+    modelsCut.value = false
+  }
+}
+function onNarrationStep(step: number) {
+  if (tab.value === 'motion') {
+    const modes: DirMode[] = ['zero', 'same', 'opp', 'opp']
+    dirMode.value = modes[step] ?? 'same'
+    demoTime.value = 0
+    if (!demoPlaying.value) demoToggle()
+  } else if (tab.value === 'fa') {
+    faStep.value = Math.min(step, faSteps.length - 1)
+    showSlope.value = step >= 3
+    showIntercept.value = step >= 4
+  } else if (tab.value === 'instant') {
+    const s = Math.min(step, instantSteps.length - 1)
+    instantStep.value = s
+    showInstantForce.value = true
+    cut.value = s >= 2
+  } else {
+    showModelForce.value = true
+    modelsCut.value = step >= 1
+  }
+}
+function onNarrationEnd() {
+  if (tab.value === 'motion') stopDemo()
+}
+function onNarrationPause() {
+  if (tab.value === 'motion') stopDemo()
+}
+function onNarrationResume() {
+  if (tab.value === 'motion' && !demoPlaying.value) demoToggle()
+}
 watch(tab, (t) => {
   if (t !== 'motion') stopDemo()
   if (t === 'fa') playFa()
@@ -259,6 +319,16 @@ onBeforeUnmount(() => {
       <button :class="{ on: tab === 'instant' }" @click="tab = 'instant'">例 3 · 剪线瞬时</button>
       <button :class="{ on: tab === 'models' }" @click="tab = 'models'">例 4 · 模型对比</button>
     </div>
+
+    <NarrationButton
+      :srcs="narrationSrcs"
+      @start="onNarrationStart"
+      @step="onNarrationStep"
+      @end="onNarrationEnd"
+      @stop="onNarrationEnd"
+      @pause="onNarrationPause"
+      @resume="onNarrationResume"
+    />
 
     <!-- ============ 例 1 ============ -->
     <template v-if="tab === 'motion'">

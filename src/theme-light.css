@@ -1553,3 +1553,8 @@ html.theme-light body {
 .app-root.theme-light .player.coach svg path[stroke='#fbbf24'] {
   stroke: #d97706 !important;
 }
+
+/* 精讲例题语音讲解 */
+.app-root.theme-light .player .narr-status {
+  color: #64748b !important;
+}

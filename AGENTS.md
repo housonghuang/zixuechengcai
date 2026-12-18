@@ -524,6 +524,17 @@ anims: { 'my-anim': { component: MyAnim } }
 数学已按完整学科实现：正文公式使用 KaTeX（行内 `$...$`、块级 `$$...$$`），题目文本用 Unicode；动画在 `math/anim/`，共 21 个组件（函数浏览器通过 6 个带 `initialMode` 的动画 key 复用），包括函数浏览器、韦恩图、单位圆、抛物线、不等式数轴、判别式、单调性、奇偶性、指对对比、三角变换、弧度制、复合函数、区间包含、定义域、指数/对数运算律、三角函数符号、二分法、对称平移、诱导公式、三角函数图像性质例题精讲；函数图像统一支持缩放、坐标刻度，关键点/线标注默认隐藏、可在函数浏览器中按需开关，鼠标悬停关键点/线显示坐标或方程。
 - 三角函数的图像与性质例题精讲：`TrigGraphCoach.vue`（`trig-graph` 小节 `lessonAnims` 增挂 `trig-graph-coach`），4 个标签页分别对应“例 1 整体代换求值域（动点扫描 + 区间高亮）”“例 2 单调性与参数 ω（ω 滑块、单调状态判定）”“例 3 2023 全国乙卷周期与对称轴（曲线绘制动画 + 对称轴/单调区间/目标点）”“例 4 奇偶性与参数 φ（φ 连续变化演示奇偶性切换）”；每页均有「答案解析 / 方法提炼」。配套题库在 `exercisesTrigGraph.ts`（13 题，其中 10 题带 `重点题型` 标签：id `trig-graph-7` ~ `trig-graph-14`、`trig-graph-18`、`trig-graph-19`）；数学 `withMeta` 也把题目自带标签排在继承的小节标签之前。
 
+### 7.5.1 精讲例题语音讲解
+
+- 复用组件：`src/core/components/NarrationButton.vue` 按段顺序播放 `public/audio/<coach>/<tab>-<i>.mp3`，暴露 `start / step / end / stop / pause / resume` 事件；路径自动拼接 `import.meta.env.BASE_URL`，适配 GitHub Pages 子路径。
+- 已接入 3 个精讲组件、12 个标签页、59 段音频（`public/audio/` 随站点发布，总计约 4.9 MB）：
+  - `physics/anim/NewtonSecondCoach.vue` → `newton-second/{motion,fa,instant,models}`
+  - `physics/anim/NewtonSecondApplicationsCoach.vue` → `newton-second-applications/{elevator,scale,luggage,slide}`
+  - `math/anim/TrigGraphCoach.vue` → `trig-graph/{range,mono,sym,parity}`
+- 各 Coach 监听 `NarrationButton` 的 `step` 事件，把步骤高亮、动画状态（剪断/复原、受力分析显示、图像绘制、滑块位置、时间预设等）与语音同步；切换标签页时音频自动停止。
+- 讲稿在 `scripts/narration.json`（每个数组的每一项对应一段音频）；需要更新语音时安装 `edge-tts` 后运行 `python scripts/generate-narration.py [--force]`。该脚本仅用于生成素材，CI 构建和站点运行都不依赖 TTS 服务。
+- `vite.config.ts` 的 Workbox 配置为 `/audio/*.mp3` 增加 `CacheFirst` 运行时缓存（`narration-audio`），首次播放后离线可听。
+
 初中数学（`junior-math`，七年级上册 `g7s1`）也已按完整学科实现：`junior-math/index.ts`、`content.ts`、`exercises.ts`、`exercisesMore.ts`、`exercisesHard.ts`、`exercisesComprehensive.ts`、`unitExercises.ts`、`mindmaps.ts`、`lessonMindmaps.ts`、`tags.ts`、`anim/`，并在 `paper.ts` 中配置独立的整卷与单元卷组卷分支。
 
 物理已按完整学科实现，可作为新增学科的主要参考：`physics/index.ts`、`content.ts`、`exercises.ts`、`exercisesMore.ts`、`exercisesMore2.ts`、`exercisesMore3.ts`、`exercisesMore4.ts`、`exercisesMore5.ts`、`exercisesMore6.ts`、`unitExercises.ts`、`mindmaps.ts`、`lessonMindmaps.ts`。

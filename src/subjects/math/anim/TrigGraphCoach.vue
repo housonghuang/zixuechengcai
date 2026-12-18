@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import NarrationButton from '../../../core/components/NarrationButton.vue'
 
 type Tab = 'range' | 'mono' | 'sym' | 'parity'
 const tab = ref<Tab>('range')
@@ -357,6 +358,47 @@ function stopAll() {
   }
   stopParity()
 }
+
+/* ================= 语音讲解与动画联动 ================= */
+function narrationAudio(coach: string, name: string, count: number) {
+  return Array.from({ length: count }, (_, i) => `audio/${coach}/${name}-${i}.mp3`)
+}
+const narrationSrcs = computed(() => narrationAudio('trig-graph', tab.value, 5))
+function onNarrationStart() {
+  if (tab.value === 'range') {
+    rangeStep.value = 0
+    stopRange()
+    rangeIdx.value = 0
+  } else if (tab.value === 'mono') {
+    monoStep.value = 0
+    monoIdx.value = 8
+  } else if (tab.value === 'sym') {
+    symStep.value = 0
+    playSym()
+  } else {
+    parityStepIdx.value = 0
+    stopParity()
+    parityStep.value = 3
+  }
+}
+function onNarrationStep(step: number) {
+  const s = Math.min(step, 4)
+  if (tab.value === 'range') {
+    rangeStep.value = s
+    stopRange()
+    rangeIdx.value = [0, 0, 0, 9, 9][s]
+  } else if (tab.value === 'mono') {
+    monoStep.value = s
+    monoIdx.value = s <= 2 ? 8 : 16
+  } else if (tab.value === 'sym') {
+    symStep.value = s
+    if (s === 0) playSym()
+  } else {
+    parityStepIdx.value = s
+    stopParity()
+    parityStep.value = [3, 0, 6, 6, 6][s]
+  }
+}
 watch(tab, (t) => {
   stopAll()
   if (t === 'sym') playSym()
@@ -379,6 +421,8 @@ onBeforeUnmount(() => {
       <button :class="{ on: tab === 'sym' }" @click="tab = 'sym'">例 3 · 周期与对称轴</button>
       <button :class="{ on: tab === 'parity' }" @click="tab = 'parity'">例 4 · 奇偶性与 φ</button>
     </div>
+
+    <NarrationButton :srcs="narrationSrcs" @start="onNarrationStart" @step="onNarrationStep" />
 
     <!-- ============ 例 1 ============ -->
     <template v-if="tab === 'range'">

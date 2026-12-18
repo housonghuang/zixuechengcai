@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import NarrationButton from '../../../core/components/NarrationButton.vue'
 
 type Tab = 'elevator' | 'scale' | 'luggage' | 'slide'
 const tab = ref<Tab>('elevator')
@@ -381,6 +382,55 @@ function stopAll() {
   stopLug()
   stopSlide()
 }
+
+/* ================= 语音讲解与动画联动 ================= */
+function narrationAudio(coach: string, name: string, count: number) {
+  return Array.from({ length: count }, (_, i) => `audio/${coach}/${name}-${i}.mp3`)
+}
+const narrationSrcs = computed(() => narrationAudio('newton-second-applications', tab.value, 5))
+const ELEV_NARRATION_TIMES = [2, 6.5, 12.5, 18.5, 23]
+const LUG_NARRATION_TIMES = [1.2, 1.2, 2.5, 2.6, 2.6]
+const SLIDE_NARRATION_TIMES = [1.2, 2, 2.4, 2.9, 2.9]
+function onNarrationStart() {
+  if (tab.value === 'elevator') {
+    stopElev()
+    elevStep.value = 0
+    elevT.value = ELEV_NARRATION_TIMES[0]
+  } else if (tab.value === 'scale') {
+    scaleStep.value = 0
+    resetScale()
+    cutScale()
+  } else if (tab.value === 'luggage') {
+    stopLug()
+    lugStep.value = 0
+    lugT.value = LUG_NARRATION_TIMES[0]
+    lugBeta.value = 20
+  } else {
+    stopSlide()
+    slideStep.value = 0
+    slideT.value = 1.2
+  }
+}
+function onNarrationStep(step: number) {
+  const s = Math.min(step, 4)
+  if (tab.value === 'elevator') {
+    elevStep.value = s
+    stopElev()
+    elevT.value = ELEV_NARRATION_TIMES[s]
+  } else if (tab.value === 'scale') {
+    scaleStep.value = s
+    if (!scaleCut.value) cutScale()
+  } else if (tab.value === 'luggage') {
+    lugStep.value = s
+    stopLug()
+    lugT.value = LUG_NARRATION_TIMES[s]
+    lugBeta.value = s >= 4 ? 18 : 20
+  } else {
+    slideStep.value = s
+    stopSlide()
+    slideT.value = Math.min(SLIDE_NARRATION_TIMES[s], slideTotalT.value)
+  }
+}
 watch(tab, () => {
   stopAll()
 })
@@ -402,6 +452,12 @@ onBeforeUnmount(() => {
       <button :class="{ on: tab === 'luggage' }" @click="tab = 'luggage'">例 3 · 拉篮与最省力</button>
       <button :class="{ on: tab === 'slide' }" @click="tab = 'slide'">例 4 · 物流滑轨</button>
     </div>
+
+    <NarrationButton
+      :srcs="narrationSrcs"
+      @start="onNarrationStart"
+      @step="onNarrationStep"
+    />
 
     <!-- ============ 例 1 ============ -->
     <template v-if="tab === 'elevator'">

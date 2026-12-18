@@ -21,6 +21,18 @@ export default defineConfig({
         icons: [
           { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }
         ]
+      },
+      workbox: {
+        runtimeCaching: [
+          {
+            urlPattern: /\/audio\/.*\.mp3$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'narration-audio',
+              expiration: { maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 180 }
+            }
+          }
+        ]
       }
     })
   ]

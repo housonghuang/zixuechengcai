@@ -11,6 +11,7 @@ import { exercisesMore4 } from './exercisesMore4'
 import { exercisesMore5 } from './exercisesMore5'
 import { exercisesMore6 } from './exercisesMore6'
 import { unitExercises } from './unitExercises'
+import { exercisesApplications } from './exercisesApplications'
 import { lessonTags, chapterTags } from './tags'
 
 const MotionGraph = defineAsyncComponent(() => import('./anim/MotionGraph.vue'))
@@ -21,6 +22,9 @@ const PaperTape = defineAsyncComponent(() => import('./anim/PaperTape.vue'))
 const HookeLaw = defineAsyncComponent(() => import('./anim/HookeLaw.vue'))
 const NewtonSecondExperiment = defineAsyncComponent(() => import('./anim/NewtonSecondExperiment.vue'))
 const NewtonSecondCoach = defineAsyncComponent(() => import('./anim/NewtonSecondCoach.vue'))
+const NewtonSecondApplicationsCoach = defineAsyncComponent(
+  () => import('./anim/NewtonSecondApplicationsCoach.vue')
+)
 const Friction = defineAsyncComponent(() => import('./anim/Friction.vue'))
 const Inertia = defineAsyncComponent(() => import('./anim/Inertia.vue'))
 const Equilibrium = defineAsyncComponent(() => import('./anim/Equilibrium.vue'))
@@ -64,6 +68,9 @@ for (const [key, list] of Object.entries(exercisesMore5)) {
 for (const [key, list] of Object.entries(exercisesMore6)) {
   allExercises[key] = [...(allExercises[key] ?? []), ...list]
 }
+for (const [key, list] of Object.entries(exercisesApplications)) {
+  allExercises[key] = [...(allExercises[key] ?? []), ...list]
+}
 for (const [lessonId, list] of Object.entries(allExercises)) {
   allExercises[lessonId] = list.map((e) => withTags(e, lessonTags[lessonId] ?? []))
 }
@@ -85,6 +92,7 @@ export const physics: Subject = {
     'hooke-law': { component: HookeLaw },
     'newton-second-experiment': { component: NewtonSecondExperiment },
     'newton-second-coach': { component: NewtonSecondCoach },
+    'newton-second-applications-coach': { component: NewtonSecondApplicationsCoach },
     friction: { component: Friction },
     inertia: { component: Inertia },
     equilibrium: { component: Equilibrium },

@@ -1,0 +1,1119 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+
+type Tab = 'elevator' | 'scale' | 'luggage' | 'slide'
+const tab = ref<Tab>('elevator')
+
+interface OptionItem {
+  key: string
+  text: string
+}
+
+/* ================= 例 1：电梯 a-t 图像（2024 福建三明模拟·多选） ================= */
+const elevOptions: OptionItem[] = [
+  { key: 'A', text: 't = 9 s 时电梯处于失重状态' },
+  { key: 'B', text: '8~9 s 内电梯在做加速运动' },
+  { key: 'C', text: '10~15 s 内电梯在上行' },
+  { key: 'D', text: '16~17 s 内电梯在下行' }
+]
+const elevSel = ref<string[]>([])
+const elevChecked = ref(false)
+const elevOk = computed(() => [...elevSel.value].sort().join('') === 'BC')
+function toggleElev(key: string) {
+  const i = elevSel.value.indexOf(key)
+  if (i >= 0) elevSel.value.splice(i, 1)
+  else elevSel.value.push(key)
+  elevChecked.value = false
+}
+
+const ELEV_TMAX = 25
+const ELEV_DT = 0.05
+const ELEV_A0 = 0.5
+function elevA(t: number) {
+  if (t > 4 && t < 9) return ELEV_A0 * Math.sin((Math.PI * (t - 4)) / 5)
+  if (t > 16 && t < 21) return -ELEV_A0 * Math.sin((Math.PI * (t - 16)) / 5)
+  return 0
+}
+interface ElevSample {
+  t: number
+  a: number
+  v: number
+  y: number
+}
+const elevSamples: ElevSample[] = []
+{
+  let v = 0
+  let y = 0
+  const n = Math.round(ELEV_TMAX / ELEV_DT)
+  for (let i = 0; i <= n; i++) {
+    const t = i * ELEV_DT
+    const a = elevA(t)
+    elevSamples.push({ t, a, v, y })
+    v += a * ELEV_DT
+    y += v * ELEV_DT
+  }
+}
+const elevTotalY = elevSamples[elevSamples.length - 1].y
+const elevT = ref(0)
+const elevPlaying = ref(false)
+let elevRaf = 0
+let elevLast = 0
+const elevSample = computed(
+  () =>
+    elevSamples[
+      Math.max(0, Math.min(elevSamples.length - 1, Math.round(elevT.value / ELEV_DT)))
+    ]
+)
+const elevScaleRead = computed(() => 50 * (10 + elevSample.value.a))
+const elevRatio = computed(() => (elevTotalY > 0 ? elevSample.value.y / elevTotalY : 0))
+const elevCarY = computed(() => 98 - elevRatio.value * 64)
+const elevState = computed(() => {
+  const a = elevSample.value.a
+  if (a > 0.02) return '超重：加速度向上，视重 > 重力'
+  if (a < -0.02) return '失重：加速度向下，视重 < 重力'
+  return '平衡：a = 0，视重 = 重力'
+})
+const elevPhase = computed(() => {
+  const t = elevT.value
+  if (t < 4) return '0~4 s：静止，a = 0'
+  if (t < 9) return '4~9 s：加速上升（a 向上，超重）'
+  if (t < 16) return '9~16 s：匀速上升（a = 0，平衡）'
+  if (t < 21) return '16~21 s：减速上升（a 向下，失重）'
+  return '21~25 s：停止，a = 0'
+})
+const elevGX = (t: number) => 62 + (t / ELEV_TMAX) * 528
+const elevGY = (a: number) => 118 - a * 110
+const elevCurve = computed(() =>
+  elevSamples.map((s) => `${elevGX(s.t).toFixed(1)},${elevGY(s.a).toFixed(1)}`).join(' ')
+)
+function elevAreaPath(t1: number, t2: number) {
+  const seg = elevSamples.filter((s) => s.t >= t1 && s.t <= t2)
+  const pts = seg.map((s) => `${elevGX(s.t).toFixed(1)} ${elevGY(s.a).toFixed(1)}`).join(' L ')
+  return `M ${elevGX(t1)} ${elevGY(0)} L ${pts} L ${elevGX(t2)} ${elevGY(0)} Z`
+}
+const elevPosArea = elevAreaPath(4, 9)
+const elevNegArea = elevAreaPath(16, 21)
+function stopElev() {
+  elevPlaying.value = false
+  if (elevRaf) cancelAnimationFrame(elevRaf)
+  elevRaf = 0
+  elevLast = 0
+}
+function elevReset() {
+  stopElev()
+  elevT.value = 0
+}
+function elevTick(now: number) {
+  if (!elevPlaying.value) return
+  if (!elevLast) elevLast = now
+  const dt = Math.min(0.06, (now - elevLast) / 1000)
+  elevLast = now
+  elevT.value += dt * 2.2
+  if (elevT.value >= ELEV_TMAX) elevT.value = 0
+  elevRaf = requestAnimationFrame(elevTick)
+}
+function elevToggle() {
+  if (elevPlaying.value) {
+    stopElev()
+    return
+  }
+  elevPlaying.value = true
+  elevLast = 0
+  elevRaf = requestAnimationFrame(elevTick)
+}
+function elevPreset(t: number) {
+  stopElev()
+  elevT.value = t
+}
+const elevSteps = [
+  '① 0~4 s：a = 0，电梯静止；4~9 s：a > 0 且方向向上，电梯由静止开始加速上升，处于超重状态。',
+  '② 8~9 s：a > 0 但逐渐减小，速度仍在增大，电梯做加速度减小的加速运动，B 正确。',
+  '③ 9~16 s：a = 0（t = 9 s 时 a = 0，不处于失重状态）；10~15 s 内电梯匀速上升，A 错误、C 正确。',
+  '④ 16~21 s：a < 0 且方向向下，电梯减速上升，速度方向仍向上，处于失重状态；16~17 s 内上行减速，D 错误。',
+  '⑤ 21 s 末速度减为零后停止；a-t 图线与时间轴围成的面积表示速度变化量，全过程末速度为 0。答案：BC。'
+]
+const elevStep = ref(0)
+
+/* ================= 例 2：台秤与斜面（变式 1） ================= */
+const scaleOptions: OptionItem[] = [
+  { key: 'A', text: '增大 4 N' },
+  { key: 'B', text: '增大 3 N' },
+  { key: 'C', text: '减小 1 N' },
+  { key: 'D', text: '不变' }
+]
+const scaleSel = ref('')
+const scaleChecked = ref(false)
+const scaleOk = computed(() => scaleSel.value === 'C')
+function pickScale(key: string) {
+  scaleSel.value = key
+  scaleChecked.value = false
+}
+const scaleTheta = ref(30)
+const scaleRad = computed(() => (scaleTheta.value * Math.PI) / 180)
+const scaleLoss = computed(() => 4 * Math.pow(Math.sin(scaleRad.value), 2))
+const scaleAy = computed(() => 10 * Math.pow(Math.sin(scaleRad.value), 2))
+const scaleCut = ref(false)
+const scaleSlide = ref(0)
+let scaleRaf = 0
+const scaleBase = 320
+const scaleA = { x: 120, y: 330 }
+const scaleC = computed(() => ({
+  x: 440,
+  y: 330 - scaleBase * Math.tan(scaleRad.value)
+}))
+const scaleU = computed(() => 0.3 + scaleSlide.value * 0.48)
+const scaleBlock = computed(() => ({
+  x: scaleA.x + (scaleC.value.x - scaleA.x) * scaleU.value,
+  y: scaleA.y + (scaleC.value.y - scaleA.y) * scaleU.value
+}))
+const scalePeg = computed(() => ({
+  x: scaleA.x + (scaleC.value.x - scaleA.x) * 0.08,
+  y: scaleA.y + (scaleC.value.y - scaleA.y) * 0.08
+}))
+function cutScale() {
+  if (scaleCut.value) return
+  scaleCut.value = true
+  scaleSlide.value = 0
+  if (scaleRaf) cancelAnimationFrame(scaleRaf)
+  const start = performance.now()
+  const dur = 1200
+  const step = (now: number) => {
+    const k = Math.min(1, (now - start) / dur)
+    scaleSlide.value = k * k
+    if (k < 1) scaleRaf = requestAnimationFrame(step)
+    else scaleRaf = 0
+  }
+  scaleRaf = requestAnimationFrame(step)
+}
+function resetScale() {
+  if (scaleRaf) cancelAnimationFrame(scaleRaf)
+  scaleRaf = 0
+  scaleCut.value = false
+  scaleSlide.value = 0
+}
+watch(scaleTheta, () => resetScale())
+const scaleSteps = [
+  '① 烧断细线后，物块沿光滑斜面下滑，加速度 a = g sin30° = 0.5g，方向沿斜面向下。',
+  '② 把加速度分解：竖直向下分加速度 a_y = a sin30° = g sin²30° = 0.25g。',
+  '③ 对物块与装置（含台秤）整体用系统牛顿第二定律：竖直方向 总重 − 台秤支持力 = m·a_y（装置静止）。',
+  '④ 台秤支持力比静止时减小 ΔN = m·a_y = (G/g)·g sin²30° = G sin²30° = 4 × 0.25 = 1 N。',
+  '⑤ 台秤读数减小 1 N，故选 C。'
+]
+const scaleStep = ref(0)
+
+/* ================= 例 3：拉篮问题与最省力（2024 浙江嘉兴模拟） ================= */
+const LUG_TOTAL = 2.6
+const lugT = ref(0)
+const lugPlaying = ref(false)
+let lugRaf = 0
+let lugLast = 0
+const lugState = computed(() => {
+  const t = lugT.value
+  if (t <= 2) {
+    return { x: 0.5 * 1 * t * t, v: t, a: 1, phase: '拉篮加速阶段（a₁ = 1 m/s²）' }
+  }
+  const s = Math.min(0.6, t - 2)
+  return {
+    x: 2 + 2 * s - 0.5 * (10 / 3) * s * s,
+    v: Math.max(0, 2 - (10 / 3) * s),
+    a: -10 / 3,
+    phase: '松手减速阶段（a₂ = 10/3 m/s²）'
+  }
+})
+const lugPx = computed(() => 70 + (lugState.value.x / LUG_TOTAL) * 340)
+const lugVLen = computed(() => Math.max(10, lugState.value.v * 26))
+function stopLug() {
+  lugPlaying.value = false
+  if (lugRaf) cancelAnimationFrame(lugRaf)
+  lugRaf = 0
+  lugLast = 0
+}
+function lugReset() {
+  stopLug()
+  lugT.value = 0
+}
+function lugTick(now: number) {
+  if (!lugPlaying.value) return
+  if (!lugLast) lugLast = now
+  const dt = Math.min(0.05, (now - lugLast) / 1000)
+  lugLast = now
+  lugT.value += dt
+  if (lugT.value >= LUG_TOTAL) {
+    lugT.value = LUG_TOTAL
+    stopLug()
+    return
+  }
+  lugRaf = requestAnimationFrame(lugTick)
+}
+function lugToggle() {
+  if (lugPlaying.value) {
+    stopLug()
+    return
+  }
+  if (lugT.value >= LUG_TOTAL - 0.001) lugT.value = 0
+  lugPlaying.value = true
+  lugLast = 0
+  lugRaf = requestAnimationFrame(lugTick)
+}
+const lugBeta = ref(20)
+const lugBetaRad = computed(() => (lugBeta.value * Math.PI) / 180)
+const lugF = computed(
+  () => 100 / (3 * Math.cos(lugBetaRad.value) + Math.sin(lugBetaRad.value))
+)
+const LUG_BMAX = 80
+const LUG_FMAX = 70
+const lugBX = (b: number) => 60 + (b / LUG_BMAX) * 540
+const lugBY = (f: number) => 168 - (f / LUG_FMAX) * 140
+const lugCurve = computed(() => {
+  const pts: string[] = []
+  for (let b = 0; b <= LUG_BMAX; b += 2) {
+    const rad = (b * Math.PI) / 180
+    const f = 100 / (3 * Math.cos(rad) + Math.sin(rad))
+    pts.push(`${lugBX(b).toFixed(1)},${lugBY(f).toFixed(1)}`)
+  }
+  return pts.join(' ')
+})
+const LUG_BEST_B = (Math.atan(1 / 3) * 180) / Math.PI
+const LUG_BEST_F = 100 / Math.sqrt(10)
+const lugSteps = [
+  '① 拉篮从静止开始做匀加速直线运动：x = ½a₁t² ⇒ 2 = ½a₁×2² ⇒ a₁ = 1 m/s²。',
+  '② 对拉篮受力分析：水平 F cos53° − μ(mg − F sin53°) = ma₁，代入 50×0.6 − μ(100 − 50×0.8) = 10×1，解得 μ = 1/3。',
+  '③ 松手时速度 v = a₁t = 2 m/s；松手后 a₂ = μg = 10/3 m/s²，由 v² = 2a₂x′ 得 x′ = 0.6 m。',
+  '④ 设拉力与水平方向夹角为 β：F cosβ − μ(mg − F sinβ) ≥ 0 ⇒ F ≥ μmg/(cosβ + μ sinβ)。',
+  '⑤ cosβ + μ sinβ 的最大值为 √(1 + μ²)，当 tanβ = μ = 1/3（β ≈ 18.4°）时取等号，F 最小，最省力。'
+]
+const lugStep = ref(0)
+
+/* ================= 例 4：物流滑轨（2022 浙江 6 月选考） ================= */
+const SL_L1 = 4
+const SL_A1 = 2
+const SL_V1 = 4
+const SL_A2 = 20 / 9
+const SL_STOP = 3.6
+const slideL2 = ref(2.7)
+const slideT = ref(0)
+const slidePlaying = ref(false)
+let slideRaf = 0
+let slideLast = 0
+const slideExitV = computed(() => {
+  const l2 = slideL2.value
+  if (l2 >= SL_STOP) return 0
+  return Math.sqrt(Math.max(0, SL_V1 * SL_V1 - 2 * SL_A2 * l2))
+})
+const slideOK = computed(() => slideExitV.value <= 2 + 1e-9)
+const slideT2 = computed(() => {
+  const l2 = slideL2.value
+  if (l2 <= 0) return 0
+  if (l2 >= SL_STOP) return SL_V1 / SL_A2
+  return (SL_V1 - Math.sqrt(Math.max(0, SL_V1 * SL_V1 - 2 * SL_A2 * l2))) / SL_A2
+})
+const slideTotalT = computed(() => 2 + slideT2.value)
+const slideState = computed(() => {
+  const t = slideT.value
+  if (t <= 2) {
+    return { phase: '斜面加速（a₁ = 2 m/s²）', s: 0.5 * SL_A1 * t * t, v: SL_A1 * t }
+  }
+  const s2 = Math.min(t - 2, slideT2.value)
+  return {
+    phase: '水平滑轨减速（a₂ = 20/9 m/s²）',
+    s: 4 + SL_V1 * s2 - 0.5 * SL_A2 * s2 * s2,
+    v: Math.max(0, SL_V1 - SL_A2 * s2)
+  }
+})
+const slidePoint = computed(() => {
+  const s = slideState.value.s
+  if (s <= SL_L1) {
+    const f = Math.max(0, Math.min(1, s / SL_L1))
+    return { x: 70 + 198 * f, y: 82 + 88 * f, rot: 24 }
+  }
+  return { x: 268 + (s - SL_L1) * 55, y: 170, rot: 0 }
+})
+const slideEndX = computed(() => 268 + slideL2.value * 55)
+function stopSlide() {
+  slidePlaying.value = false
+  if (slideRaf) cancelAnimationFrame(slideRaf)
+  slideRaf = 0
+  slideLast = 0
+}
+function slideReset() {
+  stopSlide()
+  slideT.value = 0
+}
+function slideTick(now: number) {
+  if (!slidePlaying.value) return
+  if (!slideLast) slideLast = now
+  const dt = Math.min(0.05, (now - slideLast) / 1000)
+  slideLast = now
+  slideT.value += dt
+  if (slideT.value >= slideTotalT.value) {
+    slideT.value = slideTotalT.value
+    stopSlide()
+    return
+  }
+  slideRaf = requestAnimationFrame(slideTick)
+}
+function slideToggle() {
+  if (slidePlaying.value) {
+    stopSlide()
+    return
+  }
+  if (slideT.value >= slideTotalT.value - 0.001) slideT.value = 0
+  slidePlaying.value = true
+  slideLast = 0
+  slideRaf = requestAnimationFrame(slideTick)
+}
+watch(slideL2, () => slideReset())
+const slideSteps = [
+  '① 货物在倾斜滑轨上：a₁ = g(sin24° − μcos24°) = 10×(0.4 − 2/9×0.9) = 2 m/s²。',
+  '② 由 v² = 2a₁l₁ 得货物到达倾斜滑轨末端的速度 v = √(2×2×4) = 4 m/s。',
+  '③ 在水平滑轨上：a₂ = μg = 2/9×10 = 20/9 m/s²（方向与速度相反）。',
+  '④ 要求滑离末端速度不超过 2 m/s：v末² = v² − 2a₂l₂ ≤ 2² ⇒ 16 − (40/9)l₂ ≤ 4。',
+  '⑤ 解得 l₂ ≥ 2.7 m，所以水平滑轨的最短长度 l₂ = 2.7 m（此时 v末 = 2 m/s；若 l₂ ≥ 3.6 m 货物会提前停下）。'
+]
+const slideStep = ref(0)
+
+function stopAll() {
+  stopElev()
+  if (scaleRaf) {
+    cancelAnimationFrame(scaleRaf)
+    scaleRaf = 0
+  }
+  stopLug()
+  stopSlide()
+}
+watch(tab, () => {
+  stopAll()
+})
+onBeforeUnmount(() => {
+  stopAll()
+})
+</script>
+
+<template>
+  <div class="player coach">
+    <div class="head">
+      <span class="title">牛顿第二定律的应用 · 例题精讲</span>
+      <span class="sub">两类动力学问题与超重、失重：图像、受力分析、动画和分步解析</span>
+    </div>
+
+    <div class="tabs">
+      <button :class="{ on: tab === 'elevator' }" @click="tab = 'elevator'">例 1 · 电梯 a-t 图像</button>
+      <button :class="{ on: tab === 'scale' }" @click="tab = 'scale'">例 2 · 台秤与斜面</button>
+      <button :class="{ on: tab === 'luggage' }" @click="tab = 'luggage'">例 3 · 拉篮与最省力</button>
+      <button :class="{ on: tab === 'slide' }" @click="tab = 'slide'">例 4 · 物流滑轨</button>
+    </div>
+
+    <!-- ============ 例 1 ============ -->
+    <template v-if="tab === 'elevator'">
+      <div class="qbox">
+        <div class="qtitle">
+          例 1（2024 福建三明模拟·多选）小明用手机软件测量了电梯运行过程中的加速度，规定竖直向上为正方向，简化后的 a-t 图像如图所示。已知 t = 0 时电梯处于静止状态，则以下判断正确的是（　）
+        </div>
+        <div class="picks opts">
+          <button
+            v-for="o in elevOptions"
+            :key="o.key"
+            :class="{ on: elevSel.includes(o.key) }"
+            @click="toggleElev(o.key)"
+          >
+            <b>{{ o.key }}.</b> {{ o.text }}
+          </button>
+        </div>
+        <div class="picks">
+          <button :disabled="!elevSel.length" @click="elevChecked = true">提交答案</button>
+        </div>
+        <div v-if="elevChecked" class="row" :class="elevOk ? 'ok' : 'bad'">
+          <b>{{ elevOk ? '回答正确！答案 BC' : '再想一想：加速度方向决定超重还是失重' }}</b>
+          <span>a 向上（a &gt; 0）超重，a 向下（a &lt; 0）失重；a 与 v 同向加速、反向减速，与 a 的正负无必然联系。</span>
+        </div>
+      </div>
+
+      <div class="formula">a-t 图像：图线与 t 轴围成的面积 = 速度变化量 Δv</div>
+      <svg viewBox="0 0 640 232" role="img" aria-label="电梯加速度时间图像">
+        <defs>
+          <marker id="nsa-arrow-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8" />
+          </marker>
+          <marker id="nsa-arrow-elev" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#f97316" />
+          </marker>
+        </defs>
+        <line :x1="elevGX(0)" :y1="elevGY(0)" :x2="612" :y2="elevGY(0)" stroke="#94a3b8" stroke-width="2" marker-end="url(#nsa-arrow-g)" />
+        <line :x1="elevGX(0)" y1="196" :x2="elevGX(0)" y2="34" stroke="#94a3b8" stroke-width="2" marker-end="url(#nsa-arrow-g)" />
+        <text x="620" :y="elevGY(0) + 5" font-size="12" fill="#94a3b8" text-anchor="end">t/s</text>
+        <text :x="elevGX(0) - 8" y="34" font-size="12" fill="#94a3b8" text-anchor="end">a/(m·s⁻²)</text>
+        <text :x="elevGX(0) - 10" :y="elevGY(0) + 16" font-size="12" fill="#94a3b8">O</text>
+
+        <g v-for="v in [5, 10, 15, 20, 25]" :key="'eg' + v">
+          <line :x1="elevGX(v)" :y1="36" :x2="elevGX(v)" :y2="188" stroke="#334155" stroke-width="1" stroke-dasharray="3 5" />
+          <text :x="elevGX(v)" y="212" text-anchor="middle" font-size="11" fill="#94a3b8">{{ v }}</text>
+        </g>
+        <line :x1="elevGX(0)" :y1="elevGY(0.5)" :x2="elevGX(ELEV_TMAX)" :y2="elevGY(0.5)" stroke="#334155" stroke-width="1" stroke-dasharray="3 5" />
+        <line :x1="elevGX(0)" :y1="elevGY(-0.5)" :x2="elevGX(ELEV_TMAX)" :y2="elevGY(-0.5)" stroke="#334155" stroke-width="1" stroke-dasharray="3 5" />
+        <text :x="elevGX(0) - 8" :y="elevGY(0.5) + 4" text-anchor="end" font-size="11" fill="#94a3b8">0.5</text>
+        <text :x="elevGX(0) - 8" :y="elevGY(-0.5) + 4" text-anchor="end" font-size="11" fill="#94a3b8">−0.5</text>
+
+        <path :d="elevPosArea" fill="#3b82f6" opacity="0.2" />
+        <path :d="elevNegArea" fill="#f59e0b" opacity="0.22" />
+        <polyline :points="elevCurve" fill="none" stroke="#60a5fa" stroke-width="3" />
+        <text :x="elevGX(6.5)" :y="elevGY(0.5) - 10" text-anchor="middle" font-size="11" fill="#93c5fd">向上 a：超重 / 加速上升</text>
+        <text :x="elevGX(18.5)" :y="elevGY(-0.5) + 20" text-anchor="middle" font-size="11" fill="#fbbf24">向下 a：失重 / 减速上升</text>
+
+        <line :x1="elevGX(elevT)" y1="36" :x2="elevGX(elevT)" y2="194" stroke="#fbbf24" stroke-width="1.5" />
+        <circle :cx="elevGX(elevT)" :cy="elevGY(elevSample.a)" r="5" fill="#fbbf24" />
+        <text :x="Math.max(120, Math.min(580, elevGX(elevT)))" y="30" text-anchor="middle" font-size="11" fill="#fbbf24">t = {{ elevT.toFixed(1) }} s</text>
+      </svg>
+
+      <svg viewBox="0 0 640 190" role="img" aria-label="电梯动画">
+        <!-- 电梯井 -->
+        <rect x="228" y="12" width="184" height="162" rx="8" fill="none" stroke="#475569" stroke-width="2" />
+        <line x1="228" y1="58" x2="412" y2="58" stroke="#334155" stroke-dasharray="4 5" />
+        <line x1="228" y1="104" x2="412" y2="104" stroke="#334155" stroke-dasharray="4 5" />
+        <line x1="228" y1="150" x2="412" y2="150" stroke="#334155" stroke-dasharray="4 5" />
+        <text x="218" y="62" text-anchor="end" font-size="10" fill="#64748b">3F</text>
+        <text x="218" y="108" text-anchor="end" font-size="10" fill="#64748b">2F</text>
+        <text x="218" y="154" text-anchor="end" font-size="10" fill="#64748b">1F</text>
+        <!-- 钢索 -->
+        <line x1="320" y1="12" x2="320" :y2="elevCarY" stroke="#64748b" stroke-width="1.5" />
+        <!-- 电梯轿厢 -->
+        <g :transform="`translate(0, ${elevCarY - 98})`">
+          <rect x="250" y="98" width="140" height="52" rx="6" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+          <!-- 人 + 体重计 -->
+          <rect x="300" y="139" width="40" height="7" rx="3" fill="#475569" stroke="#e2e8f0" />
+          <circle cx="320" cy="114" r="6" fill="#fbbf24" />
+          <line x1="320" y1="120" x2="320" y2="132" stroke="#fbbf24" stroke-width="3" />
+          <line x1="320" y1="124" x2="310" y2="130" stroke="#fbbf24" stroke-width="2" />
+          <line x1="320" y1="124" x2="330" y2="130" stroke="#fbbf24" stroke-width="2" />
+          <line x1="320" y1="132" x2="314" y2="139" stroke="#fbbf24" stroke-width="2" />
+          <line x1="320" y1="132" x2="326" y2="139" stroke="#fbbf24" stroke-width="2" />
+          <text x="256" y="114" font-size="11" fill="#ffffff">电梯</text>
+          <text x="256" y="130" font-size="10" fill="#ffffff">50 kg</text>
+        </g>
+        <!-- 加速度箭头 -->
+        <template v-if="elevSample.a > 0.02">
+          <line x1="452" y1="100" x2="452" y2="62" stroke="#f97316" stroke-width="4" marker-end="url(#nsa-arrow-elev)" />
+          <text x="464" y="84" font-size="12" font-weight="700" fill="#fb923c">a 向上</text>
+        </template>
+        <template v-else-if="elevSample.a < -0.02">
+          <line x1="452" y1="62" x2="452" y2="100" stroke="#f97316" stroke-width="4" marker-end="url(#nsa-arrow-elev)" />
+          <text x="464" y="84" font-size="12" font-weight="700" fill="#fb923c">a 向下</text>
+        </template>
+        <text v-else x="464" y="84" font-size="12" fill="#94a3b8">a = 0</text>
+        <text x="452" y="118" font-size="11" fill="#93c5fd">v = {{ elevSample.v.toFixed(2) }} m/s</text>
+      </svg>
+
+      <div class="readout">
+        <span>{{ elevPhase }}</span>
+        <span>a = {{ elevSample.a.toFixed(2) }} m/s²</span>
+        <span>v = {{ elevSample.v.toFixed(2) }} m/s</span>
+        <span>视重 F_N = m(g+a) = {{ elevScaleRead.toFixed(0) }} N（mg = 500 N）</span>
+        <span>{{ elevState }}</span>
+      </div>
+      <div class="picks">
+        <button @click="elevToggle">{{ elevPlaying ? '⏸ 暂停' : '▶ 播放' }}</button>
+        <button @click="elevReset">↺ 重置</button>
+        <button :class="{ on: elevT >= 0 && elevT < 4 }" @click="elevPreset(2)">0~4 s 静止</button>
+        <button :class="{ on: elevT >= 4 && elevT < 9 }" @click="elevPreset(6.5)">4~9 s 加速上升</button>
+        <button :class="{ on: elevT >= 9 && elevT < 16 }" @click="elevPreset(12.5)">9~16 s 匀速上升</button>
+        <button :class="{ on: elevT >= 16 && elevT < 21 }" @click="elevPreset(18.5)">16~21 s 减速上升</button>
+        <button :class="{ on: elevT >= 21 }" @click="elevPreset(23)">21~25 s 停止</button>
+      </div>
+      <div class="sliders">
+        <label><span>时间 t = {{ elevT.toFixed(2) }} s</span><input v-model.number="elevT" type="range" min="0" max="25" step="0.05" /></label>
+      </div>
+
+      <div class="analysis-head">答案解析</div>
+      <div class="row">
+        <b>答案</b>
+        <span>BC</span>
+      </div>
+      <div class="row">
+        <b>解析</b>
+        <span>电梯具有向上加速度时处于超重状态，具有向下加速度时处于失重状态。由 a-t 图可知：t = 9 s 时 a = 0，不处于失重状态，A 错误；4~9 s 内 a &gt; 0，电梯先做加速度增大的加速运动，再做加速度减小的加速运动，8~9 s 内仍在加速，B 正确；9~16 s 内 a = 0，电梯匀速上升，10~15 s 内电梯在上行，C 正确；16~21 s 内 a &lt; 0，电梯向上减速，16~17 s 内电梯仍在上行，D 错误。答案 BC。</span>
+      </div>
+      <div class="steps">
+        <div v-for="(s, i) in elevSteps" :key="s" class="step" :class="{ active: i === elevStep }">{{ s }}</div>
+      </div>
+      <div class="picks">
+        <button :disabled="elevStep === 0" @click="elevStep--">上一步</button>
+        <button :disabled="elevStep >= elevSteps.length - 1" @click="elevStep++">下一步</button>
+      </div>
+      <div class="row">
+        <b>方法提炼</b>
+        <span>超重、失重与运动方向无关，只看加速度方向（a 向上超重、a 向下失重）；a-t 图像与时间轴围成的面积表示速度变化量；判断加速还是减速看 a 与 v 的方向关系。</span>
+      </div>
+    </template>
+
+    <!-- ============ 例 2 ============ -->
+    <template v-else-if="tab === 'scale'">
+      <div class="qbox">
+        <div class="qtitle">
+          例 2（台秤与斜面）如图，重力为 4 N 的物块用一平行于斜面的细线拴在斜面上端的小柱上，整个装置固定在台秤上并保持静止，斜面倾角为 30°。物块与斜面间无摩擦，烧断细线后物块下滑。与静止时比较，台秤的读数（　）
+        </div>
+        <div class="picks opts">
+          <button
+            v-for="o in scaleOptions"
+            :key="o.key"
+            :class="{ on: scaleSel === o.key }"
+            @click="pickScale(o.key)"
+          >
+            <b>{{ o.key }}.</b> {{ o.text }}
+          </button>
+        </div>
+        <div class="picks">
+          <button :disabled="!scaleSel" @click="scaleChecked = true">提交答案</button>
+          <button v-if="!scaleCut" @click="cutScale">✂ 烧断细线</button>
+          <button v-else @click="resetScale">↺ 复原</button>
+        </div>
+        <div v-if="scaleChecked" class="row" :class="scaleOk ? 'ok' : 'bad'">
+          <b>{{ scaleOk ? '回答正确！答案 C' : '再想一想：物块下滑时有向下的分加速度' }}</b>
+          <span>物块有竖直向下的分加速度，系统整体处于失重状态，台秤读数减小。</span>
+        </div>
+      </div>
+
+      <div class="formula">物块下滑：a = g sinθ，竖直向下分加速度 a_y = g sin²θ</div>
+      <svg viewBox="0 0 640 440" role="img" aria-label="台秤与斜面动画">
+        <defs>
+          <marker id="nsa-arrow-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#f97316" />
+          </marker>
+        </defs>
+        <!-- 斜面 -->
+        <polygon
+          :points="`${scaleA.x},${scaleA.y} ${scaleC.x},${scaleC.y} ${scaleC.x},${scaleA.y}`"
+          fill="#1e3a8a"
+          opacity="0.35"
+          stroke="#60a5fa"
+          stroke-width="2"
+        />
+        <line :x1="scaleA.x" :y1="scaleA.y" :x2="scaleC.x" :y2="scaleC.y" stroke="#93c5fd" stroke-width="4" />
+        <!-- 角度 -->
+        <path
+          :d="`M ${scaleA.x + 42} ${scaleA.y} A 42 42 0 0 0 ${scaleA.x + 42 * Math.cos(scaleRad)} ${scaleA.y - 42 * Math.sin(scaleRad)}`"
+          fill="none"
+          stroke="#fbbf24"
+          stroke-width="2"
+        />
+        <text :x="scaleA.x + 56" :y="scaleA.y - 12" font-size="12" fill="#fbbf24">θ = {{ scaleTheta }}°</text>
+        <!-- 小柱与细线 -->
+        <circle :cx="scalePeg.x" :cy="scalePeg.y" r="4" fill="#fbbf24" />
+        <line
+          v-if="!scaleCut"
+          :x1="scaleBlock.x"
+          :y1="scaleBlock.y"
+          :x2="scalePeg.x"
+          :y2="scalePeg.y"
+          stroke="#cbd5e1"
+          stroke-width="2.5"
+        />
+        <text v-else x="100" y="40" font-size="12" fill="#f87171">✂ 细线已烧断</text>
+        <!-- 物块 -->
+        <g :transform="`translate(${scaleBlock.x}, ${scaleBlock.y}) rotate(${-scaleTheta})`">
+          <rect x="-27" y="-16" width="54" height="32" rx="5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+          <text x="0" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">4 N</text>
+        </g>
+        <!-- 下滑时加速度分解提示 -->
+        <template v-if="scaleCut">
+          <line :x1="548" y1="110" x2="548" y2="150" stroke="#f97316" stroke-width="3.5" marker-end="url(#nsa-arrow-s)" />
+          <text x="560" y="128" font-size="12" font-weight="700" fill="#fb923c">a_y</text>
+          <text x="560" y="146" font-size="11" fill="#fb923c">= {{ scaleAy.toFixed(2) }} m/s²</text>
+        </template>
+        <!-- 台秤 -->
+        <rect x="84" y="332" width="472" height="16" rx="6" fill="#334155" stroke="#64748b" />
+        <rect x="246" y="348" width="148" height="58" rx="10" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+        <circle cx="282" cy="377" r="18" fill="none" stroke="#ffffff" stroke-width="2" />
+        <line
+          x1="282"
+          y1="377"
+          :x2="282 + 12 * Math.sin(scaleLoss * 0.5)"
+          :y2="377 - 12 * Math.cos(scaleLoss * 0.5)"
+          stroke="#fbbf24"
+          stroke-width="2.5"
+        />
+        <text x="320" y="374" font-size="11" fill="#ffffff">台秤示数</text>
+        <text x="320" y="392" font-size="12" font-weight="700" fill="#ffffff">
+          {{ scaleCut ? `减小 ${Number(scaleLoss.toFixed(2))} N` : '静止时' }}
+        </text>
+      </svg>
+
+      <div class="readout">
+        <span>倾角 θ = {{ scaleTheta }}°（原题 30°）</span>
+        <span>a_y = g sin²θ = {{ scaleAy.toFixed(2) }} m/s²</span>
+        <span>台秤读数比静止时减小 ΔN = G sin²θ = {{ Number(scaleLoss.toFixed(2)) }} N</span>
+      </div>
+      <div class="sliders">
+        <label><span>斜面倾角 θ = {{ scaleTheta }}°</span><input v-model.number="scaleTheta" type="range" min="15" max="40" step="5" /></label>
+      </div>
+      <div class="row">
+        <b>提示</b>
+        <span>选项针对 θ = 30° 的原题；拖动滑块可以探索一般情况：θ = 30° 时 ΔN = 1 N，θ = 40° 时 ΔN ≈ {{ Number((4 * Math.pow(Math.sin((40 * Math.PI) / 180), 2)).toFixed(2)) }} N。</span>
+      </div>
+
+      <div class="analysis-head">答案解析</div>
+      <div class="row">
+        <b>答案</b>
+        <span>C</span>
+      </div>
+      <div class="row">
+        <b>解析</b>
+        <span>装置静止时，物块与装置都平衡，台秤读数等于装置重与 4 N 之和。烧断细线后，物块沿光滑斜面下滑，加速度 a = g sin30° = 0.5g，方向沿斜面向下；其竖直向下的分加速度 a_y = a sin30° = g sin²30° = 0.25g。对物块与装置（含台秤）整体，竖直方向有（M装置 + m物）g − N = m物·a_y，所以台秤支持力比静止时减小 ΔN = m物·a_y = (4 N / g)·0.25g = 1 N，即读数减小 1 N，选 C。</span>
+      </div>
+      <div class="steps">
+        <div v-for="(s, i) in scaleSteps" :key="s" class="step" :class="{ active: i === scaleStep }">{{ s }}</div>
+      </div>
+      <div class="picks">
+        <button :disabled="scaleStep === 0" @click="scaleStep--">上一步</button>
+        <button :disabled="scaleStep >= scaleSteps.length - 1" @click="scaleStep++">下一步</button>
+      </div>
+      <div class="row">
+        <b>方法提炼</b>
+        <span>系统内一部分有加速度时，可以对整体列“系统牛顿第二定律”：竖直方向 支持力（或拉力）= 系统总重 − Σm_i a_y（a_y 为各部分竖直向下的加速度分量）。本题物块下滑有向下的 a_y，装置静止，所以视重减小 m a_y —— 这正是“局部失重”的台秤问题。</span>
+      </div>
+    </template>
+
+    <!-- ============ 例 3 ============ -->
+    <template v-else-if="tab === 'luggage'">
+      <div class="qbox">
+        <div class="qtitle">
+          例 3（2024 浙江嘉兴模拟）某人用 F = 50 N 的力拉着质量 m = 10 kg 的超市拉篮沿水平地面运动，拉力 F 与水平方向的夹角 α = 53°，从静止开始经 t = 2 s 拉篮移动距离 x = 2 m，这时松开手，拉篮又滑行了一段距离后停下。拉篮可看成质点，空气阻力不计，g 取 10 m/s²，sin53° = 0.8，cos53° = 0.6。求：
+          （1）拉篮与地面间的动摩擦因数；（2）松开手拉篮还能运动多远；（3）拉力 F 与水平地面的夹角 β 多大时最省力（结果用 β 角的正切函数值表示）。
+        </div>
+      </div>
+
+      <div class="formula">{{ lugState.phase }}</div>
+      <svg viewBox="0 0 640 232" role="img" aria-label="拉篮运动动画">
+        <defs>
+          <marker id="nsa-arrow-lf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#fbbf24" />
+          </marker>
+          <marker id="nsa-arrow-lv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#38bdf8" />
+          </marker>
+          <marker id="nsa-arrow-lfr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#f87171" />
+          </marker>
+        </defs>
+        <line x1="36" y1="180" x2="608" y2="180" stroke="#475569" stroke-width="4" />
+        <text x="40" y="206" font-size="11" fill="#94a3b8">水平地面</text>
+        <!-- 拉篮 -->
+        <g :transform="`translate(${lugPx}, 0)`">
+          <rect x="-32" y="112" width="64" height="44" rx="8" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+          <line x1="-18" y1="112" x2="-18" y2="98" stroke="#93c5fd" stroke-width="2.5" />
+          <line x1="18" y1="112" x2="18" y2="98" stroke="#93c5fd" stroke-width="2.5" />
+          <line x1="-18" y1="98" x2="18" y2="98" stroke="#93c5fd" stroke-width="2.5" />
+          <circle cx="-18" cy="160" r="8" fill="#0b1220" stroke="#94a3b8" stroke-width="2" />
+          <circle cx="18" cy="160" r="8" fill="#0b1220" stroke="#94a3b8" stroke-width="2" />
+          <text x="0" y="138" text-anchor="middle" font-size="11" fill="#ffffff">拉篮</text>
+        </g>
+        <!-- 拉力（加速阶段） -->
+        <template v-if="lugT <= 2">
+          <line :x1="lugPx + 54" :y1="96" :x2="lugPx + 54 + 48" :y2="96 - 64" stroke="#fbbf24" stroke-width="4" marker-end="url(#nsa-arrow-lf)" />
+          <line :x1="lugPx + 54" :y1="96" :x2="lugPx + 54 + 58" :y2="96" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 4" />
+          <text :x="lugPx + 54 + 2" :y="24" text-anchor="start" font-size="12" fill="#fbbf24">F = 50 N</text>
+          <text :x="lugPx + 54 + 26" y="112" font-size="11" fill="#fbbf24">α = 53°</text>
+        </template>
+        <!-- 松手后摩擦力 -->
+        <template v-else>
+          <line :x1="lugPx - 34" y1="142" :x2="lugPx - 74" y2="142" stroke="#f87171" stroke-width="3.5" marker-end="url(#nsa-arrow-lfr)" />
+          <text :x="lugPx - 56" y="132" text-anchor="middle" font-size="11" fill="#f87171">f = μmg</text>
+        </template>
+        <!-- 速度箭头 -->
+        <line :x1="lugPx" y1="62" :x2="lugPx + lugVLen" y2="62" stroke="#38bdf8" stroke-width="3.5" marker-end="url(#nsa-arrow-lv)" />
+        <text :x="lugPx + lugVLen / 2" y="50" text-anchor="middle" font-size="11" fill="#7dd3fc">v = {{ lugState.v.toFixed(2) }} m/s</text>
+        <!-- 已行驶距离标注 -->
+        <line x1="70" y1="192" :x2="lugPx" y2="192" stroke="#64748b" stroke-width="1.5" />
+        <text x="70" y="206" font-size="10" fill="#64748b">0</text>
+      </svg>
+
+      <div class="readout">
+        <span>t = {{ lugT.toFixed(2) }} s</span>
+        <span>x = {{ lugState.x.toFixed(2) }} m</span>
+        <span>v = {{ lugState.v.toFixed(2) }} m/s</span>
+        <span>a = {{ lugState.a.toFixed(1) }} m/s²</span>
+      </div>
+      <div class="picks">
+        <button @click="lugToggle">{{ lugPlaying ? '⏸ 暂停' : '▶ 播放' }}</button>
+        <button @click="lugReset">↺ 重置</button>
+      </div>
+      <div class="sliders">
+        <label><span>时间 t = {{ lugT.toFixed(2) }} s</span><input v-model.number="lugT" type="range" min="0" max="2.6" step="0.05" /></label>
+      </div>
+
+      <div class="formula">最省力探索：F = μmg / (cosβ + μ sinβ)，μ = 1/3、mg = 100 N</div>
+      <svg viewBox="0 0 640 210" role="img" aria-label="拉力与夹角关系图像">
+        <line x1="60" y1="168" x2="618" y2="168" stroke="#94a3b8" stroke-width="2" />
+        <line x1="60" y1="168" x2="60" y2="20" stroke="#94a3b8" stroke-width="2" />
+        <text x="630" y="158" font-size="11" fill="#94a3b8" text-anchor="end">β/(°)</text>
+        <text x="60" y="16" font-size="11" fill="#94a3b8">F/N</text>
+        <g v-for="b in [0, 20, 40, 60, 80]" :key="'lb' + b">
+          <line :x1="lugBX(b)" y1="168" :x2="lugBX(b)" y2="172" stroke="#64748b" />
+          <text :x="lugBX(b)" y="186" text-anchor="middle" font-size="11" fill="#64748b">{{ b }}</text>
+        </g>
+        <g v-for="f in [30, 40, 50, 60, 70]" :key="'lf' + f">
+          <line x1="56" :y1="lugBY(f)" x2="60" :y2="lugBY(f)" stroke="#64748b" />
+          <text x="52" :y="lugBY(f) + 4" text-anchor="end" font-size="11" fill="#64748b">{{ f }}</text>
+        </g>
+        <polyline :points="lugCurve" fill="none" stroke="#60a5fa" stroke-width="3" />
+        <circle :cx="lugBX(LUG_BEST_B)" :cy="lugBY(LUG_BEST_F)" r="5" fill="#22c55e" />
+        <text :x="lugBX(LUG_BEST_B) + 10" :y="lugBY(LUG_BEST_F) - 8" font-size="11" fill="#86efac">最小 F ≈ 31.6 N（tanβ = 1/3）</text>
+        <line :x1="lugBX(lugBeta)" y1="22" :x2="lugBX(lugBeta)" y2="168" stroke="#fbbf24" stroke-width="1.5" />
+        <circle :cx="lugBX(lugBeta)" :cy="lugBY(lugF)" r="5" fill="#fbbf24" />
+        <text :x="Math.min(600, lugBX(lugBeta))" y="34" text-anchor="middle" font-size="11" fill="#fbbf24">β = {{ lugBeta }}°，F = {{ lugF.toFixed(1) }} N</text>
+      </svg>
+      <div class="sliders">
+        <label><span>夹角 β = {{ lugBeta }}°</span><input v-model.number="lugBeta" type="range" min="0" max="80" step="1" /></label>
+      </div>
+      <div class="readout">
+        <span>β = {{ lugBeta }}°：所需最小拉力 F = {{ lugF.toFixed(2) }} N</span>
+        <span>tanβ = {{ Math.tan(lugBetaRad).toFixed(2) }}，μ = 1/3 ≈ {{ (1 / 3).toFixed(2) }}</span>
+        <span>理论最省力：tanβ = μ = 1/3（β ≈ {{ LUG_BEST_B.toFixed(1) }}°），F_min ≈ {{ LUG_BEST_F.toFixed(1) }} N</span>
+      </div>
+
+      <div class="analysis-head">答案解析</div>
+      <div class="row">
+        <b>答案</b>
+        <span>（1）μ = 1/3；（2）还能运动 0.6 m；（3）tanβ = μ = 1/3（β ≈ 18.4°）时最省力。</span>
+      </div>
+      <div class="row">
+        <b>解析</b>
+        <span>
+          （1）拉篮从静止开始匀加速，由 x = ½a₁t² 得 a₁ = 2x/t² = 2×2/2² = 1 m/s²。对拉篮受力分析，水平方向 F cos53° − μ(mg − F sin53°) = ma₁，代入 50×0.6 − μ(10×10 − 50×0.8) = 10×1，即 30 − 60μ = 10，解得 μ = 1/3。
+          （2）松手时拉篮速度 v = a₁t = 2 m/s；松手后只受摩擦力，a₂ = μg = 10/3 m/s²，由 v² = 2a₂x′ 得 x′ = v²/(2a₂) = 4/(20/3) = 0.6 m。
+          （3）设拉力与水平方向夹角为 β，拉篮要在水平地面上运动：F cosβ − μ(mg − F sinβ) ≥ 0，解得 F ≥ μmg/(cosβ + μ sinβ)。由辅助角公式 cosβ + μ sinβ = √(1+μ²)·sin(β + φ)（tanφ = 1/μ），当 sin(β+φ) = 1 时分母最大，F 最小，此时 tanβ = μ = 1/3，即 β ≈ 18.4°，最省力。
+        </span>
+      </div>
+      <div class="steps">
+        <div v-for="(s, i) in lugSteps" :key="s" class="step" :class="{ active: i === lugStep }">{{ s }}</div>
+      </div>
+      <div class="picks">
+        <button :disabled="lugStep === 0" @click="lugStep--">上一步</button>
+        <button :disabled="lugStep >= lugSteps.length - 1" @click="lugStep++">下一步</button>
+      </div>
+      <div class="row">
+        <b>方法提炼</b>
+        <span>两类动力学问题以加速度为桥梁：由运动学公式求 a，再对物体受力分析列 F合 = ma。有斜向拉力时注意支持力 N = mg − F sinβ，摩擦力 f = μN 会随 F 的竖直分量变化；求极值可用辅助角公式（或求导），结论 tanβ = μ 时最省力。</span>
+      </div>
+    </template>
+
+    <!-- ============ 例 4 ============ -->
+    <template v-else>
+      <div class="qbox">
+        <div class="qtitle">
+          例 4（2022 浙江 6 月选考）物流公司通过滑轨把货物直接装运到卡车中，如图所示，倾斜滑轨与水平面成 24° 角，长度 l₁ = 4 m，水平滑轨长度可调，两滑轨间平滑连接。若货物从倾斜滑轨顶端由静止开始下滑，其与滑轨间的动摩擦因数均为 μ = 2/9，货物可视为质点（cos24° = 0.9，sin24° = 0.4，g 取 10 m/s²）。求：
+          （1）货物在倾斜滑轨上滑行时加速度 a₁ 的大小；（2）货物在倾斜滑轨末端时速度 v 的大小；（3）若货物滑离水平滑轨末端时的速度不超过 2 m/s，求水平滑轨的最短长度 l₂。
+        </div>
+      </div>
+
+      <div class="formula">{{ slideState.phase }}</div>
+      <svg viewBox="0 0 640 240" role="img" aria-label="物流滑轨动画">
+        <!-- 地面 -->
+        <line x1="36" y1="204" x2="612" y2="204" stroke="#475569" stroke-width="2" stroke-dasharray="6 5" />
+        <!-- 倾斜滑轨 -->
+        <line x1="70" y1="82" x2="268" y2="170" stroke="#93c5fd" stroke-width="6" stroke-linecap="round" />
+        <line x1="70" y1="82" x2="70" y2="204" stroke="#475569" stroke-width="2" />
+        <line x1="268" y1="170" x2="268" y2="204" stroke="#475569" stroke-width="2" />
+        <text x="88" y="104" font-size="12" fill="#fbbf24">24°</text>
+        <text x="130" y="142" font-size="11" fill="#93c5fd">l₁ = 4 m</text>
+        <!-- 水平滑轨 -->
+        <line x1="268" y1="170" :x2="slideEndX" y2="170" stroke="#93c5fd" stroke-width="6" stroke-linecap="round" />
+        <line :x1="slideEndX" y1="170" :x2="slideEndX" y2="204" stroke="#475569" stroke-width="2" />
+        <line x1="268" y1="192" :x2="slideEndX" y2="192" stroke="#64748b" stroke-width="1.5" />
+        <text :x="(268 + slideEndX) / 2" y="186" text-anchor="middle" font-size="11" fill="#fbbf24">l₂ = {{ slideL2.toFixed(1) }} m</text>
+        <!-- 货物 -->
+        <g :transform="`translate(${slidePoint.x}, ${slidePoint.y}) rotate(${slidePoint.rot})`">
+          <rect x="-15" y="-28" width="30" height="26" rx="4" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+          <text x="0" y="-10" text-anchor="middle" font-size="10" fill="#ffffff">货</text>
+        </g>
+        <text :x="Math.min(600, slidePoint.x + 20)" :y="slidePoint.y - 22" font-size="12" font-weight="700" fill="#86efac">
+          v = {{ slideState.v.toFixed(2) }} m/s
+        </text>
+        <!-- 终点速度提示 -->
+        <text :x="Math.min(560, slideEndX)" y="228" text-anchor="middle" font-size="11" :fill="slideOK ? '#86efac' : '#fca5a5'">
+          {{ slideL2 >= SL_STOP ? '货物在滑轨上停下' : `末端速度 ${slideExitV.toFixed(2)} m/s` }}
+        </text>
+      </svg>
+
+      <div class="readout">
+        <span>{{ slideState.phase }}</span>
+        <span>t = {{ slideT.toFixed(2) }} s</span>
+        <span>沿滑轨位移 s = {{ slideState.s.toFixed(2) }} m</span>
+        <span>v = {{ slideState.v.toFixed(2) }} m/s</span>
+        <span v-if="slideL2 >= SL_STOP">货物提前停下（v出口 = 0）</span>
+        <span v-else :class="{ 'ok-text': slideOK }">滑轨末端速度 v出口 = {{ slideExitV.toFixed(2) }} m/s {{ slideOK ? '≤ 2 m/s，符合要求' : '> 2 m/s，超速' }}</span>
+      </div>
+      <div class="picks">
+        <button @click="slideToggle">{{ slidePlaying ? '⏸ 暂停' : '▶ 播放' }}</button>
+        <button @click="slideReset">↺ 重置</button>
+      </div>
+      <div class="sliders">
+        <label><span>水平滑轨长度 l₂ = {{ slideL2.toFixed(1) }} m</span><input v-model.number="slideL2" type="range" min="0" max="6" step="0.1" /></label>
+      </div>
+
+      <div class="analysis-head">答案解析</div>
+      <div class="row">
+        <b>答案</b>
+        <span>（1）a₁ = 2 m/s²；（2）v = 4 m/s；（3）l₂ = 2.7 m。</span>
+      </div>
+      <div class="row">
+        <b>解析</b>
+        <span>
+          （1）货物在倾斜滑轨上受重力、支持力和滑动摩擦力，沿斜面方向：mg sin24° − μmg cos24° = ma₁，得 a₁ = g(sin24° − μcos24°) = 10×(0.4 − 2/9×0.9) = 10×(0.4 − 0.2) = 2 m/s²。
+          （2）由 v² = 2a₁l₁ 得 v = √(2×2×4) = 4 m/s。
+          （3）货物在水平滑轨上只受滑动摩擦力，a₂ = μg = 2/9×10 = 20/9 m/s²（方向与速度相反）。设滑离末端速度为 v末，由 v末² = v² − 2a₂l₂，要求 v末 ≤ 2 m/s：16 − 2×(20/9)l₂ ≤ 4，即 (40/9)l₂ ≥ 12，解得 l₂ ≥ 2.7 m。所以水平滑轨的最短长度为 2.7 m。（若 l₂ ≥ 3.6 m，货物会在滑轨上提前停下。）
+        </span>
+      </div>
+      <div class="steps">
+        <div v-for="(s, i) in slideSteps" :key="s" class="step" :class="{ active: i === slideStep }">{{ s }}</div>
+      </div>
+      <div class="picks">
+        <button :disabled="slideStep === 0" @click="slideStep--">上一步</button>
+        <button :disabled="slideStep >= slideSteps.length - 1" @click="slideStep++">下一步</button>
+      </div>
+      <div class="row">
+        <b>方法提炼</b>
+        <span>多过程动力学问题先画情景图，按运动分段分析，以衔接点的速度（或加速度）为桥梁；斜面下滑 a = g(sinθ − μcosθ)，水平滑轨减速 a = μg；求“最短长度”用速度位移公式取临界速度列不等式，并注意检验货物是否会提前停下。</span>
+      </div>
+    </template>
+
+    <p class="note">
+      通用思路：两类动力学问题都以加速度为桥梁——已知力求运动，或已知运动求力；超重、失重只看加速度方向（向上超重、向下失重、a = g 向下完全失重），与速度方向无关。典例来源：2024 福建三明模拟、台秤斜面模型、2024 浙江嘉兴模拟、2022 浙江 6 月选考。
+    </p>
+  </div>
+</template>
+
+<style scoped>
+.player {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 16px;
+  margin: 20px 0;
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.title {
+  font-weight: 700;
+  color: #93c5fd;
+  font-size: 15px;
+}
+.sub {
+  font-size: 12px;
+  color: #94a3b8;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.tabs button {
+  background: #0b1220;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.tabs button.on {
+  background: #172554;
+  border-color: #3b82f6;
+  color: #bfdbfe;
+  font-weight: 700;
+}
+.qbox {
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+}
+.qtitle {
+  font-size: 13px;
+  line-height: 1.75;
+  color: #e2e8f0;
+  margin-bottom: 8px;
+}
+.formula {
+  margin-top: 10px;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 16px;
+  color: #fbbf24;
+  line-height: 1.6;
+}
+.analysis-head {
+  margin-top: 16px;
+  padding-left: 8px;
+  border-left: 3px solid #f59e0b;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fbbf24;
+  letter-spacing: 0.5px;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  line-height: 1.7;
+}
+.row b {
+  color: #93c5fd;
+  flex-shrink: 0;
+}
+.row.ok {
+  border-color: #22c55e;
+  background: #052e16;
+  color: #bbf7d0;
+}
+.row.ok b {
+  color: #86efac;
+}
+.row.bad {
+  border-color: #ef4444;
+  background: #450a0a;
+  color: #fecaca;
+}
+.row.bad b {
+  color: #fca5a5;
+}
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.readout span {
+  background: #0b1220;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: #cbd5e1;
+  font-family: Consolas, 'Courier New', monospace;
+}
+.readout span.ok-text {
+  border-color: #22c55e;
+  color: #86efac;
+}
+.picks {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.picks button {
+  background: #0b1220;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.picks button.on {
+  background: #172554;
+  border-color: #3b82f6;
+  color: #bfdbfe;
+  font-weight: 700;
+}
+.picks button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.picks.opts {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.picks.opts button {
+  text-align: left;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: normal;
+}
+.picks.opts button b {
+  color: #93c5fd;
+}
+.picks.opts button.on b {
+  color: #dbeafe;
+}
+.steps {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.step {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  font-size: 12.5px;
+  color: #94a3b8;
+  line-height: 1.7;
+}
+.step.active {
+  border-color: #f59e0b;
+  color: #fde68a;
+  background: #1e293b;
+}
+svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #0b1220;
+  border-radius: 12px;
+  margin-top: 8px;
+}
+.sliders {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.sliders label {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 10px;
+  align-items: center;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  font-family: Consolas, 'Courier New', monospace;
+}
+input[type='range'] {
+  accent-color: #3b82f6;
+}
+.note {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: #94a3b8;
+  line-height: 1.7;
+}
+@media (max-width: 560px) {
+  .tabs button {
+    padding: 4px 10px;
+    font-size: 11.5px;
+  }
+  .sliders label {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .row {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+</style>

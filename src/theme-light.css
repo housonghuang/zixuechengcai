@@ -1539,6 +1539,10 @@ html.theme-light body {
 .app-root.theme-light .player.coach .picks.opts button b {
   color: #1d4ed8 !important;
 }
+.app-root.theme-light .player.coach .readout span.ok-text {
+  border-color: #22c55e !important;
+  color: #15803d !important;
+}
 .app-root.theme-light .player.coach .picks.opts button.on b {
   color: #1e40af !important;
 }

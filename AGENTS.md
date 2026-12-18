@@ -9,7 +9,7 @@
 **自学成才**（仓库名 `zixuechengcai`）是一个面向小学、初中到高中的**多学科可视化学习资料站**。
 
 - 使用者：家长在 PC 上制作内容，孩子在 **iPad** 上阅读、做题。
-- 当前内容：**高中数学、高中物理、高中化学、高中生物、小学六年级数学、初中七年级（初一）数学**；高中数学 5 章 28 节、物理 4 章 21 节、化学 4 章 + 附录 21 节、生物（必修第一册）6 章 19 节、小学数学（人教版 2024 六上）9 个单元/实践 31 节、六下 6 个单元 31 节、初中数学（人教版 2024 七上 / 初一上册）6 章 34 节。
+- 当前内容：**高中数学、高中物理、高中化学、高中生物、小学六年级数学、初中七年级（初一）数学**；高中数学 5 章 28 节、物理 4 章 22 节、化学 4 章 + 附录 21 节、生物（必修第一册）6 章 19 节、小学数学（人教版 2024 六上）9 个单元/实践 31 节、六下 6 个单元 31 节、初中数学（人教版 2024 七上 / 初一上册）6 章 34 节。
 - 形态：静态站点 + PWA，可“添加到主屏幕”当 App 用。
 - 长期计划：错题间隔复习、更多真题/流程题、学习统计，可能引入后端同步（目前练习与记录均为本地）。
 
@@ -337,7 +337,7 @@ src/
 | `p1` | `particle`、`time-displacement`、`velocity`、`acceleration` |
 | `p2` | `paper-tape`、`velocity-time`、`displacement-time`、`motion-images`、`pursuit`、`free-fall` |
 | `p3` | `gravity-elastic`、`hooke-law`、`friction`、`force-composition`、`force-experiment`、`equilibrium` |
-| `p4` | `newton-first`、`newton-second`、`acceleration-experiment`、`newton-third`、`weightlessness` |
+| `p4` | `newton-first`、`newton-second`、`acceleration-experiment`、`newton-third`、`weightlessness`、`newton-second-applications` |
 
 ### 6.6 数学章节与 lessonId
 
@@ -402,6 +402,7 @@ src/
 - 实验小节必须包含：原理、步骤、注意事项、误差/易错、高考常考。
 - 牛顿第二定律例题精讲：`NewtonSecondCoach.vue`（`newton-second` 小节的 `anims: ['newton-second-coach']`），4 个标签页分别对应“例 1 力与运动方向实验室”“例 2 2023 全国甲卷 F-a 图像（斜率/截距/探针 + 分步解析）”“例 3 2024 湖南卷剪断细线瞬时受力动画”“例 4 轻绳与轻弹簧模型对比”；图像、受力图、动画和选项作答均在同一组件内联动。
 - 例题涉及的高考原题/改编题（2023 全国甲卷 F-a 图像、2024 湖南卷瞬时加速度、轻绳与弹簧模型对比、力和运动定性关系）已同步加入题库（`exercisesMore.ts` 的 `newton-second-5`、`exercisesMore6.ts` 的 `newton-second-25` ~ `newton-second-28`），并带 `重点题型` 标签；物理 `withTags` 将题目自带标签排在继承的小节标签之前，保证 `重点题型` 在列表中优先显示。
+- 专题「牛顿第二定律的应用」：`newton-second-applications` 小节（p4 章末）覆盖两类动力学问题、解题步骤、超重/失重/完全失重比较与解释、判断技巧；交互例题 `NewtonSecondApplicationsCoach.vue`（`anims: ['newton-second-applications-coach']`）含 4 个标签页：例 1 电梯 a-t 图像（超重/失重动画与 v、视重实时读数）、例 2 台秤与斜面（烧线动画、θ 滑块、系统整体法）、例 3 拉篮与最省力（运动动画 + F-β 极值曲线）、例 4 物流滑轨（多过程动画 + l₂ 临界检验）。每页均有「答案解析 / 方法提炼」。配套题库在 `exercisesApplications.ts`（11 题，其中 4 题带 `重点题型` 标签：id `newton-second-applications-8` ~ `newton-second-applications-11`）。
 - 正文不再重复列典型例题文字题，例题的答案、逐项解析、分步演示与方法提炼统一放在 `NewtonSecondCoach.vue` 各标签页的“答案解析 / 方法提炼”区。
 
 ### 6.10 生物章节与 lessonId

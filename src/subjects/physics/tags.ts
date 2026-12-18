@@ -23,7 +23,8 @@ export const lessonTags: Record<string, string[]> = {
   'newton-second': ['牛顿第二定律', '连接体', '整体法与隔离法', '板块模型', 'F-a图像', '瞬时加速度', '轻绳与弹簧模型'],
   'acceleration-experiment': ['牛二实验', 'a-F图像', '平衡摩擦力', '实验误差'],
   'newton-third': ['牛顿第三定律', '作用力与反作用力', '平衡力'],
-  weightlessness: ['超重失重', '视重', '电梯问题', '完全失重']
+  weightlessness: ['超重失重', '视重', '电梯问题', '完全失重'],
+  'newton-second-applications': ['牛顿第二定律应用', '两类动力学问题', '超重失重', '整体法', '最省力', '多过程问题']
 }
 
 export const chapterTags: Record<string, string[]> = {

@@ -652,7 +652,7 @@ html.theme-light body {
   color: #334155 !important;
 }
 .app-root.theme-light .player .grid td.empty {
-  color: #94a3b8 !important;
+  color: #64748b !important;
 }
 /* 价类二维图：行首价态块加深底色，保证白字对比度；说明中的强调字改为深琥珀色 */
 .app-root.theme-light .player .grid tbody th {
@@ -1556,5 +1556,68 @@ html.theme-light body {
 
 /* 精讲例题语音讲解 */
 .app-root.theme-light .player .narr-status {
+  color: #64748b !important;
+}
+
+/* 精讲/推导动画的通用面板：题目框、公式列表、分组说明 */
+.app-root.theme-light .player .qbox {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .player .qtitle {
+  color: #1f2937 !important;
+}
+.app-root.theme-light .player .formulas {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .player .f-line {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player .group-note {
+  color: #64748b !important;
+}
+
+/* 函数图像、运算律、化学/生物/小学数学动画中的参数标签与结果文字 */
+.app-root.theme-light .player .zoom-bar .value {
+  color: #334155 !important;
+}
+.app-root.theme-light .player .zoom-bar .hint,
+.app-root.theme-light .player .zoom-bar .tip {
+  color: #64748b !important;
+}
+.app-root.theme-light .player .controls label,
+.app-root.theme-light .player .slider label {
+  color: #334155 !important;
+}
+.app-root.theme-light .player .calc {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player .desc-d {
+  color: #334155 !important;
+}
+.app-root.theme-light .player .e-name {
+  color: #334155 !important;
+}
+.app-root.theme-light .player .e-val {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player .example span {
+  color: #1d4ed8 !important;
+}
+/* 元素周期律：浅色下周期单元格改为深色字，趋势提示改为深琥珀色 */
+.app-root.theme-light .player .cell {
+  color: #0f172a !important;
+}
+.app-root.theme-light .player .trend-row,
+.app-root.theme-light .player .trend-col {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player .corner,
+.app-root.theme-light .player .gh,
+.app-root.theme-light .player .rh {
+  color: #475569 !important;
+}
+.app-root.theme-light .player .empty {
   color: #64748b !important;
 }

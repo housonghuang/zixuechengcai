@@ -609,7 +609,7 @@ anims: { 'my-anim': { component: MyAnim } }
 - 可访问性：全局样式已包含 `prefers-reduced-motion` 处理，新增动画应尽量兼容。
 - 化学数据准确性优先于视觉效果。
 - 函数图像动画必须带坐标刻度、关键点坐标、关键线方程；关键线用虚线；横纵坐标单位长度相同；支持缩放、拖动平移和自适应聚焦；鼠标悬停显示点/线详情。参考 `math/anim/useEqualAxes.ts`、`graphLayout.ts`、`GraphZoomBar.vue`、`graphTicks.ts`。
-- 新动画必须检查浅色主题：物体、面板、轨道、标签和 SVG 底色不能仍为深色；需要时在 `theme-light.css` 增加 `.app-root.theme-light` 覆盖。
+- **双主题是硬性要求**：所有新增或改动的动画、图像、说明文字都必须同时检查深色与浅色主题。深色主题使用组件内的深色硬编码，浅色主题必须在 `src/theme-light.css` 中为所有深色面板、公式列表、步骤条、读数、滑块标签、参数标签和 SVG 底色补充 `.app-root.theme-light` 覆盖（`!important`），确保浅色下不残留深色块、文字对比度足够；精讲/推导组件通用面板类（`.qbox`、`.qtitle`、`.formulas`、`.f-line`、`.step.active`、`.readout span`、`.sliders label`、`.picks button`、`.row` 等）的浅色覆盖已在 `theme-light.css` 末尾，新增组件复用这些类时无需重复编写，但自定义的新类名必须补覆盖。
 - 函数曲线超出当前视图时应断开路径，不能把纵坐标截断到边界后连成横线。
 - 三角函数横坐标优先用 π 分数；对勾函数极值和二次函数无理根保留根号。
 

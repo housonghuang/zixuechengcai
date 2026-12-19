@@ -681,10 +681,13 @@ anims: { 'my-anim': { component: MyAnim } }
    - markmap chunk 约 705 KB（gzip 243 KB），已懒加载，仅章节/小节页加载。
 
 4. **PWA 更新机制**
-   - `vite.config.ts`：`registerType: 'prompt'`、`injectRegister: null`。
+   - `vite.config.ts`：`registerType: 'prompt'`、`injectRegister: null`、`workbox.clientsClaim: true`（激活时接管页面，配合 `updateSW(true)` 触发刷新）。
+   - 构建版本号 `__APP_VERSION__` 直接取构建时的 UTC 时间（ISO 字符串，精确到毫秒），同时生成 `dist/version.json`（`{"version":"..."}`），前端内嵌值与文件内容一致；`version.json` 用 `globIgnores` 排除在预缓存清单外，避免自引用。
+   - 检查更新先 `fetch('version.json', { cache: 'no-store' })` 对比版本号：一致立即提示“已是最新版本”，不下载 `sw.js`，耗时与预缓存文件数无关；不同才调用 `registration.update()`。版本号请求 4 秒超时；Service Worker 更新最多等 6 秒并观察 `waiting` / `installing`。
+   - 页面通过 `src/core/version.ts` 的 `APP_VERSION_TEXT` 在侧边栏“检查更新”下方和帮助页显示当前版本（按设备时区格式化为 `YYYY-MM-DD HH:mm`）。
    - `App.vue` 通过 `virtual:pwa-register` 手动注册；新版本就绪时顶部显示「发现新版本 / 点击刷新」，点击调用 `updateSW(true)` 后重载。
-   - 每小时以及页面重新可见时检查一次更新（同一时间只保留一个 `registration.update()` 请求）。
-   - 手动检查带 6 秒超时：iPad 独立 PWA 上 `registration.update()` 偶尔会长时间不返回，不能无限等待；超时后提示“已转入后台检查”，不误报“已是最新版本”。新版本若仍在 `installing`，会持续显示“正在下载”，完成后自动刷新。
+   - 每小时以及页面重新可见时检查一次更新（先对比 `version.json`，同一时间只保留一个 `registration.update()` 请求）。
+   - 手动检查带超时：iPad 独立 PWA 上 `registration.update()` 偶尔会长时间不返回，不能无限等待；超时后提示“已转入后台检查”，不误报“已是最新版本”。新版本若仍在 `installing`，会持续显示“正在下载”，完成后自动刷新。
    - iPad 上若仍显示旧版：彻底关闭 App 再打开，或到「设置 → Safari → 高级 → 网站数据」清除本站数据。
    - 图标目前只登记 SVG，iOS「添加到主屏幕」可能显示默认图标；如需完善，添加 `pwa-192x192.png`、`pwa-512x512.png` 和 `apple-touch-icon.png` 并更新 manifest。
 
@@ -743,7 +746,7 @@ anims: { 'my-anim': { component: MyAnim } }
 - 使用说明：首页与侧边栏入口；说明本机存储、数据丢失场景、错题本导出、iPad/安卓/桌面安装到主屏幕、学习流程与常见问题。
 - 学习体验：搜索、本节目录、字号调节、最近学习、回到顶部；窄屏首页“最近学习”只显示最近 1 条，点“更多”展开，避免占用过多纵向空间。
 - 主题：首页与侧边栏均可选深色 / 浅色 / 跟随系统；**默认跟随系统**，选择写入 `zixue:v1:theme`，下次进入自动恢复；首屏在 `index.html` 内联脚本中提前应用主题，避免闪白/闪黑；浅色主题通过 `html.theme-light` + `theme-light.css` 覆盖页面、侧栏、练习、导图、使用说明及小学/物理/化学/生物/高中数学动画。
-- 版本更新：侧边栏“检查更新”会主动调用 Service Worker `registration.update()`；最多等待 6 秒，期间同时观察 `waiting` / `installing`，新版本下载中显示“正在下载”，下载完成后自动刷新；超时则提示“已转入后台检查”，新版本就绪后仍由顶部横幅提示。手动检查与“回到前台/每小时”自动检查复用同一个 update 请求，避免 iPad 上重复请求排队。顶部“发现新版本”横幅仍保留。
+- 版本更新：构建时生成 `version.json`（内容为 UTC 构建时间），前端内嵌同一版本号；侧边栏“检查更新”下方与帮助页显示当前版本（本地时间 `YYYY-MM-DD HH:mm`）。点“检查更新”先请求很小的 `version.json` 对比版本：一致立即提示“已是最新版本”，不下载 `sw.js`；不同才调用 `registration.update()`，最多等待 6 秒并观察 `waiting` / `installing`，新版本下载中显示“正在下载”，下载完成后自动刷新；超时则提示“已转入后台检查”，新版本就绪后仍由顶部横幅提示。手动检查与“回到前台/每小时”自动检查复用同一个 update 请求，避免 iPad 上重复请求排队。顶部“发现新版本”横幅仍保留。
 - 学科顺序：高中数学 → 物理 → 化学 → 生物 → 小学六上数学 → 小学六下数学；六年级上册只显示小学数学上册，六年级下册只显示小学数学下册（学科名均为“数学”）。
 - 部署：GitHub Pages 自动部署正常。
 

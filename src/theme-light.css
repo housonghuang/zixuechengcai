@@ -157,6 +157,9 @@ html.theme-light body {
   border-color: #93c5fd !important;
   color: #1d4ed8 !important;
 }
+.app-root.theme-light .app-version {
+  color: #64748b !important;
+}
 .app-root.theme-light .side-search input {
   background: #ffffff !important;
   border-color: #cbd5e1 !important;

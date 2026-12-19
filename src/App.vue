@@ -7,6 +7,7 @@ import { DEFAULT_GRADE, isGrade } from './core/grades'
 import { getLastGrade, setLastGrade, setLastSubject } from './core/storage/prefs'
 import { useWrongBook } from './core/storage/wrongbook'
 import { useTheme, applyThemeToDocument, type ThemeChoice } from './core/storage/theme'
+import { APP_VERSION, APP_VERSION_TEXT } from './core/version'
 
 const route = useRoute()
 const router = useRouter()
@@ -82,6 +83,7 @@ let updatePollTimer: number | undefined
 let updateInFlight: Promise<unknown> | null = null
 let lastAutoUpdateAt = 0
 
+const VERSION_TIMEOUT_MS = 4000
 const UPDATE_TIMEOUT_MS = 6000
 const UPDATE_POLL_MS = 250
 
@@ -128,21 +130,54 @@ function requestUpdate(reg: ServiceWorkerRegistration): Promise<unknown> {
   return next
 }
 
-/** 自动检查：页面回到前台或每小时触发，网络异常时静默失败。 */
+/**
+ * 只拉取很小的 version.json 对比版本号，常规检查不下载 sw.js 的预缓存清单。
+ * 用 no-store 避免命中 HTTP 缓存，超时后中止，防止 iPad 上一直等待。
+ */
+async function fetchServerVersion(): Promise<string> {
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), VERSION_TIMEOUT_MS)
+  try {
+    const res = await fetch(new URL('version.json', document.baseURI).href, {
+      cache: 'no-store',
+      signal: controller.signal
+    })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const data = (await res.json()) as { version?: unknown }
+    if (typeof data.version !== 'string' || !data.version) {
+      throw new Error('版本信息格式错误')
+    }
+    return data.version
+  } finally {
+    window.clearTimeout(timer)
+  }
+}
+
+/** 自动检查：页面回到前台或每小时触发；先对比版本号，有变化才更新 SW，失败静默。 */
 function autoCheckForUpdate() {
   if (!swRegistration || !navigator.onLine) return
   const now = Date.now()
   if (now - lastAutoUpdateAt < 60_000) return
   lastAutoUpdateAt = now
-  void requestUpdate(swRegistration).catch(() => {
-    /* 自动检查失败不打扰用户，手动检查会给出提示 */
-  })
+  void fetchServerVersion()
+    .then((version) => {
+      if (version !== __APP_VERSION__ && swRegistration) {
+        return requestUpdate(swRegistration)
+      }
+      return undefined
+    })
+    .catch(() => {
+      /* 自动检查失败不打扰用户，手动检查会给出提示 */
+    })
 }
 
 /**
- * 主动检查更新：发现新版本时自动刷新到最新版本。
- * iPad 独立 PWA 上 registration.update() 可能长时间不返回，因此这里设置超时并
- * 同时观察 waiting / installing 状态，避免按钮一直停在“正在检查…”。
+ * 主动检查更新：
+ * 1. 先请求 version.json 与当前页面构建版本比较；一致时立刻提示“已是最新版本”，
+ *    不调用 registration.update()，耗时与预缓存文件数量无关。
+ * 2. 版本不同才更新 Service Worker，并观察 waiting / installing 状态；
+ *    iPad 独立 PWA 上 registration.update() 可能长时间不返回，设置 6 秒超时，
+ *    避免按钮一直停在“正在检查…”。
  */
 async function checkForUpdate() {
   if (checkingUpdate.value) return
@@ -156,10 +191,10 @@ async function checkForUpdate() {
   }
 
   const reg = swRegistration
-  const startedAt = Date.now()
   let finished = false
   let updateResolved = false
   let updateResolvedAt = 0
+  let updateStartedAt = 0
 
   const stopPolling = () => {
     if (updatePollTimer) {
@@ -187,16 +222,16 @@ async function checkForUpdate() {
     }
     if (reg.installing) {
       updateMessage.value = '发现新版本，正在下载…'
-      if (Date.now() - startedAt > UPDATE_TIMEOUT_MS * 2) {
+      if (Date.now() - updateStartedAt > UPDATE_TIMEOUT_MS * 2) {
         finish('新版本正在后台下载，完成后会自动提示')
       }
       return
     }
     if (updateResolved && Date.now() - updateResolvedAt > 600) {
-      finish('已是最新版本')
+      finish('暂未获取到新版本，请稍后重试')
       return
     }
-    if (!updateResolved && Date.now() - startedAt > UPDATE_TIMEOUT_MS) {
+    if (!updateResolved && Date.now() - updateStartedAt > UPDATE_TIMEOUT_MS) {
       finish('网络较慢，已转入后台检查；有新版本会自动提示')
     }
   }
@@ -207,6 +242,28 @@ async function checkForUpdate() {
   }
   checkingUpdate.value = true
   updateMessage.value = '正在检查…'
+
+  let serverVersion: string
+  try {
+    serverVersion = await fetchServerVersion()
+  } catch {
+    finish('检查失败，请稍后再试')
+    return
+  }
+  if (finished) return
+
+  if (serverVersion === __APP_VERSION__) {
+    if (needRefresh.value || reg.waiting) {
+      finish('', true)
+    } else {
+      finish('已是最新版本')
+    }
+    return
+  }
+
+  // 版本号不同：再让浏览器拉取 sw.js，只下载新增或变更的预缓存资源。
+  updateMessage.value = '发现新版本，正在获取…'
+  updateStartedAt = Date.now()
   updatePollTimer = window.setInterval(poll, UPDATE_POLL_MS)
   poll()
 
@@ -366,6 +423,9 @@ watch(
       <button class="check-update-btn" :disabled="checkingUpdate" @click="checkForUpdate">
         {{ updateMessage || '🔄 检查更新' }}
       </button>
+      <div class="app-version" :title="`构建版本号：${APP_VERSION}`">
+        当前版本 {{ APP_VERSION_TEXT }}
+      </div>
 
       <form class="side-search" @submit.prevent="goSearch">
         <input v-model="q" placeholder="搜索知识点 / 题目" />
@@ -677,6 +737,12 @@ watch(
 .check-update-btn:disabled {
   opacity: 0.7;
   cursor: default;
+}
+.app-version {
+  margin: -6px 6px 12px;
+  font-size: 11px;
+  color: #64748b;
+  user-select: none;
 }
 .app-root {
   min-height: 100vh;

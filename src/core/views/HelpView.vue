@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { APP_VERSION, APP_VERSION_TEXT } from '../version'
+
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
@@ -57,7 +59,7 @@ const faqs = [
   },
   {
     q: '页面或题库没有更新怎么办？',
-    a: '本站是 PWA，会缓存页面资源。如果顶部出现“发现新版本”，点“立即刷新”；也可以点侧边栏底部的“检查更新”，发现新版会自动更新；还可以关闭页面重新打开。'
+    a: '本站是 PWA，会缓存页面资源。侧边栏“检查更新”下方会显示当前版本（构建时间）；点“检查更新”会先对比版本号，有新版会自动更新。如果顶部出现“发现新版本”，也可以点“立即刷新”，或关闭页面重新打开。'
   },
   {
     q: '可以离线使用吗？',
@@ -89,6 +91,9 @@ const faqs = [
     <h1 class="page-title">❓ 使用说明 / 帮助</h1>
     <p class="page-sub">
       先看“数据存储”一节：本站数据只存在本机，没有服务器备份。
+    </p>
+    <p class="page-sub" :title="`构建版本号：${APP_VERSION}`">
+      当前版本：{{ APP_VERSION_TEXT }}
     </p>
 
     <nav class="toc">

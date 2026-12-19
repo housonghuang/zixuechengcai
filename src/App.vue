@@ -61,6 +61,7 @@ if (compactMedia) {
 }
 onBeforeUnmount(() => {
   if (updateMsgTimer) window.clearTimeout(updateMsgTimer)
+  if (updatePollTimer) window.clearInterval(updatePollTimer)
   if (!compactMedia) return
   if (typeof compactMedia.removeEventListener === 'function') {
     compactMedia.removeEventListener('change', onCompactChange)
@@ -77,6 +78,12 @@ const checkingUpdate = ref(false)
 const updateMessage = ref('')
 let swRegistration: ServiceWorkerRegistration | null = null
 let updateMsgTimer: number | undefined
+let updatePollTimer: number | undefined
+let updateInFlight: Promise<unknown> | null = null
+let lastAutoUpdateAt = 0
+
+const UPDATE_TIMEOUT_MS = 6000
+const UPDATE_POLL_MS = 250
 
 const updateSW = registerSW({
   immediate: true,
@@ -86,9 +93,9 @@ const updateSW = registerSW({
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return
     swRegistration = registration
-    window.setInterval(() => registration.update(), 60 * 60 * 1000)
+    window.setInterval(autoCheckForUpdate, 60 * 60 * 1000)
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') registration.update()
+      if (document.visibilityState === 'visible') autoCheckForUpdate()
     })
   }
 })
@@ -109,36 +116,112 @@ function flashUpdateMessage(text: string, ms = 3200) {
   }, ms)
 }
 
-/** 主动检查更新：发现新版本时自动刷新到最新版本。 */
+/** 复用同一个 update 请求，避免“回到前台”和手动检查同时发起多次更新。 */
+function requestUpdate(reg: ServiceWorkerRegistration): Promise<unknown> {
+  if (updateInFlight) return updateInFlight
+  const next = reg.update()
+  updateInFlight = next
+  const clear = () => {
+    if (updateInFlight === next) updateInFlight = null
+  }
+  void next.then(clear, clear)
+  return next
+}
+
+/** 自动检查：页面回到前台或每小时触发，网络异常时静默失败。 */
+function autoCheckForUpdate() {
+  if (!swRegistration || !navigator.onLine) return
+  const now = Date.now()
+  if (now - lastAutoUpdateAt < 60_000) return
+  lastAutoUpdateAt = now
+  void requestUpdate(swRegistration).catch(() => {
+    /* 自动检查失败不打扰用户，手动检查会给出提示 */
+  })
+}
+
+/**
+ * 主动检查更新：发现新版本时自动刷新到最新版本。
+ * iPad 独立 PWA 上 registration.update() 可能长时间不返回，因此这里设置超时并
+ * 同时观察 waiting / installing 状态，避免按钮一直停在“正在检查…”。
+ */
 async function checkForUpdate() {
   if (checkingUpdate.value) return
   if (!swRegistration) {
     flashUpdateMessage('当前环境不支持自动更新')
     return
   }
+  if (!navigator.onLine) {
+    flashUpdateMessage('当前无网络，请联网后再试')
+    return
+  }
+
+  const reg = swRegistration
+  const startedAt = Date.now()
+  let finished = false
+  let updateResolved = false
+  let updateResolvedAt = 0
+
+  const stopPolling = () => {
+    if (updatePollTimer) {
+      window.clearInterval(updatePollTimer)
+      updatePollTimer = undefined
+    }
+  }
+  const finish = (message: string, refresh = false) => {
+    if (finished) return
+    finished = true
+    stopPolling()
+    checkingUpdate.value = false
+    if (refresh) {
+      updateMessage.value = '发现新版本，正在更新…'
+      window.setTimeout(() => refreshApp(), 900)
+    } else {
+      flashUpdateMessage(message)
+    }
+  }
+  const poll = () => {
+    if (finished) return
+    if (needRefresh.value || reg.waiting) {
+      finish('', true)
+      return
+    }
+    if (reg.installing) {
+      updateMessage.value = '发现新版本，正在下载…'
+      if (Date.now() - startedAt > UPDATE_TIMEOUT_MS * 2) {
+        finish('新版本正在后台下载，完成后会自动提示')
+      }
+      return
+    }
+    if (updateResolved && Date.now() - updateResolvedAt > 600) {
+      finish('已是最新版本')
+      return
+    }
+    if (!updateResolved && Date.now() - startedAt > UPDATE_TIMEOUT_MS) {
+      finish('网络较慢，已转入后台检查；有新版本会自动提示')
+    }
+  }
+
+  if (updateMsgTimer) {
+    window.clearTimeout(updateMsgTimer)
+    updateMsgTimer = undefined
+  }
   checkingUpdate.value = true
   updateMessage.value = '正在检查…'
+  updatePollTimer = window.setInterval(poll, UPDATE_POLL_MS)
+  poll()
+
   try {
-    await swRegistration.update()
-    const startedAt = Date.now()
-    const waitForNewVersion = () => {
-      if (needRefresh.value || swRegistration?.waiting) {
-        checkingUpdate.value = false
-        updateMessage.value = '发现新版本，正在更新…'
-        window.setTimeout(() => refreshApp(), 900)
-        return
-      }
-      if (Date.now() - startedAt > 5000) {
-        checkingUpdate.value = false
-        flashUpdateMessage('已是最新版本')
-        return
-      }
-      window.setTimeout(waitForNewVersion, 250)
-    }
-    waitForNewVersion()
+    await Promise.race([
+      requestUpdate(reg).then(() => {
+        updateResolved = true
+        updateResolvedAt = Date.now()
+      }),
+      new Promise<void>((resolve) => {
+        window.setTimeout(resolve, UPDATE_TIMEOUT_MS)
+      })
+    ])
   } catch {
-    checkingUpdate.value = false
-    flashUpdateMessage('检查失败，请稍后再试')
+    finish('检查失败，请稍后再试')
   }
 }
 

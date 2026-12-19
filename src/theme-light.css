@@ -1550,7 +1550,8 @@ html.theme-light body {
   fill: #ffffff !important;
 }
 .app-root.theme-light .player.coach svg line[stroke='#fbbf24'],
-.app-root.theme-light .player.coach svg path[stroke='#fbbf24'] {
+.app-root.theme-light .player.coach svg path[stroke='#fbbf24'],
+.app-root.theme-light .player.coach svg polyline[stroke='#fbbf24'] {
   stroke: #d97706 !important;
 }
 

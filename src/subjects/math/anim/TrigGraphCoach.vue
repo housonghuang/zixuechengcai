@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import NarrationButton from '../../../core/components/NarrationButton.vue'
 
-type Tab = 'range' | 'mono' | 'sym' | 'parity'
+type Tab = 'range' | 'mono' | 'sym' | 'parity' | 'graph' | 'compare' | 'substitute'
 const tab = ref<Tab>('range')
 
 interface OptionItem {
@@ -350,6 +350,294 @@ const paritySteps = [
 ]
 const parityStepIdx = ref(0)
 
+/* ================= 例 5：由图像求解析式 ================= */
+const graphOptions: OptionItem[] = [
+  { key: 'A', text: 'f(x) = 2sin(2x + π/6) + 1' },
+  { key: 'B', text: 'f(x) = 2sin(2x − π/6) + 1' },
+  { key: 'C', text: 'f(x) = 2sin(x + π/6) + 1' },
+  { key: 'D', text: 'f(x) = 2sin(2x + π/3) + 1' }
+]
+const graphSel = ref('')
+const graphChecked = ref(false)
+const graphOk = computed(() => graphSel.value === 'A')
+function pickGraph(key: string) {
+  graphSel.value = key
+  graphChecked.value = false
+}
+const GR_XMIN = -Math.PI / 3
+const GR_XMAX = (5 * Math.PI) / 6
+const GR_L = 58
+const GR_R = 604
+const GR_T = 30
+const GR_B = 226
+const GR_YMIN = -2
+const GR_YMAX = 3.8
+const grPx = (x: number) => GR_L + ((x - GR_XMIN) / (GR_XMAX - GR_XMIN)) * (GR_R - GR_L)
+const grPy = (y: number) => GR_B - ((y - GR_YMIN) / (GR_YMAX - GR_YMIN)) * (GR_B - GR_T)
+const grF = (x: number) => 2 * Math.sin(2 * x + Math.PI / 6) + 1
+const graphSamples = Array.from({ length: 201 }, (_, i) => {
+  const x = GR_XMIN + ((GR_XMAX - GR_XMIN) * i) / 200
+  return { xp: grPx(x), yp: grPy(grF(x)) }
+})
+const graphProgress = ref(1)
+let graphRaf = 0
+function playGraph() {
+  if (graphRaf) cancelAnimationFrame(graphRaf)
+  graphProgress.value = 0
+  const start = performance.now()
+  const dur = 1000
+  const step = (now: number) => {
+    const k = Math.min(1, (now - start) / dur)
+    graphProgress.value = 1 - Math.pow(1 - k, 3)
+    if (k < 1) graphRaf = requestAnimationFrame(step)
+    else graphRaf = 0
+  }
+  graphRaf = requestAnimationFrame(step)
+}
+const graphPath = computed(() => {
+  const count = Math.max(2, Math.ceil(graphProgress.value * 200))
+  return graphSamples
+    .slice(0, count + 1)
+    .map((s, i) => `${i === 0 ? 'M' : 'L'} ${s.xp.toFixed(1)} ${s.yp.toFixed(1)}`)
+    .join(' ')
+})
+const graphPhiIdx = ref(12)
+const graphPresets = [
+  { idx: 8, label: 'φ = −π/6' },
+  { idx: 12, label: 'φ = 0' },
+  { idx: 16, label: 'φ = π/6' },
+  { idx: 20, label: 'φ = π/3' }
+]
+const graphPhi = computed(() => ((graphPhiIdx.value - 12) * Math.PI) / 24)
+const graphPhiLabel = computed(() => piLabel(graphPhi.value / Math.PI))
+const graphPhiMatched = computed(() => Math.abs(graphPhi.value - Math.PI / 6) < 1e-6)
+const graphCandidate = computed(() => {
+  const pts: string[] = []
+  for (let i = 0; i <= 200; i++) {
+    const x = GR_XMIN + ((GR_XMAX - GR_XMIN) * i) / 200
+    pts.push(`${grPx(x).toFixed(1)},${grPy(2 * Math.sin(2 * x + graphPhi.value) + 1).toFixed(1)}`)
+  }
+  return pts.join(' ')
+})
+const graphAtMax = computed(() => 2 * Math.sin(Math.PI / 3 + graphPhi.value) + 1)
+const graphXTicks = [-Math.PI / 6, 0, Math.PI / 6, Math.PI / 2, (2 * Math.PI) / 3]
+const graphYTicks = [-1, 0, 1, 3]
+const graphSteps = [
+  '① 由最高点 (π/6, 3) 和最低点 (2π/3, −1)：A = (3 − (−1))/2 = 2，b = (3 + (−1))/2 = 1。',
+  '② 相邻最高点与最低点的横坐标之差是半个周期：T/2 = 2π/3 − π/6 = π/2，所以 T = π，ω = 2π/T = 2。',
+  '③ 设 f(x) = 2sin(2x + φ) + 1，代入最高点：2sin(π/3 + φ) + 1 = 3 ⇒ sin(π/3 + φ) = 1 ⇒ π/3 + φ = π/2 + 2kπ，φ = π/6 + 2kπ；由 |φ| < π/2 取 φ = π/6。',
+  '④ 检验最低点：f(2π/3) = 2sin(4π/3 + π/6) + 1 = 2sin(3π/2) + 1 = −1，与图像吻合，所以 f(x) = 2sin(2x + π/6) + 1。',
+  '⑤ 方法：A、b 由最值求，ω 由周期求（相邻最高点与最低点间距 = T/2），φ 代入最高点、最低点或零点求，并结合题目对 φ 的范围取舍。'
+]
+const graphStep = ref(0)
+function setGraphStep(n: number) {
+  const s = Math.max(0, Math.min(graphSteps.length - 1, n))
+  graphStep.value = s
+  if (s === 0) {
+    graphPhiIdx.value = 12
+    playGraph()
+  } else if (s === 2) {
+    graphPhiIdx.value = 16
+  }
+}
+
+/* ================= 例 6：比较大小 ================= */
+const cmpOptions: OptionItem[] = [
+  { key: 'A', text: 'a < b < c' },
+  { key: 'B', text: 'b < a < c' },
+  { key: 'C', text: 'c < b < a' },
+  { key: 'D', text: 'b < c < a' }
+]
+const cmpSel = ref('')
+const cmpChecked = ref(false)
+const cmpOk = computed(() => cmpSel.value === 'B')
+function pickCmp(key: string) {
+  cmpSel.value = key
+  cmpChecked.value = false
+}
+const CMP_L = 60
+const CMP_R = 600
+const CMP_T = 34
+const CMP_B = 214
+const CMP_XMAX = Math.PI / 2
+const CMP_YMAX = 1.15
+const cmpPx = (x: number) => CMP_L + (x / CMP_XMAX) * (CMP_R - CMP_L)
+const cmpPy = (y: number) => CMP_B - (y / CMP_YMAX) * (CMP_B - CMP_T)
+const cmpCurve = computed(() => {
+  const pts: string[] = []
+  for (let i = 0; i <= 200; i++) {
+    const x = (CMP_XMAX * i) / 200
+    pts.push(`${cmpPx(x).toFixed(1)},${cmpPy(Math.sin(x)).toFixed(1)}`)
+  }
+  return pts.join(' ')
+})
+const CMP_PTS = [
+  { key: 'b', idx: 12, x: (3 * Math.PI) / 14, y: Math.sin((3 * Math.PI) / 14), color: '#fbbf24' },
+  { key: 'a', idx: 16, x: (2 * Math.PI) / 7, y: Math.sin((2 * Math.PI) / 7), color: '#60a5fa' },
+  { key: 'c', idx: 24, x: (3 * Math.PI) / 7, y: Math.sin((3 * Math.PI) / 7), color: '#34d399' }
+]
+const cmpTicks = [0, Math.PI / 7, (2 * Math.PI) / 7, (3 * Math.PI) / 7, Math.PI / 2]
+const cmpIdx = ref(28)
+const cmpPlaying = ref(false)
+let cmpRaf = 0
+let cmpLast = 0
+let cmpAcc = 0
+function stopCmp() {
+  cmpPlaying.value = false
+  if (cmpRaf) cancelAnimationFrame(cmpRaf)
+  cmpRaf = 0
+  cmpLast = 0
+  cmpAcc = 0
+}
+function cmpTick(now: number) {
+  if (!cmpPlaying.value) return
+  if (!cmpLast) cmpLast = now
+  cmpAcc += now - cmpLast
+  cmpLast = now
+  if (cmpAcc >= 90) {
+    cmpAcc = 0
+    cmpIdx.value = (cmpIdx.value + 1) % 29
+  }
+  cmpRaf = requestAnimationFrame(cmpTick)
+}
+function cmpToggle() {
+  if (cmpPlaying.value) {
+    stopCmp()
+    return
+  }
+  cmpPlaying.value = true
+  cmpLast = 0
+  cmpAcc = 0
+  cmpRaf = requestAnimationFrame(cmpTick)
+}
+function cmpReset() {
+  stopCmp()
+  cmpIdx.value = 0
+}
+function cmpJump(idx: number) {
+  stopCmp()
+  cmpIdx.value = idx
+}
+const cmpX = computed(() => (cmpIdx.value * Math.PI) / 56)
+const cmpVal = computed(() => Math.sin(cmpX.value))
+const cmpSteps = [
+  '① 先化同名：b = cos(2π/7) = sin(π/2 − 2π/7) = sin(3π/14)；a = sin(2π/7) = sin(4π/14)；c = sin(3π/7) = sin(6π/14)。',
+  '② 比较角的大小：3π/14 < 4π/14 < 6π/14，即 3π/14 < 2π/7 < 3π/7。',
+  '③ 这三个角都在 [0, π/2] 内，而 y = sin x 在 [0, π/2] 上单调递增（图中曲线一直上升）。',
+  '④ 由单调性得 sin(3π/14) < sin(2π/7) < sin(3π/7)，即 b < a < c。',
+  '⑤ 方法：函数名不同先化同名（互余、诱导公式），角不同化到同一单调区间；不能直接比较时，借助 0、±1 等中间值或图像。故选 B。'
+]
+const cmpStep = ref(0)
+function setCmpStep(n: number) {
+  const s = Math.max(0, Math.min(cmpSteps.length - 1, n))
+  cmpStep.value = s
+  stopCmp()
+  cmpIdx.value = [12, 24, 28, 28, 28][s]
+}
+
+/* ================= 例 7：换元法与恒成立 ================= */
+const subOptions: OptionItem[] = [
+  { key: 'A', text: '−5/4' },
+  { key: 'B', text: '1 − √2' },
+  { key: 'C', text: '−1' },
+  { key: 'D', text: '1 + √2' }
+]
+const subSel = ref('')
+const subChecked = ref(false)
+const subOk = computed(() => subSel.value === 'A')
+function pickSub(key: string) {
+  subSel.value = key
+  subChecked.value = false
+}
+const SUB_L = 58
+const SUB_R = 600
+const SUB_T = 26
+const SUB_B = 224
+const SUB_TMIN = -1.7
+const SUB_TMAX = 1.7
+const SUB_YMIN = -1.7
+const SUB_YMAX = 2.7
+const SUB_RT2 = Math.SQRT2
+const subPx = (t: number) => SUB_L + ((t - SUB_TMIN) / (SUB_TMAX - SUB_TMIN)) * (SUB_R - SUB_L)
+const subPy = (y: number) => SUB_B - ((y - SUB_YMIN) / (SUB_YMAX - SUB_YMIN)) * (SUB_B - SUB_T)
+const subG = (t: number) => t * t + t - 1
+const subFull = computed(() => {
+  const pts: string[] = []
+  for (let i = 0; i <= 120; i++) {
+    const t = -1.45 + (2.9 * i) / 120
+    pts.push(`${subPx(t).toFixed(1)},${subPy(subG(t)).toFixed(1)}`)
+  }
+  return pts.join(' ')
+})
+const subSamples = Array.from({ length: 201 }, (_, i) => {
+  const t = -SUB_RT2 + (2 * SUB_RT2 * i) / 200
+  return { xp: subPx(t), yp: subPy(subG(t)) }
+})
+const subCurve = computed(() =>
+  subSamples.map((s, i) => `${i === 0 ? 'M' : 'L'} ${s.xp.toFixed(1)} ${s.yp.toFixed(1)}`).join(' ')
+)
+const subTicksX = [-1.5, -1, -0.5, 0, 0.5, 1, 1.5]
+const subTicksY = [-1, 0, 1, 2]
+const subIdx = ref(6)
+const subAngle = computed(() => (subIdx.value * 2 * Math.PI) / 48)
+const subT = computed(() => Math.sin(subAngle.value) + Math.cos(subAngle.value))
+const subVal = computed(() => subG(subT.value))
+const subPlaying = ref(false)
+let subRaf = 0
+let subLast = 0
+let subAcc = 0
+function stopSub() {
+  subPlaying.value = false
+  if (subRaf) cancelAnimationFrame(subRaf)
+  subRaf = 0
+  subLast = 0
+  subAcc = 0
+}
+function subTick(now: number) {
+  if (!subPlaying.value) return
+  if (!subLast) subLast = now
+  subAcc += now - subLast
+  subLast = now
+  if (subAcc >= 110) {
+    subAcc = 0
+    subIdx.value = (subIdx.value + 1) % 49
+  }
+  subRaf = requestAnimationFrame(subTick)
+}
+function subToggle() {
+  if (subPlaying.value) {
+    stopSub()
+    return
+  }
+  subPlaying.value = true
+  subLast = 0
+  subAcc = 0
+  subRaf = requestAnimationFrame(subTick)
+}
+const subPresets = [
+  { idx: 6, label: 't = √2（x = π/4）' },
+  { idx: 21, label: '顶点附近（t ≈ −1/2）' },
+  { idx: 30, label: 't = −√2（x = 5π/4）' }
+]
+function subPreset(idx: number) {
+  stopSub()
+  subIdx.value = idx
+}
+const subSteps = [
+  '① 令 t = sin x + cos x = √2 sin(x + π/4)，则 t ∈ [−√2, √2]，且 t² = 1 + 2sin x cos x，所以 2sin x cos x = t² − 1。',
+  '② 原函数化为 g(t) = t² + t − 1 = (t + 1/2)² − 5/4，t ∈ [−√2, √2]。',
+  '③ 抛物线开口向上，对称轴 t = −1/2 在区间内：最小值 g(−1/2) = −5/4；最大值在离对称轴较远的端点 t = √2 处取得，g(√2) = 1 + √2。',
+  '④ 当 x 变化时 t = sin x + cos x 取遍 [−√2, √2]，所以 f(x) 的值域为 [−5/4, 1 + √2]，最小值为 −5/4。',
+  '⑤ f(x) ≥ m 恒成立 ⇔ m ≤ f(x) 的最小值 = −5/4，所以 m 的最大值为 −5/4，选 A。'
+]
+const subStep = ref(0)
+function setSubStep(n: number) {
+  const s = Math.max(0, Math.min(subSteps.length - 1, n))
+  subStep.value = s
+  stopSub()
+  subIdx.value = [6, 16, 6, 10, 21][s]
+}
+
 function stopAll() {
   stopRange()
   if (symRaf) {
@@ -357,6 +645,12 @@ function stopAll() {
     symRaf = 0
   }
   stopParity()
+  if (graphRaf) {
+    cancelAnimationFrame(graphRaf)
+    graphRaf = 0
+  }
+  stopCmp()
+  stopSub()
 }
 
 /* ================= 语音讲解与动画联动 ================= */
@@ -375,10 +669,26 @@ function onNarrationStart() {
   } else if (tab.value === 'sym') {
     symStep.value = 0
     playSym()
-  } else {
+  } else if (tab.value === 'parity') {
     parityStepIdx.value = 0
     stopParity()
     parityStep.value = 3
+  } else if (tab.value === 'graph') {
+    graphStep.value = 0
+    graphPhiIdx.value = 12
+    if (graphRaf) {
+      cancelAnimationFrame(graphRaf)
+      graphRaf = 0
+    }
+    playGraph()
+  } else if (tab.value === 'compare') {
+    cmpStep.value = 0
+    stopCmp()
+    cmpIdx.value = 12
+  } else {
+    subStep.value = 0
+    stopSub()
+    subIdx.value = 6
   }
 }
 function onNarrationStep(step: number) {
@@ -393,15 +703,32 @@ function onNarrationStep(step: number) {
   } else if (tab.value === 'sym') {
     symStep.value = s
     if (s === 0) playSym()
-  } else {
+  } else if (tab.value === 'parity') {
     parityStepIdx.value = s
     stopParity()
     parityStep.value = [3, 0, 6, 6, 6][s]
+  } else if (tab.value === 'graph') {
+    graphStep.value = s
+    if (graphRaf) {
+      cancelAnimationFrame(graphRaf)
+      graphRaf = 0
+    }
+    graphPhiIdx.value = s >= 2 ? 16 : 12
+    if (s === 0) playGraph()
+  } else if (tab.value === 'compare') {
+    cmpStep.value = s
+    stopCmp()
+    cmpIdx.value = [12, 24, 28, 28, 28][s]
+  } else {
+    subStep.value = s
+    stopSub()
+    subIdx.value = [6, 16, 6, 10, 21][s]
   }
 }
 watch(tab, (t) => {
   stopAll()
   if (t === 'sym') playSym()
+  else if (t === 'graph') playGraph()
 })
 onBeforeUnmount(() => {
   stopAll()
@@ -412,7 +739,7 @@ onBeforeUnmount(() => {
   <div class="player coach">
     <div class="head">
       <span class="title">三角函数的图像与性质 · 例题精讲</span>
-      <span class="sub">图像动画、整体代换、单调性、周期对称与奇偶性，逐步拆解典型例题</span>
+      <span class="sub">图像动画、整体代换、单调性、周期对称、奇偶性、求解析式、比较大小与换元恒成立，逐步拆解典型例题</span>
     </div>
 
     <div class="tabs">
@@ -420,6 +747,9 @@ onBeforeUnmount(() => {
       <button :class="{ on: tab === 'mono' }" @click="tab = 'mono'">例 2 · 单调性与参数</button>
       <button :class="{ on: tab === 'sym' }" @click="tab = 'sym'">例 3 · 周期与对称轴</button>
       <button :class="{ on: tab === 'parity' }" @click="tab = 'parity'">例 4 · 奇偶性与 φ</button>
+      <button :class="{ on: tab === 'graph' }" @click="tab = 'graph'">例 5 · 由图像求解析式</button>
+      <button :class="{ on: tab === 'compare' }" @click="tab = 'compare'">例 6 · 比较大小</button>
+      <button :class="{ on: tab === 'substitute' }" @click="tab = 'substitute'">例 7 · 换元与恒成立</button>
     </div>
 
     <NarrationButton :srcs="narrationSrcs" @start="onNarrationStart" @step="onNarrationStep" />
@@ -743,7 +1073,7 @@ onBeforeUnmount(() => {
     </template>
 
     <!-- ============ 例 4 ============ -->
-    <template v-else>
+    <template v-else-if="tab === 'parity'">
       <div class="qbox">
         <div class="qtitle">
           例 4（奇偶性与参数）使函数 f(x) = sin(2x + φ) 为偶函数的最小正数 φ 为（　）
@@ -830,6 +1160,297 @@ onBeforeUnmount(() => {
       <div class="row">
         <b>方法提炼</b>
         <span>对 f(x) = Asin(ωx + φ)（A &gt; 0，ω &gt; 0）：f(x) 为奇函数 ⇔ φ = kπ；f(x) 为偶函数 ⇔ φ = π/2 + kπ（k∈Z）。也可用特殊点快速判断：奇函数 f(0) = 0；偶函数在 x = 0 处取最值，即 |f(0)| = A。判断奇偶性前要先用诱导公式化简解析式，并先看定义域是否关于原点对称。</span>
+      </div>
+    </template>
+
+    <!-- ============ 例 5 ============ -->
+    <template v-else-if="tab === 'graph'">
+      <div class="qbox">
+        <div class="qtitle">
+          例 5（由图像求解析式）如图是函数 f(x) = Asin(ωx + φ) + b（A &gt; 0，ω &gt; 0，|φ| &lt; π/2）的部分图象，则 f(x) 的解析式为（　）
+        </div>
+        <div class="picks opts">
+          <button
+            v-for="o in graphOptions"
+            :key="o.key"
+            :class="{ on: graphSel === o.key }"
+            @click="pickGraph(o.key)"
+          >
+            <b>{{ o.key }}.</b> {{ o.text }}
+          </button>
+        </div>
+        <div class="picks">
+          <button :disabled="!graphSel" @click="graphChecked = true">提交答案</button>
+          <button @click="playGraph">▶ 重播图像</button>
+        </div>
+        <div v-if="graphChecked" class="row" :class="graphOk ? 'ok' : 'bad'">
+          <b>{{ graphOk ? '回答正确！答案 A（f(x) = 2sin(2x + π/6) + 1）' : '再想一想：先由最高点、最低点求 A 和 b，再由周期求 ω' }}</b>
+          <span>相邻最高点与最低点的横坐标之差是半个周期 T/2，求出 T、ω 后再代入最高点求 φ。</span>
+        </div>
+      </div>
+
+      <div class="formula">最高点 (π/6, 3)，最低点 (2π/3, −1)：f(x) = Asin(ωx + φ) + b</div>
+      <svg viewBox="0 0 640 248" role="img" aria-label="例5 由图像求解析式">
+        <defs>
+          <marker id="trg-arrow-5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8" />
+          </marker>
+        </defs>
+        <!-- 最值参考线与平衡位置 -->
+        <line :x1="GR_L" :y1="grPy(3)" :x2="GR_R" :y2="grPy(3)" stroke="#34d399" stroke-width="1" stroke-dasharray="4 4" opacity="0.6" />
+        <line :x1="GR_L" :y1="grPy(-1)" :x2="GR_R" :y2="grPy(-1)" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 4" opacity="0.6" />
+        <line :x1="GR_L" :y1="grPy(1)" :x2="GR_R" :y2="grPy(1)" stroke="#64748b" stroke-width="1" stroke-dasharray="3 4" opacity="0.8" />
+        <!-- 坐标轴 -->
+        <line :x1="GR_L - 12" :y1="grPy(0)" :x2="GR_R + 16" :y2="grPy(0)" stroke="#94a3b8" stroke-width="2" marker-end="url(#trg-arrow-5)" />
+        <line :x1="grPx(0)" :y1="GR_B + 6" :x2="grPx(0)" :y2="GR_T - 8" stroke="#94a3b8" stroke-width="2" marker-end="url(#trg-arrow-5)" />
+        <text :x="grPx(0) - 8" :y="grPy(0) + 17" text-anchor="end" font-size="11" fill="#94a3b8">O</text>
+        <g v-for="t in graphXTicks" :key="'gx' + t">
+          <template v-if="t !== 0">
+            <line :x1="grPx(t)" :y1="grPy(0) - 4" :x2="grPx(t)" :y2="grPy(0) + 4" stroke="#64748b" />
+            <text :x="grPx(t)" :y="grPy(0) + 18" text-anchor="middle" font-size="11" fill="#94a3b8">{{ piLabel(t / Math.PI) }}</text>
+          </template>
+        </g>
+        <g v-for="t in graphYTicks" :key="'gy' + t">
+          <template v-if="t !== 0">
+            <line :x1="grPx(0) - 5" :y1="grPy(t)" :x2="grPx(0)" :y2="grPy(t)" stroke="#64748b" />
+            <text :x="grPx(0) - 8" :y="grPy(t) + 4" text-anchor="end" font-size="11" fill="#94a3b8">{{ t }}</text>
+          </template>
+        </g>
+        <!-- 目标曲线与待定 φ 的对比曲线 -->
+        <path :d="graphPath" fill="none" stroke="#60a5fa" stroke-width="3.2" stroke-linecap="round" />
+        <polyline :points="graphCandidate" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4" />
+        <circle :cx="grPx(Math.PI / 6)" :cy="grPy(3)" r="5" fill="#34d399" />
+        <text :x="grPx(Math.PI / 6) + 8" :y="grPy(3) - 8" font-size="11" fill="#86efac">最高点 (π/6, 3)</text>
+        <circle :cx="grPx((2 * Math.PI) / 3)" :cy="grPy(-1)" r="5" fill="#fbbf24" />
+        <text :x="grPx((2 * Math.PI) / 3) - 8" :y="grPy(-1) + 18" text-anchor="end" font-size="11" fill="#fbbf24">最低点 (2π/3, −1)</text>
+      </svg>
+      <div class="readout">
+        <span>A = 2，b = 1</span>
+        <span>T = π，ω = 2</span>
+        <span :class="{ 'ok-text': graphPhiMatched }">φ = {{ graphPhiLabel }}{{ graphPhiMatched ? ' ✓ 与最高点吻合' : '' }}</span>
+        <span>x = π/6 时 f(x) = {{ fmt(graphAtMax) }}</span>
+      </div>
+      <div class="picks">
+        <button v-for="p in graphPresets" :key="p.idx" :class="{ on: graphPhiIdx === p.idx }" @click="graphPhiIdx = p.idx">
+          {{ p.label }}
+        </button>
+      </div>
+      <div class="sliders">
+        <label><span>φ = {{ graphPhiLabel }}</span><input v-model.number="graphPhiIdx" type="range" min="4" max="20" step="1" /></label>
+      </div>
+
+      <div class="analysis-head">答案解析</div>
+      <div class="row">
+        <b>答案</b>
+        <span>A（f(x) = 2sin(2x + π/6) + 1）</span>
+      </div>
+      <div class="row">
+        <b>解析</b>
+        <span>由最高点纵坐标 3、最低点纵坐标 −1，得 A = (3 − (−1))/2 = 2，b = (3 + (−1))/2 = 1。相邻最高点与最低点的横坐标之差为半个周期：T/2 = 2π/3 − π/6 = π/2，所以 T = π，ω = 2π/T = 2。设 f(x) = 2sin(2x + φ) + 1，代入最高点 (π/6, 3)：2sin(π/3 + φ) + 1 = 3，即 sin(π/3 + φ) = 1，所以 π/3 + φ = π/2 + 2kπ，φ = π/6 + 2kπ（k∈Z）。由 |φ| &lt; π/2 取 k = 0，得 φ = π/6。检验最低点：f(2π/3) = 2sin(4π/3 + π/6) + 1 = 2sin(3π/2) + 1 = −1，与图象吻合。所以 f(x) = 2sin(2x + π/6) + 1，选 A。</span>
+      </div>
+      <div class="steps">
+        <div v-for="(s, i) in graphSteps" :key="s" class="step" :class="{ active: i === graphStep }">{{ s }}</div>
+      </div>
+      <div class="picks">
+        <button :disabled="graphStep === 0" @click="setGraphStep(graphStep - 1)">上一步</button>
+        <button :disabled="graphStep >= graphSteps.length - 1" @click="setGraphStep(graphStep + 1)">下一步</button>
+      </div>
+      <div class="row">
+        <b>方法提炼</b>
+        <span>由图像求 y = Asin(ωx + φ) + b：A = (y_max − y_min)/2，b = (y_max + y_min)/2；由周期求 ω，相邻最高点与最低点的横坐标之差（或相邻两条对称轴的距离）为 T/2，相邻两个最高点（或最低点）的距离为 T；再代入最高点（整体角为 π/2 + 2kπ）或最低点（整体角为 −π/2 + 2kπ）求 φ，结合题目对 φ 的范围取舍，最后用另一个特殊点检验。</span>
+      </div>
+    </template>
+
+    <!-- ============ 例 6 ============ -->
+    <template v-else-if="tab === 'compare'">
+      <div class="qbox">
+        <div class="qtitle">
+          例 6（比较大小）设 a = sin(2π/7)，b = cos(2π/7)，c = sin(3π/7)，则 a、b、c 的大小关系是（　）
+        </div>
+        <div class="picks opts">
+          <button
+            v-for="o in cmpOptions"
+            :key="o.key"
+            :class="{ on: cmpSel === o.key }"
+            @click="pickCmp(o.key)"
+          >
+            <b>{{ o.key }}.</b> {{ o.text }}
+          </button>
+        </div>
+        <div class="picks">
+          <button :disabled="!cmpSel" @click="cmpChecked = true">提交答案</button>
+          <button @click="cmpToggle">{{ cmpPlaying ? '⏸ 暂停' : '▶ 播放扫描' }}</button>
+          <button @click="cmpReset">↺ 重置</button>
+        </div>
+        <div v-if="cmpChecked" class="row" :class="cmpOk ? 'ok' : 'bad'">
+          <b>{{ cmpOk ? '回答正确！答案 B（b < a < c）' : '再想一想：先把 b 化成同名正弦，再把三个角化到同一单调区间' }}</b>
+          <span>cos(2π/7) = sin(π/2 − 2π/7) = sin(3π/14)，三个角都在 [0, π/2] 内，利用 y = sin x 的单调递增性比较。</span>
+        </div>
+      </div>
+
+      <div class="formula">b = cos(2π/7) = sin(3π/14)；a = sin(4π/14)；c = sin(6π/14)</div>
+      <svg viewBox="0 0 640 244" role="img" aria-label="例6 比较大小图像">
+        <defs>
+          <marker id="trg-arrow-6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8" />
+          </marker>
+        </defs>
+        <line :x1="CMP_L" :y1="cmpPy(1)" :x2="CMP_R" :y2="cmpPy(1)" stroke="#64748b" stroke-width="1" stroke-dasharray="4 4" opacity="0.7" />
+        <line :x1="CMP_L - 12" :y1="CMP_B" :x2="CMP_R + 16" :y2="CMP_B" stroke="#94a3b8" stroke-width="2" marker-end="url(#trg-arrow-6)" />
+        <line :x1="CMP_L" :y1="CMP_B + 6" :x2="CMP_L" :y2="CMP_T - 12" stroke="#94a3b8" stroke-width="2" marker-end="url(#trg-arrow-6)" />
+        <text :x="CMP_L - 8" :y="CMP_B + 17" text-anchor="end" font-size="11" fill="#94a3b8">O</text>
+        <g v-for="t in cmpTicks" :key="'ct' + t">
+          <template v-if="t !== 0">
+            <line :x1="cmpPx(t)" :y1="CMP_B - 4" :x2="cmpPx(t)" :y2="CMP_B + 4" stroke="#64748b" />
+            <text :x="cmpPx(t)" :y="CMP_B + 18" text-anchor="middle" font-size="11" fill="#94a3b8">{{ piLabel(t / Math.PI) }}</text>
+          </template>
+        </g>
+        <line :x1="CMP_L - 5" :y1="cmpPy(1)" :x2="CMP_L" :y2="cmpPy(1)" stroke="#64748b" />
+        <text :x="CMP_L - 8" :y="cmpPy(1) + 4" text-anchor="end" font-size="11" fill="#94a3b8">1</text>
+
+        <polyline :points="cmpCurve" fill="none" stroke="#60a5fa" stroke-width="3.2" stroke-linecap="round" />
+        <g v-for="p in CMP_PTS" :key="p.key">
+          <line :x1="cmpPx(p.x)" :y1="cmpPy(p.y)" :x2="cmpPx(p.x)" :y2="CMP_B" :stroke="p.color" stroke-width="1" stroke-dasharray="3 4" opacity="0.8" />
+          <circle :cx="cmpPx(p.x)" :cy="cmpPy(p.y)" r="5" :fill="p.color" />
+        </g>
+        <text :x="cmpPx(CMP_PTS[0].x) + 8" :y="cmpPy(CMP_PTS[0].y) + 17" font-size="12" fill="#fbbf24">b = sin(3π/14)</text>
+        <text :x="cmpPx(CMP_PTS[1].x) + 8" :y="cmpPy(CMP_PTS[1].y) + 17" font-size="12" fill="#60a5fa">a = sin(2π/7)</text>
+        <text :x="cmpPx(CMP_PTS[2].x) - 6" :y="cmpPy(CMP_PTS[2].y) - 10" text-anchor="end" font-size="12" fill="#34d399">c = sin(3π/7)</text>
+        <!-- 扫描动点 -->
+        <line :x1="cmpPx(cmpX)" :y1="cmpPy(cmpVal)" :x2="cmpPx(cmpX)" :y2="CMP_B" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4 4" />
+        <circle :cx="cmpPx(cmpX)" :cy="cmpPy(cmpVal)" r="5.5" fill="#f97316" />
+      </svg>
+      <div class="readout">
+        <span>x = {{ piLabel(cmpX / Math.PI) }}</span>
+        <span>y = sin x = {{ fmt(cmpVal, 3) }}</span>
+        <span>b ≈ {{ fmt(Math.sin((3 * Math.PI) / 14), 3) }}</span>
+        <span>a ≈ {{ fmt(Math.sin((2 * Math.PI) / 7), 3) }}</span>
+        <span>c ≈ {{ fmt(Math.sin((3 * Math.PI) / 7), 3) }}</span>
+      </div>
+      <div class="picks">
+        <button @click="cmpJump(12)">b：x = 3π/14</button>
+        <button @click="cmpJump(16)">a：x = 2π/7</button>
+        <button @click="cmpJump(24)">c：x = 3π/7</button>
+        <button @click="cmpJump(28)">x = π/2</button>
+      </div>
+
+      <div class="analysis-head">答案解析</div>
+      <div class="row">
+        <b>答案</b>
+        <span>B（b &lt; a &lt; c）</span>
+      </div>
+      <div class="row">
+        <b>解析</b>
+        <span>先化同名：b = cos(2π/7) = sin(π/2 − 2π/7) = sin(3π/14)；a = sin(2π/7) = sin(4π/14)；c = sin(3π/7) = sin(6π/14)。因为 0 &lt; 3π/14 &lt; 4π/14 &lt; 6π/14 &lt; π/2，且 y = sin x 在 [0, π/2] 上单调递增，所以 sin(3π/14) &lt; sin(4π/14) &lt; sin(6π/14)，即 b &lt; a &lt; c，选 B。</span>
+      </div>
+      <div class="steps">
+        <div v-for="(s, i) in cmpSteps" :key="s" class="step" :class="{ active: i === cmpStep }">{{ s }}</div>
+      </div>
+      <div class="picks">
+        <button :disabled="cmpStep === 0" @click="setCmpStep(cmpStep - 1)">上一步</button>
+        <button :disabled="cmpStep >= cmpSteps.length - 1" @click="setCmpStep(cmpStep + 1)">下一步</button>
+      </div>
+      <div class="row">
+        <b>方法提炼</b>
+        <span>比较同名三角函数值的大小：先化同名（互余关系 sin(π/2 − α) = cos α、诱导公式），再把角化到同一个单调区间内，利用单调性比较；若角不在同一单调区间，先用诱导公式化到同一区间，或借助 0、±1、±√2/2 等中间值，也可结合图像判断。</span>
+      </div>
+    </template>
+
+    <!-- ============ 例 7 ============ -->
+    <template v-else>
+      <div class="qbox">
+        <div class="qtitle">
+          例 7（换元法与恒成立）已知函数 f(x) = 2sin x cos x + sin x + cos x，若 f(x) ≥ m 对任意实数 x 恒成立，则实数 m 的最大值为（　）
+        </div>
+        <div class="picks opts">
+          <button
+            v-for="o in subOptions"
+            :key="o.key"
+            :class="{ on: subSel === o.key }"
+            @click="pickSub(o.key)"
+          >
+            <b>{{ o.key }}.</b> {{ o.text }}
+          </button>
+        </div>
+        <div class="picks">
+          <button :disabled="!subSel" @click="subChecked = true">提交答案</button>
+          <button @click="subToggle">{{ subPlaying ? '⏸ 暂停' : '▶ 演示 x 变化' }}</button>
+          <button @click="subPreset(6)">↺ 重置</button>
+        </div>
+        <div v-if="subChecked" class="row" :class="subOk ? 'ok' : 'bad'">
+          <b>{{ subOk ? '回答正确！答案 A（m 的最大值为 −5/4）' : '再想一想：令 t = sin x + cos x，把原函数化成 t 的二次函数' }}</b>
+          <span>t = sin x + cos x∈[−√2, √2]，且 2sin x cos x = t² − 1，恒成立问题转化为 m ≤ f(x) 的最小值。</span>
+        </div>
+      </div>
+
+      <div class="formula">令 t = sin x + cos x∈[−√2, √2]，则 f(x) = t² + t − 1（t∈[−√2, √2]）</div>
+      <svg viewBox="0 0 640 248" role="img" aria-label="例7 换元法与恒成立图像">
+        <defs>
+          <marker id="trg-arrow-7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8" />
+          </marker>
+        </defs>
+        <line :x1="SUB_L - 12" :y1="subPy(0)" :x2="SUB_R + 16" :y2="subPy(0)" stroke="#94a3b8" stroke-width="2" marker-end="url(#trg-arrow-7)" />
+        <line :x1="subPx(0)" :y1="SUB_B + 6" :x2="subPx(0)" :y2="SUB_T - 10" stroke="#94a3b8" stroke-width="2" marker-end="url(#trg-arrow-7)" />
+        <text :x="subPx(0) - 8" :y="subPy(0) + 17" text-anchor="end" font-size="11" fill="#94a3b8">O</text>
+        <text :x="SUB_R + 6" :y="subPy(0) + 17" font-size="11" fill="#94a3b8">t</text>
+        <g v-for="t in subTicksX" :key="'sx' + t">
+          <template v-if="t !== 0">
+            <line :x1="subPx(t)" :y1="subPy(0) - 4" :x2="subPx(t)" :y2="subPy(0) + 4" stroke="#64748b" />
+            <text :x="subPx(t)" :y="subPy(0) + 18" text-anchor="middle" font-size="11" fill="#94a3b8">{{ fmt(t) }}</text>
+          </template>
+        </g>
+        <g v-for="t in subTicksY" :key="'sy' + t">
+          <template v-if="t !== 0">
+            <line :x1="subPx(0) - 5" :y1="subPy(t)" :x2="subPx(0)" :y2="subPy(t)" stroke="#64748b" />
+            <text :x="subPx(0) - 8" :y="subPy(t) + 4" text-anchor="end" font-size="11" fill="#94a3b8">{{ t }}</text>
+          </template>
+        </g>
+
+        <!-- 完整抛物线与可行段 -->
+        <polyline :points="subFull" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.7" />
+        <path :d="subCurve" fill="none" stroke="#60a5fa" stroke-width="3.2" stroke-linecap="round" />
+        <!-- 对称轴与最小值点 -->
+        <line :x1="subPx(-0.5)" :y1="SUB_T" :x2="subPx(-0.5)" :y2="SUB_B" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="5 4" />
+        <circle :cx="subPx(-0.5)" :cy="subPy(-1.25)" r="5" fill="#a78bfa" />
+        <text :x="subPx(-0.5) + 9" :y="subPy(-1.25) + 18" font-size="11" fill="#c4b5fd">t = −1/2 时最小值 −5/4</text>
+        <!-- 动点 -->
+        <line :x1="subPx(subT)" :y1="subPy(0)" :x2="subPx(subT)" :y2="subPy(subVal)" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4 4" />
+        <circle :cx="subPx(subT)" :cy="subPy(subVal)" r="5.5" fill="#f97316" />
+      </svg>
+      <div class="readout">
+        <span>x = {{ piLabel(subAngle / Math.PI) }}</span>
+        <span>t = sin x + cos x = {{ fmt(subT) }}</span>
+        <span>f(x) = t² + t − 1 = {{ fmt(subVal, 3) }}</span>
+      </div>
+      <div class="picks">
+        <button v-for="p in subPresets" :key="p.idx" :class="{ on: subIdx === p.idx }" @click="subPreset(p.idx)">
+          {{ p.label }}
+        </button>
+      </div>
+      <div class="sliders">
+        <label><span>x = {{ piLabel(subAngle / Math.PI) }}</span><input v-model.number="subIdx" type="range" min="0" max="48" step="1" /></label>
+      </div>
+
+      <div class="analysis-head">答案解析</div>
+      <div class="row">
+        <b>答案</b>
+        <span>A（m 的最大值为 −5/4）</span>
+      </div>
+      <div class="row">
+        <b>解析</b>
+        <span>令 t = sin x + cos x = √2 sin(x + π/4)，则 t∈[−√2, √2]。两边平方得 t² = 1 + 2sin x cos x，所以 2sin x cos x = t² − 1。原函数化为 g(t) = t² + t − 1 = (t + 1/2)² − 5/4，t∈[−√2, √2]。抛物线开口向上，对称轴 t = −1/2 在区间内，故当 t = −1/2 时取得最小值 −5/4；最大值在离对称轴较远的端点 t = √2 处取得，为 1 + √2。因此 f(x) 的值域为 [−5/4, 1 + √2]。f(x) ≥ m 对任意实数 x 恒成立 ⇔ m ≤ f(x) 的最小值 = −5/4，所以 m 的最大值为 −5/4，选 A。</span>
+      </div>
+      <div class="steps">
+        <div v-for="(s, i) in subSteps" :key="s" class="step" :class="{ active: i === subStep }">{{ s }}</div>
+      </div>
+      <div class="picks">
+        <button :disabled="subStep === 0" @click="setSubStep(subStep - 1)">上一步</button>
+        <button :disabled="subStep >= subSteps.length - 1" @click="setSubStep(subStep + 1)">下一步</button>
+      </div>
+      <div class="row">
+        <b>方法提炼</b>
+        <span>遇到 sin x + cos x 与 sin x cos x 同时出现，令 t = sin x + cos x（或 sin x − cos x），由辅助角公式求 t 的取值范围，并利用 t² = 1 ± 2sin x cos x 把 sin x cos x 用 t 表示，原函数化为 t 的二次函数；再在 t 的取值范围内结合二次函数图像求最值。恒成立问题 f(x) ≥ m ⇔ m ≤ f(x) 的最小值，f(x) ≤ m ⇔ m ≥ f(x) 的最大值。</span>
       </div>
     </template>
 

@@ -305,7 +305,8 @@ export const lessonMindmaps: Record<string, string> = {
 - 周期与对称轴
 - 奇偶性与参数
 - 由图像求解析式
-- 比较大小`,
+- 比较大小
+- 换元法与恒成立（最值）`,
   'trig-transform': `# y=Asin(ωx+φ)
 ## 参数
 - 振幅 A

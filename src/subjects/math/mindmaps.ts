@@ -112,6 +112,15 @@ export const mindmaps: Record<string, string> = {
 - 余弦
 - 正切
 - 周期与单调
+## 三角恒等变换
+### 和差与倍角
+- 两角和差公式
+- 二倍角公式
+- 降幂与半角
+### 辅助角与综合
+- asinx+bcosx
+- 化为 Asin(ωx+φ)
+- 给值求值、给值求角
 ## 变换
 - y=Asin(ωx+φ)
 - 振幅

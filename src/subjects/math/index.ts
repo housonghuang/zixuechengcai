@@ -11,6 +11,7 @@ import { exercisesComprehensive2 } from './exercisesComprehensive2'
 import { unitExercises } from './unitExercises'
 import { exercisesTrigGraph } from './exercisesTrigGraph'
 import { exercisesTrigBasics } from './exercisesTrigBasics'
+import { exercisesTrigIdentity } from './exercisesTrigIdentity'
 import { lessonTags, chapterTags } from './tags'
 
 const ParabolaPlot = defineAsyncComponent(() => import('./anim/ParabolaPlot.vue'))
@@ -37,6 +38,7 @@ const TrigGraphCoach = defineAsyncComponent(() => import('./anim/TrigGraphCoach.
 const AngleRadianCoach = defineAsyncComponent(() => import('./anim/AngleRadianCoach.vue'))
 const TrigConceptCoach = defineAsyncComponent(() => import('./anim/TrigConceptCoach.vue'))
 const InductionCoach = defineAsyncComponent(() => import('./anim/InductionCoach.vue'))
+const TrigIdentityCoach = defineAsyncComponent(() => import('./anim/TrigIdentityCoach.vue'))
 
 const GRADE = 'g1s1'
 
@@ -61,6 +63,7 @@ const lessonAnims: Record<string, string[]> = {
   'trig-concept': ['unit-circle', 'trig-signs', 'trig-concept-coach'],
   induction: ['unit-circle', 'induction-formula', 'induction-coach'],
   'trig-graph': ['unit-circle', 'function-explorer-sine', 'trig-graph-coach'],
+  'trig-identity': ['trig-identity-coach'],
   'trig-transform': ['trig-transform', 'function-explorer-sine'],
   'set-parameter': ['set-venn', 'interval-containment'],
   'function-comprehensive': ['function-explorer', 'parity', 'monotonicity', 'composite-function'],
@@ -115,6 +118,12 @@ for (const [key, list] of Object.entries(exercisesTrigGraph)) {
   ]
 }
 for (const [key, list] of Object.entries(exercisesTrigBasics)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withMeta(list, 2, lessonTags[key] ?? [])
+  ]
+}
+for (const [key, list] of Object.entries(exercisesTrigIdentity)) {
   allExercises[key] = [
     ...(allExercises[key] ?? []),
     ...withMeta(list, 2, lessonTags[key] ?? [])
@@ -184,6 +193,7 @@ export const math: Subject = {
     'angle-radian-coach': { component: AngleRadianCoach },
     'trig-concept-coach': { component: TrigConceptCoach },
     'induction-coach': { component: InductionCoach },
+    'trig-identity-coach': { component: TrigIdentityCoach },
     'inequality-line': { component: InequalityLine },
     'exp-log-compare': { component: ExpLogCompare },
     'trig-transform': { component: TrigTransform },

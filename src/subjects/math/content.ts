@@ -763,7 +763,7 @@ $$(x-1)(x-a)<0$$
   {
     id: 'm5',
     title: '第五章 三角函数',
-    summary: '任意角与弧度制、三角函数定义、诱导公式、图像性质与 Asin(ωx+φ)。',
+    summary: '任意角与弧度制、三角函数定义、诱导公式、图像性质、三角恒等变换与 Asin(ωx+φ)。',
     lessons: [
       {
         id: 'angle-radian',
@@ -983,6 +983,70 @@ $$\\sin\\frac{A+B}{2}=\\cos\\frac C2,\\quad \\cos\\frac{A+B}{2}=\\sin\\frac C2$$
 > 📌 **典型例题**：整体代换求值域、单调性与参数、周期与对称轴、奇偶性与参数、由图像求解析式、比较大小、换元法与恒成立共 7 类典型例题的图像、动画、答案解析与方法提炼，见下方「三角函数的图像与性质 · 例题精讲」。
 
 > 🎯 **高考常考**：三角函数的值域与最值、单调区间与参数范围、周期与对称轴/对称中心、奇偶性判断、由图像（或性质）求解析式。`
+      },
+      {
+        id: 'trig-identity',
+        title: '三角恒等变换',
+        body: `## 三角恒等变换
+
+### 1. 两角差的余弦公式（单位圆推导）
+在单位圆上取 $P_1(\\cos\\alpha,\\sin\\alpha)$，$P_2(\\cos\\beta,\\sin\\beta)$。把两条半径同时绕原点旋转 $-\\beta$，则 $P_2$ 转到 $A(1,0)$，$P_1$ 转到 $P(\\cos(\\alpha-\\beta),\\sin(\\alpha-\\beta))$。旋转不改变两点间距离，所以 $|P_1P_2|=|AP|$：
+$$(\\cos\\alpha-\\cos\\beta)^2+(\\sin\\alpha-\\sin\\beta)^2=(\\cos(\\alpha-\\beta)-1)^2+\\sin^2(\\alpha-\\beta)$$
+展开化简得
+$$\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$$
+该公式对任意角 $\\alpha,\\beta$ 都成立。
+
+### 2. 两角和与差的正弦、余弦、正切公式
+- **余弦**（余余正正，符号相反）：
+$$\\cos(\\alpha\\pm\\beta)=\\cos\\alpha\\cos\\beta\\mp\\sin\\alpha\\sin\\beta$$
+- **正弦**（正余余正，符号相同）：
+$$\\sin(\\alpha\\pm\\beta)=\\sin\\alpha\\cos\\beta\\pm\\cos\\alpha\\sin\\beta$$
+- **正切**（分母 $1\\mp\\tan\\alpha\\tan\\beta\\ne0$）：
+$$\\tan(\\alpha\\pm\\beta)=\\frac{\\tan\\alpha\\pm\\tan\\beta}{1\\mp\\tan\\alpha\\tan\\beta}$$
+
+记忆：余弦“余余正正符号反”，正弦“正余余正符号同”；正切公式分子符号同、分母符号反。
+
+### 3. 二倍角公式
+在和中令 $\\beta=\\alpha$：
+$$\\sin2\\alpha=2\\sin\\alpha\\cos\\alpha$$
+$$\\cos2\\alpha=\\cos^2\\alpha-\\sin^2\\alpha=2\\cos^2\\alpha-1=1-2\\sin^2\\alpha$$
+$$\\tan2\\alpha=\\frac{2\\tan\\alpha}{1-\\tan^2\\alpha}$$
+
+### 4. 降幂公式与半角形式
+由余弦的二倍角公式变形（降幂扩角）：
+$$\\cos^2\\alpha=\\frac{1+\\cos2\\alpha}{2},\\quad \\sin^2\\alpha=\\frac{1-\\cos2\\alpha}{2}$$
+$$\\sin\\alpha\\cos\\alpha=\\frac12\\sin2\\alpha$$
+半角形式（符号由 $\\dfrac\\alpha2$ 所在象限决定）：
+$$\\sin\\frac\\alpha2=\\pm\\sqrt{\\frac{1-\\cos\\alpha}{2}},\\quad \\cos\\frac\\alpha2=\\pm\\sqrt{\\frac{1+\\cos\\alpha}{2}}$$
+$$\\tan\\frac\\alpha2=\\frac{\\sin\\alpha}{1+\\cos\\alpha}=\\frac{1-\\cos\\alpha}{\\sin\\alpha}$$
+注意：降幂公式用于“降次”，半角公式开方前必须由角的范围定符号。
+
+### 5. 辅助角公式
+$$a\\sin x+b\\cos x=\\sqrt{a^2+b^2}\\sin(x+\\varphi)\\quad(a,b\\text{ 不同时为 }0)$$
+其中 $\\cos\\varphi=\\dfrac{a}{\\sqrt{a^2+b^2}}$，$\\sin\\varphi=\\dfrac{b}{\\sqrt{a^2+b^2}}$，即 $\\tan\\varphi=\\dfrac ba$，$\\varphi$ 的象限由点 $(a,b)$ 确定。常用：
+$$\\sin x\\pm\\cos x=\\sqrt2\\sin\\left(x\\pm\\frac\\pi4\\right)$$
+$$\\sqrt3\\sin x+\\cos x=2\\sin\\left(x+\\frac\\pi6\\right)$$
+$$\\sin x+\\sqrt3\\cos x=2\\sin\\left(x+\\frac\\pi3\\right)$$
+
+### 6. 积化和差与和差化积（了解）
+$$\\sin\\alpha\\cos\\beta=\\frac12[\\sin(\\alpha+\\beta)+\\sin(\\alpha-\\beta)]$$
+$$\\cos\\alpha\\cos\\beta=\\frac12[\\cos(\\alpha+\\beta)+\\cos(\\alpha-\\beta)]$$
+$$\\sin\\alpha\\sin\\beta=-\\frac12[\\cos(\\alpha+\\beta)-\\cos(\\alpha-\\beta)]$$
+$$\\sin\\alpha+\\sin\\beta=2\\sin\\frac{\\alpha+\\beta}{2}\\cos\\frac{\\alpha-\\beta}{2}$$
+$$\\cos\\alpha+\\cos\\beta=2\\cos\\frac{\\alpha+\\beta}{2}\\cos\\frac{\\alpha-\\beta}{2}$$
+
+### 7. 常见题型与方法
+1. **给角求值**：非特殊角拆成两个特殊角的和差（如 $15^\\circ=45^\\circ-30^\\circ$、$75^\\circ=45^\\circ+30^\\circ$），或逆用公式凑角。
+2. **给值求值**：观察已知角与所求角的关系（和差、倍角、互余互补），用“配角”把所求角表示成已知角的组合，再代入公式；注意由角的范围确定开方符号。
+3. **给值求角**：先求所求角的某个三角函数值，再确定该角的范围，最后在范围内取唯一角。范围偏大时先用已知角或特殊角缩小范围；若用正弦定角常有两解，改用余弦或正切更稳妥。
+4. **化简与证明**：从复杂的一边入手，统一函数名、统一角，常用“切化弦”、降幂、辅助角；证明恒等式可作差或左右归一。
+5. **与三角函数性质综合**：先用二倍角、降幂或辅助角化为 $y=A\\sin(\\omega x+\\varphi)+k$，再求周期、单调区间、对称轴和最值。
+
+> ⚠️ **易错**：两角和差公式的符号记混（正弦同号、余弦反号）；由 $\\sin\\alpha$ 求 $\\cos\\alpha$、由 $\\cos2\\alpha$ 求 $\\cos\\alpha$ 时忽略象限或范围导致符号错误；给值求角只用正弦不检验多解；正切公式忘记分母不为 0；辅助角中 $\\varphi$ 的象限不根据 $(a,b)$ 确定。
+
+> 📌 **典型例题**：两角和差公式求值与逆用、二倍角与降幂求值、辅助角公式与函数性质、给值求角，见下方「三角恒等变换 · 例题精讲」。
+
+> 🎯 **高考常考**：给角、给值求值，给值求角，二倍角与辅助角公式化简，三角恒等变换与三角函数图像性质的综合。`
       },
       {
         id: 'trig-transform',

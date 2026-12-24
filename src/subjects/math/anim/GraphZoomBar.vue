@@ -60,6 +60,6 @@ defineEmits<{ 'zoom-in': []; 'zoom-out': []; reset: []; fit: [] }>()
 }
 .tip {
   font-size: 11px;
-  color: #475569;
+  color: #94a3b8;
 }
 </style>

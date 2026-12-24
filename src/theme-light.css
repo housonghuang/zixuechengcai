@@ -1523,6 +1523,9 @@ html.theme-light body {
 .app-root.theme-light .player.coach .qtitle {
   color: #1f2937 !important;
 }
+.app-root.theme-light .player .quiz-title {
+  color: #1d4ed8 !important;
+}
 .app-root.theme-light .player.coach .row.ok {
   background: #f0fdf4 !important;
   border-color: #86efac !important;

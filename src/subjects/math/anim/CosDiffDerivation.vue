@@ -85,8 +85,8 @@ const TABS: TabMeta[] = [
   {
     key: 'cos-plus',
     label: 'C(α+β)',
-    sub: '单位圆 + 两点间距离（逆时针旋转）',
-    goal: '用单位圆和两点间距离推出 cos(α+β) = cosαcosβ − sinαsinβ'
+    sub: '把 C(α−β) 中的 β 换成 −β：代入 + 诱导公式',
+    goal: '由 C(α−β) 令 β→−β，用诱导公式推出 cos(α+β) = cosαcosβ − sinαsinβ'
   },
   {
     key: 'sumdiff',
@@ -172,7 +172,7 @@ const STEPS_MINUS: StepMeta[] = [
   },
   {
     title: '⑥ 推广：和角与正弦、正切',
-    desc: '以 −β 替换 β 得两角和的余弦；再由诱导公式 sinθ = cos(π/2 − θ) 与 tanθ = sinθ/cosθ，可继续推出正弦、正切的和差角公式。',
+    desc: '在 C(α−β) 中把 β 替换为 −β（见「C(α+β)」标签页）即得两角和的余弦；再由诱导公式 sinθ = cos(π/2 − θ) 与 tanθ = sinθ/cosθ，可继续推出正弦、正切的和差角公式（见「S/T 和差角」标签页）。',
     formulas: [
       'C(α±β)：cos(α±β) = cosαcosβ ∓ sinαsinβ',
       'S(α±β)：sin(α±β) = sinαcosβ ± cosαsinβ',
@@ -183,51 +183,40 @@ const STEPS_MINUS: StepMeta[] = [
 
 const STEPS_PLUS: StepMeta[] = [
   {
-    title: '① 单位圆上取点',
-    desc: '在单位圆上取 P₁(cosα, sinα)，以及角 −β 的终边交点 P₂(cos(−β), sin(−β)) = (cosβ, −sinβ)，两条半径的夹角 ∠P₁OP₂ = α + β。',
-    formulas: ['P₁(cosα, sinα)，P₂(cosβ, −sinβ)', '圆心角 ∠P₁OP₂ = α + β']
-  },
-  {
-    title: '② 用坐标算 |P₁P₂|²',
-    desc: '由两点间距离公式，纵坐标之差是 sinα − (−sinβ) = sinα + sinβ：',
+    title: '① 起点：C(α−β) 对任意角成立',
+    desc: '两角差的余弦公式对任意角 α、β 都成立，所以 −β 也可以代入；把 β 换成 −β 后，左边正好变成 cos(α−(−β)) = cos(α+β)。',
     formulas: [
-      '|P₁P₂|² = (cosα − cosβ)² + (sinα + sinβ)²',
-      '= cos²α − 2cosαcosβ + cos²β + sin²α + 2sinαsinβ + sin²β',
-      '= 2 − 2(cosαcosβ − sinαsinβ)'
+      'C(α−β)：cos(α−β) = cosαcosβ + sinαsinβ',
+      '令 β → −β：左边 = cos(α−(−β)) = cos(α+β)'
     ]
   },
   {
-    title: '③ 绕 O 逆时针旋转 β',
-    desc: '把整个图形绕原点 O 逆时针旋转 β：P₂（角 −β）落到 A(1, 0)，P₁ 落到 P(cos(α+β), sin(α+β))；旋转不改变两点间距离，|P₁P₂| = |AP|。',
+    title: '② 把 β 全部换成 −β',
+    desc: '在 C(α−β) 的右边，把出现的 β 都替换成 −β：',
+    formulas: ['cos(α+β) = cosαcos(−β) + sinαsin(−β)']
+  },
+  {
+    title: '③ 用诱导公式化简 −β',
+    desc: '由诱导公式：单位圆上 β 与 −β 的终边关于 x 轴对称，横坐标相同、纵坐标相反，所以余弦是偶函数、正弦是奇函数：',
     formulas: [
-      'P₂ → A(1, 0)',
-      'P₁ → P(cos(α+β), sin(α+β))',
-      '旋转保距：|P₁P₂| = |AP|'
+      'cos(−β) = cosβ，sin(−β) = −sinβ',
+      'cos(α+β) = cosαcosβ + sinα·(−sinβ)'
     ]
   },
   {
-    title: '④ 用坐标算 |AP|²',
-    desc: '在旋转后的位置再用一次两点间距离公式：',
+    title: '④ 整理得 C(α+β)',
+    desc: '把负号提到乘积前面即得两角和的余弦公式；与 C(α−β) 相比，只有 sinαsinβ 前的符号由 + 变成 −。',
     formulas: [
-      '|AP|² = (cos(α+β) − 1)² + (sin(α+β) − 0)²',
-      '= cos²(α+β) − 2cos(α+β) + 1 + sin²(α+β)',
-      '= 2 − 2cos(α+β)'
+      'cos(α+β) = cosαcosβ − sinαsinβ',
+      '对比：cos(α−β) = cosαcosβ + sinαsinβ'
     ]
   },
   {
-    title: '⑤ 距离相等，消去 2',
-    desc: '两种方法算的是同一段弦长，所以距离平方相等，两边消去 2 再除以 −2：',
+    title: '⑤ 数值验证与结论',
+    desc: '不需要再画一次单位圆：C(α+β) 只是 C(α−β) 在 β → −β 下的特殊代换。拖动 α、β 滑杆可实时核对 cos(α+β) 的计算值与公式右边相等。',
     formulas: [
-      '2 − 2(cosαcosβ − sinαsinβ) = 2 − 2cos(α+β)',
-      '⇒ cos(α+β) = cosαcosβ − sinαsinβ'
-    ]
-  },
-  {
-    title: '⑥ 另法：把 β 换成 −β',
-    desc: '在 C(α−β) 中把 β 替换为 −β，利用 cos(−β) = cosβ、sin(−β) = −sinβ，也能直接得到两角和的余弦公式。',
-    formulas: [
-      'cos(α+β) = cos(α−(−β)) = cosαcos(−β) + sinαsin(−β)',
-      '= cosαcosβ − sinαsinβ'
+      'cos(α+β) = cosαcosβ − sinαsinβ',
+      '推导依据：C(α−β) + 诱导公式 cos(−β)=cosβ、sin(−β)=−sinβ'
     ]
   }
 ]
@@ -471,29 +460,25 @@ function labelPos(angleDeg: number) {
 }
 
 const isCosMinus = computed(() => tab.value === 'cos-minus')
-const isCosPlus = computed(() => tab.value === 'cos-plus')
-const isCosTab = computed(() => isCosMinus.value || isCosPlus.value)
 
+/* C(α−β)：单位圆几何 */
 const cmAlpha = ref(75)
 const cmBeta = ref(30)
+/* C(α+β)：由 C(α−β) 令 β→−β 的代数推导，仅需数值验证滑杆 */
 const cpAlpha = ref(45)
 const cpBeta = ref(30)
 
-const geomAlphaDeg = computed(() => (isCosPlus.value ? cpAlpha.value : cmAlpha.value))
-const geomBetaDeg = computed(() => (isCosPlus.value ? cpBeta.value : cmBeta.value))
-const geomAlphaMin = computed(() => (isCosPlus.value ? 30 : 45))
-const geomAlphaMax = computed(() => (isCosPlus.value ? 130 : 150))
-const geomBetaMin = computed(() => (isCosPlus.value ? 10 : 15))
-const geomBetaMax = computed(() =>
-  isCosPlus.value ? 60 : Math.max(15, cmAlpha.value - 15)
-)
+const geomAlphaDeg = computed(() => cmAlpha.value)
+const geomBetaDeg = computed(() => cmBeta.value)
+const geomAlphaMin = 45
+const geomAlphaMax = 150
+const geomBetaMin = 15
+const geomBetaMax = computed(() => Math.max(15, cmAlpha.value - 15))
 
-/* formulaSign：C(α−β) 取 +1，C(α+β) 取 −1（交叉项 sinαsinβ 前的符号） */
-const formulaSign = computed(() => (isCosMinus.value ? 1 : -1))
-const betaAngle = computed(() => formulaSign.value * geomBetaDeg.value)
-const rotTarget = computed(() => -betaAngle.value)
-const resultDeg = computed(() => geomAlphaDeg.value - formulaSign.value * geomBetaDeg.value)
-const resultLabel = computed(() => (isCosPlus.value ? 'α+β' : 'α−β'))
+/* C(α−β)：P₂ 取 +β，绕 O 顺时针旋转到 A(1,0)，结果角 α−β */
+const rotTarget = computed(() => -geomBetaDeg.value)
+const resultDeg = computed(() => geomAlphaDeg.value - geomBetaDeg.value)
+const resultLabel = 'α−β'
 
 const geomAlpha = computed(() => rad(geomAlphaDeg.value))
 const geomBeta = computed(() => rad(geomBetaDeg.value))
@@ -502,12 +487,29 @@ const cA = computed(() => Math.cos(geomAlpha.value))
 const sA = computed(() => Math.sin(geomAlpha.value))
 const cB = computed(() => Math.cos(geomBeta.value))
 const sB = computed(() => Math.sin(geomBeta.value))
-const p2y = computed(() => formulaSign.value * sB.value)
 const cosResult = computed(() => Math.cos(resultRad.value))
 const sinResult = computed(() => Math.sin(resultRad.value))
-const distOrig2 = computed(() => (cA.value - cB.value) ** 2 + (sA.value - p2y.value) ** 2)
+const distOrig2 = computed(() => (cA.value - cB.value) ** 2 + (sA.value - sB.value) ** 2)
 const distRot2 = computed(() => (cosResult.value - 1) ** 2 + sinResult.value ** 2)
-const rhs = computed(() => cA.value * cB.value + formulaSign.value * sA.value * sB.value)
+const rhs = computed(() => cA.value * cB.value + sA.value * sB.value)
+
+/* C(α+β)：把 β 换成 −β 代入 C(α−β)，再用诱导公式 */
+const plusARad = computed(() => rad(cpAlpha.value))
+const plusBRad = computed(() => rad(cpBeta.value))
+const plusCosA = computed(() => Math.cos(plusARad.value))
+const plusSinA = computed(() => Math.sin(plusARad.value))
+const plusCosB = computed(() => Math.cos(plusBRad.value))
+const plusSinB = computed(() => Math.sin(plusBRad.value))
+const plusSumDeg = computed(() => cpAlpha.value + cpBeta.value)
+const plusSumRad = computed(() => rad(plusSumDeg.value))
+const plusCosSumActual = computed(() => Math.cos(plusSumRad.value))
+const plusCosNegB = computed(() => Math.cos(-plusBRad.value))
+const plusSinNegB = computed(() => Math.sin(-plusBRad.value))
+const plusSubstituted = computed(
+  () => plusCosA.value * plusCosNegB.value + plusSinA.value * plusSinNegB.value
+)
+const plusRhs = computed(() => plusCosA.value * plusCosB.value - plusSinA.value * plusSinB.value)
+const plusSubStage = computed(() => (step.value === 0 ? 0 : step.value === 1 ? 1 : step.value === 2 ? 2 : 3))
 
 const rot = ref(0)
 let raf = 0
@@ -557,7 +559,7 @@ function stopPlay() {
   }
 }
 function syncRotation(prev: number, next: number) {
-  if (!isCosTab.value) {
+  if (!isCosMinus.value) {
     cancelRotAnim()
     rot.value = 0
     return
@@ -618,31 +620,25 @@ function switchTab(key: TabKey) {
 watch(cmAlpha, (a) => {
   if (cmBeta.value > a - 15) cmBeta.value = a - 15
 })
-watch([cmBeta, cpBeta], () => {
+watch(cmBeta, () => {
   cancelRotAnim()
-  rot.value = isCosTab.value && step.value >= 2 ? rotTarget.value : 0
+  rot.value = isCosMinus.value && step.value >= 2 ? rotTarget.value : 0
 })
 
 function onGeomAlpha(e: Event) {
   stopPlay()
-  const v = clampRange(readRange(e), geomAlphaMin.value, geomAlphaMax.value)
-  if (isCosPlus.value) {
-    cpAlpha.value = v
-  } else {
-    cmAlpha.value = v
-    if (cmBeta.value > v - 15) cmBeta.value = v - 15
-  }
+  const v = clampRange(readRange(e), geomAlphaMin, geomAlphaMax)
+  cmAlpha.value = v
+  if (cmBeta.value > v - 15) cmBeta.value = v - 15
 }
 function onGeomBeta(e: Event) {
   stopPlay()
-  const v = clampRange(readRange(e), geomBetaMin.value, geomBetaMax.value)
-  if (isCosPlus.value) cpBeta.value = v
-  else cmBeta.value = v
+  cmBeta.value = clampRange(readRange(e), geomBetaMin, geomBetaMax.value)
 }
 
-const rotated = computed(() => isCosTab.value && step.value >= 2)
+const rotated = computed(() => isCosMinus.value && step.value >= 2)
 const p1Angle = computed(() => geomAlphaDeg.value + rot.value)
-const p2Angle = computed(() => betaAngle.value + rot.value)
+const p2Angle = computed(() => geomBetaDeg.value + rot.value)
 const p1 = computed(() => pt(p1Angle.value))
 const p2 = computed(() => pt(p2Angle.value))
 const p1Label = computed(() => labelPos(p1Angle.value))
@@ -651,31 +647,20 @@ const p2Label = computed(() => labelPos(p2Angle.value))
 const arcAlpha = computed(() =>
   rotated.value ? '' : arcPath(0, geomAlphaDeg.value, R * 0.46)
 )
-const arcBeta = computed(() => {
-  if (rotated.value) return ''
-  const b = betaAngle.value
-  return arcPath(Math.min(0, b), Math.max(0, b), R * 0.28)
-})
+const arcBeta = computed(() => (rotated.value ? '' : arcPath(0, geomBetaDeg.value, R * 0.28)))
 const arcDiff = computed(() => arcPath(p2Angle.value, p1Angle.value, R * 0.72))
 const alphaArcLabel = computed(() => pt(geomAlphaDeg.value / 2, R * 0.46 + 14))
-const betaArcLabel = computed(() => pt(betaAngle.value / 2, R * 0.28 + 14))
+const betaArcLabel = computed(() => pt(geomBetaDeg.value / 2, R * 0.28 + 14))
 const diffArcLabel = computed(() => pt((p1Angle.value + p2Angle.value) / 2, R * 0.72 + 15))
 const ghostP1 = computed(() => pt(geomAlphaDeg.value))
-const ghostP2 = computed(() => pt(betaAngle.value))
+const ghostP2 = computed(() => pt(geomBetaDeg.value))
 
-const cosCaption = computed(() => {
-  if (rotated.value) {
-    return isCosPlus.value
-      ? '绕 O 逆时针旋转 β（点和弦一起旋转，距离不变）'
-      : '绕 O 顺时针旋转 β（点和弦一起旋转，距离不变）'
-  }
-  return isCosPlus.value
-    ? '蓝色是 α 的终边交点 P₁，粉色是 −β 的终边交点 P₂'
+const cosCaption = computed(() =>
+  rotated.value
+    ? '绕 O 顺时针旋转 β（点和弦一起旋转，距离不变）'
     : '蓝色是 α 的终边交点 P₁，粉色是 β 的终边交点 P₂'
-})
-const cosAria = computed(() =>
-  isCosPlus.value ? '两角和余弦公式的单位圆推导动画' : '两角差余弦公式的单位圆推导动画'
 )
+const cosAria = '两角差余弦公式的单位圆推导动画'
 
 /* ============ S / T 和差角 ============ */
 const stAlpha = ref(45)
@@ -975,7 +960,7 @@ const IDEA_TEXT: Record<TabKey, string> = {
   'cos-minus':
     '同一段弦长用两种坐标表示：先在原位置用 P₁、P₂ 的坐标算 |P₁P₂|²；再绕 O 顺时针旋转 β，把 P₂ 转到 A(1,0)、P₁ 转到 P(cos(α−β), sin(α−β))。旋转保持距离不变，所以两次算出的距离平方相等，消去 2 并除以 −2 得 cos(α−β) = cosαcosβ + sinαsinβ。',
   'cos-plus':
-    '在单位圆上取 P₁(α) 与 P₂(−β)，圆心角是 α+β。先算原位置 |P₁P₂|² = 2 − 2(cosαcosβ − sinαsinβ)，再绕 O 逆时针旋转 β，把 P₂ 转到 A(1,0)、P₁ 转到 P(cos(α+β), sin(α+β))，算得 |AP|² = 2 − 2cos(α+β)。旋转保距，两式相等，消去 2 并除以 −2 即得 cos(α+β) = cosαcosβ − sinαsinβ。',
+    '把 C(α−β) 中的 β 全部换成 −β：左边变成 cos(α−(−β)) = cos(α+β)，右边变成 cosαcos(−β) + sinαsin(−β)。由诱导公式 cos(−β) = cosβ、sin(−β) = −sinβ，化简得 cos(α+β) = cosαcosβ − sinαsinβ。',
   sumdiff:
     '余弦和差公式是起点：用 sinθ = cos(π/2 − θ) 把正弦化为余弦，再用 C(α∓β) 展开即得 S(α±β)；由 tanθ = sinθ/cosθ，分子分母同除以 cosαcosβ 即得 T(α±β)。',
   double:
@@ -989,7 +974,7 @@ const NOTE_TEXT: Record<TabKey, string> = {
   'cos-minus':
     '弦长公式对任意角 α、β 都成立；把 β 换成 −β 得到两角和的余弦公式。推导中只用到两点间距离公式和 sin²θ + cos²θ = 1，是「以形助数」的典型例子。',
   'cos-plus':
-    '与 C(α−β) 的推导完全相同，只需把 β 换成 −β：cos(−β)=cosβ、sin(−β)=−sinβ，所以公式中正弦项变为减号。旋转方向由顺时针改为逆时针，旋转保距的本质不变。',
+    '不需要再画一次单位圆：C(α+β) 只是 C(α−β) 中令 β→−β 的特例代换，关键是诱导公式 cos(−β)=cosβ、sin(−β)=−sinβ。对比两式：余弦「余余正正符号反」，和角时 sinαsinβ 前为减号。',
   sumdiff:
     '记忆口诀：余弦「余余正正符号反」，正弦「正余余正符号同」，正切「分子同号、分母反号」。使用正切公式时，必须保证 cosα、cosβ 及分母 1∓tanαtanβ 都不为 0。',
   double:
@@ -1004,16 +989,15 @@ const noteText = computed(() => NOTE_TEXT[tab.value])
 
 const numericLines = computed<string[]>(() => {
   const s = step.value
-  if (isCosTab.value) {
-    const signOp = formulaSign.value > 0 ? '−' : '+'
+  if (isCosMinus.value) {
     switch (s) {
       case 0:
         return [
-          `α = ${geomAlphaDeg.value}°，β = ${geomBetaDeg.value}°，${resultLabel.value} = ${resultDeg.value}°`
+          `α = ${geomAlphaDeg.value}°，β = ${geomBetaDeg.value}°，α−β = ${resultDeg.value}°`
         ]
       case 1:
         return [
-          `≈ (${fmtN(cA.value)} − ${fmtN(cB.value)})² + (${fmtN(sA.value)} ${signOp} ${fmtN(sB.value)})² = ${fmtN(distOrig2.value)}`
+          `≈ (${fmtN(cA.value)} − ${fmtN(cB.value)})² + (${fmtN(sA.value)} − ${fmtN(sB.value)})² = ${fmtN(distOrig2.value)}`
         ]
       case 2:
         return [
@@ -1025,12 +1009,34 @@ const numericLines = computed<string[]>(() => {
         ]
       case 4:
         return [
-          `左边 cosαcosβ ${signOp} sinαsinβ ≈ ${fmtN(rhs.value)}；右边 cos(${resultLabel.value}) ≈ ${fmtN(cosResult.value)}`
+          `左边 cosαcosβ + sinαsinβ ≈ ${fmtN(rhs.value)}；右边 cos(α−β) ≈ ${fmtN(cosResult.value)}`
         ]
       default:
-        return isCosMinus.value
-          ? ['C(α±β)、S(α±β)、T(α±β) 可在后续标签页继续查看']
-          : [`cos(α−β) 中令 β→−β：cos(α+β) ≈ ${fmtN(cosResult.value)}`]
+        return ['C(α+β)、S(α±β)、T(α±β) 可在后续标签页继续查看']
+    }
+  }
+  if (tab.value === 'cos-plus') {
+    switch (s) {
+      case 0:
+        return [
+          `α = ${cpAlpha.value}°，β = ${cpBeta.value}°；令 β→−β：α−(−β) = ${plusSumDeg.value}°`
+        ]
+      case 1:
+        return [
+          `cosαcos(−β) + sinαsin(−β) ≈ ${fmtN(plusSubstituted.value)}`
+        ]
+      case 2:
+        return [
+          `cos(−β) ≈ ${fmtN(plusCosNegB.value)} = cosβ ≈ ${fmtN(plusCosB.value)}；sin(−β) ≈ ${fmtN(plusSinNegB.value)} = −sinβ ≈ ${fmtN(-plusSinB.value)}`
+        ]
+      case 3:
+        return [
+          `cos(α+β) ≈ ${fmtN(plusCosSumActual.value)}；cosαcosβ − sinαsinβ ≈ ${fmtN(plusRhs.value)}`
+        ]
+      default:
+        return [
+          `cos(α+β) 计算值 ≈ ${fmtN(plusCosSumActual.value)} = 公式右边 ≈ ${fmtN(plusRhs.value)} ✓`
+        ]
     }
   }
   if (tab.value === 'sumdiff') {
@@ -1180,8 +1186,8 @@ onBeforeUnmount(() => {
 
     <div class="stage">
       <div class="canvas">
-        <!-- ============ C(α−β) / C(α+β)：单位圆 ============ -->
-        <svg v-if="isCosTab" viewBox="0 0 420 392" role="img" :aria-label="cosAria">
+        <!-- ============ C(α−β)：单位圆 ============ -->
+        <svg v-if="isCosMinus" viewBox="0 0 420 392" role="img" :aria-label="cosAria">
           <line :x1="CX - R - 26" :y1="CY" :x2="CX + R + 26" :y2="CY" stroke="#94a3b8" stroke-width="1.6" />
           <line :x1="CX" :y1="CY + R + 26" :x2="CX" :y2="CY - R - 26" stroke="#94a3b8" stroke-width="1.6" />
           <text :x="CX + R + 32" :y="CY + 4" font-size="11" fill="#94a3b8" class="axis-t">x</text>
@@ -1226,6 +1232,59 @@ onBeforeUnmount(() => {
             {{ cosCaption }}
           </text>
         </svg>
+
+        <!-- ============ C(α+β)：在 C(α−β) 中令 β→−β ============ -->
+        <template v-else-if="tab === 'cos-plus'">
+          <div class="board">
+            <div class="board-title">代换链：在 C(α−β) 中把 β 全部换成 −β</div>
+            <div class="chain">
+              <div class="chain-node" :class="{ on: plusSubStage === 0 }">
+                <b>C(α−β) · 对任意角成立</b>
+                <span>cos(α−β) = cosαcosβ + sinαsinβ</span>
+              </div>
+              <div class="chain-arrow">↓ 把 β 全部换成 −β</div>
+              <div class="chain-node" :class="{ on: plusSubStage === 1 }">
+                <b>代入 −β</b>
+                <span>cos(α+β) = cosαcos(−β) + sinαsin(−β)</span>
+              </div>
+              <div class="chain-arrow">↓ 诱导公式：cos(−β) = cosβ，sin(−β) = −sinβ</div>
+              <div class="chain-node" :class="{ on: plusSubStage === 2 }">
+                <b>化简 −β</b>
+                <span>cos(α+β) = cosαcosβ + sinα·(−sinβ)</span>
+              </div>
+              <div class="chain-arrow">↓ 整理符号</div>
+              <div class="chain-node" :class="{ on: plusSubStage === 3 }">
+                <b>C(α+β) · 两角和的余弦</b>
+                <span>cos(α+β) = cosαcosβ − sinαsinβ</span>
+              </div>
+            </div>
+            <div class="b-grid">
+              <div class="b-card" :class="{ on: step >= 2 }">
+                <div class="b-sub">偶函数：cos(−β) = cosβ</div>
+                <div class="b-v">cos(−β) ≈ {{ fmtN(plusCosNegB) }}</div>
+                <div class="b-check">= cosβ ≈ {{ fmtN(plusCosB) }}</div>
+              </div>
+              <div class="b-card" :class="{ on: step >= 2 }">
+                <div class="b-sub">奇函数：sin(−β) = −sinβ</div>
+                <div class="b-v">sin(−β) ≈ {{ fmtN(plusSinNegB) }}</div>
+                <div class="b-check">= −sinβ ≈ {{ fmtN(-plusSinB) }}</div>
+              </div>
+            </div>
+            <div class="board-foot">
+              本次数值：cos(α+β) ≈ {{ fmtN(plusCosSumActual) }}；公式右边 cosαcosβ − sinαsinβ ≈ {{ fmtN(plusRhs) }}
+            </div>
+          </div>
+          <div class="sliders">
+            <label>
+              <span>α = {{ cpAlpha }}°（{{ fmtPi(plusARad) }}）</span>
+              <input v-model.number="cpAlpha" type="range" min="20" max="140" step="1" @input="stopPlay" />
+            </label>
+            <label>
+              <span>β = {{ cpBeta }}°（{{ fmtPi(plusBRad) }}）</span>
+              <input v-model.number="cpBeta" type="range" min="10" max="80" step="1" @input="stopPlay" />
+            </label>
+          </div>
+        </template>
 
         <!-- ============ S / T 和差角 ============ -->
         <template v-else-if="tab === 'sumdiff'">
@@ -1450,7 +1509,7 @@ onBeforeUnmount(() => {
           </div>
         </template>
 
-        <div v-if="isCosTab" class="sliders">
+        <div v-if="isCosMinus" class="sliders">
           <label>
             <span>α = {{ geomAlphaDeg }}°（{{ fmtPi(geomAlpha) }}）</span>
             <input
@@ -1508,15 +1567,25 @@ onBeforeUnmount(() => {
       <button type="button" @click="resetAll">重置</button>
     </div>
 
-    <div v-if="isCosTab" class="readout">
+    <div v-if="isCosMinus" class="readout">
       <span>α = {{ geomAlphaDeg }}° = {{ fmtPi(geomAlpha) }}</span>
       <span>β = {{ geomBetaDeg }}° = {{ fmtPi(geomBeta) }}</span>
-      <span>{{ resultLabel }} = {{ resultDeg }}° = {{ fmtPi(resultRad) }}</span>
+      <span>α−β = {{ resultDeg }}° = {{ fmtPi(resultRad) }}</span>
       <span>P₁({{ fmtN(cA) }}, {{ fmtN(sA) }})</span>
-      <span>P₂({{ fmtN(cB) }}, {{ fmtN(p2y) }})</span>
+      <span>P₂({{ fmtN(cB) }}, {{ fmtN(sB) }})</span>
       <span>|P₁P₂|² ≈ {{ fmtN(distOrig2) }}</span>
       <span>|AP|² ≈ {{ fmtN(distRot2) }}</span>
-      <span class="ok-text">cos({{ resultLabel }}) ≈ {{ fmtN(cosResult) }}</span>
+      <span class="ok-text">cos(α−β) ≈ {{ fmtN(cosResult) }}</span>
+    </div>
+
+    <div v-else-if="tab === 'cos-plus'" class="readout">
+      <span>α = {{ cpAlpha }}° = {{ fmtPi(plusARad) }}</span>
+      <span>β = {{ cpBeta }}° = {{ fmtPi(plusBRad) }}</span>
+      <span>α+β = {{ plusSumDeg }}° = {{ fmtPi(plusSumRad) }}</span>
+      <span>cosα ≈ {{ fmtN(plusCosA) }}，sinα ≈ {{ fmtN(plusSinA) }}</span>
+      <span>cosβ ≈ {{ fmtN(plusCosB) }}，sinβ ≈ {{ fmtN(plusSinB) }}</span>
+      <span>cosαcosβ − sinαsinβ ≈ {{ fmtN(plusRhs) }}</span>
+      <span class="ok-text">cos(α+β) ≈ {{ fmtN(plusCosSumActual) }}</span>
     </div>
 
     <div v-else-if="tab === 'sumdiff'" class="readout">
@@ -1796,6 +1865,7 @@ input[type='range'] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  margin-top: 8px;
 }
 .b-card {
   display: grid;

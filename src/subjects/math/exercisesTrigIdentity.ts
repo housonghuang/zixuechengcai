@@ -176,6 +176,46 @@ export const exercisesTrigIdentity: Record<string, Exercise[]> = {
       source: '公式成立条件·易错辨析',
       difficulty: 2,
       tags: ['重点题型', '二倍角公式', '易错辨析']
+    },
+    {
+      id: 'trig-identity-15',
+      type: 'single',
+      stem: '化简：sin²x + sinx·cosx =（　）',
+      options: [
+        '1/2 + (√2/2)sin(2x − π/4)',
+        '1/2 + (√2/2)sin(2x + π/4)',
+        '1 + (√2/2)sin(2x − π/4)',
+        '1/2 − (√2/2)cos(2x − π/4)'
+      ],
+      answer: 'A',
+      analysis:
+        '先降幂、再用二倍角：sin²x = (1−cos2x)/2，sinx·cosx = (1/2)sin2x。所以原式 = 1/2 + (1/2)(sin2x − cos2x) = 1/2 + (√2/2)[(√2/2)sin2x − (√2/2)cos2x] = 1/2 + (√2/2)sin(2x − π/4)，选 A。注意辅助角中 sinφ = −√2/2、cosφ = √2/2，故 φ = −π/4。',
+      source: '化简与证明·降幂与辅助角',
+      difficulty: 2,
+      tags: ['重点题型', '化简与证明', '降幂公式', '辅助角公式']
+    },
+    {
+      id: 'trig-identity-16',
+      type: 'single',
+      stem: '化简：(1 − cos2α) / sin2α =（　）（sinα·cosα ≠ 0）',
+      options: ['tanα', '−tanα', '1/tanα', '−1/tanα'],
+      answer: 'A',
+      analysis:
+        '由二倍角公式，1 − cos2α = 2sin²α，sin2α = 2sinαcosα。所以 (1 − cos2α)/sin2α = (2sin²α)/(2sinαcosα) = sinα/cosα = tanα，选 A。这里需要 sinα·cosα ≠ 0（即 sin2α ≠ 0）才能约分。',
+      source: '化简与证明·二倍角与切化弦',
+      difficulty: 1,
+      tags: ['重点题型', '化简与证明', '二倍角公式', '切化弦']
+    },
+    {
+      id: 'trig-identity-17',
+      type: 'short',
+      stem: '证明：sin²(α+β) − sin²(α−β) = sin2α·sin2β。',
+      answer: '证明见解析（可用平方差公式 + 和差角公式 + 二倍角公式）。',
+      analysis:
+        '左边用平方差公式：sin²(α+β) − sin²(α−β) = [sin(α+β) + sin(α−β)]·[sin(α+β) − sin(α−β)]。\n用两角和与差的正弦公式展开：sin(α+β) + sin(α−β) = 2sinαcosβ，sin(α+β) − sin(α−β) = 2cosαsinβ。\n所以左边 = (2sinαcosβ)(2cosαsinβ) = 4sinαcosα·sinβcosβ = (2sinαcosα)(2sinβcosβ) = sin2α·sin2β = 右边。\n方法：证明恒等式可结合平方差公式，把和角、差角成对组合，再用二倍角公式统一成 2α、2β。',
+      source: '化简与证明·平方差与和差角',
+      difficulty: 3,
+      tags: ['重点题型', '化简与证明', '两角和差公式', '二倍角公式']
     }
   ]
 }

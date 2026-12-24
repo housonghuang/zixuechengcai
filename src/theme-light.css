@@ -1560,6 +1560,23 @@ html.theme-light body {
 .app-root.theme-light .player.coach svg polyline[stroke='#fbbf24'] {
   stroke: #d97706 !important;
 }
+/* 三角恒等变换例 5「化简与证明」曲线图 */
+.app-root.theme-light .player.coach svg.simplify-svg .simp-grid {
+  stroke: #e2e8f0 !important;
+}
+.app-root.theme-light .player.coach svg.simplify-svg .simp-axis {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.coach svg.simplify-svg .simp-orig {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.coach svg.simplify-svg .simp-line {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.coach svg.simplify-svg .simp-dot {
+  fill: #b45309 !important;
+  stroke: #ffffff !important;
+}
 
 /* 三角恒等变换：公式推导动画（C± 单位圆、和差角、二倍角、降幂、半角、辅助角） */
 .app-root.theme-light .player .step-head {

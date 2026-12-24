@@ -6,7 +6,7 @@ import { GRAPH_HEIGHT, GRAPH_PLOT, GRAPH_WIDTH } from './graphLayout'
 import GraphZoomBar from './GraphZoomBar.vue'
 import { fmt, fmtPi, makePiTicks, makeTicks } from './graphTicks'
 
-type Tab = 'sumdiff' | 'double' | 'auxiliary' | 'angle'
+type Tab = 'sumdiff' | 'double' | 'auxiliary' | 'angle' | 'simplify'
 const tab = ref<Tab>('sumdiff')
 
 interface OptionItem {
@@ -382,6 +382,97 @@ function setAngStep(i: number) {
   setAngPreset()
 }
 
+/* ================= 例 5：化简与证明 ================= */
+function fmtNum(v: number | null) {
+  if (v === null || !Number.isFinite(v)) return '不存在'
+  const n = Math.abs(v) < 5e-5 ? 0 : v
+  return n.toFixed(4).replace('-', '−')
+}
+const SIMP_L = 58
+const SIMP_R = 618
+const SIMP_T = 26
+const SIMP_B = 286
+const SIMP_Y_MIN = -0.6
+const SIMP_Y_MAX = 2.0
+function simpX(x: number) {
+  return SIMP_L + (x / (2 * Math.PI)) * (SIMP_R - SIMP_L)
+}
+function simpY(y: number) {
+  return SIMP_B - ((y - SIMP_Y_MIN) / (SIMP_Y_MAX - SIMP_Y_MIN)) * (SIMP_B - SIMP_T)
+}
+function simplifyOrig(x: number) {
+  const s = Math.sin(x)
+  const c = Math.cos(x)
+  return s * s + Math.sqrt(3) * s * c
+}
+function simplifySimp(x: number) {
+  return 0.5 + Math.sin(2 * x - Math.PI / 6)
+}
+function simpPath(fn: (x: number) => number) {
+  let d = ''
+  for (let i = 0; i <= 240; i++) {
+    const x = (2 * Math.PI * i) / 240
+    d += `${i ? 'L' : 'M'} ${simpX(x).toFixed(1)} ${simpY(fn(x)).toFixed(1)} `
+  }
+  return d
+}
+const simplifyOrigPath = simpPath(simplifyOrig)
+const simplifySimpPath = simpPath(simplifySimp)
+const SIMP_X_TICKS = [
+  { x: 0, label: '0' },
+  { x: Math.PI / 2, label: 'π/2' },
+  { x: Math.PI, label: 'π' },
+  { x: (3 * Math.PI) / 2, label: '3π/2' },
+  { x: 2 * Math.PI, label: '2π' }
+]
+const SIMP_Y_TICKS = [0, 0.5, 1, 1.5]
+const simplifyDeg = ref(30)
+const simplifyStep = ref(0)
+const simplifyRad = computed(() => (simplifyDeg.value * Math.PI) / 180)
+const simplifyValOrig = computed(() => simplifyOrig(simplifyRad.value))
+const simplifyValSimp = computed(() => simplifySimp(simplifyRad.value))
+const simplifySin2 = computed(() => Math.sin(2 * simplifyRad.value))
+const simplifyCosSq = computed(() => Math.cos(simplifyRad.value) ** 2)
+const simplifyTan = computed(() =>
+  Math.abs(Math.cos(simplifyRad.value)) < 1e-9 ? null : Math.tan(simplifyRad.value)
+)
+const simplifyIdLeft = computed(() =>
+  Math.abs(simplifyCosSq.value) < 1e-9 ? null : (1 + simplifySin2.value) / simplifyCosSq.value
+)
+const simplifyIdRight = computed(() =>
+  simplifyTan.value === null ? null : (simplifyTan.value + 1) ** 2
+)
+const simplifyTracer = computed(() => ({
+  x: simpX(simplifyRad.value),
+  y: simpY(simplifyValOrig.value)
+}))
+const simplifyCheckText = computed(() =>
+  simplifyIdLeft.value === null ? 'α = 90° 或 270° 时分母 cos²α = 0，恒等式不适用' : '左边 = 右边 ✓'
+)
+const simplifyQuiz = makeQuiz(
+  [
+    { key: 'A', text: '1/2 + sin(2x − π/6)' },
+    { key: 'B', text: '1/2 + sin(2x + π/6)' },
+    { key: 'C', text: '1/2 + cos(2x − π/6)' },
+    { key: 'D', text: '1 + sin(2x − π/6)' }
+  ],
+  'A',
+  '降幂后是 1/2 − (1/2)cos2x 与 (√3/2)sin2x，提取振幅 1 后为 sin(2x − π/6)，注意中间是减号。',
+  'f(x) = (1−cos2x)/2 + (√3/2)sin2x = 1/2 + sin(2x − π/6)。'
+)
+const simplifySteps = [
+  '① 化简方向：看到 sin²x 与 sinx·cosx 同时出现，先用降幂公式与二倍角公式统一成 2x 的一次式：sin²x = (1−cos2x)/2，sinx·cosx = (1/2)sin2x。',
+  '② 代入整理：f(x) = (1−cos2x)/2 + √3·(1/2)sin2x = 1/2 + (√3/2)sin2x − (1/2)cos2x。',
+  '③ 辅助角：括号内 (√3/2)sin2x − (1/2)cos2x = sin(2x − π/6)（cosφ = √3/2，sinφ = −1/2 ⇒ φ = −π/6），所以 f(x) = 1/2 + sin(2x − π/6)。',
+  '④ 证明恒等式：左边 = (sin²α + cos²α + sin2α)/cos²α = (sinα + cosα)²/cos²α = (tanα + 1)² = 右边；每一步都要求 cosα ≠ 0，即 α ≠ π/2 + kπ（k∈Z）。',
+  '⑤ 方法提炼：化简与证明从复杂的一边入手，统一函数名、统一角——切化弦、降幂、二倍角、辅助角；证明恒等式常用左右归一或作差，并写明分母不为 0 等成立条件。'
+]
+function setSimplifyStep(i: number) {
+  const s = clamp(i, 0, simplifySteps.length - 1)
+  simplifyStep.value = s
+  simplifyDeg.value = 30
+}
+
 /* ================= 语音讲解与动画联动 ================= */
 function narrationAudio(coach: string, name: string, count: number) {
   return Array.from({ length: count }, (_, i) => `audio/${coach}/${name}-${i}.mp3`)
@@ -391,14 +482,16 @@ function onNarrationStart() {
   if (tab.value === 'sumdiff') setSumStep(0)
   else if (tab.value === 'double') setDoubleStep(0)
   else if (tab.value === 'auxiliary') setAuxStep(0)
-  else setAngStep(0)
+  else if (tab.value === 'angle') setAngStep(0)
+  else setSimplifyStep(0)
 }
 function onNarrationStep(step: number) {
   const s = clamp(step, 0, 4)
   if (tab.value === 'sumdiff') setSumStep(s)
   else if (tab.value === 'double') setDoubleStep(s)
   else if (tab.value === 'auxiliary') setAuxStep(s)
-  else setAngStep(s)
+  else if (tab.value === 'angle') setAngStep(s)
+  else setSimplifyStep(s)
 }
 </script>
 
@@ -406,7 +499,7 @@ function onNarrationStep(step: number) {
   <div class="player coach">
     <div class="head">
       <span class="title">三角恒等变换 · 例题精讲</span>
-      <span class="sub">两角和差、二倍角、辅助角、给值求角</span>
+      <span class="sub">两角和差、二倍角、辅助角、给值求角、化简与证明</span>
     </div>
 
     <div class="tabs">
@@ -414,9 +507,15 @@ function onNarrationStep(step: number) {
       <button :class="{ on: tab === 'double' }" @click="tab = 'double'">例 2 · 二倍角</button>
       <button :class="{ on: tab === 'auxiliary' }" @click="tab = 'auxiliary'">例 3 · 辅助角与性质</button>
       <button :class="{ on: tab === 'angle' }" @click="tab = 'angle'">例 4 · 给值求角</button>
+      <button :class="{ on: tab === 'simplify' }" @click="tab = 'simplify'">例 5 · 化简与证明</button>
     </div>
 
-    <NarrationButton :srcs="narrationSrcs" @start="onNarrationStart" @step="onNarrationStep" />
+    <NarrationButton
+      v-if="tab !== 'simplify'"
+      :srcs="narrationSrcs"
+      @start="onNarrationStart"
+      @step="onNarrationStep"
+    />
 
     <!-- ============ 例 1：两角和差 ============ -->
     <template v-if="tab === 'sumdiff'">
@@ -847,7 +946,7 @@ function onNarrationStep(step: number) {
     </template>
 
     <!-- ============ 例 4：给值求角 ============ -->
-    <template v-else>
+    <template v-else-if="tab === 'angle'">
       <div class="qbox">
         <div class="qtitle">
           例 4 已知 α,β∈(0, π/2)，sinα = √5/5，sinβ = √10/10，求 α + β 的值。
@@ -959,6 +1058,136 @@ function onNarrationStep(step: number) {
       <div class="row">
         <b>方法提炼</b>
         <span>给值求角三步：求所求角的某个三角函数值 → 确定角的范围 → 在范围内取唯一角。先缩范围（如 α,β∈(0,π/2) ⇒ α+β∈(0,π)）；只用 sin 定角可能有两解，常用 cos 或 tan 定角，必要时比较角与特殊角的大小进一步缩小范围。</span>
+      </div>
+    </template>
+
+    <!-- ============ 例 5：化简与证明 ============ -->
+    <template v-else>
+      <div class="qbox">
+        <div class="qtitle">
+          例 5 （1）化简：f(x) = sin²x + √3 sinx cosx；<br />
+          （2）证明：(1 + sin2α) / cos²α = (tanα + 1)²（cosα ≠ 0）。
+        </div>
+        <div class="quiz-title">自测：f(x) 化简后的结果是（　）</div>
+        <div class="picks opts">
+          <button
+            v-for="o in simplifyQuiz.options"
+            :key="o.key"
+            :class="{ on: simplifyQuiz.sel === o.key }"
+            @click="pickQuiz(simplifyQuiz, o.key)"
+          >
+            <b>{{ o.key }}.</b> {{ o.text }}
+          </button>
+        </div>
+        <div class="picks">
+          <button :disabled="!simplifyQuiz.sel" @click="simplifyQuiz.checked = true">提交答案</button>
+        </div>
+        <div
+          v-if="simplifyQuiz.checked"
+          class="row"
+          :class="simplifyQuiz.sel === simplifyQuiz.answer ? 'ok' : 'bad'"
+        >
+          <b>{{ simplifyQuiz.sel === simplifyQuiz.answer ? '回答正确！' : `再想一想，正确答案是 ${simplifyQuiz.answer}` }}</b>
+          <span>{{ simplifyQuiz.sel === simplifyQuiz.answer ? simplifyQuiz.rightTip : simplifyQuiz.wrongTip }}</span>
+        </div>
+      </div>
+
+      <div class="formula">
+        f(x) = sin²x + √3sinxcosx = 1/2 + sin(2x − π/6)；(1+sin2α)/cos²α = (tanα+1)²
+      </div>
+      <div class="picks">
+        <button :class="{ on: simplifyDeg === 30 }" @click="simplifyDeg = 30">回到例 5（α = 30°）</button>
+      </div>
+      <svg class="simplify-svg" viewBox="0 0 640 340" role="img" aria-label="化简与证明：原式与化简式曲线重合演示">
+        <!-- 网格 -->
+        <g class="simp-grid" stroke="#334155" stroke-width="1">
+          <line
+            v-for="t in SIMP_X_TICKS"
+            :key="'gx' + t.label"
+            :x1="simpX(t.x)"
+            :y1="SIMP_T"
+            :x2="simpX(t.x)"
+            :y2="SIMP_B"
+          />
+          <line
+            v-for="t in SIMP_Y_TICKS"
+            :key="'gy' + t"
+            :x1="SIMP_L"
+            :y1="simpY(t)"
+            :x2="SIMP_R"
+            :y2="simpY(t)"
+          />
+        </g>
+        <!-- 坐标轴 -->
+        <line class="simp-axis" :x1="SIMP_L" :y1="simpY(0)" :x2="SIMP_R + 6" :y2="simpY(0)" stroke="#94a3b8" stroke-width="1.6" />
+        <line class="simp-axis" :x1="SIMP_L" :y1="SIMP_T - 6" :x2="SIMP_L" :y2="SIMP_B + 6" stroke="#94a3b8" stroke-width="1.6" />
+        <!-- 刻度 -->
+        <g font-size="10.5" fill="#94a3b8">
+          <text
+            v-for="t in SIMP_X_TICKS"
+            :key="'tx' + t.label"
+            :x="simpX(t.x)"
+            :y="simpY(0) + 16"
+            text-anchor="middle"
+          >{{ t.label }}</text>
+          <text
+            v-for="t in SIMP_Y_TICKS"
+            :key="'ty' + t"
+            :x="SIMP_L - 7"
+            :y="simpY(t) + 3.5"
+            text-anchor="end"
+          >{{ t }}</text>
+        </g>
+        <text :x="SIMP_R + 10" :y="simpY(0) + 4" font-size="11" fill="#94a3b8">x</text>
+        <text :x="SIMP_L + 6" :y="SIMP_T - 8" font-size="11" fill="#94a3b8">y</text>
+        <!-- 原式（粗虚线）与化简式（实线）重合 -->
+        <path :d="simplifyOrigPath" class="simp-orig" fill="none" stroke="#fbbf24" stroke-width="6" stroke-dasharray="2 0" opacity="0.55" />
+        <path :d="simplifySimpPath" class="simp-line" fill="none" stroke="#60a5fa" stroke-width="2.4" />
+        <!-- 当前动点 -->
+        <line :x1="simplifyTracer.x" :y1="simpY(0)" :x2="simplifyTracer.x" :y2="simplifyTracer.y" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4" />
+        <circle :cx="simplifyTracer.x" :cy="simplifyTracer.y" r="6" class="simp-dot" fill="#fbbf24" stroke="#b45309" stroke-width="1.5" />
+        <!-- 图例 -->
+        <line :x1="SIMP_L + 8" :y1="SIMP_T + 12" :x2="SIMP_L + 34" :y2="SIMP_T + 12" stroke="#fbbf24" stroke-width="5" opacity="0.55" />
+        <text :x="SIMP_L + 40" :y="SIMP_T + 16" font-size="11" fill="#94a3b8">原式 y = sin²x + √3sinxcosx</text>
+        <line :x1="SIMP_L + 8" :y1="SIMP_T + 32" :x2="SIMP_L + 34" :y2="SIMP_T + 32" stroke="#60a5fa" stroke-width="2.4" />
+        <text :x="SIMP_L + 40" :y="SIMP_T + 36" font-size="11" fill="#94a3b8">化简式 y = 1/2 + sin(2x − π/6)</text>
+      </svg>
+      <div class="readout">
+        <span>α = {{ simplifyDeg }}°</span>
+        <span>原式 f(α) ≈ {{ fmtNum(simplifyValOrig) }}</span>
+        <span>化简式 ≈ {{ fmtNum(simplifyValSimp) }}</span>
+        <span>恒等式左边 ≈ {{ fmtNum(simplifyIdLeft) }}</span>
+        <span>恒等式右边 ≈ {{ fmtNum(simplifyIdRight) }}</span>
+        <span class="ok-text">{{ simplifyCheckText }}</span>
+      </div>
+      <div class="sliders">
+        <label><span>探索：α = {{ simplifyDeg }}°</span><input v-model.number="simplifyDeg" type="range" min="0" max="360" step="5" /></label>
+      </div>
+
+      <div class="analysis-head">答案解析</div>
+      <div class="row">
+        <b>答案</b>
+        <span>（1）f(x) = 1/2 + sin(2x − π/6)；（2）证明见解析。</span>
+      </div>
+      <div class="row">
+        <b>解析</b>
+        <span>
+          （1）sin²x = (1−cos2x)/2，√3sinxcosx = (√3/2)sin2x，<br />
+          所以 f(x) = 1/2 + (√3/2)sin2x − (1/2)cos2x = 1/2 + sin(2x − π/6)（其中 cosφ = √3/2，sinφ = −1/2，取 φ = −π/6）。<br />
+          （2）左边 = (sin²α + cos²α + 2sinαcosα)/cos²α = (sinα + cosα)²/cos²α = [(sinα + cosα)/cosα]² = (tanα + 1)² = 右边，<br />
+          其中 cosα ≠ 0（α ≠ π/2 + kπ，k∈Z），所以原恒等式成立。
+        </span>
+      </div>
+      <div class="steps">
+        <div v-for="(s, i) in simplifySteps" :key="s" class="step" :class="{ active: i === simplifyStep }">{{ s }}</div>
+      </div>
+      <div class="picks">
+        <button :disabled="simplifyStep === 0" @click="setSimplifyStep(simplifyStep - 1)">上一步</button>
+        <button :disabled="simplifyStep >= simplifySteps.length - 1" @click="setSimplifyStep(simplifyStep + 1)">下一步</button>
+      </div>
+      <div class="row">
+        <b>方法提炼</b>
+        <span>化简：从复杂的一边入手，统一函数名、统一角——切化弦、降幂、二倍角、辅助角；证明恒等式：左右归一或作差，移项前先写明分母不为 0 等成立条件。拖动 α 滑块可看到原式与化简式曲线完全重合、恒等式两边数值相等。</span>
       </div>
     </template>
 

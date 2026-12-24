@@ -55,15 +55,17 @@ gh api repos/housonghuang/zixuechengcai
 - **每次改动只提交到本地，禁止自动推送到 GitHub。**
 - 本地提交完成后，必须询问用户「是否推送到 GitHub？」；只有得到明确的肯定回复后才执行 `git push`。
 - 用户未回复、回复含糊或否定时，保持本地提交状态，不要推送。
-- 推送前确认 pre-commit 已通过（单元测试 + 全量覆盖率 + 本次改动文件覆盖率）。
+- 推送前确认 pre-commit 已通过（小更新：相关测试 + 改动代码覆盖率；大更新/明确要求：全量测试 + 全量覆盖率 + 改动文件覆盖率）。
 - 本地提交：
   ```powershell
   git add -A
   git commit -m "feat: 说明"
   ```
-  pre-commit 会自动运行：
-  - `npm run test:coverage`：全部单元测试 + 全局 80% 覆盖率门槛；
-  - `npm run check:changed-coverage`：本次暂存的逻辑文件语句/分支/函数/行覆盖率均需 ≥ 80%。
+  pre-commit 会自动运行 `npm run test:precommit`（`scripts/pre-commit-tests.mjs`），按改动规模分级：
+  - **小更新（默认）**：只跑与本次改动相关的测试（`vitest related`）；若改动逻辑代码，只统计并检查这些改动逻辑文件的覆盖率（≥ 80%）。通过即达到提交/推送标准。
+  - **大更新**：本次提交改动文件数 **≥ 10 个**（含新增、修改、删除、重命名）、改动测试基础设施/配置（`vitest.config.ts`、`tsconfig.json`、`package.json`、`package-lock.json`、`.husky/pre-commit`、`.github/workflows/deploy.yml`、`scripts/changed-files.mjs`、`scripts/check-changed-coverage.mjs`、`scripts/pre-commit-tests.mjs`，或 `tests/` 下非 `*.test.ts` 文件），或明确要求全量测试时，运行 `vitest run --coverage`（全量测试 + 全量覆盖率）+ 改动逻辑文件覆盖率检查。
+  - **明确要求全量测试**（或小更新想保险）：`$env:ZIXUE_FULL_TESTS=1; git commit ...`（bash：`ZIXUE_FULL_TESTS=1 git commit ...`）；也可手动运行 `npm run test:coverage` + `npm run check:changed-coverage`。
+  - 仅改文档/普通页面且未触及测试基础设施、也没有 `src/`/`tests/` 源码改动时，跳过单元测试并直接通过。
 - 得到用户确认后才推送：
   ```powershell
   git -c http.version=HTTP/1.1 -c http.sslBackend=openssl push origin main
@@ -80,21 +82,26 @@ gh api repos/housonghuang/zixuechengcai
 - 测试目录：`tests/unit/**/*.test.ts`。测试文件不参与 `vue-tsc` 类型检查（`tsconfig.json` 只包含 `src`）。
 - 常用命令：
   ```powershell
-  npm run test          # 全部单元测试
-  npm run test:watch    # 监听模式
-  npm run test:coverage # 全部测试 + 覆盖率门槛
-  npm run test:changed  # 只跑与改动文件相关的测试（vitest related）
-  npm run check:changed-coverage  # 检查暂存改动中的逻辑文件覆盖率
+  npm run test:precommit  # 按改动规模自动选：小更新跑相关测试+改动覆盖率，大更新跑全量（pre-commit/CI 使用）
+  npm run test            # 全部单元测试（不统计覆盖率，手动）
+  npm run test:watch      # 监听模式
+  npm run test:coverage   # 全部测试 + 全量覆盖率门槛（手动或明确要求全量时）
+  npm run test:changed -- <文件...>  # 手动只跑与指定文件相关的测试
+  npm run check:changed-coverage  # 检查暂存改动（CI 为 base..HEAD）中逻辑文件的覆盖率
   ```
+- **分级测试规则（重要）**：
+  - 小更新只跑相应改动的测试、只检查改动代码的覆盖率，通过即达到提交推送标准；不要为了小改动反复跑全量测试。
+  - 只有大更新（改动 **≥ 10 个文件**）、改动测试基础设施/配置、或用户/自己特别指明需要全量测试时，才运行全部测试并检查全部覆盖率。
+  - CI 同样按此规则执行：checkout 使用 `fetch-depth: 0`，Test 步骤通过 `ZIXUE_DIFF_BASE=${{ github.event.before }}` 比较本次推送的 `base..HEAD`；小更新跑相关测试与改动代码覆盖率，大更新或无可用基线（如 `workflow_dispatch`、新分支 before 全 0）自动回退全量测试。之后照常构建并部署。
 - **覆盖率范围（逻辑代码）**：
   - `src/core/**/*.ts`（排除纯类型 `src/core/types.ts`）；
   - `src/subjects/math/anim/graphTicks.ts`、`graphLayout.ts`、`useEqualAxes.ts`；
   - Vue 视图/组件、学科内容与题库数据、路由装配、`src/main.ts` 不计入覆盖率。
-- **全局门槛**：语句、分支、函数、行覆盖率均 ≥ 80%（`vitest.config.ts` 的 `coverage.thresholds`）。
-- **改动门槛**：`scripts/check-changed-coverage.mjs` 会读取 `coverage/coverage-final.json`，对本次暂存的逻辑文件逐一检查四项覆盖率；新逻辑文件如果没有测试数据会直接失败。
-- **pre-commit**：`.husky/pre-commit` 已配置为运行 `test:coverage` + `check:changed-coverage`。不要用 `--no-verify` 绕过；确需绕过时必须先征得用户同意。
-- 新增逻辑代码时必须同时新增或更新 `tests/unit/` 下的测试，保证改动文件覆盖率 ≥ 80%。
-- CI 在构建前也会运行 `npm run test:coverage`，覆盖率不达标不会部署。
+- **全局门槛**：全部测试时语句、分支、函数、行覆盖率均 ≥ 80%（`vitest.config.ts` 的 `coverage.thresholds`）。
+- **改动门槛**：`scripts/check-changed-coverage.mjs` 读取 `coverage/coverage-final.json`，只针对本次改动的逻辑文件逐一检查语句/分支/函数/行覆盖率均 ≥ 80%；新逻辑文件如果没有测试数据会直接失败。小更新时覆盖率报告只包含改动的逻辑文件，不跑全量覆盖。
+- **pre-commit**：`.husky/pre-commit` 已配置为运行 `npm run test:precommit`。不要用 `--no-verify` 绕过；确需绕过时必须先征得用户同意。需要强制全量时用 `ZIXUE_FULL_TESTS=1`。
+- 新增逻辑代码时必须同时新增或更新 `tests/unit/` 下的测试，保证改动逻辑文件覆盖率 ≥ 80%；只改文档、样式或非逻辑内容时允许没有相关单元测试。
+- CI 在构建前运行同一个 `npm run test:precommit`，不达标不会部署。
 
 ---
 

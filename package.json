@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:changed": "vitest related --run",
+    "test:changed": "vitest related --run --passWithNoTests",
+    "test:precommit": "node scripts/pre-commit-tests.mjs",
     "check:changed-coverage": "node scripts/check-changed-coverage.mjs",
     "prepare": "husky"
   },

@@ -110,10 +110,11 @@ npm run check:changed-coverage   # 检查暂存改动中的逻辑文件覆盖率
   - `src/core/**/*.ts`（排除纯类型 `src/core/types.ts`）；
   - `src/subjects/math/anim/graphTicks.ts`、`graphLayout.ts`、`useEqualAxes.ts`。
 - 语句、分支、函数、行覆盖率门槛均为 **80%**；当前逻辑代码覆盖率约 **99%**。
-- `.husky/pre-commit` 会在每次提交前自动运行：
-  1. `npm run test:coverage`：全部测试 + 全局覆盖率门槛；
-  2. `npm run check:changed-coverage`：本次暂存的逻辑文件四项覆盖率均需 ≥ 80%。
-- CI 在构建前也会运行 `npm run test:coverage`，覆盖率不达标不会部署。
+- `.husky/pre-commit` 会在每次提交前自动运行 `npm run test:precommit`：
+  1. **小更新**：只跑与改动相关的测试；改动逻辑代码时只检查这些改动逻辑文件的覆盖率（四项均 ≥ 80%），通过即可提交/推送；
+  2. **大更新**（改动 ≥ 10 个文件）、改动测试基础设施/配置，或显式设置 `ZIXUE_FULL_TESTS=1` 时：运行 `vitest run --coverage` 全量测试 + 全量覆盖率，并继续检查改动逻辑文件覆盖率。
+- 仅改文档或普通页面、没有源码/测试改动时，小更新流程会跳过单元测试直接通过。
+- CI 使用同一脚本按本次推送 `base..HEAD` 判断：小更新只跑相关测试与改动代码覆盖率，大更新或无可用基线时跑全量测试 + 全量覆盖率；不达标不会构建部署。覆盖率规则以 `AGENTS.md` 为准。
 
 Vue 视图/组件、学科内容与题库数据、路由装配和构建脚本不计入覆盖率统计。
 

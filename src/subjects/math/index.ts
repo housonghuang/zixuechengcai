@@ -12,6 +12,8 @@ import { unitExercises } from './unitExercises'
 import { exercisesTrigGraph } from './exercisesTrigGraph'
 import { exercisesTrigBasics } from './exercisesTrigBasics'
 import { exercisesTrigIdentity } from './exercisesTrigIdentity'
+import { exercisesTrigTransform } from './exercisesTrigTransform'
+import { exercisesTrigComprehensive } from './exercisesTrigComprehensive'
 import { lessonTags, chapterTags } from './tags'
 
 const ParabolaPlot = defineAsyncComponent(() => import('./anim/ParabolaPlot.vue'))
@@ -39,6 +41,8 @@ const AngleRadianCoach = defineAsyncComponent(() => import('./anim/AngleRadianCo
 const TrigConceptCoach = defineAsyncComponent(() => import('./anim/TrigConceptCoach.vue'))
 const InductionCoach = defineAsyncComponent(() => import('./anim/InductionCoach.vue'))
 const TrigIdentityCoach = defineAsyncComponent(() => import('./anim/TrigIdentityCoach.vue'))
+const TrigTransformCoach = defineAsyncComponent(() => import('./anim/TrigTransformCoach.vue'))
+const TrigComprehensiveCoach = defineAsyncComponent(() => import('./anim/TrigComprehensiveCoach.vue'))
 const CosDiffDerivation = defineAsyncComponent(() => import('./anim/CosDiffDerivation.vue'))
 
 const GRADE = 'g1s1'
@@ -65,11 +69,11 @@ const lessonAnims: Record<string, string[]> = {
   induction: ['unit-circle', 'induction-formula', 'induction-coach'],
   'trig-graph': ['unit-circle', 'function-explorer-sine', 'trig-graph-coach'],
   'trig-identity': ['cos-diff-derivation', 'trig-identity-coach'],
-  'trig-transform': ['trig-transform', 'function-explorer-sine'],
+  'trig-transform': ['trig-transform', 'function-explorer-sine', 'trig-transform-coach'],
+  'trig-comprehensive': ['trig-transform', 'unit-circle', 'trig-comprehensive-coach'],
   'set-parameter': ['set-venn', 'interval-containment'],
   'function-comprehensive': ['function-explorer', 'parity', 'monotonicity', 'composite-function'],
   'exp-log-compare': ['exp-log-compare', 'composite-function'],
-  'trig-comprehensive': ['trig-transform', 'unit-circle'],
   'zero-parameter': ['function-zero', 'quadratic-roots', 'function-explorer'],
   'function-symmetry': ['symmetry-translation', 'parity', 'function-explorer']
 }
@@ -125,6 +129,18 @@ for (const [key, list] of Object.entries(exercisesTrigBasics)) {
   ]
 }
 for (const [key, list] of Object.entries(exercisesTrigIdentity)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withMeta(list, 2, lessonTags[key] ?? [])
+  ]
+}
+for (const [key, list] of Object.entries(exercisesTrigTransform)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withMeta(list, 2, lessonTags[key] ?? [])
+  ]
+}
+for (const [key, list] of Object.entries(exercisesTrigComprehensive)) {
   allExercises[key] = [
     ...(allExercises[key] ?? []),
     ...withMeta(list, 2, lessonTags[key] ?? [])
@@ -195,6 +211,8 @@ export const math: Subject = {
     'trig-concept-coach': { component: TrigConceptCoach },
     'induction-coach': { component: InductionCoach },
     'trig-identity-coach': { component: TrigIdentityCoach },
+    'trig-transform-coach': { component: TrigTransformCoach },
+    'trig-comprehensive-coach': { component: TrigComprehensiveCoach },
     'cos-diff-derivation': { component: CosDiffDerivation },
     'inequality-line': { component: InequalityLine },
     'exp-log-compare': { component: ExpLogCompare },

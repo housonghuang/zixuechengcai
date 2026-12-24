@@ -355,86 +355,100 @@ export const unitExercises: Record<string, Exercise[]> = {
   m5: [
     {
       id: 'm5-u1',
-      type: 'fill',
-      stem: '45°=____ rad。',
-      answer: 'π/4',
-      analysis: '45×π/180=π/4。',
-      difficulty: 1
+      type: 'single',
+      stem: '已知扇形的半径为 2，圆心角为 2π/3，则该扇形的面积为：',
+      options: ['2π/3', '4π/3', '8π/3', '2π'],
+      answer: 'B',
+      analysis: '由扇形面积公式 S=½|α|r²，得 S=½×(2π/3)×2²=4π/3，选 B。注意圆心角必须用弧度制。',
+      difficulty: 2
     },
     {
       id: 'm5-u2',
-      type: 'single',
-      stem: '下列角中与 60° 终边相同的是：',
-      options: ['300°', '420°', '−60°', '120°'],
-      answer: 'B',
-      analysis: '60°+360°=420°。',
-      difficulty: 1
+      type: 'fill',
+      stem: '已知 tanα=2，则 sinαcosα=____。',
+      answer: '2/5',
+      accept: ['2/5', '0.4'],
+      analysis:
+        '把 sinαcosα 写成齐次式：sinαcosα=(sinαcosα)/(sin²α+cos²α)，分子分母同除以 cos²α，得 tanα/(tan²α+1)=2/(4+1)=2/5。',
+      difficulty: 2
     },
     {
       id: 'm5-u3',
-      type: 'fill',
-      stem: 'sin(π/6)=____。',
-      answer: '1/2',
-      analysis: '30° 的正弦值为 1/2。',
-      difficulty: 1
+      type: 'single',
+      stem: '已知 sin(π/3−α)=1/3，则 cos(π/6+α) 的值为：',
+      options: ['−1/3', '1/3', '2√2/3', '−2√2/3'],
+      answer: 'B',
+      analysis:
+        '因为 (π/6+α)+(π/3−α)=π/2，所以 cos(π/6+α)=cos[π/2−(π/3−α)]=sin(π/3−α)=1/3，选 B。关键是把两个角配成互余关系。',
+      difficulty: 2
     },
     {
       id: 'm5-u4',
       type: 'single',
-      stem: 'cos(π−α)=：',
-      options: ['cosα', '−cosα', 'sinα', '−sinα'],
-      answer: 'B',
-      analysis: '诱导公式四。',
-      difficulty: 2
+      stem: '函数 f(x)=2sin(2x−π/6) 在区间 [0,π/2] 上的值域为：',
+      options: ['[−1,2]', '[−2,2]', '[−1,1]', '[1,2]'],
+      answer: 'A',
+      analysis:
+        '当 x∈[0,π/2] 时，t=2x−π/6∈[−π/6,5π/6]，sin t∈[−1/2,1]，所以 f(x)=2sin t∈[−1,2]，选 A。注意最小值在左端点 x=0 处取得，最大值在 x=π/3 处取得。',
+      difficulty: 3
     },
     {
       id: 'm5-u5',
-      type: 'single',
-      stem: '函数 y=sinx 的最小正周期为：',
-      options: ['π/2', 'π', '2π', '4π'],
-      answer: 'C',
-      analysis: '正弦函数周期 2π。',
-      difficulty: 1
+      type: 'fill',
+      stem: '已知 sinα−cosα=1/3，则 sin2α=____。',
+      answer: '8/9',
+      analysis:
+        '两边平方得 sin²α−2sinαcosα+cos²α=1/9，即 1−sin2α=1/9，所以 sin2α=8/9。',
+      difficulty: 2
     },
     {
       id: 'm5-u6',
-      type: 'fill',
-      stem: '函数 y=3sin(2x) 的振幅为____。',
-      answer: '3',
-      analysis: '振幅为 A=3。',
+      type: 'single',
+      stem: '将函数 y=sin2x 的图象向右平移 π/12 个单位，所得图象对应的函数为：',
+      options: ['y=sin(2x−π/12)', 'y=sin(2x−π/6)', 'y=sin(2x+π/6)', 'y=sin(2x−π/3)'],
+      answer: 'B',
+      analysis:
+        '向右平移 π/12 个单位，把 x 换成 x−π/12，得 y=sin[2(x−π/12)]=sin(2x−π/6)，选 B。平移量是对 x 本身而言，不能对 2x 直接减 π/12。',
       difficulty: 2
     },
     {
       id: 'm5-u7',
-      type: 'short',
-      stem: '已知 sinα=4/5，且 α 在第一象限，求 cosα。',
-      answer: 'cosα=3/5。',
-      analysis: 'cos²α=1−16/25=9/25，第一象限余弦为正。',
-      difficulty: 2
+      type: 'fill',
+      stem: '若函数 f(x)=2sin(ωx+π/6)（ω>0）在区间 (0,π) 内恰有两个零点，则 ω 的取值范围是____。',
+      answer: '(11/6, 17/6]',
+      accept: ['(11/6,17/6]', '(11/6, 17/6]', '11/6<ω≤17/6'],
+      analysis:
+        '令 ωx+π/6=kπ，得 x=(kπ−π/6)/ω。在 (0,π) 内零点依次为 5π/(6ω)，11π/(6ω)，17π/(6ω)，…。恰有两个零点需 11π/(6ω)<π 且 17π/(6ω)≥π，解得 11/6<ω≤17/6。',
+      difficulty: 3
     },
     {
       id: 'm5-u8',
-      type: 'single',
-      stem: '函数 y=tanx 的最小正周期为：',
-      options: ['π/2', 'π', '2π', '4π'],
-      answer: 'B',
-      analysis: '正切函数周期 π。',
-      difficulty: 2
+      type: 'short',
+      stem: '已知函数 f(x)=2sin(2x+π/3)。\n（1）求 f(x) 的最小正周期和对称轴方程；\n（2）求 f(x) 在区间 [0,π/2] 上的值域。',
+      answer:
+        '（1）T=π，对称轴为 x=π/12+kπ/2（k∈Z）；\n（2）值域为 [−√3,2]。',
+      analysis:
+        '（1）ω=2，最小正周期 T=2π/2=π。令 2x+π/3=π/2+kπ（k∈Z），得 2x=π/6+kπ，所以对称轴为 x=π/12+kπ/2（k∈Z）。\n（2）当 x∈[0,π/2] 时，t=2x+π/3∈[π/3,4π/3]，sin t∈[−√3/2,1]，所以 f(x)∈[−√3,2]。',
+      difficulty: 3
     },
     {
       id: 'm5-u9',
-      type: 'fill',
-      stem: 'cos(π/3)=____。',
-      answer: '1/2',
-      analysis: '60° 的余弦值为 1/2。',
-      difficulty: 1
+      type: 'short',
+      stem: '已知函数 f(x)=2cos²x+2√3 sinx cosx−1。\n（1）求 f(x) 的最小正周期；\n（2）求 f(x) 的单调递增区间；\n（3）求 f(x) 在 [0,π/2] 上的值域。',
+      answer:
+        '（1）f(x)=2sin(2x+π/6)，T=π；\n（2）单调递增区间为 [−π/3+kπ, π/6+kπ]（k∈Z）；\n（3）值域为 [−1,2]。',
+      analysis:
+        '由二倍角公式，2cos²x−1=cos2x，2sinx cosx=sin2x，所以 f(x)=cos2x+√3 sin2x=2sin(2x+π/6)。\n（1）T=2π/2=π。\n（2）令 −π/2+2kπ≤2x+π/6≤π/2+2kπ（k∈Z），解得 −π/3+kπ≤x≤π/6+kπ（k∈Z）。\n（3）当 x∈[0,π/2] 时，2x+π/6∈[π/6,7π/6]，sin 的范围为 [−1/2,1]，所以 f(x)∈[−1,2]。',
+      difficulty: 3
     },
     {
       id: 'm5-u10',
       type: 'short',
-      stem: '求 y=2sin(2x+π/6) 的最大值及取得最大值时的 x。',
-      answer: '最大值 2，x=π/6+kπ（k∈Z）。',
-      analysis: '当 2x+π/6=π/2+2kπ 时取最大值，解得 x=π/6+kπ。',
+      stem: '已知函数 f(x)=sin²x+√3 sinx cosx。\n（1）化简 f(x) 并求最小正周期；\n（2）求 f(x) 在 [0,π/2] 上的最大值和最小值。',
+      answer:
+        '（1）f(x)=sin(2x−π/6)+1/2，T=π；\n（2）最大值为 3/2（x=π/3），最小值为 0（x=0）。',
+      analysis:
+        '（1）sin²x=(1−cos2x)/2，sinx cosx=(1/2)sin2x，所以 f(x)=1/2−(1/2)cos2x+(√3/2)sin2x=1/2+sin(2x−π/6)，最小正周期 T=2π/2=π。\n（2）当 x∈[0,π/2] 时，2x−π/6∈[−π/6,5π/6]，sin 的范围为 [−1/2,1]，所以 f(x)∈[0,3/2]；最大值为 3/2（x=π/3），最小值为 0（x=0）。',
       difficulty: 3
     }
   ]

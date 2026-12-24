@@ -436,16 +436,98 @@ function tagChapter(subject: Subject, chapter: Chapter): Tagged[] {
 }
 
 /**
+ * 高中数学第五章（三角函数）专项整卷：固定选题，确保覆盖任意角与弧度制、三角函数概念、
+ * 诱导公式、图像与性质、三角恒等变换、y=Asin(ωx+φ)、图像与性质综合 7 节及其例题难度。
+ * 单选 8×4 + 多选 3×4 + 填空 4×4 + 解答 4×10 = 100 分 / 75 分钟。
+ */
+const M5_UNIT_PAPER_IDS = {
+  single: [
+    'm5-u1',
+    'trig-concept-8',
+    'induction-8',
+    'trig-graph-7',
+    'trig-identity-18',
+    'trig-transform-13',
+    'trig-comprehensive-3',
+    'trig-comprehensive-16'
+  ],
+  multiple: ['trig-identity-11', 'trig-transform-22', 'trig-comprehensive-9'],
+  fill: ['trig-graph-9', 'trig-transform-17', 'trig-comprehensive-7', 'trig-comprehensive-14'],
+  short: [
+    'trig-comprehensive-10',
+    'trig-transform-20',
+    'trig-comprehensive-11',
+    'trig-identity-19'
+  ]
+} as const
+
+function buildMathM5Paper(all: Tagged[]): Paper | null {
+  const byId = new Map(all.map((t) => [t.ex.id, t.ex]))
+  const pickIds = (ids: readonly string[]): Exercise[] | null => {
+    const out: Exercise[] = []
+    for (const id of ids) {
+      const ex = byId.get(id)
+      if (!ex) return null
+      out.push(ex)
+    }
+    return out
+  }
+  const single = pickIds(M5_UNIT_PAPER_IDS.single)
+  const multiple = pickIds(M5_UNIT_PAPER_IDS.multiple)
+  const fill = pickIds(M5_UNIT_PAPER_IDS.fill)
+  const short = pickIds(M5_UNIT_PAPER_IDS.short)
+  if (!single || !multiple || !fill || !short) return null
+  return {
+    sections: [
+      {
+        id: 'single',
+        title: '一、单项选择题',
+        instruction: `共 ${single.length} 题，每题 4 分，共 ${single.length * 4} 分`,
+        pointsPer: 4,
+        exercises: single
+      },
+      {
+        id: 'multiple',
+        title: '二、多项选择题',
+        instruction: `共 ${multiple.length} 题，每题 4 分，共 ${multiple.length * 4} 分`,
+        pointsPer: 4,
+        exercises: multiple
+      },
+      {
+        id: 'fill',
+        title: '三、填空题',
+        instruction: `共 ${fill.length} 题，每题 4 分，共 ${fill.length * 4} 分`,
+        pointsPer: 4,
+        exercises: fill
+      },
+      {
+        id: 'short',
+        title: '四、解答题',
+        instruction: `共 ${short.length} 题，每题 10 分，共 ${short.length * 10} 分`,
+        pointsPer: 10,
+        exercises: short
+      }
+    ],
+    durationSec: 75 * 60
+  }
+}
+
+/**
  * 章节单元过关的“小整卷”：
  * - 至少需要 2 道多问综合题，否则返回 null，回退到传统 10 题单元过关；
  * - 物理：单选 6 + 多选 2 + 综合 2，共 60 分 / 30 分钟；
  * - 化学/生物：单选 6 + 非选择 2 填空 + 2 综合，共 60 分 / 30 分钟；
- * - 数学：单选 4 + 多选 2 + 填空 2 + 解答 2，共 60 分 / 45 分钟；
+ * - 数学：单选 4 + 多选 2 + 填空 2 + 解答 2，共 60 分 / 45 分钟（m5 三角函数专项为 100 分 / 75 分钟）；
  * - 初中数学：单选 6 + 填空 4 + 解答 2，共 60 分 / 45 分钟。
  */
 export function buildUnitPaper(subject: Subject, chapter: Chapter): Paper | null {
   const all = tagChapter(subject, chapter)
   if (all.filter(isMultiPartShort).length < 2) return null
+
+  if (subject.id === 'math' && chapter.id === 'm5') {
+    const paper = buildMathM5Paper(all)
+    if (paper) return paper
+  }
 
   if (subject.id === 'junior-math') {
     const used = new Set<string>()

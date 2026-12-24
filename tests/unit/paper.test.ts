@@ -7,6 +7,7 @@ import {
   getPaperSpec
 } from '../../src/core/paper'
 import type { Chapter, Exercise, ExerciseType, Lesson, Subject } from '../../src/core/types'
+import { math } from '../../src/subjects/math'
 
 function ex(
   id: string,
@@ -453,6 +454,37 @@ describe('buildUnitPaper', () => {
       [chapter('ch', ['l1'])]
     )
     expect(buildUnitPaper(few, few.chapters[0])).toBeNull()
+  })
+
+  it('三角函数 m5 单元过关使用覆盖各节的加难整卷', () => {
+    const chapter = math.chapters.find((c) => c.id === 'm5')!
+    const paper = buildUnitPaper(math, chapter)!
+    expect(paper).not.toBeNull()
+    expect(paper.sections.map((s) => s.id)).toEqual(['single', 'multiple', 'fill', 'short'])
+    expect(paper.sections.map((s) => s.exercises.length)).toEqual([8, 3, 4, 4])
+    expect(paper.durationSec).toBe(75 * 60)
+    const total = paper.sections.reduce(
+      (sum, s) => sum + s.exercises.length * s.pointsPer,
+      0
+    )
+    expect(total).toBe(100)
+    const ids = allExercises(paper).map((e) => e.id)
+    expect(new Set(ids).size).toBe(19)
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        'm5-u1',
+        'trig-concept-8',
+        'induction-8',
+        'trig-graph-7',
+        'trig-identity-18',
+        'trig-transform-13',
+        'trig-comprehensive-3',
+        'trig-comprehensive-16'
+      ])
+    )
+    expect(ids).toEqual(
+      expect.arrayContaining(['trig-transform-20', 'trig-comprehensive-10', 'trig-comprehensive-11', 'trig-identity-19'])
+    )
   })
 
   it('章节单元过关题也会参与组卷并去重', () => {

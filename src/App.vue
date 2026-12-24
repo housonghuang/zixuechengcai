@@ -8,6 +8,14 @@ import { getLastGrade, setLastGrade, setLastSubject } from './core/storage/prefs
 import { useWrongBook } from './core/storage/wrongbook'
 import { useTheme, applyThemeToDocument, type ThemeChoice } from './core/storage/theme'
 import { APP_VERSION, APP_VERSION_TEXT } from './core/version'
+import {
+  diffManifests,
+  formatBytes,
+  loadSavedManifest,
+  parseManifest,
+  saveManifest,
+  type BuildManifest
+} from './core/updateManifest'
 
 const route = useRoute()
 const router = useRouter()
@@ -84,7 +92,9 @@ let updateInFlight: Promise<unknown> | null = null
 let lastAutoUpdateAt = 0
 
 const VERSION_TIMEOUT_MS = 4000
+const MANIFEST_TIMEOUT_MS = 6000
 const UPDATE_TIMEOUT_MS = 6000
+const UPDATE_INSTALL_WAIT_MS = 60_000
 const UPDATE_POLL_MS = 250
 
 const updateSW = registerSW({
@@ -95,6 +105,7 @@ const updateSW = registerSW({
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return
     swRegistration = registration
+    void syncLocalManifest(__APP_VERSION__)
     window.setInterval(autoCheckForUpdate, 60 * 60 * 1000)
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') autoCheckForUpdate()
@@ -153,6 +164,51 @@ async function fetchServerVersion(): Promise<string> {
   }
 }
 
+async function fetchBuildManifest(): Promise<BuildManifest> {
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), MANIFEST_TIMEOUT_MS)
+  try {
+    const res = await fetch(new URL('files.json', document.baseURI).href, {
+      cache: 'no-store',
+      signal: controller.signal
+    })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const manifest = parseManifest(await res.json())
+    if (!manifest) throw new Error('文件清单格式错误')
+    return manifest
+  } finally {
+    window.clearTimeout(timer)
+  }
+}
+
+/** 记录当前页面版本对应的文件清单（只缓存在本机，用于下一次更新时计算待下载文件）。 */
+async function syncLocalManifest(version: string) {
+  try {
+    const saved = loadSavedManifest()
+    if (saved && saved.version === version) return
+    const manifest = await fetchBuildManifest()
+    if (manifest.version === version) saveManifest(manifest)
+  } catch {
+    /* 文件清单仅用于展示更新量，失败不影响使用 */
+  }
+}
+
+/** 对比本地与远端文件清单，返回带更新文件数和预计下载大小的提示。 */
+async function describeUpdate(serverVersion: string): Promise<string> {
+  try {
+    const remote = await fetchBuildManifest()
+    const local = loadSavedManifest()
+    if (remote.version !== serverVersion || !local || local.version !== __APP_VERSION__) {
+      return '发现新版本，正在下载…'
+    }
+    const diff = diffManifests(local, remote.files)
+    if (!diff.count) return '发现新版本，正在下载…'
+    return `发现新版本：需更新 ${diff.count} 个文件（约 ${formatBytes(diff.bytes)}），正在下载…`
+  } catch {
+    return '发现新版本，正在下载…'
+  }
+}
+
 /** 自动检查：页面回到前台或每小时触发；先对比版本号，有变化才更新 SW，失败静默。 */
 function autoCheckForUpdate() {
   if (!swRegistration || !navigator.onLine) return
@@ -195,6 +251,7 @@ async function checkForUpdate() {
   let updateResolved = false
   let updateResolvedAt = 0
   let updateStartedAt = 0
+  let downloadLabel = '发现新版本，正在下载…'
 
   const stopPolling = () => {
     if (updatePollTimer) {
@@ -221,8 +278,9 @@ async function checkForUpdate() {
       return
     }
     if (reg.installing) {
-      updateMessage.value = '发现新版本，正在下载…'
-      if (Date.now() - updateStartedAt > UPDATE_TIMEOUT_MS * 2) {
+      updateMessage.value = downloadLabel
+      // 慢网下载主包可能需要几十秒，继续等待安装完成并自动刷新；超时才转后台
+      if (Date.now() - updateStartedAt > UPDATE_INSTALL_WAIT_MS) {
         finish('新版本正在后台下载，完成后会自动提示')
       }
       return
@@ -261,8 +319,12 @@ async function checkForUpdate() {
     return
   }
 
-  // 版本号不同：再让浏览器拉取 sw.js，只下载新增或变更的预缓存资源。
-  updateMessage.value = '发现新版本，正在获取…'
+  // 版本号不同：先看文件清单算出本次需要下载的文件数与预计流量（音频不列入），
+  // 再让浏览器拉取 sw.js，只下载新增或变更的预缓存资源。
+  updateMessage.value = '发现新版本，正在准备更新…'
+  downloadLabel = await describeUpdate(serverVersion)
+  if (finished) return
+  updateMessage.value = downloadLabel
   updateStartedAt = Date.now()
   updatePollTimer = window.setInterval(poll, UPDATE_POLL_MS)
   poll()

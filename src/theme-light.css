@@ -1561,6 +1561,48 @@ html.theme-light body {
   stroke: #d97706 !important;
 }
 
+/* 三角恒等变换：两角差余弦公式推导动画 */
+.app-root.theme-light .player .step-head {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player .step-desc {
+  color: #334155 !important;
+}
+.app-root.theme-light .player .f-line.num {
+  color: #15803d !important;
+}
+.app-root.theme-light .player .step {
+  cursor: pointer;
+}
+.app-root.theme-light .player svg .arc-diff,
+.app-root.theme-light .player svg .chord-line {
+  stroke: #b45309 !important;
+}
+.app-root.theme-light .player svg .pt-a {
+  fill: #2563eb !important;
+}
+.app-root.theme-light .player svg .pt-b {
+  fill: #db2777 !important;
+}
+.app-root.theme-light .player.cosdiff svg text {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.cosdiff svg .lbl-alpha {
+  fill: #1d4ed8 !important;
+}
+.app-root.theme-light .player.cosdiff svg .lbl-beta {
+  fill: #be185d !important;
+}
+.app-root.theme-light .player.cosdiff svg .lbl-diff {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.cosdiff svg .lbl-p1 {
+  fill: #1d4ed8 !important;
+}
+.app-root.theme-light .player.cosdiff svg .lbl-p2 {
+  fill: #be185d !important;
+}
+
 /* 精讲例题语音讲解 */
 .app-root.theme-light .player .narr-status {
   color: #64748b !important;

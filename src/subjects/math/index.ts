@@ -39,6 +39,7 @@ const AngleRadianCoach = defineAsyncComponent(() => import('./anim/AngleRadianCo
 const TrigConceptCoach = defineAsyncComponent(() => import('./anim/TrigConceptCoach.vue'))
 const InductionCoach = defineAsyncComponent(() => import('./anim/InductionCoach.vue'))
 const TrigIdentityCoach = defineAsyncComponent(() => import('./anim/TrigIdentityCoach.vue'))
+const CosDiffDerivation = defineAsyncComponent(() => import('./anim/CosDiffDerivation.vue'))
 
 const GRADE = 'g1s1'
 
@@ -63,7 +64,7 @@ const lessonAnims: Record<string, string[]> = {
   'trig-concept': ['unit-circle', 'trig-signs', 'trig-concept-coach'],
   induction: ['unit-circle', 'induction-formula', 'induction-coach'],
   'trig-graph': ['unit-circle', 'function-explorer-sine', 'trig-graph-coach'],
-  'trig-identity': ['trig-identity-coach'],
+  'trig-identity': ['cos-diff-derivation', 'trig-identity-coach'],
   'trig-transform': ['trig-transform', 'function-explorer-sine'],
   'set-parameter': ['set-venn', 'interval-containment'],
   'function-comprehensive': ['function-explorer', 'parity', 'monotonicity', 'composite-function'],
@@ -194,6 +195,7 @@ export const math: Subject = {
     'trig-concept-coach': { component: TrigConceptCoach },
     'induction-coach': { component: InductionCoach },
     'trig-identity-coach': { component: TrigIdentityCoach },
+    'cos-diff-derivation': { component: CosDiffDerivation },
     'inequality-line': { component: InequalityLine },
     'exp-log-compare': { component: ExpLogCompare },
     'trig-transform': { component: TrigTransform },

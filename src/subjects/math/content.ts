@@ -996,6 +996,8 @@ $$(\\cos\\alpha-\\cos\\beta)^2+(\\sin\\alpha-\\sin\\beta)^2=(\\cos(\\alpha-\\bet
 $$\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$$
 该公式对任意角 $\\alpha,\\beta$ 都成立。
 
+> 📌 **推导动画**：拖动 $\\alpha$、$\\beta$ 滑杆，按步骤观看「坐标算弦长 → 绕原点旋转 → 两次距离相等」推出公式的全过程，见下方动画「两角差余弦公式推导 · cos(α−β)」。
+
 ### 2. 两角和与差的正弦、余弦、正切公式
 - **余弦**（余余正正，符号相反）：
 $$\\cos(\\alpha\\pm\\beta)=\\cos\\alpha\\cos\\beta\\mp\\sin\\alpha\\sin\\beta$$

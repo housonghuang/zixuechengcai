@@ -1,23 +1,13 @@
 import type { Chapter, Subject } from './types'
 import { DEFAULT_GRADE, grades, type Grade } from './grades'
-import { biology } from '../subjects/biology'
-import { chemistry } from '../subjects/chemistry'
-import { math } from '../subjects/math'
-import { physics } from '../subjects/physics'
-import { primaryMath } from '../subjects/primary-math'
-import { primaryMath2 } from '../subjects/primary-math-2'
-import { juniorMath } from '../subjects/junior-math'
 
-/** 学科注册表：新增学科只需在这里加一项 */
-export const subjects: Subject[] = [
-  math,
-  physics,
-  chemistry,
-  biology,
-  primaryMath,
-  primaryMath2,
-  juniorMath
-]
+/** 学科注册表：由 subjectLoader 按需加载后填充分科数据 */
+export const subjects: Subject[] = []
+
+/** 注册已加载的学科模块（保持传入顺序） */
+export function registerSubjects(list: Subject[]): void {
+  subjects.splice(0, subjects.length, ...list)
+}
 
 export function getSubject(id: string): Subject | undefined {
   return subjects.find((s) => s.id === id)

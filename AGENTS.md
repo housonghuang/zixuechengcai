@@ -582,6 +582,8 @@ anims: { 'my-anim': { component: MyAnim } }
 | `zixue:v1:theme` | 主题选择：`dark` / `light` / `system`，默认 `dark` |
 | `zixue:v1:grade` | 上次选择的年级 |
 | `zixue:v1:subject` | 上次选择的学科 |
+| `zixue:v1:files` | 当前页面版本的更新清单（files.json 快照，用于比较待更新文件） |
+| `zixue:v1:subjects` | 当前页面版本的学科数据清单（subjects.json 快照，离线兜底） |
 
 - 版本更新不会清除这些数据；清除 Safari 网站数据会清空。
 - 键名带 `v1:`，结构升级时新增迁移逻辑。
@@ -692,11 +694,13 @@ anims: { 'my-anim': { component: MyAnim } }
    - markmap chunk 约 705 KB（gzip 243 KB），已懒加载，仅章节/小节页加载。
 
 4. **PWA 更新机制**
-   - `vite.config.ts`：`registerType: 'prompt'`、`injectRegister: null`、`workbox.clientsClaim: true`（激活时接管页面，配合 `updateSW(true)` 触发刷新）。
+   - `vite.config.ts`：`strategies: 'injectManifest'`、`registerType: 'prompt'`、`injectRegister: null`；自定义 Service Worker 位于 `src/sw.ts`（激活时 `clients.claim()`，配合 `updateSW(true)` 触发刷新）。
    - 构建版本号取构建时的 UTC 时间（ISO 字符串，精确到毫秒），同时生成 `dist/version.json`（`{"version":"..."}`）并注入 `index.html` 的 `<meta name="app-version">`；前端通过 `src/core/version.ts` 的 `readAppVersion()` 从 meta 读取，不再把版本号打进 JS 包，避免每次构建时间变化导致主包与依赖它的懒加载 chunk 全部改名。`version.json` 用 `globIgnores` 排除在预缓存清单外，避免自引用。
-   - 构建同时生成 `dist/files.json`：逐项记录除 `version.json`、`files.json`、`sw.js`、`workbox-*.js`、`audio/**` 之外的每个产物文件的相对 URL、SHA-256 前 16 位内容 hash、原始大小 `size` 与 gzip 大小 `gzipSize`（不再记录未参与比较的 `mtime`）；`audio/**` 不进入预缓存也不进入文件清单，避免随版本更新下载音频（约 16.8 MB）。
-   - 构建通过 `manualChunks` 把 `vue`/`vue-router`、`katex`/`marked`、`markmap`/`d3` 拆成稳定的 vendor chunk，懒加载 chunk 从 vendor 而不是主入口导入公共运行时，避免主入口改名时连带全部 chunk 重命名。
-   - 更新对比逻辑在 `src/core/updateManifest.ts`：`parseManifest` 校验远端清单、`diffManifests` 按 URL+hash 找出新增或变更文件并汇总预计 gzip 下载量、`loadSavedManifest`/`saveManifest` 把当前页面版本的文件清单缓存到 `localStorage` 的 `zixue:v1:files`；同 hash 未变更的带哈希资源不计入待下载，音频在点击播放时才通过运行时缓存下载。
+   - 学科数据按“年级/学期 + 学科”拆成 7 个入口（`src/subject-entries/g1s1-math.ts` 等，`build.rollupOptions.input` 多入口，`preserveEntrySignatures: 'strict'`）。构建在 `dist/subjects.json` 记录各学科模块的产物 URL、大小与 gzip 大小；`src/core/subjectLoader.ts` 在应用挂载前按清单动态 `import()` 这些模块（开发/测试环境直接导入源码）。主入口 `main-*.js` 不再包含任何学科正文与题库，修改高一上数学只会改变对应的 `subject-g1s1-math-*.js`。
+   - `dist/files.json` 为轻量更新清单：带内容哈希的 Vite 产物直接用 URL 作为版本，条目为 `[url, gzipSize]`；仅 `index.html`、`manifest.webmanifest`、`icon.svg` 等稳定文件名附带 8 位 `rev`（`[url, gzipSize, rev]`）；不再计算逐文件 SHA-256 或记录 `mtime`，`audio/**`、`version.json`、`subjects.json`、`files.json`、`sw.js` 不列入。
+   - 构建通过 `manualChunks` 把 `vue`/`vue-router`、`katex`/`marked`、`markmap`/`d3` 拆成稳定的 vendor chunk，懒加载 chunk 从 vendor 而不是主入口导入公共运行时；`core/storage/theme.ts` 单独成块，避免主入口改名时连带懒加载 chunk 重命名。
+   - 客户端对比逻辑在 `src/core/updateManifest.ts`：`parseManifest` 校验清单、`diffManifests` 只做 URL 与 `rev` 字符串比对（带哈希 URL 相同即视为未变，无需计算任何哈希），`loadSavedManifest`/`saveManifest` 把当前页面版本的清单缓存到 `localStorage` 的 `zixue:v1:files`；`parseSubjectManifest`/`loadSavedSubjectManifest`/`saveSubjectManifest` 管理 `zixue:v1:subjects`。
+   - Service Worker（`src/sw.ts`）：安装时一次性 `cache.keys()` 读取已有缓存键集合，在内存中与 `self.__WB_MANIFEST`（`vite-plugin-pwa` 注入，`dontCacheBustURLsMatching: /-/` 让带哈希资源 `revision: null`）对比，只并行下载缺失/变更文件（并发 6），不再逐条 `cacheMatch`；沿用 `workbox-precache-v2-<scope>` 缓存名与 `__WB_REVISION__` 键格式，可直接复用旧 Workbox 缓存。激活时清理不在清单中的缓存条目并接管页面；导航请求返回缓存的 `index.html`，音频使用独立的 `narration-audio` 运行时缓存（最多 80 条、180 天）。
    - 检查更新先 `fetch('version.json', { cache: 'no-store' })` 对比版本号：一致立即提示“已是最新版本”，不下载 `sw.js`；不同时再取 `files.json` 对比本地清单，提示“需更新 N 个文件（约 X KB）”，然后才调用 `registration.update()`。`version.json` 请求 4 秒超时，`files.json` 6 秒超时；Service Worker 安装中最多等待 60 秒并显示预计下载量，超时才提示“正在后台下载”。
    - 页面通过 `src/core/version.ts` 的 `APP_VERSION_TEXT` 在侧边栏“检查更新”下方和帮助页显示当前版本（按设备时区格式化为 `YYYY-MM-DD HH:mm`）。
    - `App.vue` 通过 `virtual:pwa-register` 手动注册；新版本就绪时顶部显示「发现新版本 / 点击刷新」，点击调用 `updateSW(true)` 后重载。
@@ -760,7 +764,7 @@ anims: { 'my-anim': { component: MyAnim } }
 - 使用说明：首页与侧边栏入口；说明本机存储、数据丢失场景、错题本导出、iPad/安卓/桌面安装到主屏幕、学习流程与常见问题。
 - 学习体验：搜索、本节目录、字号调节、最近学习、回到顶部；窄屏首页“最近学习”只显示最近 1 条，点“更多”展开，避免占用过多纵向空间。
 - 主题：首页与侧边栏均可选深色 / 浅色 / 跟随系统；**默认跟随系统**，选择写入 `zixue:v1:theme`，下次进入自动恢复；首屏在 `index.html` 内联脚本中提前应用主题，避免闪白/闪黑；浅色主题通过 `html.theme-light` + `theme-light.css` 覆盖页面、侧栏、练习、导图、使用说明及小学/物理/化学/生物/高中数学动画。
-- 版本更新：构建时生成 `version.json`（内容为 UTC 构建时间）和 `files.json`（每个产物文件的 hash、大小、gzip 大小、写出时间，不含音频），前端内嵌同一版本号；侧边栏“检查更新”下方与帮助页显示当前版本（本地时间 `YYYY-MM-DD HH:mm`）。点“检查更新”先请求很小的 `version.json` 对比版本：一致立即提示“已是最新版本”，不下载 `sw.js`；不同再对比本地与远端文件清单，提示需更新文件数与预计下载大小，只下载新增或 hash 变化的资源，音频仅在点击播放时下载并运行时缓存。Service Worker 下载中显示“正在下载”，完成后自动刷新；超时才转后台检查与顶部横幅提示。手动检查与“回到前台/每小时”自动检查复用同一个 update 请求，避免 iPad 上重复请求排队。顶部“发现新版本”横幅仍保留。
+- 版本更新：构建时生成 `version.json`（内容为 UTC 构建时间）、`subjects.json`（7 个“年级/学期 + 学科”数据模块 URL）和轻量 `files.json`（带哈希资源以 URL 为版本，稳定文件附带 8 位 rev，不再计算逐文件 SHA-256 或记录时间戳），构建时间同时写入 `index.html` 的 `<meta name="app-version">`，不进入 JS 包；侧边栏“检查更新”下方与帮助页显示当前版本（本地时间 `YYYY-MM-DD HH:mm`）。更新时 Service Worker 一次读取缓存键集合做内存比对，只下载新增或变更的学科数据模块、动画 chunk 等，其余全部复用缓存；修改高一上数学通常只下载该学科数据模块与 `index.html`。点“检查更新”先请求很小的 `version.json` 对比版本：一致立即提示“已是最新版本”，不下载 `sw.js`；不同再对比本地与远端文件清单，提示需更新文件数与预计下载大小。音频仅在点击播放时下载并运行时缓存。Service Worker 下载中显示“正在下载”，完成后自动刷新；超时才转后台检查与顶部横幅提示。手动检查与“回到前台/每小时”自动检查复用同一个 update 请求，避免 iPad 上重复请求排队。顶部“发现新版本”横幅仍保留。
 - 学科顺序：高中数学 → 物理 → 化学 → 生物 → 小学六上数学 → 小学六下数学；六年级上册只显示小学数学上册，六年级下册只显示小学数学下册（学科名均为“数学”）。
 - 部署：GitHub Pages 自动部署正常。
 

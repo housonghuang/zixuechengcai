@@ -5,7 +5,17 @@ import 'katex/dist/katex.min.css'
 import './style.css'
 import './theme-light.css'
 import { applyThemeToDocument } from './core/storage/theme'
+import { loadAllSubjects } from './core/subjectLoader'
 
 applyThemeToDocument()
 
-createApp(App).use(router).mount('#app')
+async function bootstrap() {
+  try {
+    await loadAllSubjects()
+  } catch (err) {
+    console.error('加载学科数据失败', err)
+  }
+  createApp(App).use(router).mount('#app')
+}
+
+void bootstrap()

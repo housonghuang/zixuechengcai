@@ -1,0 +1,135 @@
+import type { Subject } from './types'
+import { APP_VERSION } from './version'
+import { registerSubjects } from './registry'
+import {
+  loadSavedSubjectManifest,
+  parseSubjectManifest,
+  saveSubjectManifest,
+  type SubjectManifest
+} from './updateManifest'
+
+/** 7 个“年级/学期 + 学科”数据模块的固定加载顺序 */
+export const SUBJECT_UNIT_KEYS = [
+  'g1s1/math',
+  'g1s1/physics',
+  'g1s1/chemistry',
+  'g1s1/biology',
+  'g6s1/math',
+  'g6s2/math',
+  'g7s1/math'
+] as const
+
+const SUBJECT_MANIFEST_TIMEOUT_MS = 6000
+
+/**
+ * 选择与当前页面版本匹配的学科清单：优先远端，其次本机缓存；
+ * 版本不一致时优先本机缓存（旧页面配合旧 SW 缓存），没有缓存则退回远端。
+ */
+export function selectSubjectManifest(
+  remote: SubjectManifest | null,
+  saved: SubjectManifest | null,
+  version: string
+): SubjectManifest | null {
+  if (remote && remote.version === version) return remote
+  if (saved && saved.version === version) return saved
+  return remote ?? saved
+}
+
+export async function fetchSubjectManifest(): Promise<SubjectManifest | null> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), SUBJECT_MANIFEST_TIMEOUT_MS)
+  try {
+    const res = await fetch(new URL('subjects.json', document.baseURI).href, {
+      cache: 'no-store',
+      signal: controller.signal
+    })
+    if (!res.ok) return null
+    return parseSubjectManifest(await res.json())
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+type SubjectModule = { default?: Subject }
+
+/** 按清单中的 URL 动态导入各学科数据模块 */
+export async function importSubjectsFromManifest(
+  manifest: SubjectManifest,
+  importer: (key: string, url: string) => Promise<SubjectModule> = (_key, url) =>
+    import(/* @vite-ignore */ new URL(url, document.baseURI).href) as Promise<SubjectModule>
+): Promise<Subject[]> {
+  return Promise.all(
+    SUBJECT_UNIT_KEYS.map(async (key) => {
+      const unit = manifest.units[key]
+      if (!unit) throw new Error(`缺少学科模块：${key}`)
+      const mod = await importer(key, unit.url)
+      const subject = mod.default
+      if (!subject) throw new Error(`学科模块格式错误：${key}`)
+      return subject
+    })
+  )
+}
+
+export interface ProductionLoaderDeps {
+  fetchRemote?: () => Promise<SubjectManifest | null>
+  loadSaved?: () => SubjectManifest | null
+  save?: (manifest: SubjectManifest) => void
+  importer?: (key: string, url: string) => Promise<SubjectModule>
+  version?: string
+}
+
+/** 生产环境加载：读取 subjects.json 清单，按其中 URL 动态导入各学科数据模块 */
+export async function loadProductionSubjects(deps: ProductionLoaderDeps = {}): Promise<Subject[]> {
+  const fetchRemote = deps.fetchRemote ?? fetchSubjectManifest
+  const loadSaved = deps.loadSaved ?? loadSavedSubjectManifest
+  const save = deps.save ?? saveSubjectManifest
+  const version = deps.version ?? APP_VERSION
+  const remote = await fetchRemote()
+  const saved = loadSaved()
+  const manifest = selectSubjectManifest(remote, saved, version)
+  if (!manifest) throw new Error('无法加载学科清单')
+  if (remote && remote.version === version) save(remote)
+  return importSubjectsFromManifest(manifest, deps.importer)
+}
+
+/** 开发/测试环境直接从源码导入，避免依赖构建产物 subjects.json */
+async function loadDevSubjects(): Promise<Subject[]> {
+  const [math, physics, chemistry, biology, primaryMath, primaryMath2, juniorMath] =
+    await Promise.all([
+      import('../subjects/math'),
+      import('../subjects/physics'),
+      import('../subjects/chemistry'),
+      import('../subjects/biology'),
+      import('../subjects/primary-math'),
+      import('../subjects/primary-math-2'),
+      import('../subjects/junior-math')
+    ])
+  return [
+    math.math,
+    physics.physics,
+    chemistry.chemistry,
+    biology.biology,
+    primaryMath.primaryMath,
+    primaryMath2.primaryMath2,
+    juniorMath.juniorMath
+  ]
+}
+
+let loadingPromise: Promise<void> | null = null
+
+/** 加载并注册全部学科数据；重复调用复用同一个加载过程 */
+export function loadAllSubjects(
+  loader: () => Promise<Subject[]> = () => (import.meta.env.PROD ? loadProductionSubjects() : loadDevSubjects())
+): Promise<void> {
+  if (!loadingPromise) {
+    loadingPromise = loader()
+      .then((list) => registerSubjects(list))
+      .catch((err) => {
+        loadingPromise = null
+        throw err
+      })
+  }
+  return loadingPromise
+}

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import {
   getChapter,
   getChaptersForGrade,
@@ -9,10 +9,17 @@ import {
   gradeOf,
   subjects
 } from '../../src/core/registry'
+import { loadAllSubjects } from '../../src/core/subjectLoader'
 import { DEFAULT_GRADE } from '../../src/core/grades'
 import type { Chapter } from '../../src/core/types'
 
 describe('registry', () => {
+  beforeAll(async () => {
+    await loadAllSubjects()
+    // 重复调用复用同一加载结果
+    await loadAllSubjects()
+  })
+
   it('注册了高中数学、物理、化学、生物、小学六年级数学和初一上册数学', () => {
     expect(subjects.map((s) => s.id)).toEqual([
       'math',

@@ -1561,7 +1561,7 @@ html.theme-light body {
   stroke: #d97706 !important;
 }
 
-/* 三角恒等变换：两角差余弦公式推导动画 */
+/* 三角恒等变换：公式推导动画（C± 单位圆、和差角、二倍角、降幂、半角、辅助角） */
 .app-root.theme-light .player .step-head {
   color: #1d4ed8 !important;
 }
@@ -1584,6 +1584,14 @@ html.theme-light body {
 .app-root.theme-light .player svg .pt-b {
   fill: #db2777 !important;
 }
+.app-root.theme-light .player svg .ray-a,
+.app-root.theme-light .player svg .arc-alpha {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player svg .ray-b,
+.app-root.theme-light .player svg .arc-beta {
+  stroke: #db2777 !important;
+}
 .app-root.theme-light .player.cosdiff svg text {
   fill: #334155 !important;
 }
@@ -1601,6 +1609,104 @@ html.theme-light body {
 }
 .app-root.theme-light .player.cosdiff svg .lbl-p2 {
   fill: #be185d !important;
+}
+.app-root.theme-light .player.cosdiff svg .pt-amber {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.cosdiff svg .half-quad {
+  fill: #fde68a !important;
+}
+.app-root.theme-light .player.cosdiff .tabs button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.cosdiff .tabs button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player.cosdiff .step.done {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.cosdiff .step.active {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player.cosdiff .presets button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.cosdiff .presets button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player.cosdiff .board {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .player.cosdiff .board-title {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.cosdiff .chain-node,
+.app-root.theme-light .player.cosdiff .b-card {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.cosdiff .chain-node b {
+  color: #0f172a !important;
+}
+.app-root.theme-light .player.cosdiff .chain-node span,
+.app-root.theme-light .player.cosdiff .b-v {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player.cosdiff .chain-node.on,
+.app-root.theme-light .player.cosdiff .b-card.on {
+  background: #eff6ff !important;
+  border-color: #3b82f6 !important;
+  box-shadow: none !important;
+}
+.app-root.theme-light .player.cosdiff .chain-node.on b {
+  color: #1e3a8a !important;
+}
+.app-root.theme-light .player.cosdiff .chain-arrow,
+.app-root.theme-light .player.cosdiff .board-foot,
+.app-root.theme-light .player.cosdiff .b-sub {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.cosdiff .b-check {
+  color: #15803d !important;
+}
+.app-root.theme-light .player.cosdiff .sign-board {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .player.cosdiff .sign-board b {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.cosdiff .sign-chip {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.cosdiff .sign-chip.pos {
+  border-color: #16a34a !important;
+  color: #166534 !important;
+}
+.app-root.theme-light .player.cosdiff .sign-chip.neg {
+  border-color: #dc2626 !important;
+  color: #b91c1c !important;
+}
+.app-root.theme-light .player.cosdiff .sign-chip.zero {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.cosdiff .readout span.ok-text {
+  background: #f0fdf4 !important;
+  border-color: #16a34a !important;
+  color: #166534 !important;
 }
 
 /* 精讲例题语音讲解 */

@@ -13,15 +13,13 @@ const e1: BuildFileEntry = {
   url: 'index.html',
   hash: 'aaa',
   size: 1000,
-  gzipSize: 800,
-  mtime: '2026-12-24T00:00:00.000Z'
+  gzipSize: 800
 }
 const e2: BuildFileEntry = {
   url: 'assets/main.js',
   hash: 'bbb',
   size: 50000,
-  gzipSize: 15000,
-  mtime: '2026-12-24T00:00:00.000Z'
+  gzipSize: 15000
 }
 
 describe('updateManifest', () => {
@@ -46,14 +44,21 @@ describe('updateManifest', () => {
     expect(parseManifest({ version: 'v2', files: [{ ...e1, hash: '' }] })).toBeNull()
     expect(parseManifest({ version: 'v2', files: [{ ...e1, size: -1 }] })).toBeNull()
     expect(parseManifest({ version: 'v2', files: [{ ...e1, gzipSize: 'x' }] })).toBeNull()
-    expect(parseManifest({ version: 'v2', files: [{ ...e1, mtime: '' }] })).toBeNull()
+  })
+
+  it('parseManifest 忽略条目中的多余字段（如旧清单的 mtime）', () => {
+    const parsed = parseManifest({
+      version: 'v2',
+      files: [{ ...e1, mtime: '2026-12-24T00:00:00.000Z' }]
+    })
+    expect(parsed).toEqual({ version: 'v2', files: [e1] })
   })
 
   it('diffManifests 只把新增或 hash 变化的文件计入待更新', () => {
     const next: BuildFileEntry[] = [
       { ...e1, hash: 'aaa-new' },
       e2,
-      { url: 'assets/new.js', hash: 'ccc', size: 100, gzipSize: 60, mtime: '' }
+      { url: 'assets/new.js', hash: 'ccc', size: 100, gzipSize: 60 }
     ]
     const prev: BuildManifest = { version: 'v1', files: [e1, { ...e2, hash: 'old' }, { ...e2, url: 'assets/gone.js' }] }
     const diff = diffManifests(prev, next)

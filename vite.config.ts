@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { defineConfig, type Plugin } from 'vite'
@@ -32,7 +32,7 @@ function collectFiles(dir: string, root = dir, out: string[] = []): string[] {
   return out
 }
 
-/** 构建结束后写出 files.json：每个产物文件包含 hash、大小、gzip 大小和写出时间，音频不列入。 */
+/** 构建结束后写出 files.json：每个产物文件包含内容 hash、大小和 gzip 大小，音频不列入。 */
 function writeFilesManifest(outDir: string) {
   if (!existsSync(outDir)) return
   const files = collectFiles(outDir)
@@ -46,8 +46,7 @@ function writeFilesManifest(outDir: string) {
         url,
         hash,
         size: buf.length,
-        gzipSize: Math.min(buf.length, gz),
-        mtime: statSync(full).mtime.toISOString()
+        gzipSize: Math.min(buf.length, gz)
       }
     })
   writeFileSync(
@@ -77,6 +76,16 @@ function versionFilePlugin(): Plugin {
         next()
       })
     },
+    // 版本号写入 index.html 的 meta，不进入 JS 包，避免每次构建时间变化导致主包及依赖它的懒加载 chunk 全部改名
+    transformIndexHtml() {
+      return [
+        {
+          tag: 'meta',
+          attrs: { name: 'app-version', content: BUILD_ID },
+          injectTo: 'head-prepend'
+        }
+      ]
+    },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'version.json', source: VERSION_BODY })
     },
@@ -88,8 +97,26 @@ function versionFilePlugin(): Plugin {
 
 export default defineConfig({
   base: './',
-  define: {
-    __APP_VERSION__: JSON.stringify(BUILD_ID)
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          // Vue SFC 编译注入的 export helper 也放进稳定 vendor，避免懒加载 chunk 依赖主入口
+          if (id.includes('plugin-vue:export-helper')) return 'vue-vendor'
+          // 被 MindMap 等懒加载组件与主入口共用的主题模块单独成块，避免主入口改名连带懒加载 chunk
+          if (id.replace(/\\/g, '/').endsWith('/src/core/storage/theme.ts')) return 'core-theme'
+          if (!id.includes('node_modules')) return undefined
+          if (/node_modules[\\/](markmap|d3|internmap|delaunator|robust-predicates)/.test(id)) {
+            // markmap 及其 d3 依赖放在单独的懒加载 vendor 中，避免进入首屏
+
+            return 'markmap-vendor'
+          }
+          if (/node_modules[\\/](katex|marked)/.test(id)) return 'markdown-vendor'
+          if (/node_modules[\\/](@vue|vue|vue-router)[\\/]/.test(id)) return 'vue-vendor'
+          return undefined
+        }
+      }
+    }
   },
   plugins: [
     vue(),

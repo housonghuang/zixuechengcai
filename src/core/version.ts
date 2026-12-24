@@ -1,5 +1,13 @@
-/** 当前页面构建版本号（构建时间 ISO 字符串，UTC），与线上 version.json 一致。 */
-export const APP_VERSION = __APP_VERSION__
+/**
+ * 当前页面构建版本号（构建时间 ISO 字符串，UTC），与线上 version.json 一致。
+ * 版本号由构建插件写入 index.html 的 <meta name="app-version">，不进入 JS 包。
+ */
+export function readAppVersion(doc: Document = document): string {
+  const meta = doc.querySelector('meta[name="app-version"]')
+  return meta?.getAttribute('content')?.trim() ?? ''
+}
+
+export const APP_VERSION = readAppVersion()
 
 /** 把构建时间格式化为本机时区的「YYYY-MM-DD HH:mm」；timeZone 可指定时区（便于测试）。 */
 export function formatVersionTime(version: string, timeZone?: string): string {

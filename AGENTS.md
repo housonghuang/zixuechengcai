@@ -693,8 +693,9 @@ anims: { 'my-anim': { component: MyAnim } }
 
 4. **PWA 更新机制**
    - `vite.config.ts`：`registerType: 'prompt'`、`injectRegister: null`、`workbox.clientsClaim: true`（激活时接管页面，配合 `updateSW(true)` 触发刷新）。
-   - 构建版本号 `__APP_VERSION__` 直接取构建时的 UTC 时间（ISO 字符串，精确到毫秒），同时生成 `dist/version.json`（`{"version":"..."}`），前端内嵌值与文件内容一致；`version.json` 用 `globIgnores` 排除在预缓存清单外，避免自引用。
-   - 构建同时生成 `dist/files.json`：逐项记录除 `version.json`、`files.json`、`sw.js`、`workbox-*.js`、`audio/**` 之外的每个产物文件的相对 URL、SHA-256 前 16 位 hash、原始大小 `size`、gzip 大小 `gzipSize` 与构建写出时间 `mtime`；`audio/**` 不进入预缓存也不进入文件清单，避免随版本更新下载音频（约 16.8 MB）。
+   - 构建版本号取构建时的 UTC 时间（ISO 字符串，精确到毫秒），同时生成 `dist/version.json`（`{"version":"..."}`）并注入 `index.html` 的 `<meta name="app-version">`；前端通过 `src/core/version.ts` 的 `readAppVersion()` 从 meta 读取，不再把版本号打进 JS 包，避免每次构建时间变化导致主包与依赖它的懒加载 chunk 全部改名。`version.json` 用 `globIgnores` 排除在预缓存清单外，避免自引用。
+   - 构建同时生成 `dist/files.json`：逐项记录除 `version.json`、`files.json`、`sw.js`、`workbox-*.js`、`audio/**` 之外的每个产物文件的相对 URL、SHA-256 前 16 位内容 hash、原始大小 `size` 与 gzip 大小 `gzipSize`（不再记录未参与比较的 `mtime`）；`audio/**` 不进入预缓存也不进入文件清单，避免随版本更新下载音频（约 16.8 MB）。
+   - 构建通过 `manualChunks` 把 `vue`/`vue-router`、`katex`/`marked`、`markmap`/`d3` 拆成稳定的 vendor chunk，懒加载 chunk 从 vendor 而不是主入口导入公共运行时，避免主入口改名时连带全部 chunk 重命名。
    - 更新对比逻辑在 `src/core/updateManifest.ts`：`parseManifest` 校验远端清单、`diffManifests` 按 URL+hash 找出新增或变更文件并汇总预计 gzip 下载量、`loadSavedManifest`/`saveManifest` 把当前页面版本的文件清单缓存到 `localStorage` 的 `zixue:v1:files`；同 hash 未变更的带哈希资源不计入待下载，音频在点击播放时才通过运行时缓存下载。
    - 检查更新先 `fetch('version.json', { cache: 'no-store' })` 对比版本号：一致立即提示“已是最新版本”，不下载 `sw.js`；不同时再取 `files.json` 对比本地清单，提示“需更新 N 个文件（约 X KB）”，然后才调用 `registration.update()`。`version.json` 请求 4 秒超时，`files.json` 6 秒超时；Service Worker 安装中最多等待 60 秒并显示预计下载量，超时才提示“正在后台下载”。
    - 页面通过 `src/core/version.ts` 的 `APP_VERSION_TEXT` 在侧边栏“检查更新”下方和帮助页显示当前版本（按设备时区格式化为 `YYYY-MM-DD HH:mm`）。

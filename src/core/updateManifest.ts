@@ -1,17 +1,16 @@
 /**
  * 构建文件清单（dist/files.json）的读取、校验与差异比较。
  *
- * 每个条目包含相对路径 url、内容 hash、原始大小 size、gzip 估算大小 gzipSize
- * 以及构建写出时间 mtime。更新时把远端清单与本地缓存清单逐项对比，只把
- * hash 发生变化的文件计入待下载列表；音频（audio/**）不在清单中，首次点击
- * 播放时才由 Service Worker 的 runtimeCaching 下载并缓存。
+ * 每个条目包含相对路径 url、内容 hash、原始大小 size 和 gzip 估算大小 gzipSize。
+ * 更新时把远端清单与本地缓存清单逐项对比，只把 hash 发生变化的文件计入待下载列表；
+ * 音频（audio/**）不在清单中，首次点击播放时才由 Service Worker 的 runtimeCaching
+ * 下载并缓存。
  */
 export interface BuildFileEntry {
   url: string
   hash: string
   size: number
   gzipSize: number
-  mtime: string
 }
 
 export interface BuildManifest {
@@ -39,13 +38,11 @@ function parseEntry(raw: unknown): BuildFileEntry | null {
   if (typeof e.url !== 'string' || !e.url) return null
   if (typeof e.hash !== 'string' || !e.hash) return null
   if (!validSize(e.size) || !validSize(e.gzipSize)) return null
-  if (typeof e.mtime !== 'string' || !e.mtime) return null
   return {
     url: e.url,
     hash: e.hash,
     size: e.size,
-    gzipSize: e.gzipSize,
-    mtime: e.mtime
+    gzipSize: e.gzipSize
   }
 }
 

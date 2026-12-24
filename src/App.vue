@@ -105,7 +105,7 @@ const updateSW = registerSW({
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return
     swRegistration = registration
-    void syncLocalManifest(__APP_VERSION__)
+    void syncLocalManifest(APP_VERSION)
     window.setInterval(autoCheckForUpdate, 60 * 60 * 1000)
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') autoCheckForUpdate()
@@ -198,7 +198,7 @@ async function describeUpdate(serverVersion: string): Promise<string> {
   try {
     const remote = await fetchBuildManifest()
     const local = loadSavedManifest()
-    if (remote.version !== serverVersion || !local || local.version !== __APP_VERSION__) {
+    if (remote.version !== serverVersion || !local || local.version !== APP_VERSION) {
       return '发现新版本，正在下载…'
     }
     const diff = diffManifests(local, remote.files)
@@ -217,7 +217,7 @@ function autoCheckForUpdate() {
   lastAutoUpdateAt = now
   void fetchServerVersion()
     .then((version) => {
-      if (version !== __APP_VERSION__ && swRegistration) {
+      if (version !== APP_VERSION && swRegistration) {
         return requestUpdate(swRegistration)
       }
       return undefined
@@ -310,7 +310,7 @@ async function checkForUpdate() {
   }
   if (finished) return
 
-  if (serverVersion === __APP_VERSION__) {
+  if (serverVersion === APP_VERSION) {
     if (needRefresh.value || reg.waiting) {
       finish('', true)
     } else {

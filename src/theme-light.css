@@ -1591,6 +1591,14 @@ html.theme-light body {
   fill: #b45309 !important;
   stroke: #ffffff !important;
 }
+.app-root.theme-light .player.coach svg.simplify-svg .chain-box {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.coach svg.simplify-svg .chain-box.active {
+  fill: #fffbeb !important;
+  stroke: #d97706 !important;
+}
 
 /* 三角恒等变换：公式推导动画（C± 单位圆、和差角、二倍角、降幂、半角、辅助角） */
 .app-root.theme-light .player .step-head {

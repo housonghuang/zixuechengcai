@@ -6,7 +6,7 @@ import { GRAPH_HEIGHT, GRAPH_PLOT, GRAPH_WIDTH } from './graphLayout'
 import GraphZoomBar from './GraphZoomBar.vue'
 import { fmt, fmtPi, makePiTicks, makeTicks } from './graphTicks'
 
-type Tab = 'sumdiff' | 'double' | 'auxiliary' | 'angle' | 'simplify'
+type Tab = 'sumdiff' | 'double' | 'auxiliary' | 'angle' | 'simplify' | 'given' | 'deform'
 const tab = ref<Tab>('sumdiff')
 
 interface OptionItem {
@@ -473,6 +473,104 @@ function setSimplifyStep(i: number) {
   simplifyDeg.value = 30
 }
 
+
+/* ================= 例 6：化简与给值求值（配角法） ================= */
+const GIVEN_L = 58
+const GIVEN_R = 618
+const GIVEN_T = 26
+const GIVEN_B = 286
+const GIVEN_X_MAX = Math.PI / 2
+const GIVEN_Y_MIN = -0.15
+const GIVEN_Y_MAX = 1.1
+const GIVEN_TARGET = 1 / Math.sqrt(3)
+const GIVEN_ALPHA0 = (Math.PI - Math.asin(GIVEN_TARGET) - Math.PI / 3) / 2
+function givenX(x: number) {
+  return GIVEN_L + (x / GIVEN_X_MAX) * (GIVEN_R - GIVEN_L)
+}
+function givenY(y: number) {
+  return GIVEN_B - ((y - GIVEN_Y_MIN) / (GIVEN_Y_MAX - GIVEN_Y_MIN)) * (GIVEN_B - GIVEN_T)
+}
+function givenFn(x: number) {
+  return Math.sin(2 * x + Math.PI / 3)
+}
+function givenPath() {
+  let d = ''
+  for (let i = 0; i <= 240; i++) {
+    const x = (GIVEN_X_MAX * i) / 240
+    d += `${i ? 'L' : 'M'} ${givenX(x).toFixed(1)} ${givenY(givenFn(x)).toFixed(1)} `
+  }
+  return d
+}
+const givenCurvePath = givenPath()
+const GIVEN_X_TICKS = [
+  { x: 0, label: '0' },
+  { x: Math.PI / 6, label: 'π/6' },
+  { x: Math.PI / 3, label: 'π/3' },
+  { x: Math.PI / 2, label: 'π/2' }
+]
+const GIVEN_Y_TICKS = [
+  { y: 0, label: '0' },
+  { y: 0.5, label: '1/2' },
+  { y: Math.sqrt(3) / 2, label: '√3/2' },
+  { y: 1, label: '1' }
+]
+const givenDeg = ref((GIVEN_ALPHA0 * 180) / Math.PI)
+const givenStep = ref(0)
+const givenRad = computed(() => (givenDeg.value * Math.PI) / 180)
+const givenF = computed(() => givenFn(givenRad.value))
+const givenT = computed(() => 2 * givenRad.value + Math.PI / 3)
+const givenTdeg = computed(() => (givenT.value * 180) / Math.PI)
+const givenIsTarget = computed(() => Math.abs(givenF.value - GIVEN_TARGET) < 0.01)
+const givenPoint = computed(() => ({ x: givenX(givenRad.value), y: givenY(givenF.value) }))
+const givenTargetX = givenX(GIVEN_ALPHA0)
+const givenQuiz = makeQuiz(
+  [
+    { key: 'A', text: 'sin(2x + π/3)' },
+    { key: 'B', text: 'sin(2x − π/3)' },
+    { key: 'C', text: '2sin(2x + π/3)' },
+    { key: 'D', text: 'sin(2x + 5π/6)' }
+  ],
+  'A',
+  'cos(x+3π/4) = cos[(x−π/4)+π] = −cos(x−π/4)，乘积化为 −√3 sin(2x−π/2) = √3 cos2x，再与 sin(2x−π/3) 展开合并。',
+  'cos(x+3π/4) = −cos(x−π/4)，所以 f(x) = sin(2x−π/3) + √3cos2x = (1/2)sin2x + (√3/2)cos2x = sin(2x+π/3)。'
+)
+const givenSteps = [
+  '① 化简：cos(x+3π/4) = cos[(x−π/4)+π] = −cos(x−π/4)，所以 2√3 sin(x−π/4)cos(x+3π/4) = −√3 sin(2x−π/2) = √3 cos2x。',
+  '② 展开：sin(2x−π/3) = (1/2)sin2x − (√3/2)cos2x，所以 f(x) = (1/2)sin2x + (√3/2)cos2x = sin(2x+π/3)。于是 f(π/3) = sin(2π/3+π/3) = sinπ = 0。',
+  '③ 由 f(α) = √3/3 得 sin(2α+π/3) = √3/3；α 为锐角，α∈(0, π/2) ⇒ 2α+π/3∈(π/3, 4π/3)。',
+  '④ 定范围与符号：在 (π/3, 4π/3) 内，sin(2α+π/3) = √3/3 < √3/2，结合正弦图像可知 2α+π/3∈(2π/3, π)，此时 cos(2α+π/3) = −√(1−1/3) = −√6/3。',
+  '⑤ 配角：2α = (2α+π/3) − π/3，所以 sin2α = sin(2α+π/3)cos(π/3) − cos(2α+π/3)sin(π/3) = (√3/3)(1/2) − (−√6/3)(√3/2) = (√3+3√2)/6。'
+]
+function setGivenStep(i: number) {
+  const s = clamp(i, 0, givenSteps.length - 1)
+  givenStep.value = s
+  givenDeg.value = (GIVEN_ALPHA0 * 180) / Math.PI
+}
+
+/* ================= 例 7：公式变形与整体代换（切化弦） ================= */
+const deformStep = ref(0)
+const deformQuiz = makeQuiz(
+  [
+    { key: 'A', text: '−3m' },
+    { key: 'B', text: '−m/3' },
+    { key: 'C', text: 'm/3' },
+    { key: 'D', text: '3m' }
+  ],
+  'A',
+  'tanαtanβ = 2 等价于 sinαsinβ = 2cosαcosβ；由 cos(α+β) = cosαcosβ − sinαsinβ = m 求出两个整体，再代入 cos(α−β) 的展开式。',
+  'cosαcosβ = −m，sinαsinβ = −2m，所以 cos(α−β) = cosαcosβ + sinαsinβ = −3m。'
+)
+const deformSteps = [
+  '① 切化弦：tanαtanβ = (sinαsinβ)/(cosαcosβ) = 2，所以 sinαsinβ = 2cosαcosβ（由正切有意义知 cosαcosβ ≠ 0）。',
+  '② 代入两角和的余弦：cos(α+β) = cosαcosβ − sinαsinβ = cosαcosβ − 2cosαcosβ = −cosαcosβ = m，所以 cosαcosβ = −m，sinαsinβ = −2m。',
+  '③ 代入两角差的余弦：cos(α−β) = cosαcosβ + sinαsinβ = (−m) + (−2m) = −3m，选 A。',
+  '④ 整体视角：设 cosαcosβ = x，则 sinαsinβ = 2x；由 x − 2x = m 得 x = −m，于是 cos(α−β) = x + 2x = 3x = −3m。',
+  '⑤ 方法：条件中同时出现 tanαtanβ 与 cos(α±β) 时，先切化弦，把 cosαcosβ 与 sinαsinβ 当作两个整体，联立和角、差角的展开式用方程思想整体代换，不必单独求 α、β。'
+]
+function setDeformStep(i: number) {
+  deformStep.value = clamp(i, 0, deformSteps.length - 1)
+}
+
 /* ================= 语音讲解与动画联动 ================= */
 function narrationAudio(coach: string, name: string, count: number) {
   return Array.from({ length: count }, (_, i) => `audio/${coach}/${name}-${i}.mp3`)
@@ -499,7 +597,7 @@ function onNarrationStep(step: number) {
   <div class="player coach">
     <div class="head">
       <span class="title">三角恒等变换 · 例题精讲</span>
-      <span class="sub">两角和差、二倍角、辅助角、给值求角、化简与证明</span>
+      <span class="sub">两角和差、二倍角、辅助角、给值求角、化简证明、给值求值、公式变形</span>
     </div>
 
     <div class="tabs">
@@ -508,10 +606,12 @@ function onNarrationStep(step: number) {
       <button :class="{ on: tab === 'auxiliary' }" @click="tab = 'auxiliary'">例 3 · 辅助角与性质</button>
       <button :class="{ on: tab === 'angle' }" @click="tab = 'angle'">例 4 · 给值求角</button>
       <button :class="{ on: tab === 'simplify' }" @click="tab = 'simplify'">例 5 · 化简与证明</button>
+      <button :class="{ on: tab === 'given' }" @click="tab = 'given'">例 6 · 给值求值</button>
+      <button :class="{ on: tab === 'deform' }" @click="tab = 'deform'">例 7 · 公式变形</button>
     </div>
 
     <NarrationButton
-      v-if="tab !== 'simplify'"
+      v-if="tab === 'sumdiff' || tab === 'double' || tab === 'auxiliary' || tab === 'angle'"
       :srcs="narrationSrcs"
       @start="onNarrationStart"
       @step="onNarrationStep"
@@ -1062,7 +1162,7 @@ function onNarrationStep(step: number) {
     </template>
 
     <!-- ============ 例 5：化简与证明 ============ -->
-    <template v-else>
+    <template v-else-if="tab === 'simplify'">
       <div class="qbox">
         <div class="qtitle">
           例 5 （1）化简：f(x) = sin²x + √3 sinx cosx；<br />
@@ -1188,6 +1288,205 @@ function onNarrationStep(step: number) {
       <div class="row">
         <b>方法提炼</b>
         <span>化简：从复杂的一边入手，统一函数名、统一角——切化弦、降幂、二倍角、辅助角；证明恒等式：左右归一或作差，移项前先写明分母不为 0 等成立条件。拖动 α 滑块可看到原式与化简式曲线完全重合、恒等式两边数值相等。</span>
+      </div>
+    </template>
+
+    <!-- ============ 例 6：化简与给值求值（配角法） ============ -->
+    <template v-else-if="tab === 'given'">
+      <div class="qbox">
+        <div class="qtitle">
+          例 6 已知函数 f(x) = sin(2x − π/3) + 2√3 sin(x − π/4)cos(x + 3π/4)。<br />
+          （1）求 f(π/3) 的值；<br />
+          （2）若锐角 α 满足 f(α) = √3/3，求 sin2α 的值。
+        </div>
+        <div class="quiz-title">自测：化简后 f(x) =（　）</div>
+        <div class="picks opts">
+          <button
+            v-for="o in givenQuiz.options"
+            :key="o.key"
+            :class="{ on: givenQuiz.sel === o.key }"
+            @click="pickQuiz(givenQuiz, o.key)"
+          >
+            <b>{{ o.key }}.</b> {{ o.text }}
+          </button>
+        </div>
+        <div class="picks">
+          <button :disabled="!givenQuiz.sel" @click="givenQuiz.checked = true">提交答案</button>
+        </div>
+        <div
+          v-if="givenQuiz.checked"
+          class="row"
+          :class="givenQuiz.sel === givenQuiz.answer ? 'ok' : 'bad'"
+        >
+          <b>{{ givenQuiz.sel === givenQuiz.answer ? '回答正确！' : `再想一想，正确答案是 ${givenQuiz.answer}` }}</b>
+          <span>{{ givenQuiz.sel === givenQuiz.answer ? givenQuiz.rightTip : givenQuiz.wrongTip }}</span>
+        </div>
+      </div>
+
+      <div class="formula">f(x) = sin(2x + π/3)；f(α) = √3/3 ⇒ 2α = (2α + π/3) − π/3</div>
+      <div class="picks">
+        <button :class="{ on: givenIsTarget }" @click="givenDeg = (GIVEN_ALPHA0 * 180) / Math.PI">
+          回到例 6（f(α) = √3/3）
+        </button>
+      </div>
+      <svg class="simplify-svg" viewBox="0 0 640 340" role="img" aria-label="例 6：f(x)=sin(2x+π/3) 与水平线 y=√3/3 的交点">
+        <g class="simp-grid" stroke="#334155" stroke-width="1">
+          <line
+            v-for="t in GIVEN_X_TICKS"
+            :key="'gx' + t.label"
+            :x1="givenX(t.x)"
+            :y1="GIVEN_T"
+            :x2="givenX(t.x)"
+            :y2="GIVEN_B"
+          />
+          <line
+            v-for="t in GIVEN_Y_TICKS"
+            :key="'gy' + t.label"
+            :x1="GIVEN_L"
+            :y1="givenY(t.y)"
+            :x2="GIVEN_R"
+            :y2="givenY(t.y)"
+          />
+        </g>
+        <line class="simp-axis" :x1="GIVEN_L" :y1="givenY(0)" :x2="GIVEN_R + 6" :y2="givenY(0)" stroke="#94a3b8" stroke-width="1.6" />
+        <line class="simp-axis" :x1="GIVEN_L" :y1="GIVEN_T - 6" :x2="GIVEN_L" :y2="GIVEN_B + 6" stroke="#94a3b8" stroke-width="1.6" />
+        <g font-size="10.5" fill="#94a3b8">
+          <text
+            v-for="t in GIVEN_X_TICKS"
+            :key="'tx' + t.label"
+            :x="givenX(t.x)"
+            :y="givenY(0) + 16"
+            text-anchor="middle"
+          >{{ t.label }}</text>
+          <text
+            v-for="t in GIVEN_Y_TICKS"
+            :key="'ty' + t.label"
+            :x="GIVEN_L - 7"
+            :y="givenY(t.y) + 3.5"
+            text-anchor="end"
+          >{{ t.label }}</text>
+        </g>
+        <text :x="GIVEN_R + 10" :y="givenY(0) + 4" font-size="11" fill="#94a3b8">x</text>
+        <text :x="GIVEN_L + 6" :y="GIVEN_T - 8" font-size="11" fill="#94a3b8">y</text>
+        <path class="simp-line" :d="givenCurvePath" fill="none" stroke="#60a5fa" stroke-width="2.4" />
+        <line :x1="GIVEN_L" :y1="givenY(GIVEN_TARGET)" :x2="GIVEN_R" :y2="givenY(GIVEN_TARGET)" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="6 4" />
+        <text :x="GIVEN_R - 4" :y="givenY(GIVEN_TARGET) - 8" text-anchor="end" font-size="11" fill="#fbbf24">y = √3/3</text>
+        <line :x1="givenTargetX" :y1="givenY(0)" :x2="givenTargetX" :y2="givenY(GIVEN_TARGET)" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4" />
+        <circle :cx="givenPoint.x" :cy="givenPoint.y" r="6" class="simp-dot" fill="#fbbf24" stroke="#b45309" stroke-width="1.5" />
+        <text :x="givenPoint.x + 8" :y="givenPoint.y - 10" font-size="11" fill="#fde68a">(α, f(α))</text>
+        <text :x="GIVEN_L + 10" :y="GIVEN_T + 14" font-size="11.5" fill="#93c5fd">f(x) = sin(2x + π/3)，x∈[0, π/2]</text>
+      </svg>
+      <div class="readout">
+        <span>α = {{ givenDeg.toFixed(1) }}°</span>
+        <span>2α + π/3 = {{ givenTdeg.toFixed(1) }}°</span>
+        <span>f(α) ≈ {{ givenF.toFixed(3) }}</span>
+        <span>目标 √3/3 ≈ {{ GIVEN_TARGET.toFixed(3) }}</span>
+        <span :class="{ 'ok-text': givenIsTarget }">
+          {{ givenIsTarget ? '✓ f(α)=√3/3，sin2α=(√3+3√2)/6' : '拖动滑块，使 f(α) 接近 √3/3' }}
+        </span>
+      </div>
+      <div class="sliders">
+        <label><span>探索：α = {{ givenDeg.toFixed(1) }}°</span><input v-model.number="givenDeg" type="range" min="0" max="90" step="0.5" /></label>
+      </div>
+
+      <div class="analysis-head">答案解析</div>
+      <div class="row">
+        <b>答案</b>
+        <span>（1）f(π/3) = 0；（2）sin2α = (√3 + 3√2)/6。</span>
+      </div>
+      <div class="row">
+        <b>解析</b>
+        <span>
+          因为 cos(x + 3π/4) = cos[(x − π/4) + π] = −cos(x − π/4)，<br />
+          所以 f(x) = sin(2x − π/3) − 2√3 sin(x − π/4)cos(x − π/4) = sin(2x − π/3) − √3 sin(2x − π/2) = sin(2x − π/3) + √3 cos2x<br />
+          = (1/2)sin2x − (√3/2)cos2x + √3 cos2x = (1/2)sin2x + (√3/2)cos2x = sin(2x + π/3)。<br />
+          （1）f(π/3) = sin(2π/3 + π/3) = sinπ = 0。<br />
+          （2）由 f(α) = √3/3 得 sin(2α + π/3) = √3/3。因为 α∈(0, π/2)，所以 2α + π/3∈(π/3, 4π/3)。<br />
+          又 √3/3 &lt; √3/2，结合正弦图像知 2α + π/3∈(2π/3, π)，cos(2α + π/3) = −√(1 − 1/3) = −√6/3。<br />
+          所以 sin2α = sin[(2α + π/3) − π/3] = sin(2α + π/3)cos(π/3) − cos(2α + π/3)sin(π/3) = (√3/3)(1/2) − (−√6/3)(√3/2) = (√3 + 3√2)/6。
+        </span>
+      </div>
+      <div class="steps">
+        <div v-for="(s, i) in givenSteps" :key="s" class="step" :class="{ active: i === givenStep }">{{ s }}</div>
+      </div>
+      <div class="picks">
+        <button :disabled="givenStep === 0" @click="setGivenStep(givenStep - 1)">上一步</button>
+        <button :disabled="givenStep >= givenSteps.length - 1" @click="setGivenStep(givenStep + 1)">下一步</button>
+      </div>
+      <div class="row">
+        <b>方法提炼</b>
+        <span>化简顺序：诱导公式统一角 → 二倍角 → 展开或辅助角；给值求值时先求整体角（2α+π/3）的正弦，再由范围定余弦符号，最后用配角 2α = (2α+π/3) − π/3 代入和差公式。角的范围决定符号，不能直接开正根。</span>
+      </div>
+    </template>
+
+    <!-- ============ 例 7：公式变形与整体代换 ============ -->
+    <template v-else-if="tab === 'deform'">
+      <div class="qbox">
+        <div class="qtitle">
+          例 7 已知 cos(α + β) = m，tanα·tanβ = 2，则 cos(α − β) =（　）
+        </div>
+        <div class="quiz-title">自测：cos(α − β) =（　）</div>
+        <div class="picks opts">
+          <button
+            v-for="o in deformQuiz.options"
+            :key="o.key"
+            :class="{ on: deformQuiz.sel === o.key }"
+            @click="pickQuiz(deformQuiz, o.key)"
+          >
+            <b>{{ o.key }}.</b> {{ o.text }}
+          </button>
+        </div>
+        <div class="picks">
+          <button :disabled="!deformQuiz.sel" @click="deformQuiz.checked = true">提交答案</button>
+        </div>
+        <div
+          v-if="deformQuiz.checked"
+          class="row"
+          :class="deformQuiz.sel === deformQuiz.answer ? 'ok' : 'bad'"
+        >
+          <b>{{ deformQuiz.sel === deformQuiz.answer ? '回答正确！' : `再想一想，正确答案是 ${deformQuiz.answer}` }}</b>
+          <span>{{ deformQuiz.sel === deformQuiz.answer ? deformQuiz.rightTip : deformQuiz.wrongTip }}</span>
+        </div>
+      </div>
+
+      <div class="formula">tanα·tanβ = (sinα·sinβ)/(cosα·cosβ)；cos(α±β) = cosαcosβ ∓ sinαsinβ</div>
+      <svg class="simplify-svg" viewBox="0 0 640 340" role="img" aria-label="例 7：切化弦与整体代换推导链">
+        <rect x="24" y="18" width="592" height="76" rx="12" class="chain-box" :class="{ active: deformStep >= 0 }" />
+        <text x="40" y="46" font-size="13.5" font-weight="700" fill="#93c5fd">① 切化弦：把正切积化成正弦积与余弦积的比</text>
+        <text x="40" y="76" font-size="13" fill="#cbd5e1">tanα·tanβ = (sinα·sinβ)/(cosα·cosβ) = 2　⇒　sinα·sinβ = 2cosα·cosβ</text>
+        <rect x="24" y="110" width="592" height="108" rx="12" class="chain-box" :class="{ active: deformStep >= 1 }" />
+        <text x="40" y="138" font-size="13.5" font-weight="700" fill="#93c5fd">② 代入两角和的余弦，求出两个整体</text>
+        <text x="40" y="166" font-size="13" fill="#cbd5e1">cos(α+β) = cosα·cosβ − sinα·sinβ = cosα·cosβ − 2cosα·cosβ = −cosα·cosβ = m</text>
+        <text x="40" y="196" font-size="13" fill="#fbbf24">⇒　cosα·cosβ = −m，　sinα·sinβ = −2m</text>
+        <rect x="24" y="234" width="592" height="84" rx="12" class="chain-box" :class="{ active: deformStep >= 2 }" />
+        <text x="40" y="262" font-size="13.5" font-weight="700" fill="#93c5fd">③ 代入两角差的余弦</text>
+        <text x="40" y="292" font-size="13" fill="#cbd5e1">cos(α−β) = cosα·cosβ + sinα·sinβ = (−m) + (−2m) = −3m</text>
+      </svg>
+
+      <div class="analysis-head">答案解析</div>
+      <div class="row">
+        <b>答案</b>
+        <span>A（−3m）。</span>
+      </div>
+      <div class="row">
+        <b>解析</b>
+        <span>
+          由 tanα·tanβ = 2 得 sinα·sinβ = 2cosα·cosβ（cosα·cosβ ≠ 0）。<br />
+          cos(α+β) = cosα·cosβ − sinα·sinβ = cosα·cosβ − 2cosα·cosβ = −cosα·cosβ = m，<br />
+          所以 cosα·cosβ = −m，sinα·sinβ = −2m。<br />
+          于是 cos(α−β) = cosα·cosβ + sinα·sinβ = (−m) + (−2m) = −3m，选 A。
+        </span>
+      </div>
+      <div class="steps">
+        <div v-for="(s, i) in deformSteps" :key="s" class="step" :class="{ active: i === deformStep }">{{ s }}</div>
+      </div>
+      <div class="picks">
+        <button :disabled="deformStep === 0" @click="setDeformStep(deformStep - 1)">上一步</button>
+        <button :disabled="deformStep >= deformSteps.length - 1" @click="setDeformStep(deformStep + 1)">下一步</button>
+      </div>
+      <div class="row">
+        <b>方法提炼</b>
+        <span>条件里同时出现 tanα·tanβ 与 cos(α±β) 时：先切化弦得 sinαsinβ = k·cosαcosβ，再把 cosαcosβ 与 sinαsinβ 当作两个整体，联立和角、差角的展开式用方程思想整体代换，不必单独求出 α、β。</span>
       </div>
     </template>
 
@@ -1407,6 +1706,15 @@ svg.graph-svg {
 }
 svg.graph-svg.dragging {
   cursor: grabbing;
+}
+.chain-box {
+  fill: #0f172a;
+  stroke: #334155;
+  stroke-width: 1.4;
+}
+.chain-box.active {
+  fill: #1e293b;
+  stroke: #f59e0b;
 }
 .sliders {
   display: grid;

@@ -1571,7 +1571,7 @@ html.theme-light body {
 .app-root.theme-light .player.coach .crit-eq b {
   color: #1d4ed8 !important;
 }
-.app-root.theme-light .player.coach .crit-force-svg .crit-callout {
+.app-root.theme-light .player.coach .crit-callout {
   fill: #f8fafc !important;
   stroke: #cbd5e1 !important;
 }

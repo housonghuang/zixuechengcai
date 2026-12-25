@@ -252,6 +252,9 @@ describe('函数浏览器性质分析', () => {
     expect(
       monotonicIntervals({ mode: 'tangent', omega: 2, phi: Math.PI / 4 })
     ).toEqual(trigMonotonic('tangent', 1, 2, Math.PI / 4))
+    expect(
+      monotonicIntervals({ mode: 'asin', amp: 2, omega: 2, phi: Math.PI / 6 })
+    ).toEqual(trigMonotonic('sine', 2, 2, Math.PI / 6))
   })
 
   it('生成视口内的单调区间着色带', () => {
@@ -329,5 +332,9 @@ describe('函数浏览器性质分析', () => {
     expect(
       monotonicBands({ mode: 'tangent', omega: 0, phi: 0 }, -Math.PI, Math.PI)
     ).toEqual(tan)
+
+    expect(
+      monotonicBands({ mode: 'asin', amp: 1, omega: 1, phi: 0 }, -Math.PI, Math.PI)
+    ).toEqual(sin)
   })
 })

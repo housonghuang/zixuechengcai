@@ -14,7 +14,8 @@ import {
   trigZeroExpr,
   trigAxisExpr,
   trigAsymptoteExpr,
-  type FunctionMode
+  type FunctionMode,
+  type TrigKind
 } from './graphTicks'
 
 type Mode = FunctionMode
@@ -27,7 +28,8 @@ const TABS: { id: Mode; label: string }[] = [
   { id: 'hook', label: '对勾函数' },
   { id: 'sine', label: '正弦型' },
   { id: 'cosine', label: '余弦型' },
-  { id: 'tangent', label: '正切型' }
+  { id: 'tangent', label: '正切型' },
+  { id: 'asin', label: 'y=Asin(ωx+φ)' }
 ]
 
 type FeatureId =
@@ -39,6 +41,7 @@ type FeatureId =
   | 'centers'
   | 'extrema'
   | 'asymptotes'
+  | 'bounds'
   | 'key'
   | 'intercept'
 
@@ -93,7 +96,8 @@ const FEATURES: Record<Mode, FeatureOption[]> = {
     { id: 'asymptotes', label: '渐近线' },
     { id: 'period', label: '周期' },
     { id: 'monotonic', label: '单调区间' }
-  ]
+  ],
+  asin: [{ id: 'bounds', label: '振幅边界' }, ...TRIG_FEATURES]
 }
 
 const props = defineProps<{ initialMode?: Mode }>()
@@ -104,7 +108,7 @@ const b = ref(0)
 const c = ref(0)
 const base = ref(2)
 const alpha = ref(2)
-const amp = ref(1)
+const amp = ref(props.initialMode === 'asin' ? 2 : 1)
 const omega = ref(1)
 const phi = ref(0)
 const k = ref(2)
@@ -137,6 +141,7 @@ function valueAt(x: number) {
       if (x < 0 && !Number.isInteger(alpha.value)) return NaN
       return Math.pow(x, alpha.value)
     case 'sine':
+    case 'asin':
       return amp.value * Math.sin(omega.value * x + phi.value)
     case 'cosine':
       return amp.value * Math.cos(omega.value * x + phi.value)
@@ -181,7 +186,7 @@ const baseYBounds = computed(() => {
   } else if (mode.value === 'power') {
     min = -4
     max = 6
-  } else if (mode.value === 'sine' || mode.value === 'cosine') {
+  } else if (mode.value === 'sine' || mode.value === 'cosine' || mode.value === 'asin') {
     const A = Math.abs(amp.value) || 1
     min = -A - 1.5
     max = A + 1.5
@@ -204,6 +209,7 @@ const baseYBounds = computed(() => {
 const baseXRange = computed<[number, number]>(() => {
   if (mode.value === 'log') return [-1, 7]
   if (mode.value === 'exponential') return [-4, 4]
+  if (mode.value === 'asin') return [-2 * Math.PI, 2 * Math.PI]
   return [BASE_X_MIN, BASE_X_MAX]
 })
 
@@ -260,6 +266,23 @@ const path = computed(() => {
   return d
 })
 
+/** y = Asin(ωx+φ) 模式下的基准曲线 y = sin x（虚线对照）。 */
+const baseSinPath = computed(() => {
+  let d = ''
+  let pen = false
+  for (let i = 0; i <= 480; i++) {
+    const x = xMin.value + ((xMax.value - xMin.value) * i) / 480
+    const y = Math.sin(x)
+    if (y < yMin.value || y > yMax.value) {
+      pen = false
+      continue
+    }
+    d += `${pen ? 'L' : 'M'} ${px(x).toFixed(1)} ${py(y).toFixed(1)} `
+    pen = true
+  }
+  return d
+})
+
 const axisScreenY = computed(() =>
   Math.min(GRAPH_PLOT.bottom, Math.max(GRAPH_PLOT.top, py(0)))
 )
@@ -292,7 +315,11 @@ function makeTicks(min: number, max: number) {
 }
 
 const isTrig = computed(
-  () => mode.value === 'sine' || mode.value === 'cosine' || mode.value === 'tangent'
+  () =>
+    mode.value === 'sine' ||
+    mode.value === 'cosine' ||
+    mode.value === 'tangent' ||
+    mode.value === 'asin'
 )
 const xTicks = computed(() =>
   isTrig.value ? makePiTicks(xMin.value, xMax.value, 2) : makeTicks(xMin.value, xMax.value)
@@ -305,7 +332,12 @@ function fmt(v: number) {
 }
 
 function fmtX(v: number) {
-  if (mode.value === 'sine' || mode.value === 'cosine' || mode.value === 'tangent') {
+  if (
+    mode.value === 'sine' ||
+    mode.value === 'cosine' ||
+    mode.value === 'tangent' ||
+    mode.value === 'asin'
+  ) {
     return fmtPi(v)
   }
   return fmt(v)
@@ -422,7 +454,7 @@ const points = computed<Pt[]>(() => {
       }
     }
     if (m !== 'tangent' && isActive('extrema') && amp.value !== 0) {
-      const extOffset = m === 'sine' ? Math.PI / 2 : 0
+      const extOffset = m === 'sine' || m === 'asin' ? Math.PI / 2 : 0
       const extrema: number[] = []
       for (let n = -30; n <= 30; n++) {
         const x = (n * Math.PI + extOffset - phi.value) / w
@@ -483,10 +515,10 @@ const vGuides = computed<VGuide[]>(() => {
   if (mode.value === 'hook') {
     return isActive('asymptotes') && inX(0) ? [{ x: 0, label: '渐近线 x=0' }] : []
   }
-  if (mode.value === 'sine' || mode.value === 'cosine') {
+  if (mode.value === 'sine' || mode.value === 'cosine' || mode.value === 'asin') {
     if (!isActive('axes')) return []
     const w = omega.value || 1
-    const offset = mode.value === 'sine' ? Math.PI / 2 : 0
+    const offset = mode.value === 'sine' || mode.value === 'asin' ? Math.PI / 2 : 0
     const arr: VGuide[] = []
     for (let n = -30; n <= 30; n++) {
       const x = (n * Math.PI + offset - phi.value) / w
@@ -508,8 +540,18 @@ const vGuides = computed<VGuide[]>(() => {
 })
 
 const hGuides = computed<HGuide[]>(() => {
-  if (!isActive('asymptotes')) return []
   const inY = (y: number) => y >= yMin.value && y <= yMax.value
+  if (mode.value === 'asin') {
+    if (!isActive('bounds')) return []
+    const A = Math.abs(amp.value)
+    if (A < 1e-6) return []
+    const rows: HGuide[] = []
+    for (const y of [A, -A]) {
+      if (inY(y)) rows.push({ y, label: `y=${fmt(y)}` })
+    }
+    return rows
+  }
+  if (!isActive('asymptotes')) return []
   if (mode.value === 'exponential') return inY(0) ? [{ y: 0, label: '渐近线 y=0' }] : []
   if (mode.value === 'power' && alpha.value < 0) {
     return inY(0) ? [{ y: 0, label: '渐近线 y=0' }] : []
@@ -562,16 +604,18 @@ const monoBands = computed(() => {
 
 const periodMark = computed(() => {
   if (!isActive('period')) return null
-  if (mode.value !== 'sine' && mode.value !== 'cosine' && mode.value !== 'tangent') return null
-  if (mode.value !== 'tangent' && amp.value === 0) return null
-  const T = (mode.value === 'tangent' ? Math.PI : 2 * Math.PI) / (omega.value || 1)
+  const m = mode.value
+  if (m !== 'sine' && m !== 'cosine' && m !== 'tangent' && m !== 'asin') return null
+  if (m !== 'tangent' && amp.value === 0) return null
+  const kind: TrigKind = m === 'tangent' ? 'tangent' : m === 'cosine' ? 'cosine' : 'sine'
+  const T = (kind === 'tangent' ? Math.PI : 2 * Math.PI) / (omega.value || 1)
   if (T > xMax.value - xMin.value + 1e-9) return null
   const center = (xMin.value + xMax.value) / 2
   return {
     x0: center - T / 2,
     x1: center + T / 2,
     y: GRAPH_PLOT.bottom - 18,
-    label: `T = ${trigPeriod(mode.value, omega.value)}`
+    label: `T = ${trigPeriod(kind, omega.value)}`
   }
 })
 
@@ -666,27 +710,34 @@ const propRows = computed<PropRow[]>(() => {
     if (isActive('centers')) addRow('对称中心', ['(0, 0)'])
     if (isActive('asymptotes')) addRow('渐近线', ['x = 0、y = x'])
     if (isActive('monotonic')) addRow('单调区间', monoLines(false))
-  } else if (m === 'sine' || m === 'cosine') {
+  } else if (m === 'sine' || m === 'cosine' || m === 'asin') {
+    const kind: 'sine' | 'cosine' = m === 'cosine' ? 'cosine' : 'sine'
     const constFn = amp.value === 0
+    if (isActive('bounds')) {
+      const A = fmt(Math.abs(amp.value))
+      addRow('振幅边界', [
+        constFn ? 'A = 0 时图像为 x 轴，无振幅边界' : `y = ${A}、y = −${A}`
+      ])
+    }
     if (isActive('zeros')) {
       addRow('零点', [
         constFn
           ? 'A = 0 时为常函数 y = 0，每个 x 都是零点'
-          : `x = ${trigZeroExpr(m, omega.value, phi.value)}（k∈Z）`
+          : `x = ${trigZeroExpr(kind, omega.value, phi.value)}（k∈Z）`
       ])
     }
     if (isActive('centers')) {
       addRow('对称中心', [
         constFn
           ? '图像为 x 轴，无孤立的对称中心'
-          : `(${trigZeroExpr(m, omega.value, phi.value)}, 0)（k∈Z）`
+          : `(${trigZeroExpr(kind, omega.value, phi.value)}, 0)（k∈Z）`
       ])
     }
     if (isActive('axes')) {
       addRow('对称轴', [
         constFn
           ? '常函数图像为 x 轴，无竖直对称轴'
-          : `x = ${trigAxisExpr(m, omega.value, phi.value)}（k∈Z）`
+          : `x = ${trigAxisExpr(kind, omega.value, phi.value)}（k∈Z）`
       ])
     }
     if (isActive('extrema')) {
@@ -696,7 +747,7 @@ const propRows = computed<PropRow[]>(() => {
       ])
     }
     if (isActive('period')) {
-      addRow('周期', [constFn ? '常函数，无最小正周期' : `T = ${trigPeriod(m, omega.value)}`])
+      addRow('周期', [constFn ? '常函数，无最小正周期' : `T = ${trigPeriod(kind, omega.value)}`])
     }
     if (isActive('monotonic')) addRow('单调区间', monoLines(!constFn))
   } else if (m === 'tangent') {
@@ -731,6 +782,7 @@ const formula = computed(() => {
     case 'power':
       return `y = x^${alpha.value}`
     case 'sine':
+    case 'asin':
       return `y = ${amp.value} sin(${omega.value}x ${phi.value >= 0 ? '+' : '−'} ${fmtPi(Math.abs(phi.value))})`
     case 'cosine':
       return `y = ${amp.value} cos(${omega.value}x ${phi.value >= 0 ? '+' : '−'} ${fmtPi(Math.abs(phi.value))})`
@@ -763,6 +815,10 @@ const summary = computed(() => {
       return amp.value === 0
         ? 'A = 0 时为常函数 y = 0'
         : `振幅 ${amp.value}，初相 ${fmtPi(phi.value)}`
+    case 'asin':
+      return amp.value === 0
+        ? 'A = 0 时为常函数 y = 0'
+        : `振幅 ${fmt(Math.abs(amp.value))}，周期 ${trigPeriod('sine', omega.value)}，初相 ${fmtPi(phi.value)}`
     case 'tangent':
       return `初相 ${fmtPi(phi.value)}`
     case 'hook':
@@ -805,7 +861,8 @@ function fitView() {
       fit({ xMin: -4, xMax: 4, yMin: -4, yMax: 4 })
       break
     case 'sine':
-    case 'cosine': {
+    case 'cosine':
+    case 'asin': {
       const A = Math.abs(amp.value) || 1
       fit({ xMin: -2 * Math.PI, xMax: 2 * Math.PI, yMin: -A - 1, yMax: A + 1 })
       break
@@ -822,6 +879,7 @@ function fitView() {
     <div class="head">
       <span class="title">函数图像浏览器</span>
       <span class="sub">横纵坐标等比例 · 拖动图像平移，滚轮缩放，或点“适应图像”</span>
+      <span v-if="mode === 'asin'" class="sub">虚线：y = sin x（基准图像），蓝色：y = A sin(ωx+φ)</span>
     </div>
 
     <div class="tabs">
@@ -944,6 +1002,10 @@ function fitView() {
         <text :x="(px(periodMark.x0) + px(periodMark.x1)) / 2" :y="periodMark.y - 6" text-anchor="middle">{{ periodMark.label }}</text>
       </g>
 
+      <path v-if="mode === 'asin'" :d="baseSinPath" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4">
+        <title>y = sin x（基准图像）</title>
+      </path>
+
       <path :d="path" fill="none" stroke="#60a5fa" stroke-width="3">
         <title>{{ formula }}</title>
       </path>
@@ -985,7 +1047,7 @@ function fitView() {
       <template v-else-if="mode === 'hook'">
         <label><span>k = {{ k }}</span><input v-model.number="k" type="range" min="1" max="6" step="0.5" /></label>
       </template>
-      <template v-else-if="mode === 'sine' || mode === 'cosine'">
+      <template v-else-if="mode === 'sine' || mode === 'cosine' || mode === 'asin'">
         <label><span>A = {{ amp }}</span><input v-model.number="amp" type="range" min="-3" max="3" step="0.25" /></label>
         <label><span>ω = {{ omega }}</span><input v-model.number="omega" type="range" min="0.5" max="3" step="0.25" /></label>
         <label><span>φ = {{ fmtPi(phi) }}</span><input v-model.number="phi" type="range" min="-3.14" max="3.14" step="0.1" /></label>

@@ -143,6 +143,7 @@ export type FunctionMode =
   | 'sine'
   | 'cosine'
   | 'tangent'
+  | 'asin'
 
 export type TrigKind = 'sine' | 'cosine' | 'tangent'
 export type MonotonicDir = 'up' | 'down'
@@ -339,6 +340,8 @@ export function monotonicIntervals(input: MonotonicInput): MonotonicText {
     case 'cosine':
     case 'tangent':
       return trigMonotonic(input.mode, input.amp ?? 1, input.omega ?? 1, input.phi ?? 0)
+    case 'asin':
+      return trigMonotonic('sine', input.amp ?? 1, input.omega ?? 1, input.phi ?? 0)
   }
 }
 
@@ -418,7 +421,8 @@ export function monotonicBands(
       clipBand('up', 0, Infinity, xMin, xMax, out)
     }
   } else {
-    for (const p of trigPieces(mode, input.amp ?? 1, input.omega ?? 1, input.phi ?? 0)) {
+    const kind = mode === 'asin' ? 'sine' : mode
+    for (const p of trigPieces(kind, input.amp ?? 1, input.omega ?? 1, input.phi ?? 0)) {
       pushPeriodicBand(p, xMin, xMax, out)
     }
   }

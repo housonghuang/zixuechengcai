@@ -20,7 +20,7 @@ describe('函数浏览器按小节默认选中对应函数', () => {
       exponential: 'exponential',
       logarithm: 'log',
       'trig-graph': 'sine',
-      'trig-transform': 'sine',
+      'trig-transform': 'asin',
       inequality: undefined
     }
     for (const lesson of lessons) {
@@ -36,5 +36,7 @@ describe('函数浏览器按小节默认选中对应函数', () => {
       initialMode: 'exponential'
     })
     expect(math.anims?.['function-explorer-sine']?.props).toEqual({ initialMode: 'sine' })
+    expect(math.anims?.['function-explorer-asin']?.props).toEqual({ initialMode: 'asin' })
+    expect(math.anims?.['trig-transform']).toBeUndefined()
   })
 })

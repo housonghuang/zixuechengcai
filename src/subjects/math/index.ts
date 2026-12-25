@@ -22,7 +22,6 @@ const SetVenn = defineAsyncComponent(() => import('./anim/SetVenn.vue'))
 const UnitCircle = defineAsyncComponent(() => import('./anim/UnitCircle.vue'))
 const InequalityLine = defineAsyncComponent(() => import('./anim/InequalityLine.vue'))
 const ExpLogCompare = defineAsyncComponent(() => import('./anim/ExpLogCompare.vue'))
-const TrigTransform = defineAsyncComponent(() => import('./anim/TrigTransform.vue'))
 const ParityDemo = defineAsyncComponent(() => import('./anim/ParityDemo.vue'))
 const QuadraticRoots = defineAsyncComponent(() => import('./anim/QuadraticRoots.vue'))
 const MonotonicityDemo = defineAsyncComponent(() => import('./anim/MonotonicityDemo.vue'))
@@ -69,8 +68,8 @@ const lessonAnims: Record<string, string[]> = {
   induction: ['unit-circle', 'induction-formula', 'induction-coach'],
   'trig-graph': ['unit-circle', 'function-explorer-sine', 'trig-graph-coach'],
   'trig-identity': ['cos-diff-derivation', 'trig-identity-coach'],
-  'trig-transform': ['trig-transform', 'function-explorer-sine', 'trig-transform-coach'],
-  'trig-comprehensive': ['trig-transform', 'unit-circle', 'trig-comprehensive-coach'],
+  'trig-transform': ['function-explorer-asin', 'trig-transform-coach'],
+  'trig-comprehensive': ['function-explorer-asin', 'unit-circle', 'trig-comprehensive-coach'],
   'set-parameter': ['set-venn', 'interval-containment'],
   'function-comprehensive': ['function-explorer', 'parity', 'monotonicity', 'composite-function'],
   'exp-log-compare': ['exp-log-compare', 'composite-function'],
@@ -204,6 +203,7 @@ export const math: Subject = {
     'function-explorer-log': { component: FunctionExplorer, props: { initialMode: 'log' } },
     'function-explorer-hook': { component: FunctionExplorer, props: { initialMode: 'hook' } },
     'function-explorer-sine': { component: FunctionExplorer, props: { initialMode: 'sine' } },
+    'function-explorer-asin': { component: FunctionExplorer, props: { initialMode: 'asin' } },
     'set-venn': { component: SetVenn },
     'unit-circle': { component: UnitCircle },
     'trig-graph-coach': { component: TrigGraphCoach },
@@ -216,7 +216,6 @@ export const math: Subject = {
     'cos-diff-derivation': { component: CosDiffDerivation },
     'inequality-line': { component: InequalityLine },
     'exp-log-compare': { component: ExpLogCompare },
-    'trig-transform': { component: TrigTransform },
     parity: { component: ParityDemo },
     'quadratic-roots': { component: QuadraticRoots },
     monotonicity: { component: MonotonicityDemo },

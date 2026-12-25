@@ -1986,3 +1986,88 @@ html.theme-light body {
   fill: #f59e0b !important;
   stroke: #92400e !important;
 }
+
+/* 化学：铁的化合物与酸碱盐例题精讲 */
+.app-root.theme-light .player.iron-ab .vgrid-head,
+.app-root.theme-light .player.iron-ab .vgrid-row,
+.app-root.theme-light .player.iron-ab .vgrid-corner,
+.app-root.theme-light .player.iron-ab .vgrid-empty {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.iron-ab .vgrid-cell {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1f2937 !important;
+}
+.app-root.theme-light .player.iron-ab .vgrid-cell.on {
+  background: #dbeafe !important;
+  border-color: #2563eb !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.iron-ab svg {
+  background: #f8fafc !important;
+}
+.app-root.theme-light .player.iron-ab svg .it-panel {
+  fill: #ffffff !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.iron-ab svg .oxide-black {
+  fill: #374151 !important;
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.iron-ab svg .oxide-red {
+  fill: #c2410c !important;
+  stroke: #9a3412 !important;
+}
+.app-root.theme-light .player.iron-ab svg .oxide-on {
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.iron-ab svg .oxide-cap,
+.app-root.theme-light .player.iron-ab svg .it-small-label {
+  fill: #475569 !important;
+}
+.app-root.theme-light .player.iron-ab svg .arrow-label {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.iron-ab svg .precip-white {
+  fill: #ffffff !important;
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.iron-ab svg .precip-grey-green {
+  fill: #6b7280 !important;
+  stroke: #4b5563 !important;
+}
+.app-root.theme-light .player.iron-ab svg .precip-brown {
+  fill: #c2410c !important;
+  stroke: #9a3412 !important;
+}
+.app-root.theme-light .player.iron-ab svg .it-beaker {
+  stroke: #475569 !important;
+}
+.app-root.theme-light .player.iron-ab svg .sol-amber {
+  fill: #fde68a !important;
+}
+.app-root.theme-light .player.iron-ab svg .sol-blue {
+  fill: #99f6e4 !important;
+}
+.app-root.theme-light .player.iron-ab svg .sol-text {
+  fill: #1f2937 !important;
+}
+.app-root.theme-light .player.iron-ab svg .cu-metal {
+  fill: #f59e0b !important;
+  stroke: #b45309 !important;
+}
+.app-root.theme-light .player.iron-ab svg .ion-amber {
+  fill: #d97706 !important;
+  stroke: #92400e !important;
+}
+.app-root.theme-light .player.iron-ab svg .ion-teal {
+  fill: #0d9488 !important;
+  stroke: #115e59 !important;
+}
+.app-root.theme-light .player.iron-ab svg .ion-blue {
+  fill: #2563eb !important;
+  stroke: #1e3a8a !important;
+}

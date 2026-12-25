@@ -191,22 +191,40 @@ export const lessonMindmaps: Record<string, string> = {
 - 元素守恒
 - 电荷守恒
 `,
-  'iron-acid-base': `# 铁的化合物
-## 价类二维
-- 氧化物
-- 氢氧化物
-- 盐
-## 与酸
-- FeO
-- Fe₂O₃
-- Fe(OH)₂ / Fe(OH)₃
+  'iron-acid-base': `# 铁的化合物与酸碱盐
+## 价类二维图
+- 横着走：类别通性
+- 竖着走：氧化还原
+## 氧化物
+- FeO（黑，碱性）
+- Fe₂O₃（红棕，铁红）
+- Fe₃O₄（黑，FeO·Fe₂O₃）
+- Fe₂O₃ 不与水反应
+## 氢氧化物
+- Fe(OH)₂：白 → 灰绿 → 红褐
+- Fe(OH)₃：红褐，受热分解
+- Fe(OH)₃ 不是两性
 ## Fe³⁺ 氧化性
-- Fe
-- Cu
-- I⁻
+- Fe → Fe²⁺
+- Cu → Cu²⁺（棕黄变蓝绿）
+- I⁻ → I₂
+- H₂S → S↓
+- SO₂ → SO₄²⁻
+## Fe²⁺ 还原性
+- Cl₂、H₂O₂、O₂（酸性）
 ## 除杂
-- FeCl₂ 除 FeCl₃：铁粉
-- FeCl₃ 除 FeCl₂：Cl₂
+- FeCl₂ 除 FeCl₃：过量铁粉过滤
+- FeCl₃ 除 FeCl₂：适量 Cl₂ 或 H₂O₂
+- FeCl₂ 除 CuCl₂：过量铁粉过滤
+- Fe 粉除 Al：过量 NaOH 过滤
+## 溶液配制
+- FeSO₄：稀硫酸 + 铁粉
+- FeCl₃：稀盐酸
+- 蒸干 FeCl₃ 灼烧得 Fe₂O₃
+## 计算
+- 电子守恒
+- 元素守恒
+- 电荷守恒
 `,
   feoh2: `# Fe(OH)₂ 与检验
 ## 变色

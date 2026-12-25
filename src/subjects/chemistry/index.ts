@@ -8,6 +8,7 @@ import { exercisesHard } from './exercisesHard'
 import { exercisesComprehensive } from './exercisesComprehensive'
 import { exercisesMole } from './exercisesMole'
 import { exercisesIron } from './exercisesIron'
+import { exercisesIronAcidBase } from './exercisesIronAcidBase'
 import { exercisesMore } from './exercisesMore'
 import { mindmaps } from './mindmaps'
 import { lessonMindmaps } from './lessonMindmaps'
@@ -31,6 +32,7 @@ const BondFormation = defineAsyncComponent(() => import('./anim/BondFormation.vu
 const MoleConcept = defineAsyncComponent(() => import('./anim/MoleConcept.vue'))
 const MoleCoach = defineAsyncComponent(() => import('./anim/MoleCoach.vue'))
 const IronTriangleCoach = defineAsyncComponent(() => import('./anim/IronTriangleCoach.vue'))
+const IronAcidBaseCoach = defineAsyncComponent(() => import('./anim/IronAcidBaseCoach.vue'))
 const ValenceGrid = defineAsyncComponent(() => import('./anim/ValenceGrid.vue'))
 const Thermite = defineAsyncComponent(() => import('./anim/Thermite.vue'))
 const PeriodicTableWidget = defineAsyncComponent(() => import('./anim/PeriodicTable.vue'))
@@ -47,7 +49,7 @@ const extraAnims: Record<string, string[]> = {
   mol: ['mole-concept', 'mole-coach'],
   'solution-prep': ['solution-prep'],
   'iron-triangle': ['iron-nitric', 'iron-triangle-coach'],
-  'iron-acid-base': ['valence-grid'],
+  'iron-acid-base': ['valence-grid', 'iron-ab-coach'],
   'periodic-law': ['periodic-trend'],
   atom: ['atomic-shells'],
   bond: ['bond-formation'],
@@ -124,6 +126,12 @@ for (const [key, list] of Object.entries(exercisesIron)) {
     ...withDifficulty(list, 2, lessonTags[key] ?? [])
   ]
 }
+for (const [key, list] of Object.entries(exercisesIronAcidBase)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withDifficulty(list, 2, lessonTags[key] ?? [])
+  ]
+}
 for (const [key, list] of Object.entries(exercisesComprehensive)) {
   allExercises[key] = [
     ...(allExercises[key] ?? []),
@@ -191,6 +199,9 @@ export const chemistry: Subject = {
     },
     'valence-grid': {
       component: ValenceGrid
+    },
+    'iron-ab-coach': {
+      component: IronAcidBaseCoach
     },
     thermite: {
       component: Thermite

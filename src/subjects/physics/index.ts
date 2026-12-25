@@ -13,6 +13,7 @@ import { exercisesMore6 } from './exercisesMore6'
 import { unitExercises } from './unitExercises'
 import { exercisesApplications } from './exercisesApplications'
 import { exercisesSupplement } from './exercisesSupplement'
+import { exercisesComprehensive } from './exercisesComprehensive'
 import { lessonTags, chapterTags } from './tags'
 
 const MotionGraph = defineAsyncComponent(() => import('./anim/MotionGraph.vue'))
@@ -35,6 +36,9 @@ const Equilibrium = defineAsyncComponent(() => import('./anim/Equilibrium.vue'))
 const Pursuit = defineAsyncComponent(() => import('./anim/Pursuit.vue'))
 const GraphExplorer = defineAsyncComponent(() => import('./anim/GraphExplorer.vue'))
 const PursuitGraph = defineAsyncComponent(() => import('./anim/PursuitGraph.vue'))
+const NewtonLawsComprehensiveCoach = defineAsyncComponent(
+  () => import('./anim/NewtonLawsComprehensiveCoach.vue')
+)
 
 const GRADE = 'g1s1'
 
@@ -78,6 +82,9 @@ for (const [key, list] of Object.entries(exercisesApplications)) {
 for (const [key, list] of Object.entries(exercisesSupplement)) {
   allExercises[key] = [...(allExercises[key] ?? []), ...list]
 }
+for (const [key, list] of Object.entries(exercisesComprehensive)) {
+  allExercises[key] = [...(allExercises[key] ?? []), ...list]
+}
 for (const [lessonId, list] of Object.entries(allExercises)) {
   allExercises[lessonId] = list.map((e) => withTags(e, lessonTags[lessonId] ?? []))
 }
@@ -106,7 +113,8 @@ export const physics: Subject = {
     equilibrium: { component: Equilibrium },
     pursuit: { component: Pursuit },
     'graph-explorer': { component: GraphExplorer },
-    'pursuit-graph': { component: PursuitGraph }
+    'pursuit-graph': { component: PursuitGraph },
+    'newton-laws-comprehensive-coach': { component: NewtonLawsComprehensiveCoach }
   },
   exercises: allExercises
 }

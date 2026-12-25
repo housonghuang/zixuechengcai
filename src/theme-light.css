@@ -1807,3 +1807,45 @@ html.theme-light body {
 .app-root.theme-light .player .empty {
   color: #64748b !important;
 }
+
+/* 物理：牛顿运动定律综合应用例题精讲 */
+.app-root.theme-light .player.newton-laws svg path[stroke='#e2e8f0'] {
+  stroke: #475569 !important;
+}
+.app-root.theme-light .player.newton-laws svg rect[fill='#92400e'] {
+  fill: #fde68a !important;
+  stroke: #b45309 !important;
+}
+.app-root.theme-light .player.newton-laws svg rect[fill='#3b82f6'] {
+  fill: #2563eb !important;
+}
+.app-root.theme-light .player.newton-laws svg rect[fill='#d97706'] {
+  fill: #c2410c !important;
+}
+.app-root.theme-light .player.newton-laws svg line[stroke='#38bdf8'],
+.app-root.theme-light .player.newton-laws svg polyline[stroke='#38bdf8'] {
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.newton-laws svg circle[stroke='#fbbf24'] {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.newton-laws svg circle[fill='#fbbf24'] {
+  fill: #f59e0b !important;
+}
+.app-root.theme-light .player.newton-laws svg text[fill='#fbbf24'],
+.app-root.theme-light .player.newton-laws svg text[fill='#fde68a'],
+.app-root.theme-light .player.newton-laws svg text[fill='#fbd38d'] {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.newton-laws svg text[fill='#bfdbfe'],
+.app-root.theme-light .player.newton-laws svg text[fill='#93c5fd'] {
+  fill: #1d4ed8 !important;
+}
+.app-root.theme-light .player.newton-laws svg .nl-belt-mark,
+.app-root.theme-light .player.newton-laws svg .nl-dash {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.newton-laws svg .nl-axis,
+.app-root.theme-light .player.newton-laws svg .nl-spring {
+  stroke: #475569 !important;
+}

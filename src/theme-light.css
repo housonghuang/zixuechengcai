@@ -1563,6 +1563,18 @@ html.theme-light body {
   border-color: #22c55e !important;
   color: #15803d !important;
 }
+.app-root.theme-light .player.coach .crit-eq span {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.coach .crit-eq b {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.coach .crit-force-svg .crit-callout {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
 .app-root.theme-light .player.coach .picks.opts button.on b {
   color: #1e40af !important;
 }

@@ -404,14 +404,35 @@ const critT = computed(() =>
 const critPhi = computed(() =>
   critContact.value ? CRIT_RAD : Math.atan2(10, Math.max(critA.value, 1e-6))
 )
+const critNet = computed(() => CRIT_m * critA.value)
+const critNearCritical = computed(() => Math.abs(critF.value - CRIT_FC) <= 0.05)
+const critDetached = computed(() => !critContact.value)
+const critNoNormal = computed(() => critN.value <= 1e-6)
 const critState = computed(() => {
   if (critF.value < CRIT_FC - 0.05) return 'B 与斜面接触：支持力 N > 0，轻线张紧'
-  if (Math.abs(critF.value - CRIT_FC) <= 0.05) return '临界状态：N = 0，B 与斜面恰好无挤压'
+  if (critNearCritical.value) return '临界状态：N = 0，B 与斜面恰好无挤压，只受 mg 与 T'
   return 'B 离开斜面：N = 0，轻线张紧，拉力 T = m√(a²+g²)'
 })
 function critPreset(f: number) {
   critF.value = Math.max(0, Math.min(80, f))
 }
+const CRIT_SCALE = 4.5
+const CRIT_BX = 190
+const CRIT_BY = 160
+const critGravityTip = { x: CRIT_BX, y: CRIT_BY + 10 * CRIT_SCALE }
+const critTTip = computed(() => ({
+  x: CRIT_BX + Math.cos(critPhi.value) * critT.value * CRIT_SCALE,
+  y: CRIT_BY - Math.sin(critPhi.value) * critT.value * CRIT_SCALE
+}))
+const critNTip = computed(() => ({
+  x: CRIT_BX - Math.sin(CRIT_RAD) * critN.value * CRIT_SCALE,
+  y: CRIT_BY - Math.cos(CRIT_RAD) * critN.value * CRIT_SCALE
+}))
+const critNetTip = computed(() => ({
+  x: CRIT_BX + critNet.value * CRIT_SCALE,
+  y: CRIT_BY
+}))
+const critAccelLen = computed(() => critA.value * 3.5)
 const CRIT_AX = 104
 const CRIT_AY = 300
 const CRIT_W = 230
@@ -428,13 +449,19 @@ const critBall = computed(() => ({
   y: CRIT_CY + CRIT_L * Math.sin(critPhi.value)
 }))
 const critSteps = [
-  '① 判断状态：B 与 A 相对静止一起向右加速，对整体 F = (M+m)a，a = F/(M+m)。隔离 B：受重力 mg、支持力 F_N、轻线拉力 T。',
-  '② 建系列式：水平 T cos37° − F_N sin37° = ma，竖直 T sin37° + F_N cos37° = mg，解得 T = m(a cos37° + g sin37°)，F_N = m(g cos37° − a sin37°)。',
-  '③ 临界条件：B 与 A 恰好无挤压时 F_N = 0，由 mg cos37° = ma sin37° 得 a临 = g/tan37° = 40/3 m/s²，所以 F临 = (M+m)a临 = 160/3 N ≈ 53.3 N。',
-  '④ 当 F = 60 N > F临 时，小球离开斜面，F_N = 0：整体 a = F/(M+m) = 15 m/s²；对 B：T sinφ = mg，T cosφ = ma，T = m√(a²+g²) = 5√13 N ≈ 18.0 N，B 对斜面压力为 0。',
-  '⑤ 方法提炼：临界问题的关键词是“恰好无挤压（F_N = 0）”“恰好分离”“恰好松弛”；先找临界条件求临界加速度，再用整体法求临界力；实际 F 超过临界值后小球已脱离斜面，不能继续套用接触时的公式。'
+  '① 临界条件：B 与 A 恰好无挤压 → N = 0。此时不能先由 F 求 a；应先隔离 B：它只受重力 mg（竖直向下）和轻线拉力 T（沿斜面向上，与水平成 37°）。',
+  '② 隔离 B 求合力：B 随斜劈水平向右加速，竖直方向无加速度。竖直：T sin37° = mg → T = mg/sin37° = 50/3 N ≈ 16.7 N；水平合力：F合 = T cos37° = mg/tan37° = 40/3 N ≈ 13.3 N，方向水平向右。',
+  '③ 求加速度，再整体求 F：a = F合/m = g/tan37° = 40/3 m/s² ≈ 13.3 m/s²；再对 A、B 整体用牛顿第二定律：F = (M+m)a = 4×40/3 = 160/3 N ≈ 53.3 N。',
+  '④ 当 F = 60 N > F临 时：整体 a = F/(M+m) = 15 m/s²，小球已离开斜面，N = 0。对 B：T sinφ = mg，T cosφ = ma，所以 T = m√(a²+g²) = 5√13 N ≈ 18.0 N，B 对斜面压力为 0。',
+  '⑤ 方法提炼：临界问题先隔离临界物体、找临界条件（N = 0）→ 由合力求临界加速度 → 再整体求临界外力，不要一开始就把待求的 F 当成已知去算 a。F 超过临界值后接触消失，公式随之改变。'
 ]
 const critStep = ref(0)
+const CRIT_STEP_FS = [CRIT_FC, CRIT_FC, CRIT_FC, 60, 60]
+function critGotoStep(s: number) {
+  const next = Math.max(0, Math.min(critSteps.length - 1, s))
+  critStep.value = next
+  critPreset(CRIT_STEP_FS[next])
+}
 
 /* ================= 例 6：斜面 v-t 多过程（上滑撤力后下滑） ================= */
 const VT_A1 = 6
@@ -567,7 +594,7 @@ const narrationSrcs = computed(() => narrationAudio('newton-second-applications'
 const ELEV_NARRATION_TIMES = [2, 6.5, 12.5, 18.5, 23]
 const LUG_NARRATION_TIMES = [1.2, 1.2, 2.5, 2.6, 2.6]
 const SLIDE_NARRATION_TIMES = [1.2, 2, 2.4, 2.9, 2.9]
-const CRIT_NARRATION_FS = [0, 0, CRIT_FC, 60, 60]
+const CRIT_NARRATION_FS = CRIT_STEP_FS
 const VT_NARRATION_TIMES = [0.25, 0.625, 0.9, 0.25, 1.5]
 function onNarrationStart() {
   if (tab.value === 'elevator') {
@@ -588,8 +615,7 @@ function onNarrationStart() {
     slideStep.value = 0
     slideT.value = 1.2
   } else if (tab.value === 'critical') {
-    critStep.value = 0
-    critPreset(CRIT_NARRATION_FS[0])
+    critGotoStep(0)
   } else {
     vtStep.value = 0
     vtPreset(VT_NARRATION_TIMES[0])
@@ -614,8 +640,7 @@ function onNarrationStep(step: number) {
     stopSlide()
     slideT.value = Math.min(SLIDE_NARRATION_TIMES[s], slideTotalT.value)
   } else if (tab.value === 'critical') {
-    critStep.value = s
-    critPreset(CRIT_NARRATION_FS[s])
+    critGotoStep(s)
   } else {
     vtStep.value = s
     vtPreset(VT_NARRATION_TIMES[s])
@@ -1159,24 +1184,165 @@ onBeforeUnmount(() => {
         <line :x1="CRIT_CX + 20" y1="238" :x2="CRIT_CX + 66" y2="238" stroke="#f97316" stroke-width="4" marker-end="url(#nsa-arrow-cf)" />
         <text :x="CRIT_CX + 24" y="228" font-size="11" fill="#fb923c">F = {{ critF.toFixed(1) }} N</text>
         <text v-if="!critContact" x="374" y="64" font-size="12" font-weight="700" fill="#f87171">N = 0：小球已离开斜面</text>
-        <text v-else-if="Math.abs(critF - CRIT_FC) <= 0.05" x="374" y="64" font-size="12" font-weight="700" fill="#fbbf24">恰好无挤压（临界）</text>
+        <text v-else-if="critNearCritical" x="374" y="64" font-size="12" font-weight="700" fill="#fbbf24">恰好无挤压（临界）</text>
+        <text x="374" y="84" font-size="11" fill="#cbd5e1">整体 a = {{ critA.toFixed(2) }} m/s²，水平向右</text>
       </svg>
 
       <div class="readout">
         <span>{{ critState }}</span>
         <span>F = {{ critF.toFixed(1) }} N</span>
-        <span>a = F/(M+m) = {{ critA.toFixed(2) }} m/s²</span>
+        <span>a = {{ critA.toFixed(2) }} m/s²（水平向右）</span>
+        <span>B 所受合力 F合 = ma = {{ critNet.toFixed(2) }} N</span>
         <span>支持力 N = {{ critN.toFixed(2) }} N</span>
         <span>轻线拉力 T = {{ critT.toFixed(2) }} N</span>
         <span>轻线与水平方向夹角 = {{ ((critPhi * 180) / Math.PI).toFixed(1) }}°</span>
       </div>
       <div class="picks">
         <button :class="{ on: critF === 0 }" @click="critPreset(0)">F = 0（静止）</button>
-        <button :class="{ on: Math.abs(critF - CRIT_FC) < 0.05 }" @click="critPreset(CRIT_FC)">F = 160/3 N（临界）</button>
+        <button :class="{ on: critNearCritical }" @click="critPreset(CRIT_FC)">F = 160/3 N（临界 N = 0）</button>
         <button :class="{ on: Math.abs(critF - 60) < 0.05 }" @click="critPreset(60)">F = 60 N（脱离）</button>
       </div>
       <div class="sliders">
         <label><span>水平拉力 F = {{ critF.toFixed(1) }} N</span><input v-model.number="critF" type="range" min="0" max="80" step="1" /></label>
+      </div>
+
+      <div class="analysis-head">隔离小球 B：受力分析与矢量合成</div>
+      <svg class="crit-force-svg" viewBox="0 0 640 300" role="img" aria-label="小球 B 的受力分析、合力与加速度">
+        <defs>
+          <marker id="nsa-arrow-cg2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#f87171" />
+          </marker>
+          <marker id="nsa-arrow-cn2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#38bdf8" />
+          </marker>
+          <marker id="nsa-arrow-ct2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#34d399" />
+          </marker>
+          <marker id="nsa-arrow-cr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#c084fc" />
+          </marker>
+          <marker id="nsa-arrow-ca" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#fbbf24" />
+          </marker>
+        </defs>
+        <rect class="crit-callout" x="390" y="38" width="238" height="238" rx="12" fill="#0f172a" stroke="#334155" />
+        <text x="16" y="24" font-size="12" fill="#93c5fd">隔离 B（m = 1 kg）：受力分析 · 合力 F合 = ma · 加速度水平向右</text>
+
+        <!-- 与水平方向的 37° 夹角 -->
+        <template v-if="critContact && critT * CRIT_SCALE > 34">
+          <path
+            :d="`M ${CRIT_BX + 34} ${CRIT_BY} A 34 34 0 0 0 ${CRIT_BX + 34 * Math.cos(CRIT_RAD)} ${CRIT_BY - 34 * Math.sin(CRIT_RAD)}`"
+            fill="none"
+            stroke="#fbbf24"
+            stroke-width="1.5"
+          />
+          <text :x="CRIT_BX + 40" :y="CRIT_BY - 9" font-size="10" fill="#fbbf24">37°</text>
+        </template>
+
+        <!-- N = 0 时画平行四边形（mg + T = F合） -->
+        <template v-if="critNoNormal && critNet > 0.05">
+          <line :x1="critGravityTip.x" :y1="critGravityTip.y" :x2="critNetTip.x" :y2="critNetTip.y" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" />
+          <line :x1="critTTip.x" :y1="critTTip.y" :x2="critNetTip.x" :y2="critNetTip.y" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" />
+        </template>
+
+        <!-- 重力 -->
+        <line :x1="CRIT_BX" :y1="CRIT_BY" :x2="critGravityTip.x" :y2="critGravityTip.y" stroke="#f87171" stroke-width="3" marker-end="url(#nsa-arrow-cg2)" />
+        <text :x="CRIT_BX + 8" :y="critGravityTip.y + 12" font-size="10.5" fill="#fca5a5">mg = 10 N</text>
+
+        <!-- 支持力 -->
+        <template v-if="critN > 0.05">
+          <line :x1="CRIT_BX" :y1="CRIT_BY" :x2="critNTip.x" :y2="critNTip.y" stroke="#38bdf8" stroke-width="3" marker-end="url(#nsa-arrow-cn2)" />
+          <text :x="critNTip.x - 6" :y="critNTip.y - 4" text-anchor="end" font-size="10.5" fill="#7dd3fc">
+            N = {{ critN.toFixed(1) }} N
+          </text>
+        </template>
+        <template v-else>
+          <line
+            :x1="CRIT_BX"
+            :y1="CRIT_BY"
+            :x2="CRIT_BX - CRIT_SIN * 34"
+            :y2="CRIT_BY - CRIT_COS * 34"
+            stroke="#64748b"
+            stroke-width="1.5"
+            stroke-dasharray="4 4"
+          />
+          <text :x="CRIT_BX - CRIT_SIN * 34 - 6" :y="CRIT_BY - CRIT_COS * 34 - 2" text-anchor="end" font-size="10" fill="#94a3b8">
+            {{ critNearCritical ? 'N = 0（临界）' : 'N = 0（脱离）' }}
+          </text>
+        </template>
+
+        <!-- 轻线拉力 -->
+        <line :x1="CRIT_BX" :y1="CRIT_BY" :x2="critTTip.x" :y2="critTTip.y" stroke="#34d399" stroke-width="3" marker-end="url(#nsa-arrow-ct2)" />
+        <text :x="critTTip.x + 8" :y="critTTip.y - 4" font-size="10.5" fill="#86efac">T = {{ critT.toFixed(1) }} N</text>
+
+        <!-- 合力 -->
+        <template v-if="critNet > 0.05">
+          <line :x1="CRIT_BX" :y1="CRIT_BY" :x2="critNetTip.x" :y2="critNetTip.y" stroke="#c084fc" stroke-width="3.5" marker-end="url(#nsa-arrow-cr)" />
+          <text :x="critNetTip.x + 8" :y="critNetTip.y + 15" font-size="10.5" fill="#d8b4fe">F合 = ma = {{ critNet.toFixed(1) }} N</text>
+        </template>
+        <text v-else :x="CRIT_BX + 10" :y="CRIT_BY + 15" font-size="10.5" fill="#d8b4fe">F合 = 0</text>
+
+        <!-- 小球 B -->
+        <circle :cx="CRIT_BX" :cy="CRIT_BY" r="11" fill="#fbbf24" stroke="#fde68a" stroke-width="2" />
+        <text :x="CRIT_BX" :y="CRIT_BY + 4" text-anchor="middle" font-size="10" font-weight="700" fill="#0b1220">B</text>
+
+        <!-- 加速度 -->
+        <template v-if="critA > 0.05">
+          <line x1="108" y1="268" :x2="108 + critAccelLen" y2="268" stroke="#fbbf24" stroke-width="3" marker-end="url(#nsa-arrow-ca)" />
+        </template>
+        <text x="108" y="256" font-size="10.5" fill="#fde68a">a = {{ critA.toFixed(2) }} m/s²（水平向右，由 F合 = ma 决定）</text>
+
+        <!-- 右侧状态说明 -->
+        <template v-if="critNearCritical">
+          <text x="402" y="64" font-size="11.5" font-weight="700" fill="#fbbf24">临界状态：N = 0</text>
+          <text x="402" y="92" font-size="11" fill="#cbd5e1">隔离 B：只受 mg 与 T</text>
+          <text x="402" y="117" font-size="11" fill="#cbd5e1">竖直：T sin37° = mg</text>
+          <text x="402" y="142" font-size="11" fill="#86efac">T = mg/sin37° = 50/3 N</text>
+          <text x="402" y="167" font-size="11" fill="#d8b4fe">F合 = T cos37° = mg/tan37° = 40/3 N</text>
+          <text x="402" y="192" font-size="11" fill="#fde68a">a = F合/m = 40/3 m/s² ≈ 13.3 m/s²</text>
+          <text x="402" y="217" font-size="11" fill="#bfdbfe">整体：F = (M+m)a = 160/3 N</text>
+          <text x="402" y="242" font-size="11" fill="#bfdbfe">≈ 53.3 N</text>
+        </template>
+        <template v-else-if="critContact">
+          <text x="402" y="64" font-size="11.5" font-weight="700" fill="#38bdf8">接触状态：N &gt; 0</text>
+          <text x="402" y="92" font-size="11" fill="#cbd5e1">隔离 B：受 mg、N、T 三力</text>
+          <text x="402" y="117" font-size="11" fill="#cbd5e1">沿斜面：T − mg sin37° = ma cos37°</text>
+          <text x="402" y="142" font-size="11" fill="#cbd5e1">垂直斜面：N = mg cos37° − ma sin37°</text>
+          <text x="402" y="167" font-size="11" fill="#d8b4fe">F合 = ma = {{ critNet.toFixed(2) }} N（水平向右）</text>
+          <text x="402" y="192" font-size="11" fill="#86efac">T = {{ critT.toFixed(2) }} N，N = {{ critN.toFixed(2) }} N</text>
+          <text x="402" y="217" font-size="11" fill="#bfdbfe">整体：F = (M+m)a</text>
+        </template>
+        <template v-else>
+          <text x="402" y="64" font-size="11.5" font-weight="700" fill="#f87171">已脱离：N = 0</text>
+          <text x="402" y="92" font-size="11" fill="#cbd5e1">隔离 B：只受 mg 与 T</text>
+          <text x="402" y="117" font-size="11" fill="#cbd5e1">竖直：T sinφ = mg</text>
+          <text x="402" y="142" font-size="11" fill="#cbd5e1">水平：T cosφ = ma = F合</text>
+          <text x="402" y="167" font-size="11" fill="#fde68a">a = F/(M+m) = {{ critA.toFixed(2) }} m/s²</text>
+          <text x="402" y="192" font-size="11" fill="#86efac">T = m√(a²+g²)</text>
+          <text x="402" y="217" font-size="11" fill="#86efac">= {{ critT.toFixed(2) }} N</text>
+        </template>
+      </svg>
+
+      <div class="crit-eq">
+        <template v-if="critNearCritical">
+          <span><b>① 临界条件</b>N = 0，B 只受 mg 与 T</span>
+          <span><b>② 隔离 B（竖直）</b>T sin37° = mg → T = 50/3 N ≈ 16.7 N</span>
+          <span><b>③ 隔离 B（水平）</b>F合 = T cos37° = mg/tan37° = 40/3 N ≈ 13.3 N</span>
+          <span><b>④ 求加速度</b>a = F合/m = g/tan37° = 40/3 m/s² ≈ 13.3 m/s²</span>
+          <span><b>⑤ 再整体求 F</b>F = (M+m)a = 4×40/3 = 160/3 N ≈ 53.3 N</span>
+        </template>
+        <template v-else-if="critContact">
+          <span><b>隔离 B（沿斜面）</b>T − mg sin37° = ma cos37°</span>
+          <span><b>隔离 B（垂直斜面）</b>N = mg cos37° − ma sin37°</span>
+          <span><b>合力</b>F合 = ma = {{ critNet.toFixed(2) }} N，方向水平向右</span>
+          <span><b>联系整体</b>F = (M+m)a = {{ critF.toFixed(1) }} N</span>
+        </template>
+        <template v-else>
+          <span><b>脱离后</b>N = 0，B 只受 mg 与 T</span>
+          <span><b>竖直</b>T sinφ = mg；<b>水平</b>T cosφ = ma</span>
+          <span><b>加速度</b>a = F/(M+m) = {{ critA.toFixed(2) }} m/s²</span>
+          <span><b>拉力</b>T = m√(a²+g²) = {{ critT.toFixed(2) }} N</span>
+        </template>
       </div>
 
       <div class="analysis-head">答案解析</div>
@@ -1187,20 +1353,20 @@ onBeforeUnmount(() => {
       <div class="row">
         <b>解析</b>
         <span>
-          （1）B 与 A 相对静止，一起向右加速，整体加速度 a = F/(M+m)。隔离 B，受重力 mg、斜面支持力 F_N、轻线拉力 T。水平方向：T cos37° − F_N sin37° = ma；竖直方向：T sin37° + F_N cos37° = mg。恰好无挤压时 F_N = 0，所以 a = g/tan37° = 40/3 m/s²，F = (M+m)a = 160/3 N ≈ 53.3 N。<br />
-          （2）F = 60 N 时所需 a = 15 m/s² &gt; 40/3 m/s²，小球已离开斜面，F_N = 0。整体 a = 60/4 = 15 m/s²。对 B：T cosφ = ma，T sinφ = mg，所以 T = m√(a²+g²) = 5√13 N ≈ 18.0 N，B 对斜面的压力为 0。
+          （1）先隔离小球 B。恰好无挤压时 N = 0，B 只受重力 mg 和沿轻线方向的拉力 T（与水平成 37°）。B 随斜劈水平向右加速，竖直方向无加速度：竖直方向 T sin37° = mg，得 T = mg/sin37° = 50/3 N ≈ 16.7 N；水平方向 B 所受合力 F合 = T cos37° = mg/tan37° = 40/3 N ≈ 13.3 N，方向水平向右。由牛顿第二定律 a = F合/m = g/tan37° = 40/3 m/s² ≈ 13.3 m/s²。再对 A、B 整体：F = (M+m)a = 4×40/3 = 160/3 N ≈ 53.3 N。<br />
+          （2）F = 60 N 时整体 a = 60/4 = 15 m/s² &gt; 40/3 m/s²，小球已离开斜面，N = 0。对 B：T sinφ = mg，T cosφ = ma，所以 T = m√(a²+g²) = 5√13 N ≈ 18.0 N，B 对斜面的压力为 0。
         </span>
       </div>
       <div class="steps">
         <div v-for="(s, i) in critSteps" :key="s" class="step" :class="{ active: i === critStep }">{{ s }}</div>
       </div>
       <div class="picks">
-        <button :disabled="critStep === 0" @click="critStep--">上一步</button>
-        <button :disabled="critStep >= critSteps.length - 1" @click="critStep++">下一步</button>
+        <button :disabled="critStep === 0" @click="critGotoStep(critStep - 1)">上一步</button>
+        <button :disabled="critStep >= critSteps.length - 1" @click="critGotoStep(critStep + 1)">下一步</button>
       </div>
       <div class="row">
         <b>方法提炼</b>
-        <span>临界问题抓“恰好无挤压（F_N = 0）”“恰好分离”“恰好松弛”等临界条件：先用整体法求 a = F/(M+m)，再隔离小球列方程求 F_N、T；令 F_N = 0 求出临界加速度和临界力，实际 F 超过临界值后小球已脱离接触面，不能再用接触时的公式。</span>
+        <span>临界问题先抓临界条件（如“恰好无挤压”N = 0），隔离临界物体，由临界受力求出该物体的合力和临界加速度，再对整体用牛顿第二定律求临界外力；不要一开始就把待求的 F 当成已知去算 a = F/(M+m)。一般接触状态下隔离 B 可列：沿斜面 T − mg sinθ = ma cosθ，垂直斜面 N = mg cosθ − ma sinθ，令 N = 0 得到 a = g/tanθ。F 超过临界值后小球脱离斜面，公式随之改变。</span>
       </div>
     </template>
 
@@ -1603,6 +1769,30 @@ onBeforeUnmount(() => {
 }
 .picks.opts button.on b {
   color: #dbeafe;
+}
+.crit-eq {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.crit-eq span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  line-height: 1.65;
+  font-family: Consolas, 'Courier New', monospace;
+}
+.crit-eq b {
+  color: #93c5fd;
+  font-family: inherit;
+  font-size: 12px;
 }
 .steps {
   display: grid;

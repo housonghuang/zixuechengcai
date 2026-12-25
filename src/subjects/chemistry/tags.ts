@@ -12,7 +12,7 @@ export const lessonTags: Record<string, string[]> = {
   mol: ['物质的量', '摩尔质量', '气体摩尔体积', '阿伏加德罗常数', '阿伏加德罗定律', '物质的量浓度'],
   'solution-prep': ['物质的量浓度', '溶液配制', '容量瓶', '误差分析'],
 
-  'iron-triangle': ['铁三角', 'Fe²⁺与Fe³⁺', '铁与硝酸', '离子检验'],
+  'iron-triangle': ['铁三角', 'Fe²⁺与Fe³⁺', '铁与硝酸', '离子检验', 'Fe₃O₄', '离子反应先后顺序'],
   'iron-acid-base': ['铁的化合物', '铁的氢氧化物', '铁盐转化', '工艺流程'],
   feoh2: ['Fe(OH)₂', 'Fe(OH)₃', '氧化还原', '沉淀颜色'],
   'iron-experiment': ['铁离子检验', 'KSCN', '实验探究', 'Fe²⁺还原性'],

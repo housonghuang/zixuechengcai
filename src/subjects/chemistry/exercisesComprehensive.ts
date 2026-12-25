@@ -106,6 +106,32 @@ export const exercisesComprehensive: Record<string, Exercise[]> = {
         '（1）铁粉具有还原性，先把 Fe³⁺ 还原为 Fe²⁺，再置换 Cu²⁺。\n（2）铁粉过量，Cu²⁺ 被完全置换为 Cu，滤渣中一定有 Cu，可能还有剩余 Fe；溶液中铁元素最终都以 Fe²⁺ 形式存在。\n（3）Fe³⁺ 与 KSCN 生成血红色溶液，是检验 Fe³⁺ 的常用方法。\n（4）2Fe³⁺ + Fe = 3Fe²⁺，n(Fe)=0.1/2=0.05 mol，m=0.05×56=2.8 g。',
       source: '高考题型改编',
       difficulty: 3
+    },
+    {
+      id: 'iron-triangle-29',
+      type: 'short',
+      stem:
+        '将 5.6 g 铁粉加入 200 mL 2 mol/L 稀硝酸中，充分反应。（M(Fe)=56 g/mol）\n（1）求生成 NO 的物质的量和标准状况下体积；\n（2）求反应后溶液中 Fe³⁺、Fe²⁺ 的物质的量；\n（3）向反应后的溶液中加入足量 NaOH 溶液，求最终生成沉淀的质量（M(Fe(OH)₃)=107 g/mol）；\n（4）若改为将 5.6 g 铁粉加入 100 mL 2 mol/L 稀硝酸中，最终溶液中的主要铁离子是什么？剩余铁粉多少克？',
+      answer:
+        '（1）0.1 mol，2.24 L；\n（2）n(Fe³⁺)=0.1 mol，n(Fe²⁺)=0；\n（3）10.7 g；\n（4）主要铁离子为 Fe²⁺，剩余铁粉 1.4 g。',
+      analysis:
+        '（1）n(Fe)=5.6÷56=0.1 mol，n(HNO₃)=0.2 L×2 mol/L=0.4 mol，n(Fe):n(HNO₃)=1:4，按 Fe + 4HNO₃ = Fe(NO₃)₃ + NO↑ + 2H₂O 恰好完全反应，n(NO)=0.1 mol，标况下 V=0.1×22.4=2.24 L。\n（2）恰好完全反应生成 Fe³⁺ 0.1 mol，无 Fe²⁺。\n（3）加足量 NaOH：Fe³⁺ + 3OH⁻ = Fe(OH)₃↓，得 Fe(OH)₃ 0.1 mol，m=0.1×107=10.7 g。\n（4）改为 100 mL 2 mol/L 稀硝酸：n(HNO₃)=0.2 mol，n(Fe):n(HNO₃)=1:2 > 3:8，Fe 过量。按 3Fe + 8HNO₃ = 3Fe(NO₃)₂ + 2NO↑ + 4H₂O，0.2 mol HNO₃ 消耗 Fe 0.075 mol，生成 Fe²⁺ 0.075 mol，剩余 Fe 0.1−0.075=0.025 mol，质量 1.4 g。',
+      source: '高考题型改编',
+      difficulty: 3,
+      tags: ['重点题型']
+    },
+    {
+      id: 'iron-triangle-30',
+      type: 'short',
+      stem:
+        '将 21.6 g Fe 和 Fe₂O₃ 的混合物溶于足量稀盐酸，固体恰好完全溶解且无气体放出，向所得溶液中滴加 KSCN 溶液不变红。（M(Fe)=56 g/mol，M(Fe₂O₃)=160 g/mol）\n（1）判断混合物中 Fe 与 Fe₂O₃ 的物质的量关系，并说明理由；\n（2）求混合物中 Fe 和 Fe₂O₃ 的质量；\n（3）写出 Fe₂O₃ 溶于盐酸及 Fe 与 Fe³⁺ 反应的离子方程式，并写出总反应的离子方程式；\n（4）向所得溶液中通入足量 Cl₂，求生成的 Fe³⁺ 的物质的量。',
+      answer:
+        '（1）n(Fe)=n(Fe₂O₃)；\n（2）m(Fe)=5.6 g，m(Fe₂O₃)=16 g；\n（3）Fe₂O₃ + 6H⁺ = 2Fe³⁺ + 3H₂O，2Fe³⁺ + Fe = 3Fe²⁺，总反应 Fe + Fe₂O₃ + 6H⁺ = 3Fe²⁺ + 3H₂O；\n（4）0.3 mol。',
+      analysis:
+        '（1）KSCN 不变红说明无 Fe³⁺，Fe³⁺ 被 Fe 完全还原；又无气体，说明 Fe 没有剩余去与 H⁺ 反应，故 Fe 恰好与 Fe₂O₃ 溶于盐酸生成的 Fe³⁺ 完全反应。每 1 mol Fe₂O₃ 生成 2 mol Fe³⁺，需 1 mol Fe 还原，故 n(Fe)=n(Fe₂O₃)。\n（2）设 n(Fe)=n(Fe₂O₃)=x mol，56x+160x=216x=21.6，解得 x=0.1 mol，故 m(Fe)=5.6 g，m(Fe₂O₃)=16 g。\n（3）Fe₂O₃ 与盐酸：Fe₂O₃ + 6H⁺ = 2Fe³⁺ + 3H₂O；Fe 还原 Fe³⁺：2Fe³⁺ + Fe = 3Fe²⁺；两式相加得总反应 Fe + Fe₂O₃ + 6H⁺ = 3Fe²⁺ + 3H₂O，对应化学方程式 Fe + Fe₂O₃ + 6HCl = 3FeCl₂ + 3H₂O。\n（4）所得溶液中 Fe²⁺ 为 0.3 mol（0.1 mol Fe 得 0.1 mol Fe²⁺，0.1 mol Fe₂O₃ 得 0.2 mol Fe²⁺，共 0.3 mol），通入足量 Cl₂：2Fe²⁺ + Cl₂ = 2Fe³⁺ + 2Cl⁻，由铁元素守恒得 Fe³⁺ 0.3 mol。',
+      source: '高考题型改编',
+      difficulty: 3,
+      tags: ['重点题型']
     }
   ],
 

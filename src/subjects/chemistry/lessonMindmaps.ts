@@ -159,15 +159,37 @@ export const lessonMindmaps: Record<string, string> = {
 - 仰视 → 偏低
 `,
   'iron-triangle': `# 铁三角
-## Fe
-- 弱氧化剂 → Fe²⁺
-- 强氧化剂 → Fe³⁺
-## Fe²⁺
-- 氧化 → Fe³⁺
-- 还原 → Fe
-## Fe³⁺
-- 还原 → Fe²⁺
-- 高温还原 → Fe
+## 六条路线
+- Fe → Fe²⁺：H⁺、Cu²⁺、S、I₂
+- Fe → Fe³⁺：Cl₂、Br₂、稀硝酸、O₂
+- Fe²⁺ → Fe³⁺：Cl₂、H₂O₂、KMnO₄
+- Fe³⁺ → Fe²⁺：Fe、Cu、I⁻、SO₂
+- Fe³⁺ → Fe：CO、Al、Zn
+- Fe²⁺ → Fe：Zn、Al、Mg
+## 强弱氧化剂
+- Cl₂、Br₂、稀硝酸 → +3
+- H⁺、S、I₂、Cu²⁺ → +2
+- 氧化性：Cl₂ > Fe³⁺ > Cu²⁺ > H⁺
+## 量的问题
+- 酸过量：Fe³⁺
+- Fe 过量：Fe²⁺
+- 1:4 与 3:8 之间：两者共存
+## 先后顺序
+- Fe³⁺ 先反应
+- 然后 Cu²⁺
+- 最后 H⁺
+## Fe₃O₄
+- 纯净物 FeO·Fe₂O₃
+- Fe²⁺ : Fe³⁺ = 1:2
+## 检验与除杂
+- Fe³⁺：KSCN 血红色
+- Fe²⁺：KSCN 不变色 + 氯水变红
+- FeCl₂ 除 Fe³⁺：铁粉过滤
+- FeCl₃ 除 Fe²⁺：适量 Cl₂
+## 计算
+- 电子守恒
+- 元素守恒
+- 电荷守恒
 `,
   'iron-acid-base': `# 铁的化合物
 ## 价类二维

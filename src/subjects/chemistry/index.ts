@@ -7,6 +7,7 @@ import { exercisesExtra } from './exercisesExtra'
 import { exercisesHard } from './exercisesHard'
 import { exercisesComprehensive } from './exercisesComprehensive'
 import { exercisesMole } from './exercisesMole'
+import { exercisesIron } from './exercisesIron'
 import { exercisesMore } from './exercisesMore'
 import { mindmaps } from './mindmaps'
 import { lessonMindmaps } from './lessonMindmaps'
@@ -29,6 +30,7 @@ const AtomicShells = defineAsyncComponent(() => import('./anim/AtomicShells.vue'
 const BondFormation = defineAsyncComponent(() => import('./anim/BondFormation.vue'))
 const MoleConcept = defineAsyncComponent(() => import('./anim/MoleConcept.vue'))
 const MoleCoach = defineAsyncComponent(() => import('./anim/MoleCoach.vue'))
+const IronTriangleCoach = defineAsyncComponent(() => import('./anim/IronTriangleCoach.vue'))
 const ValenceGrid = defineAsyncComponent(() => import('./anim/ValenceGrid.vue'))
 const Thermite = defineAsyncComponent(() => import('./anim/Thermite.vue'))
 const PeriodicTableWidget = defineAsyncComponent(() => import('./anim/PeriodicTable.vue'))
@@ -44,7 +46,7 @@ const extraAnims: Record<string, string[]> = {
   chlorine: ['chlorine-prep'],
   mol: ['mole-concept', 'mole-coach'],
   'solution-prep': ['solution-prep'],
-  'iron-triangle': ['iron-nitric'],
+  'iron-triangle': ['iron-nitric', 'iron-triangle-coach'],
   'iron-acid-base': ['valence-grid'],
   'periodic-law': ['periodic-trend'],
   atom: ['atomic-shells'],
@@ -57,6 +59,7 @@ const AUTO_GRADABLE_SHORT = new Set([
   'sodium-6',
   'chlorine-6',
   'iron-triangle-6',
+  'iron-triangle-28',
   'iron-acid-base-6',
   'feoh2-6',
   'metals-6',
@@ -115,6 +118,12 @@ for (const [key, list] of Object.entries(exercisesMole)) {
     ...withDifficulty(list, 2, lessonTags[key] ?? [])
   ]
 }
+for (const [key, list] of Object.entries(exercisesIron)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withDifficulty(list, 2, lessonTags[key] ?? [])
+  ]
+}
 for (const [key, list] of Object.entries(exercisesComprehensive)) {
   allExercises[key] = [
     ...(allExercises[key] ?? []),
@@ -164,6 +173,9 @@ export const chemistry: Subject = {
     },
     'iron-nitric': {
       component: IronNitric
+    },
+    'iron-triangle-coach': {
+      component: IronTriangleCoach
     },
     'atomic-shells': {
       component: AtomicShells

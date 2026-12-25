@@ -1926,3 +1926,63 @@ html.theme-light body {
   color: #166534 !important;
 }
 
+
+/* 化学：铁三角高考常考例题精讲 */
+.app-root.theme-light .player.iron-coach svg {
+  background: #f8fafc !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-edge {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-edge-on {
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-label {
+  fill: #475569 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-beaker {
+  stroke: #475569 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-zone-fe3 {
+  fill: #dbeafe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-zone-both {
+  fill: #fef3c7 !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-zone-fe2 {
+  fill: #dcfce7 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-zone-text {
+  fill: #1f2937 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-marker {
+  fill: #f59e0b !important;
+  stroke: #92400e !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-marker-line {
+  stroke: #b45309 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-sol-yellow {
+  fill: #fde68a !important;
+  stroke: #b45309 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-sol-green {
+  fill: #bbf7d0 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-solution-text {
+  fill: #1f2937 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-kscn {
+  fill: #475569 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-kscn-red {
+  fill: #b91c1c !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-cu-solid {
+  fill: #f59e0b !important;
+  stroke: #92400e !important;
+}

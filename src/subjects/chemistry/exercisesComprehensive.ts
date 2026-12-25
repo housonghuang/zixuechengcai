@@ -35,6 +35,35 @@ export const exercisesComprehensive: Record<string, Exercise[]> = {
     }
   ],
 
+  mol: [
+    {
+      id: 'mol-28',
+      type: 'short',
+      stem:
+        '标准状况下，CO₂ 和 CO 的混合气体 8.96 L，质量为 16 g。\n（1）求混合气体的总物质的量；\n（2）求 CO₂ 和 CO 的物质的量；\n（3）求混合气体的平均摩尔质量、对 H₂ 的相对密度和标况下的密度；\n（4）将混合气体缓缓通过足量 NaOH 溶液后，剩余气体在标准状况下的体积是多少？',
+      answer:
+        '（1）0.4 mol；\n（2）n(CO₂)=0.3 mol，n(CO)=0.1 mol；\n（3）M̄=40 g/mol，D(H₂)=20，ρ≈1.79 g/L；\n（4）2.24 L。',
+      analysis:
+        '（1）n(总)=8.96÷22.4=0.4 mol。\n（2）设 CO₂ 为 x mol，CO 为 (0.4−x) mol：44x+28(0.4−x)=16，展开得 44x+11.2−28x=16，16x=4.8，x=0.3，故 CO₂ 0.3 mol、CO 0.1 mol。\n（3）M̄=16 g÷0.4 mol=40 g/mol；同温同压下相对密度 D=M̄/M(H₂)=40÷2=20；标况密度 ρ=M̄÷22.4≈40÷22.4≈1.79 g/L。\n（4）NaOH 溶液吸收 CO₂，剩余 CO 0.1 mol，标况下 V=0.1×22.4=2.24 L。',
+      source: '高考题型改编',
+      difficulty: 3,
+      tags: ['重点题型']
+    },
+    {
+      id: 'mol-29',
+      type: 'short',
+      stem:
+        '将 0.1 mol/L Na₂SO₄ 溶液与 0.2 mol/L Al₂(SO₄)₃ 溶液等体积混合（混合后体积变化忽略不计）。\n（1）混合前两种溶液中 SO₄²⁻ 的浓度各是多少？\n（2）求混合后溶液中 Na⁺、Al³⁺、SO₄²⁻ 的物质的量浓度；\n（3）用离子浓度验证电荷守恒；\n（4）若取 100 mL 混合后溶液，加入足量 BaCl₂ 溶液，生成 BaSO₄ 沉淀的质量是多少？（M(BaSO₄)=233 g/mol）',
+      answer:
+        '（1）Na₂SO₄ 溶液中 c(SO₄²⁻)=0.1 mol/L；Al₂(SO₄)₃ 溶液中 c(SO₄²⁻)=0.6 mol/L。\n（2）c(Na⁺)=0.1 mol/L，c(Al³⁺)=0.2 mol/L，c(SO₄²⁻)=0.35 mol/L。\n（3）c(Na⁺)×1+c(Al³⁺)×3=0.1+0.6=0.7 mol/L，c(SO₄²⁻)×2=0.7 mol/L，电荷守恒。\n（4）0.035 mol，约 8.16 g。',
+      analysis:
+        '（1）Na₂SO₄ 中 1 mol 溶质含 1 mol SO₄²⁻，c(SO₄²⁻)=0.1 mol/L；Al₂(SO₄)₃ 中 1 mol 溶质含 3 mol SO₄²⁻，c(SO₄²⁻)=0.2×3=0.6 mol/L。\n（2）设两溶液体积均为 1 L（等体积混合，总体积 2 L）：Na₂SO₄ 提供 Na⁺ 0.2 mol、SO₄²⁻ 0.1 mol；Al₂(SO₄)₃ 提供 Al³⁺ 0.4 mol、SO₄²⁻ 0.6 mol。混合后 n(Na⁺)=0.2 mol、n(Al³⁺)=0.4 mol、n(SO₄²⁻)=0.7 mol，分别除以 2 L 得 c(Na⁺)=0.1 mol/L、c(Al³⁺)=0.2 mol/L、c(SO₄²⁻)=0.35 mol/L。\n（3）阳离子所带正电荷浓度=0.1×1+0.2×3=0.7 mol/L，阴离子所带负电荷浓度=0.35×2=0.7 mol/L，两者相等，符合电荷守恒。\n（4）100 mL 混合液中 n(SO₄²⁻)=0.1 L×0.35 mol/L=0.035 mol；由 SO₄²⁻ + Ba²⁺ = BaSO₄↓ 知生成 BaSO₄ 0.035 mol，m=0.035×233≈8.16 g。',
+      source: '高考题型改编',
+      difficulty: 3,
+      tags: ['重点题型']
+    }
+  ],
+
   'sodium-amount': [
     {
       id: 'sodium-amount-12',

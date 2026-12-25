@@ -1869,3 +1869,60 @@ html.theme-light body {
 .app-root.theme-light .player.newton-laws svg .nl-spring {
   stroke: #475569 !important;
 }
+
+/* 化学：物质的量高考常考例题精讲 */
+.app-root.theme-light .player.mole-coach svg {
+  background: #f8fafc !important;
+}
+.app-root.theme-light .player.mole-coach svg .mc-panel {
+  fill: #ffffff !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.mole-coach svg .mc-panel-on {
+  fill: #dbeafe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.mole-coach svg .mc-axis,
+.app-root.theme-light .player.mole-coach svg .mc-dash {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.mole-coach svg text.mc-label {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.mole-coach svg text.mc-blue {
+  fill: #1d4ed8 !important;
+}
+.app-root.theme-light .player.mole-coach svg text.mc-amber {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.mole-coach svg text.mc-white {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.mole-coach svg .mc-dot-blue {
+  fill: #2563eb !important;
+  stroke: #1e3a8a !important;
+}
+.app-root.theme-light .player.mole-coach svg .mc-dot-amber {
+  fill: #d97706 !important;
+  stroke: #92400e !important;
+}
+.app-root.theme-light .player.mole-coach svg .mc-dot-red {
+  fill: #dc2626 !important;
+  stroke: #7f1d1d !important;
+}
+.app-root.theme-light .player.mole-coach svg .mc-eye {
+  fill: #d97706 !important;
+}
+.app-root.theme-light .player.mole-coach .readout span.up {
+  border-color: #dc2626 !important;
+  color: #b91c1c !important;
+}
+.app-root.theme-light .player.mole-coach .readout span.down {
+  border-color: #0284c7 !important;
+  color: #075985 !important;
+}
+.app-root.theme-light .player.mole-coach .readout span.flat {
+  border-color: #16a34a !important;
+  color: #166534 !important;
+}
+

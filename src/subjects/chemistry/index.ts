@@ -6,6 +6,7 @@ import { exercises } from './exercises'
 import { exercisesExtra } from './exercisesExtra'
 import { exercisesHard } from './exercisesHard'
 import { exercisesComprehensive } from './exercisesComprehensive'
+import { exercisesMole } from './exercisesMole'
 import { exercisesMore } from './exercisesMore'
 import { mindmaps } from './mindmaps'
 import { lessonMindmaps } from './lessonMindmaps'
@@ -27,6 +28,7 @@ const IronNitric = defineAsyncComponent(() => import('./anim/IronNitric.vue'))
 const AtomicShells = defineAsyncComponent(() => import('./anim/AtomicShells.vue'))
 const BondFormation = defineAsyncComponent(() => import('./anim/BondFormation.vue'))
 const MoleConcept = defineAsyncComponent(() => import('./anim/MoleConcept.vue'))
+const MoleCoach = defineAsyncComponent(() => import('./anim/MoleCoach.vue'))
 const ValenceGrid = defineAsyncComponent(() => import('./anim/ValenceGrid.vue'))
 const Thermite = defineAsyncComponent(() => import('./anim/Thermite.vue'))
 const PeriodicTableWidget = defineAsyncComponent(() => import('./anim/PeriodicTable.vue'))
@@ -40,7 +42,7 @@ const extraAnims: Record<string, string[]> = {
   redox: ['redox-bridge'],
   sodium: ['sodium-water'],
   chlorine: ['chlorine-prep'],
-  mol: ['mole-concept'],
+  mol: ['mole-concept', 'mole-coach'],
   'solution-prep': ['solution-prep'],
   'iron-triangle': ['iron-nitric'],
   'iron-acid-base': ['valence-grid'],
@@ -66,7 +68,7 @@ function withDifficulty(list: Exercise[], fallback: 1 | 2 | 3, tags: string[] = 
     ...e,
     difficulty: e.difficulty ?? fallback,
     autoGradable: e.autoGradable ?? (e.type === 'short' && AUTO_GRADABLE_SHORT.has(e.id)),
-    tags: [...new Set([...tags, ...(e.tags ?? [])])]
+    tags: [...new Set([...(e.tags ?? []), ...tags])]
   }))
 }
 
@@ -105,6 +107,12 @@ for (const [key, list] of Object.entries(exercisesHard)) {
   allExercises[key] = [
     ...(allExercises[key] ?? []),
     ...withDifficulty(list, 3, lessonTags[key] ?? [])
+  ]
+}
+for (const [key, list] of Object.entries(exercisesMole)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withDifficulty(list, 2, lessonTags[key] ?? [])
   ]
 }
 for (const [key, list] of Object.entries(exercisesComprehensive)) {
@@ -165,6 +173,9 @@ export const chemistry: Subject = {
     },
     'mole-concept': {
       component: MoleConcept
+    },
+    'mole-coach': {
+      component: MoleCoach
     },
     'valence-grid': {
       component: ValenceGrid

@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import NarrationButton from '../../../core/components/NarrationButton.vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 type Tab = 'motion' | 'fa' | 'instant' | 'models'
 const props = defineProps<{ initialTab?: Tab }>()
 const tab = ref<Tab>(props.initialTab ?? 'motion')
+const { speed: playbackSpeed } = usePlaybackSpeed()
 
 /* ================= 例 1：力和运动的关系 ================= */
 interface OptionItem {
@@ -88,7 +91,7 @@ function demoStep(now: number) {
   if (!demoLast) demoLast = now
   const dt = Math.min(0.05, (now - demoLast) / 1000)
   demoLast = now
-  demoTime.value += dt
+  demoTime.value += scalePlaybackDelta(dt, playbackSpeed.value)
   if (demoTime.value >= demoCycle.value) demoTime.value = 0
   demoRaf = requestAnimationFrame(demoStep)
 }
@@ -143,6 +146,8 @@ const faEndA = { x: ax(FA_MAX_A), y: fy(FA_B0 + FA_MA * FA_MAX_A) }
 const faEndB = { x: ax(FA_MAX_A), y: fy(FA_B0 + FA_MB * FA_MAX_A) }
 const faProgress = ref(1)
 let faRaf = 0
+let faElapsed = 0
+let faLast = 0
 function lerp(p: { x: number; y: number }, q: { x: number; y: number }, k: number) {
   return { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k }
 }
@@ -150,11 +155,16 @@ const faStrokeA = computed(() => lerp(faP, faEndA, faProgress.value))
 const faStrokeB = computed(() => lerp(faP, faEndB, faProgress.value))
 function playFa() {
   if (faRaf) cancelAnimationFrame(faRaf)
+  faRaf = 0
   faProgress.value = 0
-  const start = performance.now()
+  faElapsed = 0
+  faLast = 0
   const dur = 900
   const step = (now: number) => {
-    const k = Math.min(1, (now - start) / dur)
+    if (!faLast) faLast = now
+    faElapsed += scalePlaybackDelta(Math.min(60, now - faLast), playbackSpeed.value)
+    faLast = now
+    const k = Math.min(1, faElapsed / dur)
     faProgress.value = 1 - Math.pow(1 - k, 3)
     if (k < 1) faRaf = requestAnimationFrame(step)
     else faRaf = 0
@@ -429,6 +439,7 @@ onBeforeUnmount(() => {
       <div class="picks">
         <button @click="demoToggle">{{ demoPlaying ? '⏸ 暂停' : '▶ 播放' }}</button>
         <button @click="demoReset">↺ 重置</button>
+        <PlaybackSpeedControl v-model="playbackSpeed" />
       </div>
       <div class="analysis-head">答案解析</div>
       <div class="row">
@@ -537,6 +548,7 @@ onBeforeUnmount(() => {
         <button :class="{ on: showSlope }" @click="showSlope = !showSlope">显示斜率 = m</button>
         <button :class="{ on: showIntercept }" @click="showIntercept = !showIntercept">显示纵截距 = μmg</button>
         <button @click="playFa">▶ 重播图像</button>
+        <PlaybackSpeedControl v-model="playbackSpeed" />
       </div>
       <div class="sliders">
         <label><span>加速度 a = {{ probeA }} m/s²</span><input v-model.number="probeA" type="range" min="0" max="6" step="0.5" /></label>

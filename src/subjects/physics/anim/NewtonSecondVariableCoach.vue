@@ -1,9 +1,21 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import NarrationButton from '../../../core/components/NarrationButton.vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 type Tab = 'spring' | 'bungee' | 'blocks'
 const tab = ref<Tab>('spring')
+const { speed: playbackSpeed } = usePlaybackSpeed()
+function slowText(base: number): string {
+  const rate = Number((base * playbackSpeed.value).toFixed(3))
+  if (rate < 1) return `慢放 ${rate}×`
+  if (rate === 1) return '实时 1×'
+  return `快放 ${rate}×`
+}
+const springSlowText = computed(() => slowText(0.2))
+const bungeeSlowText = computed(() => slowText(0.55))
+const blkSlowText = computed(() => slowText(0.5))
 
 interface OptionItem {
   key: string
@@ -124,7 +136,7 @@ function springTick(now: number) {
   if (!springLast) springLast = now
   const dt = Math.min(0.05, (now - springLast) / 1000)
   springLast = now
-  springT.value += dt * 0.2
+  springT.value += scalePlaybackDelta(dt * 0.2, playbackSpeed.value)
   if (springT.value >= SPR_T_LOW) {
     springT.value = SPR_T_LOW
     stopSpring()
@@ -242,7 +254,7 @@ function bungeeTick(now: number) {
   if (!bungeeLast) bungeeLast = now
   const dt = Math.min(0.05, (now - bungeeLast) / 1000)
   bungeeLast = now
-  bungeeT.value += dt * 0.55
+  bungeeT.value += scalePlaybackDelta(dt * 0.55, playbackSpeed.value)
   if (bungeeT.value >= BUN_T_B) {
     bungeeT.value = BUN_T_B
     stopBungee()
@@ -352,7 +364,7 @@ function blkTick(now: number) {
   if (!blkLast) blkLast = now
   const dt = Math.min(0.05, (now - blkLast) / 1000)
   blkLast = now
-  blkT.value += dt * 0.5
+  blkT.value += scalePlaybackDelta(dt * 0.5, playbackSpeed.value)
   if (blkT.value >= blkLimit.value) {
     blkT.value = blkLimit.value
     stopBlocks()
@@ -586,7 +598,7 @@ onBeforeUnmount(() => {
         </template>
         <text x="188" :y="springBallY + 4" text-anchor="end" font-size="11" fill="#fbbf24">a = {{ springSample.a.toFixed(1) }} m/s²</text>
         <!-- 阶段标注 -->
-        <text x="28" y="28" font-size="12" font-weight="700" fill="#fbbf24">慢放 0.2×</text>
+        <text x="28" y="28" font-size="12" font-weight="700" fill="#fbbf24">{{ springSlowText }}</text>
       </svg>
 
       <div class="readout">
@@ -604,6 +616,7 @@ onBeforeUnmount(() => {
         <button :class="{ on: Math.abs(springT - SPR_T_CONTACT) < 0.02 }" @click="springPreset(SPR_T_CONTACT)">刚接触弹簧</button>
         <button :class="{ on: Math.abs(springT - SPR_T_EQ_REAL) < 0.02 }" @click="springPreset(SPR_T_EQ_REAL)">平衡位置（v 最大）</button>
         <button :class="{ on: springT >= SPR_T_LOW - 1e-3 }" @click="springPreset(SPR_T_LOW)">最低点</button>
+        <PlaybackSpeedControl v-model="playbackSpeed" />
       </div>
       <div class="sliders">
         <label><span>时间 t = {{ springSample.t.toFixed(2) }} s（慢放）</span><input v-model.number="springT" type="range" min="0" :max="SPR_T_LOW" step="0.005" /></label>
@@ -704,7 +717,7 @@ onBeforeUnmount(() => {
           <line x1="354" :y1="bungeePersonY - 2" :x2="354" :y2="bungeePersonY - 2 - bungeeFElasticLen" stroke="#34d399" stroke-width="3.5" marker-end="url(#nsv-arrow-be)" />
           <text x="364" :y="bungeePersonY - 4" font-size="11" fill="#86efac">弹力 {{ bungeeSample.f.toFixed(0) }} N</text>
         </template>
-        <text x="28" y="28" font-size="12" font-weight="700" fill="#fbbf24">慢放 0.55×</text>
+        <text x="28" y="28" font-size="12" font-weight="700" fill="#fbbf24">{{ bungeeSlowText }}</text>
         <text x="28" y="48" font-size="11" fill="#94a3b8">x = {{ bungeeSample.x.toFixed(2) }} m</text>
       </svg>
 
@@ -722,6 +735,7 @@ onBeforeUnmount(() => {
         <button :class="{ on: Math.abs(bungeeT - BUN_T_A) < 0.02 }" @click="bungeePreset(BUN_T_A)">A：绳刚拉直</button>
         <button :class="{ on: Math.abs(bungeeT - BUN_T_EQ) < 0.02 }" @click="bungeePreset(BUN_T_EQ)">平衡位置（v 最大）</button>
         <button :class="{ on: bungeeT >= BUN_T_B - 1e-3 }" @click="bungeePreset(BUN_T_B)">B：最低点</button>
+        <PlaybackSpeedControl v-model="playbackSpeed" />
       </div>
       <div class="sliders">
         <label><span>时间 t = {{ bungeeSample.t.toFixed(2) }} s（慢放）</span><input v-model.number="bungeeT" type="range" min="0" :max="BUN_T_B" step="0.005" /></label>
@@ -838,7 +852,7 @@ onBeforeUnmount(() => {
         <text x="320" y="26" text-anchor="middle" font-size="12" font-weight="700" :fill="blkSpringColor">
           {{ blkSample.stretch < -0.005 ? '弹簧压缩' : blkSample.stretch > 0.005 ? '弹簧拉伸' : '弹簧原长' }}
         </text>
-        <text x="28" y="28" font-size="11" fill="#fbbf24">慢放 0.5×</text>
+        <text x="28" y="28" font-size="11" fill="#fbbf24">{{ blkSlowText }}</text>
       </svg>
 
       <div class="readout">
@@ -857,6 +871,7 @@ onBeforeUnmount(() => {
         <button :class="{ on: Math.abs(blkT - BLK_T_NAT1) < 0.01 }" @click="blkPreset(BLK_T_NAT1, 1)">第一次原长</button>
         <button :class="{ on: blkMode === 2 && Math.abs(blkT - BLK_T_STRETCH) < 0.01 }" @click="blkPreset(BLK_T_STRETCH, 2)">最大伸长</button>
         <button :class="{ on: blkMode === 2 && Math.abs(blkT - BLK_T_NAT2) < 0.01 }" @click="blkPreset(BLK_T_NAT2, 2)">第二次原长</button>
+        <PlaybackSpeedControl v-model="playbackSpeed" />
       </div>
       <div class="sliders">
         <label><span>时间 t = {{ blkSample.t.toFixed(3) }} s（慢放）</span><input v-model.number="blkT" type="range" min="0" :max="blkLimit" step="0.005" /></label>

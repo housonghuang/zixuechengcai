@@ -1,41 +1,61 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 const friction = ref(true)
 const pos = ref(0)
 const playing = ref(false)
 const stopped = ref(false)
+const { speed: playbackSpeed } = usePlaybackSpeed()
 
 const V0 = 6
 const A = -1.5
+let raf = 0
+let elapsed = 0
+let last = 0
+
+function stop() {
+  playing.value = false
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+}
 
 function play() {
   if (playing.value) return
   playing.value = true
   stopped.value = false
   pos.value = 0
+  elapsed = 0
+  last = 0
   const tEnd = friction.value ? V0 / 1.5 : 3
-  const start = performance.now()
   const duration = 2200
   const step = (now: number) => {
-    const k = Math.min(1, (now - start) / duration)
+    if (!playing.value) return
+    if (!last) last = now
+    elapsed += scalePlaybackDelta(Math.min(60, now - last), playbackSpeed.value)
+    last = now
+    const k = Math.min(1, elapsed / duration)
     const t = k * tEnd
     const s = friction.value ? V0 * t + 0.5 * A * t * t : V0 * t
     pos.value = Math.min(300, s * 22)
-    if (k < 1) requestAnimationFrame(step)
+    if (k < 1) raf = requestAnimationFrame(step)
     else {
+      raf = 0
       playing.value = false
       stopped.value = friction.value
     }
   }
-  requestAnimationFrame(step)
+  raf = requestAnimationFrame(step)
 }
 
 function reset() {
-  playing.value = false
+  stop()
   stopped.value = false
   pos.value = 0
 }
+
+onBeforeUnmount(stop)
 
 const status = computed(() => {
   if (playing.value) return friction.value ? '正在减速……' : '保持匀速运动'
@@ -75,6 +95,7 @@ const status = computed(() => {
     <div class="controls">
       <button class="btn" :disabled="playing" @click="play">▶ 推一下</button>
       <button class="btn ghost" @click="reset">重置</button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
     </div>
 
     <p class="note">
@@ -138,6 +159,8 @@ svg {
   margin-top: 10px;
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 .btn {
   border: 0;

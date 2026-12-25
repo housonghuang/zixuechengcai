@@ -1,32 +1,54 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 const F = ref(2)
 const m = ref(1)
 const a = computed(() => F.value / m.value)
 const pos = ref(0)
 const playing = ref(false)
+const { speed: playbackSpeed } = usePlaybackSpeed()
+let raf = 0
+let elapsed = 0
+let last = 0
+
+function stop() {
+  playing.value = false
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+}
 
 function play() {
   if (playing.value) return
   playing.value = true
   pos.value = 0
-  const start = performance.now()
+  elapsed = 0
+  last = 0
   const duration = 1400
   const step = (now: number) => {
-    const k = Math.min(1, (now - start) / duration)
+    if (!playing.value) return
+    if (!last) last = now
+    elapsed += scalePlaybackDelta(Math.min(60, now - last), playbackSpeed.value)
+    last = now
+    const k = Math.min(1, elapsed / duration)
     const t = k * 1.2
     pos.value = Math.min(250, 0.5 * a.value * t * t * 40)
-    if (k < 1) requestAnimationFrame(step)
-    else playing.value = false
+    if (k < 1) raf = requestAnimationFrame(step)
+    else {
+      raf = 0
+      playing.value = false
+    }
   }
-  requestAnimationFrame(step)
+  raf = requestAnimationFrame(step)
 }
 
 function reset() {
-  playing.value = false
+  stop()
   pos.value = 0
 }
+
+onBeforeUnmount(stop)
 </script>
 
 <template>
@@ -84,6 +106,7 @@ function reset() {
     <div class="controls">
       <button class="btn" :disabled="playing" @click="play">▶ 启动</button>
       <button class="btn ghost" @click="reset">重置</button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
     </div>
 
     <p class="note">
@@ -144,6 +167,8 @@ input[type='range'] {
   margin-top: 10px;
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 .btn {
   border: 0;

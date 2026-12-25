@@ -622,6 +622,20 @@ html.theme-light body {
   border-color: #3b82f6 !important;
   color: #1e40af !important;
 }
+/* 播放倍速控件（动画播放器内嵌组件） */
+.app-root.theme-light .speed-control .speed-label {
+  color: #475569 !important;
+}
+.app-root.theme-light .speed-control .speed-buttons button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .speed-control .speed-buttons button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
 .app-root.theme-light .player .glass {
   color: #334155 !important;
 }

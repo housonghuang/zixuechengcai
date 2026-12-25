@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import NarrationButton from '../../../core/components/NarrationButton.vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 type Tab = 'elevator' | 'scale' | 'luggage' | 'slide' | 'critical' | 'vtIncline'
 const tab = ref<Tab>('elevator')
+const { speed: playbackSpeed } = usePlaybackSpeed()
 
 interface OptionItem {
   key: string
@@ -109,7 +112,7 @@ function elevTick(now: number) {
   if (!elevLast) elevLast = now
   const dt = Math.min(0.06, (now - elevLast) / 1000)
   elevLast = now
-  elevT.value += dt * 2.2
+  elevT.value += scalePlaybackDelta(dt * 2.2, playbackSpeed.value)
   if (elevT.value >= ELEV_TMAX) elevT.value = 0
   elevRaf = requestAnimationFrame(elevTick)
 }
@@ -176,10 +179,15 @@ function cutScale() {
   scaleCut.value = true
   scaleSlide.value = 0
   if (scaleRaf) cancelAnimationFrame(scaleRaf)
-  const start = performance.now()
+  scaleRaf = 0
+  let elapsed = 0
+  let last = 0
   const dur = 1200
   const step = (now: number) => {
-    const k = Math.min(1, (now - start) / dur)
+    if (!last) last = now
+    elapsed += scalePlaybackDelta(Math.min(60, now - last), playbackSpeed.value)
+    last = now
+    const k = Math.min(1, elapsed / dur)
     scaleSlide.value = k * k
     if (k < 1) scaleRaf = requestAnimationFrame(step)
     else scaleRaf = 0
@@ -238,7 +246,7 @@ function lugTick(now: number) {
   if (!lugLast) lugLast = now
   const dt = Math.min(0.05, (now - lugLast) / 1000)
   lugLast = now
-  lugT.value += dt
+  lugT.value += scalePlaybackDelta(dt, playbackSpeed.value)
   if (lugT.value >= LUG_TOTAL) {
     lugT.value = LUG_TOTAL
     stopLug()
@@ -345,7 +353,7 @@ function slideTick(now: number) {
   if (!slideLast) slideLast = now
   const dt = Math.min(0.05, (now - slideLast) / 1000)
   slideLast = now
-  slideT.value += dt
+  slideT.value += scalePlaybackDelta(dt, playbackSpeed.value)
   if (slideT.value >= slideTotalT.value) {
     slideT.value = slideTotalT.value
     stopSlide()
@@ -497,7 +505,7 @@ function vtTick(now: number) {
   if (!vtLast) vtLast = now
   const dt = Math.min(0.05, (now - vtLast) / 1000)
   vtLast = now
-  vtT.value += dt * 0.85
+  vtT.value += scalePlaybackDelta(dt * 0.85, playbackSpeed.value)
   if (vtT.value >= VT_TT) {
     vtT.value = VT_TT
     stopVt()
@@ -757,6 +765,7 @@ onBeforeUnmount(() => {
         <button :class="{ on: elevT >= 9 && elevT < 16 }" @click="elevPreset(12.5)">9~16 s 匀速上升</button>
         <button :class="{ on: elevT >= 16 && elevT < 21 }" @click="elevPreset(18.5)">16~21 s 减速上升</button>
         <button :class="{ on: elevT >= 21 }" @click="elevPreset(23)">21~25 s 停止</button>
+        <PlaybackSpeedControl v-model="playbackSpeed" />
       </div>
       <div class="sliders">
         <label><span>时间 t = {{ elevT.toFixed(2) }} s</span><input v-model.number="elevT" type="range" min="0" max="25" step="0.05" /></label>
@@ -804,6 +813,7 @@ onBeforeUnmount(() => {
           <button :disabled="!scaleSel" @click="scaleChecked = true">提交答案</button>
           <button v-if="!scaleCut" @click="cutScale">✂ 烧断细线</button>
           <button v-else @click="resetScale">↺ 复原</button>
+          <PlaybackSpeedControl v-model="playbackSpeed" />
         </div>
         <div v-if="scaleChecked" class="row" :class="scaleOk ? 'ok' : 'bad'">
           <b>{{ scaleOk ? '回答正确！答案 C' : '再想一想：物块下滑时有向下的分加速度' }}</b>
@@ -974,6 +984,7 @@ onBeforeUnmount(() => {
       <div class="picks">
         <button @click="lugToggle">{{ lugPlaying ? '⏸ 暂停' : '▶ 播放' }}</button>
         <button @click="lugReset">↺ 重置</button>
+        <PlaybackSpeedControl v-model="playbackSpeed" />
       </div>
       <div class="sliders">
         <label><span>时间 t = {{ lugT.toFixed(2) }} s</span><input v-model.number="lugT" type="range" min="0" max="2.6" step="0.05" /></label>
@@ -1303,6 +1314,7 @@ onBeforeUnmount(() => {
         <button :class="{ on: Math.abs(vtT - 0.625) < 0.01 }" @click="vtPreset(0.625)">t = 0.625 s（撤力减速）</button>
         <button :class="{ on: Math.abs(vtT - 0.9) < 0.01 }" @click="vtPreset(0.9)">t = 0.9 s（下滑）</button>
         <button :class="{ on: Math.abs(vtT - 1.5) < 0.01 }" @click="vtPreset(1.5)">t = 1.5 s（回到底端）</button>
+        <PlaybackSpeedControl v-model="playbackSpeed" />
       </div>
       <div class="sliders">
         <label><span>时间 t = {{ vtSample.t.toFixed(3) }} s</span><input v-model.number="vtT" type="range" min="0" max="1.5" step="0.005" /></label>
@@ -1383,6 +1395,7 @@ onBeforeUnmount(() => {
       <div class="picks">
         <button @click="slideToggle">{{ slidePlaying ? '⏸ 暂停' : '▶ 播放' }}</button>
         <button @click="slideReset">↺ 重置</button>
+        <PlaybackSpeedControl v-model="playbackSpeed" />
       </div>
       <div class="sliders">
         <label><span>水平滑轨长度 l₂ = {{ slideL2.toFixed(1) }} m</span><input v-model.number="slideL2" type="range" min="0" max="6" step="0.1" /></label>

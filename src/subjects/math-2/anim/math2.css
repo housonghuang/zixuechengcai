@@ -332,3 +332,139 @@
   fill: #dbeafe !important;
   stroke: #2563eb !important;
 }
+
+/* ===== 浅色主题：SVG 图形底色、描边与文字 ===== */
+.app-root.theme-light .m2-svg :is(polygon, rect, path, circle, ellipse)[fill='#1e293b'] {
+  fill: #e2e8f0 !important;
+}
+.app-root.theme-light .m2-svg :is(rect, path, circle, ellipse, polygon)[fill='#0f172a'] {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .m2-svg :is(rect, path, circle, ellipse, polygon)[fill='#172554'] {
+  fill: #dbeafe !important;
+}
+.app-root.theme-light .m2-svg :is(circle, rect, polygon, path, ellipse)[fill='#60a5fa'],
+.app-root.theme-light .m2-svg :is(circle, rect, polygon, path, ellipse)[fill='#3b82f6'] {
+  fill: #2563eb !important;
+}
+.app-root.theme-light .m2-svg :is(circle, rect, polygon, path, ellipse)[fill='#4ade80'],
+.app-root.theme-light .m2-svg :is(circle, rect, polygon, path, ellipse)[fill='#22c55e'] {
+  fill: #16a34a !important;
+}
+.app-root.theme-light .m2-svg :is(circle, rect, polygon, path, ellipse)[fill='#86efac'] {
+  fill: #15803d !important;
+}
+.app-root.theme-light .m2-svg :is(circle, rect, polygon, path, ellipse)[fill='#fbbf24'] {
+  fill: #d97706 !important;
+}
+.app-root.theme-light .m2-svg :is(circle, rect, polygon, path, ellipse)[fill='#fde68a'] {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .m2-svg :is(circle, rect, polygon, path, ellipse)[fill='#f472b6'],
+.app-root.theme-light .m2-svg :is(circle, rect, polygon, path, ellipse)[fill='#f9a8d4'] {
+  fill: #db2777 !important;
+}
+.app-root.theme-light .m2-svg :is(circle, rect, polygon, path, ellipse)[fill='#93c5fd'] {
+  fill: #1d4ed8 !important;
+}
+.app-root.theme-light .m2-svg :is(circle, rect, polygon, path, ellipse)[fill='#cbd5e1'] {
+  fill: #334155 !important;
+}
+.app-root.theme-light .m2-svg :is(circle, rect, polygon, path, ellipse)[fill='#94a3b8'] {
+  fill: #64748b !important;
+}
+.app-root.theme-light .m2-svg :is(circle, rect, polygon, path, ellipse)[fill='#e2e8f0'] {
+  fill: #1f2937 !important;
+}
+.app-root.theme-light .m2-svg :is(circle, rect, polygon, path, ellipse)[fill='#d8b4fe'] {
+  fill: #6d28d9 !important;
+}
+
+/* 描边 */
+.app-root.theme-light .m2-svg :is(line, rect, path, circle, ellipse, polygon)[stroke='#334155'] {
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .m2-svg :is(line, rect, path, circle, ellipse, polygon)[stroke='#64748b'] {
+  stroke: #475569 !important;
+}
+.app-root.theme-light .m2-svg :is(line, rect, path, circle, ellipse, polygon)[stroke='#94a3b8'] {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .m2-svg :is(line, rect, path, circle, ellipse, polygon)[stroke='#93c5fd'] {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .m2-svg :is(line, rect, path, circle, ellipse, polygon)[stroke='#60a5fa'] {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .m2-svg :is(line, rect, path, circle, ellipse, polygon)[stroke='#4ade80'],
+.app-root.theme-light .m2-svg :is(line, rect, path, circle, ellipse, polygon)[stroke='#22c55e'] {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .m2-svg :is(line, rect, path, circle, ellipse, polygon)[stroke='#fbbf24'] {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .m2-svg :is(line, rect, path, circle, ellipse, polygon)[stroke='#f472b6'] {
+  stroke: #db2777 !important;
+}
+.app-root.theme-light .m2-svg :is(line, rect, path, circle, ellipse, polygon)[stroke='#c084fc'] {
+  stroke: #7c3aed !important;
+}
+
+/* 文字 */
+.app-root.theme-light .m2-svg text {
+  fill: #334155 !important;
+}
+.app-root.theme-light .m2-svg text[fill='#ffffff'] {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .m2-svg text[fill='#93c5fd'],
+.app-root.theme-light .m2-svg text[fill='#60a5fa'] {
+  fill: #1d4ed8 !important;
+}
+.app-root.theme-light .m2-svg text[fill='#4ade80'],
+.app-root.theme-light .m2-svg text[fill='#86efac'],
+.app-root.theme-light .m2-svg text[fill='#22c55e'] {
+  fill: #15803d !important;
+}
+.app-root.theme-light .m2-svg text[fill='#fbbf24'],
+.app-root.theme-light .m2-svg text[fill='#fde68a'] {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .m2-svg text[fill='#f9a8d4'],
+.app-root.theme-light .m2-svg text[fill='#f472b6'] {
+  fill: #be185d !important;
+}
+.app-root.theme-light .m2-svg text[fill='#94a3b8'] {
+  fill: #64748b !important;
+}
+.app-root.theme-light .m2-svg text[fill='#cbd5e1'] {
+  fill: #334155 !important;
+}
+.app-root.theme-light .m2-svg text[fill='#e2e8f0'] {
+  fill: #1f2937 !important;
+}
+.app-root.theme-light .m2-svg text[fill='#d8b4fe'] {
+  fill: #6d28d9 !important;
+}
+
+/* 概率/统计组件内的方格（scoped 样式的浅色兜底） */
+.app-root.theme-light .m2-anim.prob-sim .dice-cell {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .m2-anim.prob-sim .dice-cell.hit {
+  background: #dbeafe !important;
+  border-color: #2563eb !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .m2-anim.stats-prob-coach .pair-cell {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .m2-anim.stats-prob-coach .pair-cell.hit {
+  background: #dbeafe !important;
+  border-color: #2563eb !important;
+  color: #1e40af !important;
+}

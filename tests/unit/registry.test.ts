@@ -20,12 +20,13 @@ describe('registry', () => {
     await loadAllSubjects()
   })
 
-  it('注册了高中数学、物理、化学、生物、小学六年级数学和初一上册数学', () => {
+  it('注册了高中数学（高一上、高一下）、物理、化学、生物、小学六年级数学和初一上册数学', () => {
     expect(subjects.map((s) => s.id)).toEqual([
       'math',
       'physics',
       'chemistry',
       'biology',
+      'math-2',
       'primary-math',
       'primary-math-2',
       'junior-math'
@@ -33,6 +34,9 @@ describe('registry', () => {
     expect(getSubject('math')?.name).toBe('数学')
     expect(getSubject('biology')?.name).toBe('生物')
     expect(getSubject('biology')?.chapters.every((c) => c.gradeId === 'g1s1')).toBe(true)
+    expect(getSubject('math-2')?.name).toBe('数学')
+    expect(getSubject('math-2')?.chapters.every((c) => c.gradeId === 'g1s2')).toBe(true)
+    expect(getSubject('math-2')?.chapters).toHaveLength(5)
     expect(getSubject('primary-math')?.name).toBe('数学')
     expect(getSubject('primary-math')?.chapters.every((c) => c.gradeId === 'g6s1')).toBe(true)
     expect(getSubject('primary-math-2')?.chapters.every((c) => c.gradeId === 'g6s2')).toBe(true)
@@ -60,7 +64,7 @@ describe('registry', () => {
   it('只返回有内容的年级', () => {
     const available = getAvailableGrades()
     expect(available.length).toBeGreaterThan(0)
-    expect(available.map((g) => g.id)).toEqual(expect.arrayContaining(['g1s1', 'g6s1', 'g7s1']))
+    expect(available.map((g) => g.id)).toEqual(expect.arrayContaining(['g1s1', 'g1s2', 'g6s1', 'g7s1']))
   })
 
   it('按学科和年级取章节', () => {

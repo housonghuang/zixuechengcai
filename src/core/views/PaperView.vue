@@ -83,7 +83,7 @@ function sectionPoints(s: { exercises: unknown[]; points?: number[]; pointsPer: 
 }
 const minutes = computed(() => Math.round(spec.value.durationSec / 60))
 const patternNote = computed(() => {
-  if (subjectId.value === 'math') return '数学为“单选 → 多选 → 填空 → 解答”'
+  if (subjectId.value === 'math' || subjectId.value === 'math-2') return '数学为“单选 → 多选 → 填空 → 解答”'
   if (subjectId.value === 'junior-math') return '初中数学为“单选 → 填空 → 解答”'
   if (subjectId.value === 'physics') return '物理为“单选 → 多选 → 实验 → 计算”'
   if (subjectId.value === 'chemistry') return '化学为“选择 → 非选择”'

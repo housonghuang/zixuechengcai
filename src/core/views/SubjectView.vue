@@ -32,7 +32,7 @@ const chapters = computed(() =>
       <span class="paper-icon">📄</span>
       <span class="paper-name">整卷限时训练</span>
       <span class="paper-meta">
-        {{ subject.id === 'primary-math' || subject.id === 'primary-math-2' ? '填空/选择/计算/解决问题 · 60 分钟' : subject.id === 'junior-math' ? '单选/填空/解答 · 120 分钟 · 满分 100' : '按高考难度比例 · 含综合大题' }}
+        {{ subject.id === 'primary-math' || subject.id === 'primary-math-2' ? '填空/选择/计算/解决问题 · 60 分钟' : subject.id === 'junior-math' ? '单选/填空/解答 · 120 分钟 · 满分 100' : subject.id === 'math-2' ? '单选/多选/填空/解答 · 120 分钟 · 满分 150' : '按高考难度比例 · 含综合大题' }}
       </span>
       <span class="paper-arrow">→</span>
     </RouterLink>

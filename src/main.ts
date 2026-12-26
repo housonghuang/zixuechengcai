@@ -4,6 +4,7 @@ import router from './router'
 import 'katex/dist/katex.min.css'
 import './style.css'
 import './theme-light.css'
+import './subjects/math-2/anim/math2.css'
 import { applyThemeToDocument } from './core/storage/theme'
 import { loadAllSubjects } from './core/subjectLoader'
 

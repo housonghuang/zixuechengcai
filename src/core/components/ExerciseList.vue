@@ -64,9 +64,11 @@ let timer: number | undefined
 const store = useWrongBook()
 
 const subjectId = computed(() => props.context?.subjectId ?? '')
-const isMath = computed(() => subjectId.value === 'math' || subjectId.value === 'junior-math')
+const isMath = computed(
+  () => subjectId.value === 'math' || subjectId.value === 'math-2' || subjectId.value === 'junior-math'
+)
 const hasSymbolPad = computed(() =>
-  ['chemistry', 'physics', 'math', 'junior-math'].includes(subjectId.value)
+  ['chemistry', 'physics', 'math', 'math-2', 'junior-math'].includes(subjectId.value)
 )
 const fillPlaceholder = computed(() => {
   if (subjectId.value === 'chemistry') return '输入答案（可用简写）'

@@ -7,7 +7,7 @@
  *   条目为 [url, gzipSize, rev]。
  * 更新比较只做 URL / rev 字符串比对，不在浏览器端计算任何哈希或读取时间戳。
  *
- * subjects.json 只列出 7 个“年级/学期 + 学科”数据模块的产物 URL，前端按需动态加载。
+ * subjects.json 只列出 8 个“年级/学期 + 学科”数据模块的产物 URL，前端按需动态加载。
  */
 export interface BuildFileEntry {
   url: string

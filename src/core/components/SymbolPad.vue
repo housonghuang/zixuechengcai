@@ -21,12 +21,15 @@ const physicsGroups = [
 const mathGroups = [
   ['π', 'α', 'β', 'θ', 'ω', 'φ', 'Δ'],
   ['∈', '∉', '∪', '∩', '⊆', '⊇', '∅'],
+  ['→', '∥', '⊥', '∠', '△', '·', '°'],
   ['≤', '≥', '≠', '≈', '∞', '√'],
-  ['²', '³', '⁻¹', '×', '÷', '±'],
+  ['²', '³', '⁻¹', '×', '÷', '±', 'i'],
   ['+', '−', '=', '(', ')', '{', '}']
 ]
 
-const isMath = computed(() => props.subject === 'math' || props.subject === 'junior-math')
+const isMath = computed(
+  () => props.subject === 'math' || props.subject === 'math-2' || props.subject === 'junior-math'
+)
 
 const groups = computed(() => {
   if (props.subject === 'chemistry') return chemistryGroups

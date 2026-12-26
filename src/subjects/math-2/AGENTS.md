@@ -1,0 +1,99 @@
+# 高中数学（高一下）AGENTS.md
+
+本文件适用于 `src/subjects/math-2/` 下的高中数学必修第二册内容。修改该学科前请先阅读本文件；跨学科通用规则见根目录 `AGENTS.md`。
+
+- 学科内部 id：`math-2`
+- 年级学期：`g1s2`（高一下）
+- 教材：人教版高中数学必修第二册（2019 人教 A 版）
+- 对应入口：`src/subject-entries/g1s2-math.ts`
+
+---
+
+## 目录结构
+
+```
+src/subjects/math-2/
+├─ index.ts                    # 学科元信息 + 章节 + 动画/题库注册
+├─ content.ts                  # 5 章 24 节正文（Markdown + KaTeX）
+├─ exercises.ts                # 基础题（每节 4 题，难度 1）
+├─ exercisesMore.ts            # 中档题（每节 3 题，难度 2，部分带重点题型）
+├─ exercisesHard.ts            # 拔高题（每节 2 题，难度 3）
+├─ exercisesCoach.ts           # 精讲例题配套题（重点题型）
+├─ exercisesComprehensive.ts   # 多问综合题（16 题，难度 3）
+├─ unitExercises.ts            # 每章 10 道单元过关题
+├─ mindmaps.ts                 # 章节导图（5 张）
+├─ lessonMindmaps.ts           # 小节导图（24 张）
+├─ tags.ts                     # 知识点标签
+└─ anim/                       # 动画与精讲（10 个组件、18 个动画 key）
+   ├─ math2.css                # 动画/精讲通用样式与浅色主题覆盖
+   ├─ VectorOps.vue            # 平面向量动态演示（概念/加减数乘/数量积/坐标）
+   ├─ VectorCoach.vue          # 平面向量例题精讲（5 标签页）
+   ├─ TriangleLaws.vue         # 解三角形动态演示
+   ├─ TriangleCoach.vue        # 解三角形例题精讲（5 标签页）
+   ├─ ComplexPlane.vue         # 复平面与运算演示
+   ├─ SolidFigures.vue         # 空间几何体动态视图（6 种几何体）
+   ├─ SolidCoach.vue           # 立体几何例题精讲（5 标签页）
+   ├─ StatsLab.vue             # 统计实验（分层抽样/直方图/数字特征）
+   ├─ StatsProbCoach.vue       # 统计与概率例题精讲（5 标签页）
+   └─ ProbabilitySim.vue       # 概率模拟（事件关系/古典概型/独立事件/频率）
+```
+
+---
+
+## 章节与 lessonId
+
+| chapterId | lessonId |
+|---|---|
+| `m6` 第六章 平面向量及其应用 | `vector-concept`、`vector-linear`、`vector-dot`、`vector-basis`、`vector-coordinate`、`triangle-laws`、`triangle-application` |
+| `m7` 第七章 复数 | `complex-concept`、`complex-ops`、`complex-trig` |
+| `m8` 第八章 立体几何初步 | `solid-shape`、`solid-intuitive`、`solid-metric`、`space-relation`、`space-parallel`、`space-perpendicular` |
+| `m9` 第九章 统计 | `sampling`、`sample-distribution`、`sample-summary`、`stats-case` |
+| `m10` 第十章 概率 | `random-event`、`classical-prob`、`independence`、`frequency-prob` |
+
+---
+
+## 数学内容规范
+
+- 正文公式用 KaTeX（`$...$` / `$$...$$`）；题目文本用 Unicode，避免判分受排版影响。
+- 向量用 Unicode 符号（`a·b`、`AB`、`|a|` 等），立体几何插图为 SVG 2D 投影示意。
+- 几何/统计读数与动画均需同时检查深色、浅色主题；动画统一复用 `m2-anim` 系列类，浅色覆盖集中在 `anim/math2.css`。
+- 动画不依赖外部网络资源；支持交互滑块/按钮的动画在 iPad 触控下需保持可用。
+
+---
+
+## 精讲 / 动画说明
+
+- **平面向量 · 例题精讲** `VectorCoach.vue`（`vector-dot` 小节挂 `vector-coach`）：5 个标签页分别对应三点共线（系数和为 1）、数量积与投影、基底分解、坐标垂直与平行、三角形中线与模；每页含自测选择题、动态 SVG、答案解析、分步「上一步/下一步」与方法提炼。
+- **解三角形 · 例题精讲** `TriangleCoach.vue`（`triangle-laws`、`triangle-application` 挂 `triangle-coach`）：余弦定理、正弦定理、判断形状、面积最值、测量应用 5 个标签页；三角函数与不等式综合求最值、外接圆半径等。
+- **立体几何 · 例题精讲** `SolidCoach.vue`（`solid-metric`、`space-perpendicular` 挂 `solid-coach`）：斜二测面积、圆柱表面积体积、长方体外接球、线面平行证明（中位线）、线面角 5 个标签页，配随步骤逐条显形的辅助线示意图。
+- **统计与概率 · 例题精讲** `StatsProbCoach.vue`（`sample-distribution`、`sample-summary`、`classical-prob`、`independence` 挂 `stats-prob-coach`）：分层抽样、直方图与百分位数、分层样本合并方差、不放回摸球古典概型、独立事件 5 个标签页。
+- **动态演示**：
+  - `VectorOps.vue`：概念/加减数乘/数量积/坐标四个标签页，滑块拖动向量坐标，显示平行四边形、投影、夹角、垂直与平行判定；
+  - `TriangleLaws.vue`：滑块改变两边与夹角，实时计算第三边、其余角、外接圆半径与面积；
+  - `ComplexPlane.vue`：复平面点/向量、共轭、辐角、四则运算与三角形式；
+  - `SolidFigures.vue`：四棱柱、四棱锥、圆柱、圆锥、圆台、球六种几何体可旋转 360° 的 2D 投影视图中拖拽视角并显示表面积/体积公式；
+  - `StatsLab.vue`：分层抽样比例分配、频率分布直方图与百分位数、数据变换对平均数/方差的影响；
+  - `ProbabilitySim.vue`：事件关系预设、两枚骰子 36 格古典概型、独立事件概率条、频率模拟折线图。
+- 精讲配套题库在 `exercisesCoach.ts`（`vec-coach-*`、`tri-coach-*`、`solid-coach-*`、`sp-coach-*`、`pr-coach-*`，全部带 `重点题型`），按小节并入对应题库。
+
+---
+
+## 整卷 / 单元过关 / 思维导图 / 状态
+
+- 高一下数学必修第二册：**5 章 24 节**；每节 9 道基础/中档/拔高题 + 精讲配套题；另有 16 道多问综合题与每章 10 道单元过关题。
+- 整卷限时训练：沿用高中数学规格 **19 题 / 120 分钟 / 满分 150 分**（单选 8×5 + 多选 3×6 + 填空 3×5 + 解答 5 题共 77 分；多选漏选给一半分，解答题交卷后自评）。
+- 单元过关：每章均有 ≥2 道多问综合题，使用数学 60 分 / 45 分钟小整卷（单选 4×5 + 多选 2×5 + 填空 2×5 + 解答 2×10）。
+- 思维导图：章节 5 张 + 小节 24 张。
+- 动画组件 10 个、动画 key 18 个；支持播放的动画目前均以滑块/按钮交互为主，无连续自动播放，故未接入倍速控件；若后续增加自动演示/补间播放，须按根目录规范接入 `PlaybackSpeedControl.vue` + `scalePlaybackDelta()`。
+- 浅色主题：`anim/math2.css` 提供 `.app-root.theme-light .m2-*` 覆盖；新增自定义类名需同步补覆盖。
+
+---
+
+## Backlog（高一下数学专属）
+
+- [x] 完成必修第二册 5 章 24 节正文、导图、标签。
+- [x] 基础/中档/拔高/综合题库与精讲配套题。
+- [x] 10 个动画组件与 4 个例题精讲（与高一上三角函数章节精讲标准对齐）。
+- [x] 每章 10 题单元过关与 150 分整卷组卷验证。
+- [ ] 如需语音讲解，按根目录 7.7 规则由用户明确指定后再补讲稿与 MP3。
+- [ ] 立体几何二面角/空间向量（后续学期内容）与更多动态测量案例。

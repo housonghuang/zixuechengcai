@@ -49,6 +49,7 @@ export const PAPER_SPECS: Record<string, PaperSpec> = {
   chemistry: { total: 15, basic: 5, medium: 7, hard: 3, shorts: 3, durationSec: 75 * 60 },
   biology: { total: 16, basic: 4, medium: 8, hard: 4, shorts: 4, durationSec: 75 * 60 },
   math: { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
+  'math-2': { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
   'primary-math': { total: 24, basic: 12, medium: 8, hard: 4, shorts: 4, durationSec: 60 * 60 },
   'primary-math-2': { total: 24, basic: 12, medium: 8, hard: 4, shorts: 4, durationSec: 60 * 60 },
   'junior-math': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 }
@@ -241,7 +242,7 @@ function buildBiologyPaper(all: Tagged[]): FullPaper {
   return { sections, spec: getPaperSpec('biology'), durationSec: getPaperSpec('biology').durationSec }
 }
 
-function buildMathPaper(all: Tagged[]): FullPaper {
+function buildMathPaper(all: Tagged[], subjectId = 'math'): FullPaper {
   const used = new Set<string>()
 
   const singleBasic = pick(all, used, (t) => isSingle(t) && byDiff(t, 1), 4)
@@ -284,7 +285,8 @@ function buildMathPaper(all: Tagged[]): FullPaper {
     }
   ]
 
-  return { sections, spec: getPaperSpec('math'), durationSec: getPaperSpec('math').durationSec }
+  const spec = getPaperSpec(subjectId)
+  return { sections, spec, durationSec: spec.durationSec }
 }
 
 /** 初中数学（初一上册）：单选 → 填空 → 多问解答题，满分 100 分 / 120 分钟 */
@@ -413,6 +415,7 @@ export function buildFullPaper(subject: Subject): FullPaper {
   if (subject.id === 'chemistry') return buildChemistryPaper(all)
   if (subject.id === 'biology') return buildBiologyPaper(all)
   if (subject.id === 'math') return buildMathPaper(all)
+  if (subject.id === 'math-2') return buildMathPaper(all, 'math-2')
   if (subject.id === 'junior-math') return buildJuniorMathPaper(all)
   if (subject.id === 'primary-math') return buildPrimaryPaper(all, 'primary-math')
   if (subject.id === 'primary-math-2') return buildPrimaryPaper(all, 'primary-math-2')
@@ -574,7 +577,7 @@ export function buildUnitPaper(subject: Subject, chapter: Chapter): Paper | null
     return { sections, durationSec: 45 * 60 }
   }
 
-  if (subject.id === 'math') {
+  if (subject.id === 'math' || subject.id === 'math-2') {
     const used = new Set<string>()
     const single = [
       ...pick(all, used, (t) => isSingle(t) && byDiff(t, 1), 2),

@@ -12,19 +12,20 @@ watch(
     if (s) shape.value = s
   }
 )
+
 const h = ref(2.4)
-const r = ref(1.6)
 const rot = ref(35)
 
 const CX = 250
 const CY = 300
 const S = 62
+const K = 0.32
 
 function proj(x: number, y: number, z: number) {
   const t = (rot.value * Math.PI) / 180
   const xr = x * Math.cos(t) - z * Math.sin(t)
   const zr = x * Math.sin(t) + z * Math.cos(t)
-  return { x: CX + xr * S, y: CY - y * S + zr * S * 0.32 }
+  return { x: CX + xr * S, y: CY - y * S + zr * S * K }
 }
 const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(2))
 
@@ -73,51 +74,129 @@ const pyramid = computed(() => {
   }
 })
 
-function circlePts(radius: number, y: number, n = 32) {
-  const out = []
+/** 水平圆在斜二测/斜投影下的椭圆参数：投影中心 (CX, CY - y*S)，横半轴 radius*S，纵半轴 radius*S*K */
+function ellipseFull(radius: number, y: number, n = 48) {
+  const cx = CX
+  const cy = CY - y * S
+  const rx = radius * S
+  const ry = radius * S * K
+  const pts: { x: number; y: number }[] = []
   for (let i = 0; i < n; i++) {
-    const t = (i / n) * Math.PI * 2
-    out.push(proj(radius * Math.cos(t), y, radius * Math.sin(t)))
+    const a = (i / n) * Math.PI * 2
+    pts.push({ x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) })
   }
-  return out
+  return pts
 }
-
-const cylinder = computed(() => {
-  const bottom = circlePts(1, 0)
-  const top = circlePts(1, h.value)
-  return { bottom: ptsStr(bottom), top: ptsStr(top), side: [bottom[0], top[0], top[16], bottom[16]] }
-})
-const cone = computed(() => {
-  const bottom = circlePts(1, 0)
-  const apex = proj(0, h.value, 0)
-  const sideL = bottom[0]
-  const sideR = bottom[16]
-  return { bottom: ptsStr(bottom), apex, sideL, sideR }
-})
-const frustum = computed(() => {
-  const R = 1.3
-  const rr = 0.65
-  const bottom = circlePts(R, 0)
-  const top = circlePts(rr, h.value)
-  return { bottom: ptsStr(bottom), top: ptsStr(top), sideL: [bottom[0], top[0]], sideR: [bottom[16], top[16]] }
-})
-const spherePts = computed(() => {
-  const R = 1.5
-  const equator = circlePts(R, 0)
-  const meridian: { x: number; y: number }[] = []
-  for (let i = 0; i <= 32; i++) {
-    const t = (i / 32) * Math.PI * 2
-    const tRot = (rot.value * Math.PI) / 180
-    const xr = R * Math.cos(t) * Math.cos(tRot)
-    const zr = R * Math.cos(t) * Math.sin(tRot)
-    const yv = R * Math.sin(t)
-    meridian.push({ x: CX + xr * S, y: CY - yv * S + zr * S * 0.32 })
-  }
-  return { circleR: R * S, equator: ptsStr(equator), meridian: meridian.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') }
-})
 function ptsStr(list: { x: number; y: number }[]) {
   return list.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')
 }
+/** 上半圈（背面，虚线）或下半圈（正面，实线） */
+function halfArc(radius: number, y: number, front: boolean, n = 32) {
+  const cx = CX
+  const cy = CY - y * S
+  const rx = radius * S
+  const ry = radius * S * K
+  const start = front ? 0 : Math.PI
+  const pts: { x: number; y: number }[] = []
+  for (let i = 0; i <= n; i++) {
+    const a = start + (i / n) * Math.PI
+    pts.push({ x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) })
+  }
+  return ptsStr(pts)
+}
+/** 在水平圆上取一点（用于显示旋转半径） */
+function rimPoint(radius: number, y: number, deg: number) {
+  const a = (deg * Math.PI) / 180
+  return {
+    x: CX + radius * S * Math.cos(a),
+    y: CY - y * S - radius * S * K * Math.sin(a)
+  }
+}
+
+const cylinder = computed(() => {
+  const R = 1
+  const hh = h.value
+  const ly = CY
+  const ty = CY - hh * S
+  const leftB = { x: CX - R * S, y: ly }
+  const rightB = { x: CX + R * S, y: ly }
+  const leftT = { x: CX - R * S, y: ty }
+  const rightT = { x: CX + R * S, y: ty }
+  const centerT = { x: CX, y: ty }
+  const centerB = { x: CX, y: ly }
+  return {
+    bottomFill: ptsStr(ellipseFull(R, 0)),
+    bottomFront: halfArc(R, 0, true),
+    bottomBack: halfArc(R, 0, false),
+    topFill: ptsStr(ellipseFull(R, hh)),
+    leftB,
+    rightB,
+    leftT,
+    rightT,
+    centerT,
+    centerB,
+    rimT: rimPoint(R, hh, rot.value),
+    rimB: rimPoint(R, 0, rot.value)
+  }
+})
+
+const cone = computed(() => {
+  const R = 1
+  const hh = h.value
+  const apex = { x: CX, y: CY - hh * S }
+  return {
+    apex,
+    bottomFill: ptsStr(ellipseFull(R, 0)),
+    bottomFront: halfArc(R, 0, true),
+    bottomBack: halfArc(R, 0, false),
+    leftB: { x: CX - R * S, y: CY },
+    rightB: { x: CX + R * S, y: CY },
+    centerB: { x: CX, y: CY },
+    rimB: rimPoint(R, 0, rot.value)
+  }
+})
+
+const frustum = computed(() => {
+  const R = 1.3
+  const rr = 0.65
+  const hh = h.value
+  const ty = CY - hh * S
+  return {
+    bottomFill: ptsStr(ellipseFull(R, 0)),
+    bottomFront: halfArc(R, 0, true),
+    bottomBack: halfArc(R, 0, false),
+    topFill: ptsStr(ellipseFull(rr, hh)),
+    leftB: { x: CX - R * S, y: CY },
+    rightB: { x: CX + R * S, y: CY },
+    leftT: { x: CX - rr * S, y: ty },
+    rightT: { x: CX + rr * S, y: ty },
+    centerT: { x: CX, y: ty },
+    rimT: rimPoint(rr, hh, rot.value)
+  }
+})
+
+const spherePts = computed(() => {
+  const R = 1.5
+  const cy = CY - R * S
+  const rx = R * S
+  const ry = R * S * K
+  const equatorFront: { x: number; y: number }[] = []
+  const equatorBack: { x: number; y: number }[] = []
+  for (let i = 0; i <= 36; i++) {
+    const a = (i / 36) * Math.PI
+    equatorFront.push({ x: CX + rx * Math.cos(a), y: cy + ry * Math.sin(a) })
+    equatorBack.push({ x: CX + rx * Math.cos(a + Math.PI), y: cy + ry * Math.sin(a + Math.PI) })
+  }
+  return {
+    centerY: cy,
+    circleR: R * S,
+    equatorFront: ptsStr(equatorFront),
+    equatorBack: ptsStr(equatorBack),
+    meridianRx: R * S * K,
+    meridianRy: R * S,
+    rim: rimPoint(R, R, rot.value)
+  }
+})
 
 const metrics = computed(() => {
   if (shape.value === 'prism') {
@@ -174,7 +253,6 @@ const showHeight = computed(() => shape.value !== 'sphere')
     </div>
 
     <svg class="m2-svg" viewBox="0 0 640 380" role="img" aria-label="空间几何体动态演示">
-      <!-- 底面椭圆虚线提示 -->
       <template v-if="shape === 'prism'">
         <polygon :points="ptsStr(prism.base)" fill="#1e293b" stroke="none" opacity="0.6" />
         <polygon :points="ptsStr(prism.top)" fill="#1e293b" stroke="none" opacity="0.6" />
@@ -187,30 +265,45 @@ const showHeight = computed(() => shape.value !== 'sphere')
         <line v-for="(e, i) in pyramid.hidden" :key="'h' + i" :x1="e[0].x" :y1="e[0].y" :x2="e[1].x" :y2="e[1].y" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 4" />
       </template>
       <template v-else-if="shape === 'cylinder'">
-        <polygon :points="cylinder.bottom" fill="#1e293b" stroke="none" opacity="0.5" />
-        <line :x1="cylinder.side[0].x" :y1="cylinder.side[0].y" :x2="cylinder.side[1].x" :y2="cylinder.side[1].y" stroke="#60a5fa" stroke-width="1.8" />
-        <line :x1="cylinder.side[2].x" :y1="cylinder.side[2].y" :x2="cylinder.side[3].x" :y2="cylinder.side[3].y" stroke="#60a5fa" stroke-width="1.8" />
-        <polygon :points="cylinder.bottom" fill="none" stroke="#60a5fa" stroke-width="1.8" />
-        <polygon :points="cylinder.top" fill="#1e293b" stroke="#93c5fd" stroke-width="1.8" />
+        <polygon :points="cylinder.bottomFill" fill="#1e293b" stroke="none" opacity="0.55" />
+        <polygon :points="cylinder.topFill" fill="#1e293b" stroke="none" opacity="0.55" />
+        <polygon :points="`${cylinder.leftB.x},${cylinder.leftB.y} ${cylinder.leftT.x},${cylinder.leftT.y} ${cylinder.rightT.x},${cylinder.rightT.y} ${cylinder.rightB.x},${cylinder.rightB.y}`" fill="#1e293b" stroke="none" opacity="0.45" />
+        <polyline :points="cylinder.bottomBack" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 4" />
+        <polyline :points="cylinder.bottomFront" fill="none" stroke="#60a5fa" stroke-width="1.8" />
+        <line :x1="cylinder.leftB.x" :y1="cylinder.leftB.y" :x2="cylinder.leftT.x" :y2="cylinder.leftT.y" stroke="#60a5fa" stroke-width="1.8" />
+        <line :x1="cylinder.rightB.x" :y1="cylinder.rightB.y" :x2="cylinder.rightT.x" :y2="cylinder.rightT.y" stroke="#60a5fa" stroke-width="1.8" />
+        <polygon :points="cylinder.topFill" fill="#172554" stroke="#93c5fd" stroke-width="1.8" />
+        <line :x1="cylinder.centerT.x" :y1="cylinder.centerT.y" :x2="cylinder.rimT.x" :y2="cylinder.rimT.y" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 3" />
+        <line :x1="cylinder.centerB.x" :y1="cylinder.centerB.y" :x2="cylinder.rimB.x" :y2="cylinder.rimB.y" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 3" />
       </template>
       <template v-else-if="shape === 'cone'">
-        <polygon :points="cone.bottom" fill="#1e293b" stroke="none" opacity="0.5" />
-        <line :x1="cone.apex.x" :y1="cone.apex.y" :x2="cone.sideL.x" :y2="cone.sideL.y" stroke="#60a5fa" stroke-width="1.8" />
-        <line :x1="cone.apex.x" :y1="cone.apex.y" :x2="cone.sideR.x" :y2="cone.sideR.y" stroke="#60a5fa" stroke-width="1.8" />
-        <polygon :points="cone.bottom" fill="none" stroke="#60a5fa" stroke-width="1.8" />
+        <polygon :points="cone.bottomFill" fill="#1e293b" stroke="none" opacity="0.55" />
+        <polygon :points="`${cone.apex.x},${cone.apex.y} ${cone.leftB.x},${cone.leftB.y} ${cone.rightB.x},${cone.rightB.y}`" fill="#1e293b" stroke="none" opacity="0.45" />
+        <polyline :points="cone.bottomBack" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 4" />
+        <polyline :points="cone.bottomFront" fill="none" stroke="#60a5fa" stroke-width="1.8" />
+        <line :x1="cone.apex.x" :y1="cone.apex.y" :x2="cone.leftB.x" :y2="cone.leftB.y" stroke="#60a5fa" stroke-width="1.8" />
+        <line :x1="cone.apex.x" :y1="cone.apex.y" :x2="cone.rightB.x" :y2="cone.rightB.y" stroke="#60a5fa" stroke-width="1.8" />
+        <line :x1="cone.centerB.x" :y1="cone.centerB.y" :x2="cone.rimB.x" :y2="cone.rimB.y" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 3" />
         <circle :cx="cone.apex.x" :cy="cone.apex.y" r="4" fill="#93c5fd" />
       </template>
       <template v-else-if="shape === 'frustum'">
-        <polygon :points="frustum.bottom" fill="#1e293b" stroke="none" opacity="0.5" />
-        <line :x1="frustum.sideL[0].x" :y1="frustum.sideL[0].y" :x2="frustum.sideL[1].x" :y2="frustum.sideL[1].y" stroke="#60a5fa" stroke-width="1.8" />
-        <line :x1="frustum.sideR[0].x" :y1="frustum.sideR[0].y" :x2="frustum.sideR[1].x" :y2="frustum.sideR[1].y" stroke="#60a5fa" stroke-width="1.8" />
-        <polygon :points="frustum.bottom" fill="none" stroke="#60a5fa" stroke-width="1.8" />
-        <polygon :points="frustum.top" fill="#1e293b" stroke="#93c5fd" stroke-width="1.8" />
+        <polygon :points="frustum.bottomFill" fill="#1e293b" stroke="none" opacity="0.55" />
+        <polygon :points="frustum.topFill" fill="#1e293b" stroke="none" opacity="0.55" />
+        <polygon :points="`${frustum.leftB.x},${frustum.leftB.y} ${frustum.leftT.x},${frustum.leftT.y} ${frustum.rightT.x},${frustum.rightT.y} ${frustum.rightB.x},${frustum.rightB.y}`" fill="#1e293b" stroke="none" opacity="0.45" />
+        <polyline :points="frustum.bottomBack" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 4" />
+        <polyline :points="frustum.bottomFront" fill="none" stroke="#60a5fa" stroke-width="1.8" />
+        <line :x1="frustum.leftB.x" :y1="frustum.leftB.y" :x2="frustum.leftT.x" :y2="frustum.leftT.y" stroke="#60a5fa" stroke-width="1.8" />
+        <line :x1="frustum.rightB.x" :y1="frustum.rightB.y" :x2="frustum.rightT.x" :y2="frustum.rightT.y" stroke="#60a5fa" stroke-width="1.8" />
+        <polygon :points="frustum.topFill" fill="#172554" stroke="#93c5fd" stroke-width="1.8" />
+        <line :x1="frustum.centerT.x" :y1="frustum.centerT.y" :x2="frustum.rimT.x" :y2="frustum.rimT.y" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 3" />
       </template>
       <template v-else>
-        <circle :cx="CX" :cy="CY - 1.5 * S * 0.5" :r="spherePts.circleR" fill="#1e293b" stroke="#60a5fa" stroke-width="2" />
-        <polygon :points="spherePts.equator" fill="none" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="5 4" />
-        <polygon :points="spherePts.meridian" fill="none" stroke="#fbbf24" stroke-width="1.4" opacity="0.8" />
+        <circle :cx="CX" :cy="spherePts.centerY" :r="spherePts.circleR" fill="#1e293b" stroke="#60a5fa" stroke-width="2" />
+        <polyline :points="spherePts.equatorBack" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 4" />
+        <polyline :points="spherePts.equatorFront" fill="none" stroke="#93c5fd" stroke-width="1.8" />
+        <ellipse :cx="CX" :cy="spherePts.centerY" :rx="spherePts.meridianRx" :ry="spherePts.meridianRy" fill="none" stroke="#fbbf24" stroke-width="1.4" opacity="0.85" />
+        <line :x1="CX" :y1="spherePts.centerY" :x2="spherePts.rim.x" :y2="spherePts.rim.y" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 3" />
+        <circle :cx="CX" :cy="spherePts.centerY" r="3.5" fill="#93c5fd" />
       </template>
 
       <!-- 右侧公式与读数 -->
@@ -222,7 +315,7 @@ const showHeight = computed(() => shape.value !== 'sphere')
       <text x="434" y="108" font-size="12" fill="#cbd5e1">表面积 S ≈ {{ metrics.S }}</text>
       <text x="434" y="132" font-size="12" fill="#cbd5e1">体积 V ≈ {{ metrics.V }}</text>
       <text x="434" y="158" font-size="10.5" fill="#94a3b8">{{ metrics.formula }}</text>
-      <text x="20" y="26" font-size="11" fill="#94a3b8">实线为可见棱/轮廓，虚线为被遮挡的棱或辅助圆</text>
+      <text x="20" y="26" font-size="11" fill="#94a3b8">实线为可见轮廓，虚线为被遮挡的弧或辅助半径；黄色虚线半径随旋转角度转动</text>
     </svg>
 
     <div class="m2-sliders">

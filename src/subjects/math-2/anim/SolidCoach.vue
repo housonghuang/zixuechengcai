@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import CoachExample from './CoachExample.vue'
 
 interface OptionItem { key: string; text: string }
 interface Quiz { options: OptionItem[]; answer: string; wrongTip: string; rightTip: string; sel: string; checked: boolean }
@@ -15,7 +16,7 @@ function clamp(v: number, lo: number, hi: number) {
 }
 const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(2))
 
-type Tab = 'intuitive' | 'metric' | 'sphere' | 'parallel' | 'perp' | 'shape' | 'relation'
+type Tab = 'intuitive' | 'metric' | 'sphere' | 'parallel' | 'perp' | 'shape' | 'relation' | 'shape-net' | 'intuitive-reverse' | 'metric-frustum' | 'sphere-inner' | 'relation-coplanar' | 'parallel-plane' | 'perp-face'
 const props = defineProps<{ initialTab?: string; only?: string[] }>()
 
 const allTabs: { key: Tab; label: string }[] = [
@@ -25,7 +26,14 @@ const allTabs: { key: Tab; label: string }[] = [
   { key: 'sphere' as Tab, label: '外接球' },
   { key: 'parallel' as Tab, label: '线面平行' },
   { key: 'perp' as Tab, label: '线面角' },
-  { key: 'relation' as Tab, label: '位置与异面角' }
+  { key: 'relation' as Tab, label: '位置与异面角' },
+  { key: 'shape-net' as Tab, label: '旋转体与展开图' },
+  { key: 'intuitive-reverse' as Tab, label: '直观图还原原图' },
+  { key: 'metric-frustum' as Tab, label: '圆台体积侧面积' },
+  { key: 'sphere-inner' as Tab, label: '内切球' },
+  { key: 'relation-coplanar' as Tab, label: '共面问题' },
+  { key: 'parallel-plane' as Tab, label: '面面平行' },
+  { key: 'perp-face' as Tab, label: '面面垂直' }
 ]
 const visibleTabs = computed(() =>
   props.only?.length ? allTabs.filter((t) => props.only!.includes(t.key)) : allTabs
@@ -268,6 +276,169 @@ const relationStep = ref(0)
 function setRelationStep(i: number) {
   relationStep.value = clamp(i, 0, relationSteps.length - 1)
   relationShowAux.value = relationStep.value >= 1
+}
+/* ================= 补充例题 ================= */
+const exShapeNet = {
+  title: '例题 已知圆锥的侧面展开图是一个半圆，母线长为 4，求圆锥的底面半径。',
+  quizTitle: '自测：底面半径 r =（　）',
+  options: [
+    { key: 'A', text: '1' },
+    { key: 'B', text: '2' },
+    { key: 'C', text: '4' },
+    { key: 'D', text: '2√2' }
+  ],
+  answer: 'B',
+  wrongTip: '半圆的弧长 = 展开图弧长 = 底面周长：π×4 = 2πr，所以 r = 2。',
+  rightTip: '侧面展开图半圆半径等于母线 4，弧长 4π 等于底面周长 2πr，得 r = 2。',
+  answerText: 'r = 2。',
+  analysis: '圆锥侧面展开图是半径为母线 l = 4 的半圆，其弧长为 πl = 4π。展开图的弧长等于底面圆的周长 2πr，所以 2πr = 4π，r = 2。',
+  steps: [
+    '① 圆锥侧面展开图是扇形，扇形半径等于母线 l，扇形弧长等于底面圆的周长 2πr。',
+    '② 本题展开图是半圆，半径为 l = 4，弧长 = ½×(2π×4) = 4π。',
+    '③ 由 2πr = 4π 得 r = 2。',
+    '④ 拓展：若展开图圆心角为 θ，则 θl = 2πr，即 r/l = θ/(2π)。',
+    '⑤ 方法：侧面展开图“弧长 = 底面周长、半径 = 母线”，是圆锥、圆柱展开图问题的核心等量关系。'
+  ],
+  method: '圆锥展开图扇形：弧长 = 2πr，半径 = l；圆心角 θ = 2πr/l。抓住这两个等量关系列方程。'
+}
+const exIntuitiveReverse = {
+  title: '例题 已知一个平面图形的斜二测直观图面积为 √2，求原图形的面积。',
+  quizTitle: '自测：原图面积 =（　）',
+  options: [
+    { key: 'A', text: '1' },
+    { key: 'B', text: '2' },
+    { key: 'C', text: '4' },
+    { key: 'D', text: '2√2' }
+  ],
+  answer: 'C',
+  wrongTip: 'S直观图 = (√2/4)S原图，所以 S原图 = S直观图 × 4/√2 = √2 × 2√2 = 4。',
+  rightTip: '原图面积是直观图的 2√2 倍：√2 × 2√2 = 4。',
+  answerText: '原图面积为 4。',
+  analysis: '由斜二测画法的面积关系 S直观图 = (√2/4)S原图，得 S原图 = (4/√2)S直观图 = 2√2×√2 = 4。',
+  steps: [
+    '① 斜二测画法中，平行于 x 轴的长度不变，平行于 y 轴的长度减半且夹角为 45°。',
+    '② 面积关系：S直观图 = (√2/4)S原图，即 S原图 = 2√2·S直观图。',
+    '③ 代入 S直观图 = √2，得 S原图 = 2√2×√2 = 4。',
+    '④ 注意：面积比是固定值 √2/4，与图形形状无关。',
+    '⑤ 方法：由直观图求原图面积直接用 S原图 = 2√2 S直观图；由原图求直观图面积乘 √2/4。'
+  ],
+  method: '斜二测面积公式双向使用：S直 = (√2/4)S原 ⇔ S原 = 2√2 S直；切记不是简单加减面积。'
+}
+const exMetricFrustum = {
+  title: '例题 已知圆台的上底面半径为 1，下底面半径为 2，高为 3。求圆台的体积和侧面积。',
+  quizTitle: '自测：圆台体积 V =（　）',
+  options: [
+    { key: 'A', text: '3π' },
+    { key: 'B', text: '7π' },
+    { key: 'C', text: '9π' },
+    { key: 'D', text: '21π' }
+  ],
+  answer: 'B',
+  wrongTip: 'V = ⅓πh(R²+Rr+r²) = ⅓π×3×(4+2+1) = 7π。',
+  rightTip: '代入台体体积公式：⅓π×3×(2²+2×1+1²) = 7π。',
+  answerText: 'V = 7π，侧面积 S侧 = 3√10π。',
+  analysis: '由台体体积公式 V = ⅓πh(R² + Rr + r²) = ⅓π×3×(4+2+1) = 7π。母线 l = √(h²+(R−r)²) = √(9+1) = √10，侧面积 S侧 = π(R+r)l = π×3×√10 = 3√10π。',
+  steps: [
+    '① 圆台可看成大圆锥截去小圆锥，体积公式 V = ⅓πh(R²+Rr+r²)，其中 R=2，r=1，h=3。',
+    '② 代入得 V = ⅓π×3×(4+2+1) = 7π。',
+    '③ 求母线：l = √(h²+(R−r)²) = √(3²+1²) = √10。',
+    '④ 侧面积 S侧 = π(R+r)l = π×(2+1)×√10 = 3√10π。',
+    '⑤ 方法：台体问题常用“补成锥体”或直接套公式；侧面积展开为扇环，S侧 = π(R+r)l。'
+  ],
+  method: '台体体积 V = ⅓h(S₁+√(S₁S₂)+S₂)，圆台 S侧 = π(R+r)l，母线 l = √(h²+(R−r)²)。'
+}
+const exSphereInner = {
+  title: '例题 棱长为 2 的正方体的内切球与外接球半径之比为（　）。',
+  quizTitle: '自测：内切球半径 : 外接球半径 =（　）',
+  options: [
+    { key: 'A', text: '1 : 2' },
+    { key: 'B', text: '1 : √2' },
+    { key: 'C', text: '1 : √3' },
+    { key: 'D', text: '1 : 3' }
+  ],
+  answer: 'C',
+  wrongTip: '内切球直径等于棱长 2，r=1；外接球直径等于体对角线 2√3，R=√3，所以 r:R = 1:√3。',
+  rightTip: '内切球半径 r = a/2 = 1，外接球半径 R = (√3/2)a = √3，故比为 1:√3。',
+  answerText: '1 : √3。',
+  analysis: '正方体内切球与六个面相切，直径等于棱长 a=2，所以 r=1；外接球过八个顶点，直径等于体对角线 √(2²+2²+2²)=2√3，所以 R=√3。因此 r:R = 1:√3。',
+  steps: [
+    '① 内切球与正方体六个面相切：球直径 = 棱长 a，r = a/2 = 1。',
+    '② 外接球过正方体八个顶点：球直径 = 体对角线 √3 a = 2√3，R = √3。',
+    '③ 所以内切球半径 : 外接球半径 = 1 : √3。',
+    '④ 记忆：棱长 a 的正方体，内切球半径 a/2，棱切球半径 √2a/2，外接球半径 √3a/2。',
+    '⑤ 方法：切接球问题抓“相切/过顶点”对应的几何距离，把直径或半径与棱长、面对角线、体对角线建立等式。'
+  ],
+  method: '正方体三球半径：内切 a/2、棱切 √2a/2、外接 √3a/2；长方体（墙角）外接球 2R = √(a²+b²+c²)。'
+}
+const exRelationCoplanar = {
+  title: '例题 下列关于空间图形与平面的说法中，正确的是（　）。',
+  quizTitle: '自测：选择正确的一项',
+  options: [
+    { key: 'A', text: '三点确定一个平面' },
+    { key: 'B', text: '梯形一定是平面图形' },
+    { key: 'C', text: '两两相交的三条直线一定确定一个平面' },
+    { key: 'D', text: '四条边相等的四边形一定是平面图形' }
+  ],
+  answer: 'B',
+  wrongTip: '三点共线时不能确定平面；梯形有一组对边平行，两条平行直线确定一个平面，所以梯形一定是平面图形。',
+  rightTip: '梯形有平行对边，两条平行直线确定一个平面，故梯形的四个顶点共面，B 正确。',
+  answerText: 'B。',
+  analysis: 'A 错：共线的三点不能确定平面；B 对：梯形两底平行，两条平行直线确定一个平面，四个顶点在该平面内；C 错：三条直线交于同一点且不共面时确定三个平面；D 错：可构成空间四边形（如正四面体的两条对棱对应的四边形）。',
+  steps: [
+    '① 基本事实：不共线三点确定一个平面；两条相交或平行直线确定一个平面；一条直线和直线外一点确定一个平面。',
+    '② 梯形有一组对边平行，两条平行直线确定一个平面，因此梯形四顶点共面，B 正确。',
+    '③ A 缺少“不共线”条件；C 若三线共点且不共面，可确定 3 个平面；D 空间四边形的四边也可以相等。',
+    '④ 判断共面常用“平移/相交直线”或“三点定面后验证第四点也在面内”。',
+    '⑤ 方法：符号语言辨析抓住基本事实的前提条件，注意排除共线、共点等特殊情形。'
+  ],
+  method: '共面判断优先找“两条相交或平行直线”，用基本事实定面；举反例时常用共线三点、空间四边形、三线共点不共面。'
+}
+const exParallelPlane = {
+  title: '例题 在正方体 ABCD-A₁B₁C₁D₁ 中，求证：平面 AB₁D₁ ∥ 平面 C₁BD。',
+  quizTitle: '自测：能推出面面平行的是（　）',
+  options: [
+    { key: 'A', text: '一个平面内两条相交直线分别平行于另一个平面' },
+    { key: 'B', text: '一个平面内有一条直线平行于另一个平面' },
+    { key: 'C', text: '一个平面内两条平行直线分别平行于另一个平面' },
+    { key: 'D', text: '两个平面同时垂直于第三个平面' }
+  ],
+  answer: 'A',
+  wrongTip: '面面平行判定定理要求一个平面内的两条相交直线分别平行于另一个平面，缺了“相交”不行。',
+  rightTip: '面面平行判定定理：一个平面内两条相交直线分别平行于另一个平面，则这两个平面平行。',
+  answerText: '证明见解析；判定定理选 A。',
+  analysis: '在正方体中，B₁D₁∥BD，AB₁∥DC₁（它们分别是平行面内的面对角线）。又 B₁D₁、AB₁ 是平面 AB₁D₁ 内的两条相交直线，BD、DC₁ 是平面 C₁BD 内的两条相交直线，所以平面 AB₁D₁∥平面 C₁BD。',
+  steps: [
+    '① 在正方体中，上底面 A₁B₁C₁D₁ 与下底面 ABCD 平行，所以 B₁D₁∥BD。',
+    '② 面 ABB₁A₁ 与面 DCC₁D₁ 平行，面对角线 AB₁ 与 DC₁ 对应平行，所以 AB₁∥DC₁。',
+    '③ 在平面 AB₁D₁ 内，B₁D₁∩AB₁ = B₁，两条直线相交。',
+    '④ 它们分别平行于平面 C₁BD 内的 BD 与 DC₁，满足面面平行判定定理的条件，所以两平面平行。',
+    '⑤ 方法：面面平行证明“找两组相交线线平行”，转化为线面平行或直接用判定定理；书写时强调“相交”。'
+  ],
+  method: '面面平行判定：一个面内两条相交直线分别平行于另一个面；证明时通常找平行四边形或中位线提供两对平行。'
+}
+const exPerpFace = {
+  title: '例题 在正方体 ABCD-A₁B₁C₁D₁ 中，求证：平面 ACC₁A₁ ⊥ 平面 BDD₁B₁。',
+  quizTitle: '自测：面面垂直的判定定理是（　）',
+  options: [
+    { key: 'A', text: '一个平面经过另一个平面的垂线，则两个平面垂直' },
+    { key: 'B', text: '一个平面内有两条平行线垂直于另一个平面' },
+    { key: 'C', text: '两个平面没有公共点' },
+    { key: 'D', text: '两个平面与同一直线所成角相等' }
+  ],
+  answer: 'A',
+  wrongTip: '面面垂直判定定理：如果一个平面经过另一个平面的一条垂线，那么这两个平面垂直。',
+  rightTip: '一个平面经过另一个平面的垂线，则这两个平面垂直，A 正确。',
+  answerText: '证明见解析；判定定理选 A。',
+  analysis: '在正方体中，底面 ABCD 是正方形，所以 AC⊥BD。又 BB₁⊥平面 ABCD，AC⊂平面 ABCD，所以 AC⊥BB₁。BD∩BB₁ = B，BD、BB₁⊂平面 BDD₁B₁，所以 AC⊥平面 BDD₁B₁。又 AC⊂平面 ACC₁A₁，由面面垂直的判定定理得平面 ACC₁A₁⊥平面 BDD₁B₁。',
+  steps: [
+    '① 目标：证平面 ACC₁A₁⊥平面 BDD₁B₁，只需在平面 ACC₁A₁ 内找一条直线垂直于平面 BDD₁B₁。',
+    '② 底面 ABCD 是正方形，对角线 AC⊥BD。',
+    '③ BB₁⊥平面 ABCD，而 AC⊂平面 ABCD，所以 AC⊥BB₁。',
+    '④ BD∩BB₁ = B，且 BD、BB₁⊂平面 BDD₁B₁，所以 AC⊥平面 BDD₁B₁。',
+    '⑤ 又 AC⊂平面 ACC₁A₁，由面面垂直判定定理，两平面垂直。',
+    '⑥ 方法：面面垂直证明“线面垂直 + 线在面内”；面面垂直性质反之可得线面垂直，二者相互转化。'
+  ],
+  method: '面面垂直证明路径：在一个面内找线 ⊥ 另一个面（需垂直面内两条相交直线），再用“经过垂线的平面垂直于该平面”。'
 }
 </script>
 
@@ -543,7 +714,7 @@ function setRelationStep(i: number) {
     </template>
 
     <!-- 例 7 -->
-    <template v-else>
+    <template v-else-if="tab === 'relation'">
       <div class="m2-qbox">
         <div class="m2-qtitle">例 7 在正方体 ABCD-A₁B₁C₁D₁ 中，求异面直线 A₁B 与 B₁C 所成的角。</div>
         <div class="m2-quiz-title">自测：所成角为（　）</div>
@@ -593,6 +764,137 @@ function setRelationStep(i: number) {
       <div class="m2-steps"><div v-for="(s, i) in relationSteps" :key="i" class="m2-step" :class="{ active: i === relationStep }">{{ s }}</div></div>
       <div class="m2-picks"><button :disabled="relationStep === 0" @click="setRelationStep(relationStep - 1)">上一步</button><button :disabled="relationStep >= relationSteps.length - 1" @click="setRelationStep(relationStep + 1)">下一步</button></div>
       <div class="m2-row"><b>方法提炼</b><span>异面直线所成角：选一个顶点作平移（常用平行面对角线、中位线）→ 把角放到三角形中 → 用余弦定理或等边/直角关系求角；注意范围 (0°, 90°]。</span></div>
+    </template>
+    <!-- 补充：旋转体与展开图 -->
+    <template v-else-if="tab === 'shape-net'">
+      <CoachExample v-bind="exShapeNet">
+        <svg class="m2-svg" viewBox="0 0 640 230" role="img" aria-label="圆锥侧面展开图">
+          <path d="M 120 170 A 120 120 0 0 1 360 170 Z" fill="#1e293b" stroke="#60a5fa" stroke-width="2" />
+          <line x1="240" y1="170" x2="120" y2="170" stroke="#93c5fd" stroke-width="1.5" />
+          <line x1="240" y1="170" x2="360" y2="170" stroke="#93c5fd" stroke-width="1.5" />
+          <text x="220" y="190" font-size="12" fill="#cbd5e1">展开：半圆，半径 l = 4</text>
+          <text x="410" y="70" font-size="12" fill="#86efac">弧长 = π×4 = 4π</text>
+          <text x="410" y="100" font-size="12" fill="#fde68a">2πr = 4π ⇒ r = 2</text>
+          <text x="410" y="130" font-size="11" fill="#94a3b8">弧长 = 底面周长</text>
+        </svg>
+        <div class="m2-readout"><span>l = 4</span><span>弧长 = 4π</span><span class="ok-text">r = 2</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：直观图还原原图 -->
+    <template v-else-if="tab === 'intuitive-reverse'">
+      <CoachExample v-bind="exIntuitiveReverse">
+        <svg class="m2-svg" viewBox="0 0 640 230" role="img" aria-label="直观图还原原图">
+          <rect x="60" y="80" width="90" height="90" fill="#1e293b" stroke="#60a5fa" stroke-width="2" />
+          <text x="70" y="200" font-size="12" fill="#93c5fd">原图 S原 = 4</text>
+          <polygon points="250,170 340,170 380,110 290,110" fill="#172554" stroke="#fbbf24" stroke-width="2" />
+          <text x="250" y="200" font-size="12" fill="#fbbf24">直观图 S直 = √2</text>
+          <text x="430" y="100" font-size="12" fill="#cbd5e1">S直 = (√2/4) S原</text>
+          <text x="430" y="128" font-size="12" fill="#86efac">S原 = 2√2 · S直</text>
+          <text x="430" y="156" font-size="12" fill="#fde68a">= 2√2×√2 = 4</text>
+        </svg>
+        <div class="m2-readout"><span>S直 = √2</span><span class="ok-text">S原 = 2√2 × √2 = 4</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：圆台 -->
+    <template v-else-if="tab === 'metric-frustum'">
+      <CoachExample v-bind="exMetricFrustum">
+        <svg class="m2-svg" viewBox="0 0 640 240" role="img" aria-label="圆台体积示意">
+          <ellipse cx="220" cy="185" rx="95" ry="22" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8" />
+          <ellipse cx="220" cy="75" rx="48" ry="12" fill="#172554" stroke="#93c5fd" stroke-width="1.8" />
+          <line x1="125" y1="185" x2="172" y2="75" stroke="#60a5fa" stroke-width="1.8" />
+          <line x1="315" y1="185" x2="268" y2="75" stroke="#60a5fa" stroke-width="1.8" />
+          <text x="330" y="70" font-size="12" fill="#cbd5e1">R = 2，r = 1，h = 3</text>
+          <text x="330" y="98" font-size="12" fill="#86efac">V = ⅓πh(R²+Rr+r²) = 7π</text>
+          <text x="330" y="126" font-size="12" fill="#fde68a">l = √(h²+(R−r)²) = √10</text>
+          <text x="330" y="154" font-size="12" fill="#93c5fd">S侧 = π(R+r)l = 3√10π</text>
+        </svg>
+        <div class="m2-readout"><span>R = 2，r = 1，h = 3</span><span class="ok-text">V = 7π</span><span>S侧 = 3√10π</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：内切球 -->
+    <template v-else-if="tab === 'sphere-inner'">
+      <CoachExample v-bind="exSphereInner">
+        <svg class="m2-svg" viewBox="0 0 640 240" role="img" aria-label="正方体内切球与外接球">
+          <rect x="90" y="70" width="120" height="120" fill="#1e293b" stroke="#60a5fa" stroke-width="2" />
+          <circle cx="150" cy="130" r="60" fill="none" stroke="#86efac" stroke-width="1.8" stroke-dasharray="5 4" />
+          <circle cx="150" cy="130" r="104" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="6 4" />
+          <text x="270" y="80" font-size="12" fill="#86efac">内切球：2r = a = 2 ⇒ r = 1</text>
+          <text x="270" y="110" font-size="12" fill="#fde68a">外接球：2R = √3a = 2√3 ⇒ R = √3</text>
+          <text x="270" y="140" font-size="12" fill="#93c5fd">r : R = 1 : √3</text>
+        </svg>
+        <div class="m2-readout"><span>内切 r = 1</span><span>外接 R = √3</span><span class="ok-text">r : R = 1 : √3</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：共面问题 -->
+    <template v-else-if="tab === 'relation-coplanar'">
+      <CoachExample v-bind="exRelationCoplanar">
+        <svg class="m2-svg" viewBox="0 0 640 230" role="img" aria-label="梯形共面示意">
+          <polygon points="80,170 420,170 360,90 140,90" fill="#1e293b" stroke="#60a5fa" stroke-width="2" />
+          <text x="110" y="190" font-size="12" fill="#93c5fd">A</text>
+          <text x="420" y="190" font-size="12" fill="#93c5fd">B</text>
+          <text x="362" y="82" font-size="12" fill="#93c5fd">C</text>
+          <text x="130" y="82" font-size="12" fill="#93c5fd">D</text>
+          <text x="220" y="140" font-size="12" fill="#fde68a">AD∥BC ⇒ 两平行线确定一个平面 ⇒ 梯形共面</text>
+        </svg>
+        <div class="m2-readout"><span>平行两直线 ⇒ 确定唯一平面</span><span class="ok-text">梯形一定是平面图形</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：面面平行 -->
+    <template v-else-if="tab === 'parallel-plane'">
+      <CoachExample v-bind="exParallelPlane">
+        <svg class="m2-svg" viewBox="0 0 640 260" role="img" aria-label="面面平行证明示意">
+          <line x1="150" y1="220" x2="390" y2="220" stroke="#60a5fa" stroke-width="1.6" />
+          <line x1="390" y1="220" x2="460" y2="180" stroke="#60a5fa" stroke-width="1.6" />
+          <line x1="460" y1="180" x2="220" y2="180" stroke="#60a5fa" stroke-width="1.6" stroke-dasharray="5 4" />
+          <line x1="220" y1="180" x2="150" y2="220" stroke="#60a5fa" stroke-width="1.6" />
+          <line x1="150" y1="220" x2="150" y2="100" stroke="#60a5fa" stroke-width="1.4" />
+          <line x1="390" y1="220" x2="390" y2="100" stroke="#60a5fa" stroke-width="1.4" />
+          <line x1="460" y1="180" x2="460" y2="60" stroke="#60a5fa" stroke-width="1.4" stroke-dasharray="5 4" />
+          <line x1="220" y1="180" x2="220" y2="60" stroke="#60a5fa" stroke-width="1.4" />
+          <line x1="150" y1="100" x2="390" y2="100" stroke="#60a5fa" stroke-width="1.4" />
+          <line x1="390" y1="100" x2="460" y2="60" stroke="#60a5fa" stroke-width="1.4" />
+          <line x1="460" y1="60" x2="220" y2="60" stroke="#60a5fa" stroke-width="1.4" stroke-dasharray="5 4" />
+          <line x1="220" y1="60" x2="150" y2="100" stroke="#60a5fa" stroke-width="1.4" />
+          <!-- AB1D1 与 C1BD -->
+          <polyline points="150,100 390,220 150,220" fill="none" stroke="#fbbf24" stroke-width="2.2" />
+          <polyline points="390,100 150,220 460,180" fill="none" stroke="#4ade80" stroke-width="2.2" />
+          <text x="340" y="40" font-size="12" fill="#cbd5e1">B₁D₁∥BD，AB₁∥DC₁</text>
+          <text x="340" y="66" font-size="12" fill="#86efac">平面 AB₁D₁ ∥ 平面 C₁BD</text>
+        </svg>
+        <div class="m2-readout"><span>B₁D₁∥BD</span><span>AB₁∥DC₁</span><span class="ok-text">平面 AB₁D₁ ∥ 平面 C₁BD</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：面面垂直 -->
+    <template v-else>
+      <CoachExample v-bind="exPerpFace">
+        <svg class="m2-svg" viewBox="0 0 640 260" role="img" aria-label="面面垂直证明示意">
+          <line x1="150" y1="220" x2="390" y2="220" stroke="#60a5fa" stroke-width="1.6" />
+          <line x1="390" y1="220" x2="460" y2="180" stroke="#60a5fa" stroke-width="1.6" />
+          <line x1="460" y1="180" x2="220" y2="180" stroke="#60a5fa" stroke-width="1.6" stroke-dasharray="5 4" />
+          <line x1="220" y1="180" x2="150" y2="220" stroke="#60a5fa" stroke-width="1.6" />
+          <line x1="150" y1="220" x2="150" y2="100" stroke="#60a5fa" stroke-width="1.4" />
+          <line x1="390" y1="220" x2="390" y2="100" stroke="#60a5fa" stroke-width="1.4" />
+          <line x1="460" y1="180" x2="460" y2="60" stroke="#60a5fa" stroke-width="1.4" stroke-dasharray="5 4" />
+          <line x1="220" y1="180" x2="220" y2="60" stroke="#60a5fa" stroke-width="1.4" />
+          <line x1="150" y1="100" x2="390" y2="100" stroke="#60a5fa" stroke-width="1.4" />
+          <line x1="390" y1="100" x2="460" y2="60" stroke="#60a5fa" stroke-width="1.4" />
+          <line x1="460" y1="60" x2="220" y2="60" stroke="#60a5fa" stroke-width="1.4" stroke-dasharray="5 4" />
+          <line x1="220" y1="60" x2="150" y2="100" stroke="#60a5fa" stroke-width="1.4" />
+          <polygon points="150,220 460,180 460,60 150,100" fill="#fbbf24" opacity="0.18" stroke="#fbbf24" stroke-width="2" />
+          <polygon points="390,220 220,180 220,60 390,100" fill="#4ade80" opacity="0.18" stroke="#4ade80" stroke-width="2" />
+          <line x1="150" y1="220" x2="460" y2="180" stroke="#fbbf24" stroke-width="2" />
+          <line x1="390" y1="220" x2="220" y2="180" stroke="#4ade80" stroke-width="2" />
+          <text x="330" y="42" font-size="12" fill="#cbd5e1">AC⊥BD，AC⊥BB₁ ⇒ AC⊥平面 BDD₁B₁</text>
+          <text x="330" y="68" font-size="12" fill="#86efac">AC⊂平面 ACC₁A₁ ⇒ 两平面垂直</text>
+        </svg>
+        <div class="m2-readout"><span>AC⊥BD</span><span>AC⊥BB₁</span><span class="ok-text">面 ACC₁A₁ ⊥ 面 BDD₁B₁</span></div>
+      </CoachExample>
     </template>
   </div>
 </template>

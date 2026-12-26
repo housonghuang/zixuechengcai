@@ -24,8 +24,9 @@ src/subjects/math-2/
 ├─ mindmaps.ts                 # 章节导图（5 张）
 ├─ lessonMindmaps.ts           # 小节导图（24 张）
 ├─ tags.ts                     # 知识点标签
-└─ anim/                       # 动画与精讲（11 个组件、46 个动画 key）
+└─ anim/                       # 动画与精讲（12 个组件、46 个动画 key）
    ├─ math2.css                # 动画/精讲通用样式与浅色主题覆盖
+   ├─ CoachExample.vue         # 补充例题通用组件（自测/解析/分步/方法提炼）
    ├─ VectorOps.vue            # 平面向量动态演示（概念/加减数乘/数量积/坐标）
    ├─ VectorCoach.vue          # 平面向量例题精讲（6 标签页）
    ├─ TriangleLaws.vue         # 解三角形动态演示
@@ -76,6 +77,7 @@ src/subjects/math-2/
   - `SolidFigures.vue`：四棱柱、四棱锥、圆柱、圆锥、圆台、球六种几何体可旋转 360° 的 2D 投影视图中拖拽视角并显示表面积/体积公式；
   - `StatsLab.vue`：分层抽样比例分配、频率分布直方图与百分位数、数据变换对平均数/方差的影响；
   - `ProbabilitySim.vue`：事件关系预设、两枚骰子 36 格古典概型、独立事件概率条、频率模拟折线图。
+- 精讲按小节覆盖常考题型：每个小节至少 2 个例题标签页（多数 2~4 个），新补充例题使用 `CoachExample.vue` 复用自测、解析、分步与方法提炼结构。
 - 精讲配套题库在 `exercisesCoach.ts`（`vec-coach-*`、`vc-coach-*`、`tri-coach-*`、`cplx-coach-*`、`solid-coach-*`、`sp-coach-*`、`pr-coach-*`、`rnd-coach-*`、`freq-coach-*`，全部带 `重点题型`），覆盖全部 24 个小节。
 
 ---
@@ -86,7 +88,7 @@ src/subjects/math-2/
 - 整卷限时训练：沿用高中数学规格 **19 题 / 120 分钟 / 满分 150 分**（单选 8×5 + 多选 3×6 + 填空 3×5 + 解答 5 题共 77 分；多选漏选给一半分，解答题交卷后自评）。
 - 单元过关：每章均有 ≥2 道多问综合题，使用数学 60 分 / 45 分钟小整卷（单选 4×5 + 多选 2×5 + 填空 2×5 + 解答 2×10）。
 - 思维导图：章节 5 张 + 小节 24 张。
-- 动画组件 11 个、动画 key 46 个（精讲按小节独立配置动画 key；演示组件通过 `initialMode` / `initialTab` 让每个小节默认选中对应标签页，并在 props 变化时同步切换）；支持播放的动画目前均以滑块/按钮交互为主，无连续自动播放，故未接入倍速控件；若后续增加自动演示/补间播放，须按根目录规范接入 `PlaybackSpeedControl.vue` + `scalePlaybackDelta()`。
+- 动画组件 12 个、动画 key 46 个（精讲按小节独立配置动画 key；演示组件通过 `initialMode` / `initialTab` 让每个小节默认选中对应标签页，并在 props 变化时同步切换）；支持播放的动画目前均以滑块/按钮交互为主，无连续自动播放，故未接入倍速控件；若后续增加自动演示/补间播放，须按根目录规范接入 `PlaybackSpeedControl.vue` + `scalePlaybackDelta()`。
 - 浅色主题：`anim/math2.css` 提供 `.app-root.theme-light .m2-*` 覆盖；新增自定义类名需同步补覆盖。
 
 ---

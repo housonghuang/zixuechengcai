@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import CoachExample from './CoachExample.vue'
 
 interface OptionItem { key: string; text: string }
 interface Quiz { options: OptionItem[]; answer: string; wrongTip: string; rightTip: string; sel: string; checked: boolean }
@@ -15,7 +16,7 @@ function clamp(v: number, lo: number, hi: number) {
 }
 const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(2))
 
-type Tab = 'cosine' | 'sine' | 'shape' | 'area' | 'app'
+type Tab = 'cosine' | 'sine' | 'shape' | 'area' | 'app' | 'app-distance' | 'app-route'
 const props = defineProps<{ initialTab?: string; only?: string[] }>()
 
 const allTabs: { key: Tab; label: string }[] = [
@@ -23,7 +24,9 @@ const allTabs: { key: Tab; label: string }[] = [
   { key: 'sine' as Tab, label: '正弦定理' },
   { key: 'shape' as Tab, label: '判断形状' },
   { key: 'area' as Tab, label: '面积最值' },
-  { key: 'app' as Tab, label: '测量应用' }
+  { key: 'app' as Tab, label: '测量高度' },
+  { key: 'app-distance' as Tab, label: '测量距离' },
+  { key: 'app-route' as Tab, label: '方向角与距离' }
 ]
 const visibleTabs = computed(() =>
   props.only?.length ? allTabs.filter((t) => props.only!.includes(t.key)) : allTabs
@@ -214,6 +217,53 @@ function setAppStep(i: number) {
   appAlpha.value = [30, 30, 30, 30, 30][appStep.value]
   appBeta.value = [45, 45, 45, 45, 45][appStep.value]
 }
+/* ================= 补充应用例题 ================= */
+const exAppDistance = {
+  title: '例题 A、B 两点隔河相望。在河岸一侧选点 C，测得 AC = 50 m，BC = 80 m，∠ACB = 60°。求 AB 的长。',
+  quizTitle: '自测：AB =（　）',
+  options: [
+    { key: 'A', text: '70 m' },
+    { key: 'B', text: '√1900 m' },
+    { key: 'C', text: '130 m' },
+    { key: 'D', text: '50√2 m' }
+  ],
+  answer: 'A',
+  wrongTip: '由余弦定理 AB² = AC² + BC² − 2·AC·BC·cos∠ACB = 2500 + 6400 − 4000 = 4900，所以 AB = 70 m。',
+  rightTip: '已知两夹角两边求第三边用余弦定理：AB² = 50²+80²−2×50×80×cos60° = 4900，AB = 70。',
+  answerText: 'AB = 70 m。',
+  analysis: '在 △ABC 中，AC = 50，BC = 80，∠ACB = 60°。由余弦定理 AB² = AC² + BC² − 2·AC·BC·cos∠ACB = 2500 + 6400 − 2×50×80×1/2 = 4900，所以 AB = 70 m。',
+  steps: [
+    '① 把实际问题抽象为三角形：求隔河两点距离 AB，已知 AC = 50，BC = 80，夹角 ∠ACB = 60°。',
+    '② 已知两边及其夹角，选择余弦定理：AB² = AC² + BC² − 2·AC·BC·cos∠ACB。',
+    '③ 代入得 AB² = 2500 + 6400 − 4000 = 4900，所以 AB = 70 m。',
+    '④ 检验：AB 为正值，结果符合实际距离范围。',
+    '⑤ 方法：距离不可直接测量时，构造三角形，测量可测的两边及夹角，用余弦定理求第三边。'
+  ],
+  method: '测量距离常构造“两边夹角”或“两角一边”三角形：可测两边夹角用余弦定理，可测两角一边用正弦定理。'
+}
+const exAppRoute = {
+  title: '例题 在一条东西走向的公路旁有 A、B 两个观测点，AB = 2 km（B 在 A 的正东）。在 A 测得目标 C 在北偏东 45° 方向，在 B 测得 C 在北偏西 45° 方向。求 AC 的长。',
+  quizTitle: '自测：AC =（　）',
+  options: [
+    { key: 'A', text: '1 km' },
+    { key: 'B', text: '√2 km' },
+    { key: 'C', text: '2 km' },
+    { key: 'D', text: '2√2 km' }
+  ],
+  answer: 'B',
+  wrongTip: '∠CAB = 45°，∠CBA = 45°，所以 ∠ACB = 90°，△ABC 是等腰直角三角形，AC = BC = AB/√2 = √2 km。',
+  rightTip: '由方位角得 ∠A = 45°、∠B = 45°，C = 90°，斜边 AB = 2，所以 AC = AB·sin45° = √2 km。',
+  answerText: 'AC = √2 km。',
+  analysis: '由题意，AB 为东西方向，A 处看 C 北偏东 45°，所以 ∠CAB = 45°；B 在 A 东侧，B 处看 C 北偏西 45°，所以 ∠CBA = 45°。于是 ∠ACB = 90°，△ABC 为等腰直角三角形，AC = AB·sin45° = 2×√2/2 = √2 km。',
+  steps: [
+    '① 画出东西方向的 AB，标出从 A 看 C 的北偏东 45°、从 B 看 C 的北偏西 45°。',
+    '② 由方向角得 ∠CAB = 45°，∠CBA = 45°；三角形内角和得 ∠ACB = 90°。',
+    '③ 在 Rt△ABC 中，斜边 AB = 2，∠CAB = 45°，所以 AC = AB·cos45° = 2×√2/2 = √2 km。',
+    '④ 也可用正弦定理：AC/sin45° = AB/sin90°，同样得 AC = √2 km。',
+    '⑤ 方法：方向角问题先画准“南北方向”的参照线，把方向角转化为三角形的内角，再用正弦定理或余弦定理。'
+  ],
+  method: '方向角从南北方向起算，画图时先画十字方向标；把方向角转化为三角形内角后，再选正弦定理或余弦定理求解。'
+}
 </script>
 
 <template>
@@ -360,7 +410,7 @@ function setAppStep(i: number) {
     </template>
 
     <!-- 例 5 -->
-    <template v-else>
+    <template v-else-if="tab === 'app'">
       <div class="m2-qbox">
         <div class="m2-qtitle">例 5 在塔底所在直线上取 A、B 两点，AB = 20 m，在 A 处测得塔顶仰角 30°，在 B 处测得仰角 45°（B 离塔更近）。求塔高 h。</div>
         <div class="m2-quiz-title">自测：塔高 h =（　）</div>
@@ -396,6 +446,54 @@ function setAppStep(i: number) {
       <div class="m2-steps"><div v-for="(s, i) in appSteps" :key="i" class="m2-step" :class="{ active: i === appStep }">{{ s }}</div></div>
       <div class="m2-picks"><button :disabled="appStep === 0" @click="setAppStep(appStep - 1)">上一步</button><button :disabled="appStep >= appSteps.length - 1" @click="setAppStep(appStep + 1)">下一步</button></div>
       <div class="m2-row"><b>方法提炼</b><span>测量问题三步：画示意图 → 标已知量（注意仰角、俯角、方向角）→ 选正弦或余弦定理求解，最后检验实际意义。</span></div>
+    </template>
+    <!-- 补充：测量距离 -->
+    <template v-else-if="tab === 'app-distance'">
+      <CoachExample v-bind="exAppDistance">
+        <svg class="m2-svg" viewBox="0 0 640 260" role="img" aria-label="隔河测量距离示意">
+          <path d="M60 190 Q 180 205 300 185 T 580 195" fill="none" stroke="#60a5fa" stroke-width="6" opacity="0.5" />
+          <line x1="130" y1="110" x2="520" y2="110" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="6 4" />
+          <line x1="130" y1="110" x2="325" y2="90" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 4" />
+          <line x1="520" y1="110" x2="325" y2="90" stroke="#f472b6" stroke-width="2" />
+          <circle cx="130" cy="110" r="5" fill="#93c5fd" />
+          <circle cx="520" cy="110" r="5" fill="#93c5fd" />
+          <circle cx="325" cy="90" r="5" fill="#f9a8d4" />
+          <text x="118" y="100" font-size="12" fill="#93c5fd">A</text>
+          <text x="528" y="104" font-size="12" fill="#93c5fd">B</text>
+          <text x="330" y="78" font-size="12" fill="#f9a8d4">C</text>
+          <text x="300" y="128" font-size="11" fill="#cbd5e1">∠ACB = 60°</text>
+          <text x="180" y="150" font-size="11" fill="#fde68a">AC = 50</text>
+          <text x="410" y="150" font-size="11" fill="#f9a8d4">BC = 80</text>
+          <text x="300" y="60" font-size="12" fill="#86efac">AB = 70</text>
+          <text x="70" y="230" font-size="11" fill="#94a3b8">河</text>
+        </svg>
+        <div class="m2-readout"><span>AC = 50</span><span>BC = 80</span><span>∠ACB = 60°</span><span class="ok-text">AB = 70 m</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：方向角 -->
+    <template v-else>
+      <CoachExample v-bind="exAppRoute">
+        <svg class="m2-svg" viewBox="0 0 640 280" role="img" aria-label="方向角测量示意">
+          <line x1="90" y1="220" x2="530" y2="220" stroke="#64748b" stroke-width="2" />
+          <line x1="130" y1="220" x2="130" y2="70" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4" />
+          <line x1="380" y1="220" x2="380" y2="70" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4" />
+          <line x1="130" y1="220" x2="255" y2="95" stroke="#fbbf24" stroke-width="2" />
+          <line x1="380" y1="220" x2="255" y2="95" stroke="#f472b6" stroke-width="2" />
+          <circle cx="130" cy="220" r="5" fill="#93c5fd" />
+          <circle cx="380" cy="220" r="5" fill="#93c5fd" />
+          <circle cx="255" cy="95" r="5" fill="#f9a8d4" />
+          <text x="116" y="240" font-size="12" fill="#93c5fd">A</text>
+          <text x="386" y="240" font-size="12" fill="#93c5fd">B</text>
+          <text x="260" y="84" font-size="12" fill="#f9a8d4">C</text>
+          <text x="160" y="205" font-size="11" fill="#fde68a">45°</text>
+          <text x="330" y="205" font-size="11" fill="#f9a8d4">45°</text>
+          <text x="235" y="246" font-size="11" fill="#cbd5e1">AB = 2 km</text>
+          <text x="360" y="120" font-size="12" fill="#86efac">∠ACB = 90°</text>
+          <text x="360" y="144" font-size="12" fill="#fde68a">AC = √2 km</text>
+        </svg>
+        <div class="m2-readout"><span>∠A = 45°</span><span>∠B = 45°</span><span class="ok-text">∠C = 90°，AC = √2 km</span></div>
+      </CoachExample>
     </template>
   </div>
 </template>

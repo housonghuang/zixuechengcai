@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import CoachExample from './CoachExample.vue'
 
 interface OptionItem { key: string; text: string }
 interface Quiz { options: OptionItem[]; answer: string; wrongTip: string; rightTip: string; sel: string; checked: boolean }
@@ -15,7 +16,7 @@ function clamp(v: number, lo: number, hi: number) {
 }
 const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(2))
 
-type Tab = 'concept' | 'linear' | 'dot' | 'basis' | 'coords' | 'triangle'
+type Tab = 'concept' | 'linear' | 'dot' | 'basis' | 'coords' | 'triangle' | 'judge' | 'linear-simplify' | 'dot-param' | 'basis-coef' | 'coords-mod'
 const props = defineProps<{ initialTab?: string; only?: string[] }>()
 
 const allTabs: { key: Tab; label: string }[] = [
@@ -24,7 +25,12 @@ const allTabs: { key: Tab; label: string }[] = [
   { key: 'dot' as Tab, label: '数量积' },
   { key: 'basis' as Tab, label: '基底分解' },
   { key: 'coords' as Tab, label: '坐标条件' },
-  { key: 'triangle' as Tab, label: '中线与模' }
+  { key: 'triangle' as Tab, label: '中线与模' },
+  { key: 'judge' as Tab, label: '概念辨析' },
+  { key: 'linear-simplify' as Tab, label: '线性运算化简' },
+  { key: 'dot-param' as Tab, label: '数量积与模综合' },
+  { key: 'basis-coef' as Tab, label: '基底与系数' },
+  { key: 'coords-mod' as Tab, label: '坐标求模与夹角' }
 ]
 const visibleTabs = computed(() =>
   props.only?.length ? allTabs.filter((t) => props.only!.includes(t.key)) : allTabs
@@ -237,6 +243,145 @@ function setConceptStep(i: number) {
   conceptStep.value = clamp(i, 0, conceptSteps.length - 1)
   conceptT.value = [0.5, 0.2, 0.8, 0.5, 0.6][conceptStep.value]
 }
+/* ================= 补充例题 ================= */
+const exJudge = {
+  title: '例题 下列说法中正确的是（　）。',
+  quizTitle: '自测：选择正确的一项',
+  options: [
+    { key: 'A', text: '若 |a| = |b|，则 a = b' },
+    { key: 'B', text: '零向量方向任意，且与任意向量平行' },
+    { key: 'C', text: '单位向量都相等' },
+    { key: 'D', text: '平行向量方向一定相同' }
+  ],
+  answer: 'B',
+  wrongTip: '相等向量要求模相等且方向相同；单位向量模都为 1 但方向可不同；平行向量方向可以相同也可以相反。',
+  rightTip: '零向量的方向任意，规定它与任意向量平行，所以 B 正确。',
+  answerText: 'B。',
+  analysis: 'A 错：模相等方向不一定相同；B 对：规定零向量与任意向量平行；C 错：单位向量方向不同就不相等；D 错：平行向量方向可相反。',
+  steps: [
+    '① 向量有两个要素：大小（模）和方向；两个向量相等必须模相等且方向相同。',
+    '② 零向量模为 0，方向任意，规定它与任意向量平行；单位向量模为 1，每个方向都有一个单位向量。',
+    '③ 平行向量（共线向量）方向相同或相反；相反向量模相等、方向相反。',
+    '④ 向量不能比较大小，但向量的模是非负实数，可以比较大小。',
+    '⑤ 方法：概念辨析逐项回到定义判断，重点检查“模相等是否配方向相同”“零向量与任意向量的平行规定”。'
+  ],
+  method: '概念题逐个选项对照定义，特别警惕“模相等就相等”“平行就同向”“零向量没有方向”等常见错误表述。'
+}
+const exLinearSimplify = {
+  title: '例题 在 △ABC 中，D 为 BC 的中点，E 为 AD 的中点，用 AB、AC 表示向量 BE。',
+  quizTitle: '自测：BE =（　）',
+  options: [
+    { key: 'A', text: '3/4 AB + 1/4 AC' },
+    { key: 'B', text: '−3/4 AB + 1/4 AC' },
+    { key: 'C', text: '1/4 AB − 3/4 AC' },
+    { key: 'D', text: '1/2 AB + 1/2 AC' }
+  ],
+  answer: 'B',
+  wrongTip: '先由中点得 AD = ½(AB+AC)，再得 AE = ¼(AB+AC)，最后 BE = AE − AB = −3/4 AB + 1/4 AC。',
+  rightTip: 'AD = ½(AB+AC)，AE = ½AD = ¼(AB+AC)，所以 BE = AE − AB = −3/4 AB + 1/4 AC。',
+  answerText: 'BE = −3/4 AB + 1/4 AC。',
+  analysis: 'D 为 BC 中点，由中点向量公式 AD = ½(AB+AC)；E 为 AD 中点，所以 AE = ½AD = ¼(AB+AC)。于是 BE = AE − AB = ¼(AB+AC) − AB = −3/4 AB + 1/4 AC。',
+  steps: [
+    '① 看到中点，优先用中点向量公式：D 为 BC 中点 ⇒ AD = ½(AB+AC)。',
+    '② E 为 AD 中点 ⇒ AE = ½AD = ¼(AB+AC)。',
+    '③ 求 BE 用减法：BE = AE − AB（共起点 A，由 AB 终点指向 AE 终点）。',
+    '④ 代入得 BE = ¼AB + ¼AC − AB = −3/4 AB + 1/4 AC。',
+    '⑤ 方法：用基底表示向量时，从中点、重心等几何关系出发，逐步把目标向量拆成基底 AB、AC 的线性组合。'
+  ],
+  method: '中点向量公式 AD = ½(AB+AC) 是解题核心；求向量时统一用“共起点相减”或“首尾相接”，最后合并同类项。'
+}
+const dotParamDeg = ref(60)
+const dotParamInfo = computed(() => {
+  const th = (dotParamDeg.value * Math.PI) / 180
+  const dot = 2 * Math.cos(th)
+  return { dot: dot.toFixed(2), sum: Math.sqrt(5 + 2 * dot).toFixed(2), angle: dotParamDeg.value }
+})
+const exDotParam = {
+  title: '例题 已知 |a| = 2，|b| = 1，a·b = 1。求 |a + b| 与 a 与 b 的夹角。',
+  quizTitle: '自测：|a + b| =（　）',
+  options: [
+    { key: 'A', text: '√5' },
+    { key: 'B', text: '√7' },
+    { key: 'C', text: '3' },
+    { key: 'D', text: '√3' }
+  ],
+  answer: 'B',
+  wrongTip: '|a+b|² = |a|² + 2a·b + |b|² = 4 + 2 + 1 = 7，所以 |a+b| = √7。',
+  rightTip: '把模平方转化为数量积：|a+b|² = 4 + 2×1 + 1 = 7，开方得 √7。',
+  answerText: '|a + b| = √7；夹角为 60°。',
+  analysis: '|a+b|² = |a|² + 2a·b + |b|² = 4 + 2 + 1 = 7，所以 |a+b| = √7。设 a、b 夹角为 θ，则 cosθ = a·b/(|a||b|) = 1/(2×1) = 1/2，又 θ∈[0, π]，所以 θ = 60°。',
+  steps: [
+    '① 求模先平方：|a+b|² = |a|² + 2a·b + |b|²。',
+    '② 代入 |a| = 2，|b| = 1，a·b = 1，得 |a+b|² = 4 + 2 + 1 = 7，|a+b| = √7。',
+    '③ 求夹角用公式 cosθ = a·b/(|a||b|) = 1/(2×1) = 1/2。',
+    '④ 因为夹角 θ∈[0, π]，所以 θ = 60°（或 π/3）。',
+    '⑤ 方法：已知数量积、模求模或夹角时，平方展开与夹角公式是最常用的两条路；注意夹角范围 [0, π]。'
+  ],
+  method: '“求模先平方，求角用余弦”；注意 a·b > 0 只能说明夹角为锐角或 0°，判断锐角时要排除共线同向。'
+}
+const basisLam = ref(4)
+const basisCoefInfo = computed(() => {
+  const a = { x: 1, y: 2 }
+  const b = { x: 2, y: basisLam.value }
+  return { a, b, collinear: Math.abs(a.x * b.y - a.y * b.x) < 1e-9 }
+})
+const exBasisCoef = {
+  title: '例题 设 e₁、e₂ 不共线，a = e₁ + 2e₂，b = 2e₁ + λe₂。若 a∥b，求 λ。',
+  quizTitle: '自测：λ =（　）',
+  options: [
+    { key: 'A', text: '2' },
+    { key: 'B', text: '3' },
+    { key: 'C', text: '4' },
+    { key: 'D', text: '−4' }
+  ],
+  answer: 'C',
+  wrongTip: 'a∥b 且基底不共线，对应系数成比例：λ/2 = 2/1，所以 λ = 4。',
+  rightTip: '由 a∥b 得 2e₁ + λe₂ = k(e₁+2e₂)，比较系数 k=2，λ=2k=4。',
+  answerText: 'λ = 4。',
+  analysis: '因为 e₁、e₂ 不共线，a∥b 且 b 可由 a 数乘得到：设 b = k a，则 2e₁ + λe₂ = k e₁ + 2k e₂，比较系数得 k = 2，λ = 2k = 4。',
+  steps: [
+    '① 基底 e₁、e₂ 不共线，向量在该基底下的表示唯一。',
+    '② a∥b 且 a≠0，所以存在实数 k 使 b = k a。',
+    '③ 即 2e₁ + λe₂ = k(e₁ + 2e₂) = k e₁ + 2k e₂。',
+    '④ 由系数唯一性：k = 2，λ = 2k = 4。',
+    '⑤ 方法：用基底表示后，“共线 ⇔ 对应系数成比例”；也可用坐标交叉相乘差为 0。'
+  ],
+  method: '基底不共线时表示唯一，共线问题转化为“存在 λ 使 b=λa”或系数成比例；注意书写时说明基底不共线。'
+}
+const cmodX = ref(-2)
+const coordsModInfo = computed(() => {
+  const a = { x: 1, y: 2 }
+  const b = { x: cmodX.value, y: 1 }
+  const dot = a.x * b.x + a.y * b.y
+  const la = Math.sqrt(a.x * a.x + a.y * a.y)
+  const lb = Math.sqrt(b.x * b.x + b.y * b.y)
+  const sum = Math.sqrt((a.x + b.x) ** 2 + (a.y + b.y) ** 2)
+  const cos = la * lb > 0 ? dot / (la * lb) : 0
+  return { a, b, dot, la: la.toFixed(2), lb: lb.toFixed(2), sum: sum.toFixed(2), perp: Math.abs(dot) < 1e-9, cos: cos.toFixed(2) }
+})
+const exCoordsMod = {
+  title: '例题 已知 a = (1, 2)，b = (−2, 1)。（1）求 |a|、|b|；（2）判断 a 与 b 是否垂直；（3）求 |a + b|。',
+  quizTitle: '自测：|a + b| =（　）',
+  options: [
+    { key: 'A', text: '√10' },
+    { key: 'B', text: '√5' },
+    { key: 'C', text: '5' },
+    { key: 'D', text: '√13' }
+  ],
+  answer: 'A',
+  wrongTip: 'a + b = (1−2, 2+1) = (−1, 3)，所以 |a+b| = √((−1)²+3²) = √10。',
+  rightTip: '先求坐标 a+b = (−1, 3)，再用模公式 √(x²+y²) 得 √10。',
+  answerText: '（1）|a| = |b| = √5；（2）a·b = 0，所以 a⊥b；（3）|a+b| = √10。',
+  analysis: '|a| = √(1²+2²) = √5，|b| = √((−2)²+1²) = √5；a·b = 1×(−2) + 2×1 = 0，所以 a⊥b；a+b = (−1, 3)，|a+b| = √(1+9) = √10。',
+  steps: [
+    '① 模的坐标公式：|a| = √(x²+y²) = √(1+4) = √5，|b| = √(4+1) = √5。',
+    '② 数量积坐标公式：a·b = x₁x₂ + y₁y₂ = 1×(−2) + 2×1 = 0。',
+    '③ 由 a·b = 0 得 a⊥b（两向量均为非零向量）。',
+    '④ a+b = (1−2, 2+1) = (−1, 3)，|a+b| = √((−1)²+3²) = √10。',
+    '⑤ 方法：向量坐标化后，模用平方和开方、垂直用数量积为 0、夹角用余弦公式，几何问题转化为代数运算。'
+  ],
+  method: '坐标法三件套：模 √(x²+y²)、垂直 x₁x₂+y₁y₂=0、平行 x₁y₂−x₂y₁=0；运算前先写清坐标。'
+}
 </script>
 
 <template>
@@ -430,7 +575,7 @@ function setConceptStep(i: number) {
       <div class="m2-row"><b>方法提炼</b><span>中点向量公式 AD = ½(AB+AC)；求模先平方转化为数量积；中线长公式可由向量法直接推出。</span></div>
     </template>
     <!-- 例 6 -->
-    <template v-else>
+    <template v-else-if="tab === 'concept'">
       <div class="m2-qbox">
         <div class="m2-qtitle">例 6 在平行四边形 ABCD 中，AB + AD =（　）；AB − AD =（　）。</div>
         <div class="m2-quiz-title">自测：AB + AD =（　）</div>
@@ -472,6 +617,102 @@ function setConceptStep(i: number) {
       <div class="m2-steps"><div v-for="(s, i) in conceptSteps" :key="i" class="m2-step" :class="{ active: i === conceptStep }">{{ s }}</div></div>
       <div class="m2-picks"><button :disabled="conceptStep === 0" @click="setConceptStep(conceptStep - 1)">上一步</button><button :disabled="conceptStep >= conceptSteps.length - 1" @click="setConceptStep(conceptStep + 1)">下一步</button></div>
       <div class="m2-row"><b>方法提炼</b><span>概念辨析抓“零向量、单位向量、相等与共线”；线性化简化成三角形或平行四边形，减法口诀“共起点、连终点、指向被减向量终点”。</span></div>
+    </template>
+    <!-- 补充：概念辨析 -->
+    <template v-else-if="tab === 'judge'">
+      <CoachExample v-bind="exJudge">
+        <svg class="m2-svg" viewBox="0 0 640 220" role="img" aria-label="向量概念辨析示意">
+          <line x1="80" y1="150" x2="240" y2="150" stroke="#60a5fa" stroke-width="2.6" />
+          <line x1="80" y1="150" x2="240" y2="150" stroke="#4ade80" stroke-width="2.6" stroke-dasharray="6 4" />
+          <text x="250" y="145" font-size="12" fill="#93c5fd">a</text>
+          <text x="250" y="165" font-size="12" fill="#86efac">与 a 相等的向量（平移后重合）</text>
+          <line x1="80" y1="90" x2="160" y2="90" stroke="#f472b6" stroke-width="2.2" />
+          <line x1="80" y1="90" x2="160" y2="90" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="4 4" />
+          <text x="180" y="86" font-size="12" fill="#f9a8d4">单位向量（模 1，方向不同）</text>
+          <text x="80" y="190" font-size="12" fill="#fde68a">零向量 0：方向任意，与任意向量平行</text>
+        </svg>
+        <div class="m2-readout"><span>模相等 + 方向相同 ⇒ 相等向量</span><span class="ok-text">零向量与任意向量平行</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：线性运算化简 -->
+    <template v-else-if="tab === 'linear-simplify'">
+      <CoachExample v-bind="exLinearSimplify">
+        <svg class="m2-svg" viewBox="0 0 640 320" role="img" aria-label="三角形中点向量化简">
+          <polygon points="140,250 480,250 300,70" fill="#1e293b" stroke="#60a5fa" stroke-width="2" />
+          <line x1="300" y1="70" x2="310" y2="250" stroke="#fbbf24" stroke-width="2.2" />
+          <line x1="140" y1="250" x2="305" y2="160" stroke="#4ade80" stroke-width="2.2" />
+          <text x="120" y="270" font-size="13" fill="#93c5fd">A</text>
+          <text x="484" y="270" font-size="13" fill="#93c5fd">B</text>
+          <text x="294" y="60" font-size="13" fill="#93c5fd">C</text>
+          <text x="316" y="268" font-size="13" fill="#fbbf24">D（BC 中点）</text>
+          <text x="286" y="158" font-size="13" fill="#86efac">E（AD 中点）</text>
+          <text x="410" y="100" font-size="12" fill="#cbd5e1">AD = ½(AB + AC)</text>
+          <text x="410" y="128" font-size="12" fill="#cbd5e1">AE = ¼(AB + AC)</text>
+          <text x="410" y="156" font-size="12" fill="#fde68a">BE = AE − AB = −3/4 AB + 1/4 AC</text>
+        </svg>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：数量积与模综合 -->
+    <template v-else-if="tab === 'dot-param'">
+      <CoachExample v-bind="exDotParam">
+        <svg class="m2-svg" viewBox="0 0 640 260" role="img" aria-label="数量积与夹角演示">
+          <line class="m2-axis" x1="90" y1="190" x2="500" y2="190" />
+          <line class="m2-axis" x1="90" y1="210" x2="90" y2="40" />
+          <line x1="90" y1="190" x2="90 + 180" y2="190" stroke="#60a5fa" stroke-width="2.6" />
+          <line x1="90" y1="190" :x2="90 + 90 * Math.cos((dotParamDeg * Math.PI) / 180)" :y2="190 - 90 * Math.sin((dotParamDeg * Math.PI) / 180)" stroke="#f472b6" stroke-width="2.6" />
+          <text x="276" y="184" font-size="12" fill="#93c5fd">a（|a|=2）</text>
+          <text :x="90 + 90 * Math.cos((dotParamDeg * Math.PI) / 180) + 8" :y="190 - 90 * Math.sin((dotParamDeg * Math.PI) / 180) - 8" font-size="12" fill="#f9a8d4">b（|b|=1）</text>
+          <text x="360" y="64" font-size="12" fill="#cbd5e1">θ = {{ dotParamDeg }}°</text>
+          <text x="360" y="92" font-size="12" fill="#86efac">a·b = 2cosθ = {{ dotParamInfo.dot }}</text>
+          <text x="360" y="120" font-size="12" fill="#fde68a">|a+b| = √(5+2a·b) = {{ dotParamInfo.sum }}</text>
+        </svg>
+        <div class="m2-sliders"><label><span>探索：夹角 θ = {{ dotParamDeg }}°</span><input v-model.number="dotParamDeg" type="range" min="0" max="180" step="5" /></label></div>
+        <div class="m2-readout"><span>a·b = {{ dotParamInfo.dot }}</span><span class="ok-text">|a+b| = {{ dotParamInfo.sum }}</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：基底与系数 -->
+    <template v-else-if="tab === 'basis-coef'">
+      <CoachExample v-bind="exBasisCoef">
+        <svg class="m2-svg" viewBox="0 0 640 260" role="img" aria-label="基底与共线系数演示">
+          <line class="m2-axis" x1="90" y1="190" x2="360" y2="190" />
+          <line class="m2-axis" x1="90" y1="190" x2="90" y2="40" />
+          <line x1="90" y1="190" x2="90 + 60" y2="190" stroke="#60a5fa" stroke-width="2.2" />
+          <line x1="90" y1="190" x2="90" y2="130" stroke="#93c5fd" stroke-width="2.2" />
+          <line x1="90" y1="190" x2="90 + 60" y2="70" stroke="#86efac" stroke-width="2.6" />
+          <line x1="90" y1="190" :x2="90 + 120" :y2="190 - basisLam * 60" stroke="#f472b6" stroke-width="2.6" />
+          <text x="150" y="206" font-size="11" fill="#93c5fd">e₁</text>
+          <text x="96" y="126" font-size="11" fill="#93c5fd">e₂</text>
+          <text x="142" y="82" font-size="11" fill="#86efac">a = e₁+2e₂</text>
+          <text :x="90 + 120" :y="190 - basisLam * 60" font-size="11" fill="#f9a8d4">b = 2e₁+λe₂</text>
+          <text x="390" y="80" font-size="12" fill="#cbd5e1">λ = {{ basisLam }}</text>
+          <text x="390" y="110" font-size="12" :fill="basisCoefInfo.collinear ? '#86efac' : '#94a3b8'">{{ basisCoefInfo.collinear ? 'a ∥ b（系数成比例）' : 'a 与 b 不共线' }}</text>
+        </svg>
+        <div class="m2-sliders"><label><span>λ = {{ basisLam }}</span><input v-model.number="basisLam" type="range" min="0" max="8" step="0.5" /></label></div>
+        <div class="m2-readout"><span>a = e₁ + 2e₂</span><span>b = 2e₁ + {{ basisLam }}e₂</span><span v-if="basisCoefInfo.collinear" class="ok-text">a ∥ b</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：坐标求模与夹角 -->
+    <template v-else>
+      <CoachExample v-bind="exCoordsMod">
+        <svg class="m2-svg" viewBox="0 0 640 260" role="img" aria-label="坐标求模与夹角演示">
+          <line class="m2-axis" x1="70" y1="190" x2="360" y2="190" />
+          <line class="m2-axis" x1="230" y1="250" x2="230" y2="40" />
+          <line x1="230" y1="190" x2="230 + coordsModInfo.a.x * 40" :y2="190 - coordsModInfo.a.y * 40" stroke="#60a5fa" stroke-width="2.6" />
+          <line x1="230" y1="190" :x2="230 + coordsModInfo.b.x * 40" :y2="190 - coordsModInfo.b.y * 40" stroke="#f472b6" stroke-width="2.6" />
+          <text :x="230 + coordsModInfo.a.x * 40 + 6" :y="190 - coordsModInfo.a.y * 40" font-size="11" fill="#93c5fd">a=(1,2)</text>
+          <text :x="230 + coordsModInfo.b.x * 40 - 50" :y="190 - coordsModInfo.b.y * 40 - 8" font-size="11" fill="#f9a8d4">b=({{ cmodX }},1)</text>
+          <text x="390" y="64" font-size="12" fill="#cbd5e1">|a| ≈ {{ coordsModInfo.la }}，|b| ≈ {{ coordsModInfo.lb }}</text>
+          <text x="390" y="92" font-size="12" fill="#86efac">a·b = {{ coordsModInfo.dot }}</text>
+          <text x="390" y="120" font-size="12" fill="#fde68a">|a+b| ≈ {{ coordsModInfo.sum }}</text>
+          <text x="390" y="150" font-size="12" :fill="coordsModInfo.perp ? '#86efac' : '#94a3b8'">{{ coordsModInfo.perp ? 'a ⊥ b' : 'cos〈a,b〉≈ ' + coordsModInfo.cos }}</text>
+        </svg>
+        <div class="m2-sliders"><label><span>探索：b 的横坐标 x = {{ cmodX }}</span><input v-model.number="cmodX" type="range" min="-3" max="3" step="1" /></label></div>
+        <div class="m2-readout"><span>|a| ≈ {{ coordsModInfo.la }}</span><span>a·b = {{ coordsModInfo.dot }}</span><span class="ok-text">|a+b| ≈ {{ coordsModInfo.sum }}</span></div>
+      </CoachExample>
     </template>
   </div>
 </template>

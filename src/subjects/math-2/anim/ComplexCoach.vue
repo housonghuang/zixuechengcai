@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import CoachExample from './CoachExample.vue'
 
 interface OptionItem { key: string; text: string }
 interface Quiz { options: OptionItem[]; answer: string; wrongTip: string; rightTip: string; sel: string; checked: boolean }
@@ -15,7 +16,7 @@ function clamp(v: number, lo: number, hi: number) {
 }
 const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(2))
 
-type Tab = 'concept' | 'ops' | 'geo' | 'period' | 'trig'
+type Tab = 'concept' | 'ops' | 'geo' | 'period' | 'trig' | 'concept-equal' | 'ops-conj' | 'geo-distance' | 'trig-mul'
 const props = defineProps<{ initialTab?: string; only?: string[] }>()
 
 const allTabs: { key: Tab; label: string }[] = [
@@ -23,7 +24,11 @@ const allTabs: { key: Tab; label: string }[] = [
   { key: 'ops' as Tab, label: '四则运算' },
   { key: 'geo' as Tab, label: '几何意义' },
   { key: 'period' as Tab, label: 'i 的周期' },
-  { key: 'trig' as Tab, label: '三角形式' }
+  { key: 'trig' as Tab, label: '三角形式' },
+  { key: 'concept-equal' as Tab, label: '复数相等' },
+  { key: 'ops-conj' as Tab, label: '共轭与模' },
+  { key: 'geo-distance' as Tab, label: '复平面距离' },
+  { key: 'trig-mul' as Tab, label: '三角形式乘除' }
 ]
 const visibleTabs = computed(() =>
   props.only?.length ? allTabs.filter((t) => props.only!.includes(t.key)) : allTabs
@@ -238,6 +243,99 @@ function setTrigStep(i: number) {
   trigR.value = 2
   trigDeg.value = 60
 }
+/* ================= 补充例题 ================= */
+const exConceptEqual = {
+  title: '例题 已知 x、y∈R，且 (x + 2) + (y − 1)i = 4 + 3i，求 x、y 及复数 z = 4 + 3i 的模。',
+  quizTitle: '自测：x + y =（　）',
+  options: [
+    { key: 'A', text: '5' },
+    { key: 'B', text: '6' },
+    { key: 'C', text: '7' },
+    { key: 'D', text: '8' }
+  ],
+  answer: 'B',
+  wrongTip: '复数相等需实部、虚部分别相等：x + 2 = 4，y − 1 = 3，所以 x = 2，y = 4，x + y = 6。',
+  rightTip: '由复数相等得 x+2=4 且 y−1=3，解得 x=2，y=4，所以 x+y=6。',
+  answerText: 'x = 2，y = 4，|z| = 5。',
+  analysis: '由复数相等的充要条件得 x + 2 = 4，y − 1 = 3，所以 x = 2，y = 4。z = 4 + 3i 的模 |z| = √(4² + 3²) = 5。',
+  steps: [
+    '① 复数相等：a + bi = c + di（a,b,c,d∈R）⇔ a = c 且 b = d。',
+    '② 由实部相等得 x + 2 = 4，x = 2；由虚部相等得 y − 1 = 3，y = 4。',
+    '③ 所以 x + y = 6；此时 z = 4 + 3i。',
+    '④ |z| = √(4² + 3²) = √25 = 5。',
+    '⑤ 方法：复数相等问题列实部、虚部两个方程；求模用 √(a²+b²)，注意实部、虚部都是实数。'
+  ],
+  method: '复数相等“实对实、虚对虚”；注意题目中 x、y 为实数的条件，否则不能直接比较实虚部。'
+}
+const exOpsConj = {
+  title: '例题 已知复数 z = 1 + i。求 z̄、z·z̄、z/z̄ 及 |z|²。',
+  quizTitle: '自测：z/z̄ =（　）',
+  options: [
+    { key: 'A', text: '1' },
+    { key: 'B', text: 'i' },
+    { key: 'C', text: '−i' },
+    { key: 'D', text: '2i' }
+  ],
+  answer: 'B',
+  wrongTip: 'z/z̄ = (1+i)/(1−i) = (1+i)² / [(1−i)(1+i)] = (2i)/2 = i。',
+  rightTip: '分母实数化：z/z̄ = (1+i)(1+i)/[(1−i)(1+i)] = 2i/2 = i。',
+  answerText: 'z̄ = 1 − i，z·z̄ = 2，z/z̄ = i，|z|² = 2。',
+  analysis: 'z = 1+i 的共轭 z̄ = 1−i；z·z̄ = (1+i)(1−i) = 1 − i² = 2，且 |z|² = 1²+1² = 2；z/z̄ = (1+i)/(1−i) = (1+i)²/2 = 2i/2 = i。',
+  steps: [
+    '① 共轭复数实部不变、虚部变相反数：z̄ = 1 − i。',
+    '② z·z̄ = (1+i)(1−i) = 1 − i² = 2；同时 |z|² = 1² + 1² = 2，验证了 z·z̄ = |z|²。',
+    '③ 计算商 z/z̄：分子分母同乘分母共轭 1+i，得 (1+i)²/[(1−i)(1+i)] = (2i)/2 = i。',
+    '④ 注意 (1+i)² = 2i 是常用结论，可加快运算。',
+    '⑤ 方法：共轭与模问题优先用 z·z̄ = |z|²；复数除法“分母实数化”；熟记 (1±i)² = ±2i。'
+  ],
+  method: '共轭与模的核心恒等式 z·z̄ = |z|² = |z̄|²；除法分子分母同乘分母共轭，结果化为 a + bi。'
+}
+const exGeoDistance = {
+  title: '例题 复平面内，点 A 对应复数 1 + 2i，点 B 对应复数 5 + 4i。求 A、B 两点间的距离 |AB| 及线段 AB 中点对应的复数。',
+  quizTitle: '自测：|AB| =（　）',
+  options: [
+    { key: 'A', text: '2√5' },
+    { key: 'B', text: '√10' },
+    { key: 'C', text: '5' },
+    { key: 'D', text: '4' }
+  ],
+  answer: 'A',
+  wrongTip: '两点距离 = |z_B − z_A| = |(5+4i)−(1+2i)| = |4+2i| = √(16+4) = √20 = 2√5。',
+  rightTip: 'AB 对应复数 (5−1)+(4−2)i = 4+2i，所以 |AB| = √(4²+2²) = 2√5。',
+  answerText: '|AB| = 2√5，中点对应复数 3 + 3i。',
+  analysis: 'AB 对应的复数为 z_B − z_A = (5+4i) − (1+2i) = 4+2i，所以 |AB| = |4+2i| = √(16+4) = 2√5。中点对应复数为 (z_A + z_B)/2 = (6+6i)/2 = 3+3i。',
+  steps: [
+    '① 复数 z_A、z_B 对应复平面内的点 A、B，向量 AB 对应复数 z_B − z_A。',
+    '② z_B − z_A = (5+4i) − (1+2i) = 4 + 2i，所以 |AB| = √(4² + 2²) = √20 = 2√5。',
+    '③ 线段 AB 中点对应复数为 (z_A + z_B)/2 = (6 + 6i)/2 = 3 + 3i。',
+    '④ 也可由中点坐标公式：A(1,2)、B(5,4)，中点 (3,3) 对应 3+3i。',
+    '⑤ 方法：复数加减对应向量加减、模对应距离；两点距离用 |z₁ − z₂|，中点用 (z₁+z₂)/2。'
+  ],
+  method: '见到复平面两点距离想 |z₁−z₂|，见到中点想 (z₁+z₂)/2；把复数问题转化为解析几何中的点与向量。'
+}
+const exTrigMul = {
+  title: '例题 已知 z₁ = 2(cos(π/3) + i sin(π/3))，z₂ = cos(π/6) + i sin(π/6)。求 z₁·z₂ 与 z₁/z₂。',
+  quizTitle: '自测：z₁·z₂ =（　）',
+  options: [
+    { key: 'A', text: '2' },
+    { key: 'B', text: '2i' },
+    { key: 'C', text: '−2i' },
+    { key: 'D', text: '1 + √3 i' }
+  ],
+  answer: 'B',
+  wrongTip: '乘法模相乘、辐角相加：r = 2×1 = 2，θ = π/3 + π/6 = π/2，所以 z₁z₂ = 2(cos(π/2)+i sin(π/2)) = 2i。',
+  rightTip: 'z₁z₂ 的模为 2×1=2，辐角为 π/3+π/6=π/2，所以 z₁z₂ = 2i。',
+  answerText: 'z₁z₂ = 2i，z₁/z₂ = √3 + i。',
+  analysis: '由复数三角形式乘法法则，z₁z₂ 的模为 2×1 = 2，辐角为 π/3 + π/6 = π/2，所以 z₁z₂ = 2(cos(π/2)+i sin(π/2)) = 2i。除法：模 2/1 = 2，辐角 π/3 − π/6 = π/6，所以 z₁/z₂ = 2(cos(π/6)+i sin(π/6)) = √3 + i。',
+  steps: [
+    '① 复数三角形式 z = r(cosθ + i sinθ)，乘法法则：模相乘、辐角相加。',
+    '② z₁z₂：r = 2×1 = 2，θ = π/3 + π/6 = π/2，所以 z₁z₂ = 2(cos(π/2)+i sin(π/2)) = 2i。',
+    '③ 除法法则：模相除、辐角相减。z₁/z₂：r = 2/1 = 2，θ = π/3 − π/6 = π/6。',
+    '④ 所以 z₁/z₂ = 2(cos(π/6)+i sin(π/6)) = 2(√3/2 + 1/2 i) = √3 + i。',
+    '⑤ 方法：三角形式乘法、除法直接“模乘除、角加减”；最后按需化为代数形式。'
+  ],
+  method: '三角形式乘除：模相乘除、辐角相加减；乘方用棣莫弗定理；与代数形式互化时用特殊角三角函数值。'
+}
 </script>
 
 <template>
@@ -393,7 +491,7 @@ function setTrigStep(i: number) {
     </template>
 
     <!-- 例 5 -->
-    <template v-else>
+    <template v-else-if="tab === 'trig'">
       <div class="m2-qbox">
         <div class="m2-qtitle">例 5 已知复数 z = 2(cos60° + i sin60°)。（1）将 z 化为代数形式；（2）求 z³。</div>
         <div class="m2-quiz-title">自测：z³ =（　）</div>
@@ -427,6 +525,86 @@ function setTrigStep(i: number) {
       <div class="m2-steps"><div v-for="(s, i) in trigSteps" :key="i" class="m2-step" :class="{ active: i === trigStep }">{{ s }}</div></div>
       <div class="m2-picks"><button :disabled="trigStep === 0" @click="setTrigStep(trigStep - 1)">上一步</button><button :disabled="trigStep >= trigSteps.length - 1" @click="setTrigStep(trigStep + 1)">下一步</button></div>
       <div class="m2-row"><b>方法提炼</b><span>三角形式 z = r(cosθ + i sinθ)；乘法模相乘、辐角相加；乘方用棣莫弗定理；代数形式与三角形式互化时注意用 cos、sin 的特殊值。</span></div>
+    </template>
+    <!-- 补充：复数相等 -->
+    <template v-else-if="tab === 'concept-equal'">
+      <CoachExample v-bind="exConceptEqual">
+        <svg class="m2-svg" viewBox="0 0 640 240" role="img" aria-label="复数相等示意">
+          <line class="m2-axis" x1="80" y1="160" x2="320" y2="160" />
+          <line class="m2-axis" x1="160" y1="220" x2="160" y2="30" />
+          <line x1="160" y1="160" x2="160 + 4 * 30" :y2="160 - 3 * 30" stroke="#60a5fa" stroke-width="2.4" />
+          <circle :cx="160 + 4 * 30" :cy="160 - 3 * 30" r="6" fill="#60a5fa" />
+          <text :x="160 + 4 * 30 + 8" :y="160 - 3 * 30 - 8" font-size="12" fill="#93c5fd">z = 4 + 3i</text>
+          <text x="360" y="70" font-size="12" fill="#cbd5e1">(x+2) + (y−1)i = 4 + 3i</text>
+          <text x="360" y="100" font-size="12" fill="#86efac">x + 2 = 4 ⇒ x = 2</text>
+          <text x="360" y="128" font-size="12" fill="#86efac">y − 1 = 3 ⇒ y = 4</text>
+          <text x="360" y="156" font-size="12" fill="#fde68a">|z| = √(4²+3²) = 5</text>
+        </svg>
+        <div class="m2-readout"><span>x = 2</span><span>y = 4</span><span class="ok-text">x + y = 6</span><span>|z| = 5</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：共轭与模 -->
+    <template v-else-if="tab === 'ops-conj'">
+      <CoachExample v-bind="exOpsConj">
+        <svg class="m2-svg" viewBox="0 0 640 240" role="img" aria-label="共轭复数与模示意">
+          <line class="m2-axis" x1="80" y1="140" x2="340" y2="140" />
+          <line class="m2-axis" x1="190" y1="220" x2="190" y2="30" />
+          <line x1="190" y1="140" x2="190 + 70" :y2="140 - 70" stroke="#60a5fa" stroke-width="2.4" />
+          <line x1="190" y1="140" x2="190 + 70" :y2="140 + 70" stroke="#f472b6" stroke-width="2.4" />
+          <circle :cx="190 + 70" :cy="140 - 70" r="6" fill="#60a5fa" />
+          <circle :cx="190 + 70" :cy="140 + 70" r="6" fill="#f472b6" />
+          <text :x="190 + 70 + 8" :y="140 - 70 - 8" font-size="12" fill="#93c5fd">z = 1+i</text>
+          <text :x="190 + 70 + 8" :y="140 + 70 + 16" font-size="12" fill="#f9a8d4">z̄ = 1−i</text>
+          <text x="360" y="70" font-size="12" fill="#86efac">z·z̄ = |z|² = 2</text>
+          <text x="360" y="100" font-size="12" fill="#fde68a">z/z̄ = i</text>
+          <text x="360" y="130" font-size="11" fill="#94a3b8">共轭关于实轴对称</text>
+        </svg>
+        <div class="m2-readout"><span>z̄ = 1 − i</span><span>z·z̄ = 2</span><span class="ok-text">z/z̄ = i</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：复平面距离 -->
+    <template v-else-if="tab === 'geo-distance'">
+      <CoachExample v-bind="exGeoDistance">
+        <svg class="m2-svg" viewBox="0 0 640 240" role="img" aria-label="复平面两点距离示意">
+          <line class="m2-axis" x1="70" y1="170" x2="340" y2="170" />
+          <line class="m2-axis" x1="100" y1="215" x2="100" y2="30" />
+          <line x1="100 + 30" :y1="170 - 60" x2="100 + 150" :y2="170 - 120" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4" />
+          <line x1="100" y1="170" x2="100 + 30" :y2="170 - 60" stroke="#60a5fa" stroke-width="2.2" />
+          <line x1="100" y1="170" x2="100 + 150" :y2="170 - 120" stroke="#f472b6" stroke-width="2.2" />
+          <circle :cx="100 + 30" :cy="170 - 60" r="5" fill="#60a5fa" />
+          <circle :cx="100 + 150" :cy="170 - 120" r="5" fill="#f472b6" />
+          <circle :cx="100 + 90" :cy="170 - 90" r="4" fill="#86efac" />
+          <text :x="100 + 30" :y="170 - 60 - 10" font-size="11" fill="#93c5fd">A(1,2)</text>
+          <text :x="100 + 150" :y="170 - 120 - 10" font-size="11" fill="#f9a8d4">B(5,4)</text>
+          <text :x="100 + 90" :y="170 - 90 + 18" font-size="11" fill="#86efac">中点(3,3)</text>
+          <text x="370" y="70" font-size="12" fill="#cbd5e1">AB = z_B − z_A = 4+2i</text>
+          <text x="370" y="100" font-size="12" fill="#86efac">|AB| = 2√5</text>
+          <text x="370" y="130" font-size="12" fill="#fde68a">中点 = 3+3i</text>
+        </svg>
+        <div class="m2-readout"><span>|AB| = 2√5</span><span class="ok-text">中点对应 3 + 3i</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：三角形式乘除 -->
+    <template v-else>
+      <CoachExample v-bind="exTrigMul">
+        <svg class="m2-svg" viewBox="0 0 640 260" role="img" aria-label="三角形式乘除示意">
+          <line class="m2-axis" x1="90" y1="150" x2="330" y2="150" />
+          <line class="m2-axis" x1="190" y1="240" x2="190" y2="30" />
+          <circle cx="190" cy="150" r="80" fill="none" stroke="#64748b" stroke-width="1.4" />
+          <line x1="190" y1="150" x2="190 + 110 * Math.cos(Math.PI / 3)" :y2="150 - 110 * Math.sin(Math.PI / 3)" stroke="#60a5fa" stroke-width="2.4" />
+          <line x1="190" y1="150" x2="190 + 70 * Math.cos(Math.PI / 6)" :y2="150 - 70 * Math.sin(Math.PI / 6)" stroke="#f472b6" stroke-width="2.4" />
+          <line x1="190" y1="150" x2="190" :y2="150 - 110" stroke="#86efac" stroke-width="2" stroke-dasharray="5 4" />
+          <text :x="190 + 110 * Math.cos(Math.PI / 3) + 6" :y="150 - 110 * Math.sin(Math.PI / 3)" font-size="12" fill="#93c5fd">z₁</text>
+          <text :x="190 + 70 * Math.cos(Math.PI / 6) + 6" :y="150 - 70 * Math.sin(Math.PI / 6) + 14" font-size="12" fill="#f9a8d4">z₂</text>
+          <text x="370" y="60" font-size="12" fill="#cbd5e1">z₁·z₂：模 2×1 = 2，辐角 π/3+π/6 = π/2</text>
+          <text x="370" y="90" font-size="12" fill="#86efac">z₁z₂ = 2i</text>
+          <text x="370" y="120" font-size="12" fill="#fde68a">z₁/z₂ = √3 + i</text>
+        </svg>
+        <div class="m2-readout"><span>z₁z₂ = 2i</span><span class="ok-text">z₁/z₂ = √3 + i</span></div>
+      </CoachExample>
     </template>
   </div>
 </template>

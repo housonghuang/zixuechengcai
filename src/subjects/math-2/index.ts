@@ -126,61 +126,121 @@ export const math2: Subject = {
     'vector-linear-demo': { component: VectorOps, props: { initialMode: 'add' } },
     'vector-dot-demo': { component: VectorOps, props: { initialMode: 'dot' } },
     'vector-coords-demo': { component: VectorOps, props: { initialMode: 'coords' } },
-    'vector-coach-concept': { component: VectorCoach, props: { initialTab: 'concept', only: ['concept'] } },
-    'vector-coach-linear': { component: VectorCoach, props: { initialTab: 'linear', only: ['concept', 'linear'] } },
-    'vector-coach-dot': { component: VectorCoach, props: { initialTab: 'dot', only: ['dot', 'triangle'] } },
-    'vector-coach-basis': { component: VectorCoach, props: { initialTab: 'basis', only: ['basis'] } },
-    'vector-coach-coords': { component: VectorCoach, props: { initialTab: 'coords', only: ['coords'] } },
+    'vector-coach-concept': {
+      component: VectorCoach,
+      props: { initialTab: 'concept', only: ['concept', 'judge'] }
+    },
+    'vector-coach-linear': {
+      component: VectorCoach,
+      props: { initialTab: 'linear', only: ['concept', 'linear', 'linear-simplify'] }
+    },
+    'vector-coach-dot': {
+      component: VectorCoach,
+      props: { initialTab: 'dot', only: ['dot', 'triangle', 'dot-param'] }
+    },
+    'vector-coach-basis': {
+      component: VectorCoach,
+      props: { initialTab: 'basis', only: ['basis', 'basis-coef'] }
+    },
+    'vector-coach-coords': {
+      component: VectorCoach,
+      props: { initialTab: 'coords', only: ['coords', 'coords-mod'] }
+    },
     'triangle-laws': { component: TriangleLaws, props: { initialTab: 'cosine' } },
     'triangle-laws-app': { component: TriangleLaws, props: { initialTab: 'app' } },
     'triangle-coach-laws': {
       component: TriangleCoach,
       props: { initialTab: 'cosine', only: ['cosine', 'sine', 'shape', 'area'] }
     },
-    'triangle-coach-app': { component: TriangleCoach, props: { initialTab: 'app', only: ['app'] } },
+    'triangle-coach-app': {
+      component: TriangleCoach,
+      props: { initialTab: 'app', only: ['app', 'app-distance', 'app-route'] }
+    },
     'complex-plane-concept': { component: ComplexPlane, props: { initialTab: 'concept' } },
     'complex-plane-ops': { component: ComplexPlane, props: { initialTab: 'ops' } },
     'complex-plane-trig': { component: ComplexPlane, props: { initialTab: 'trig' } },
     'complex-coach-concept': {
       component: ComplexCoach,
-      props: { initialTab: 'concept', only: ['concept', 'geo'] }
+      props: { initialTab: 'concept', only: ['concept', 'geo', 'concept-equal'] }
     },
-    'complex-coach-ops': { component: ComplexCoach, props: { initialTab: 'ops', only: ['ops', 'period'] } },
-    'complex-coach-trig': { component: ComplexCoach, props: { initialTab: 'trig', only: ['trig'] } },
+    'complex-coach-ops': {
+      component: ComplexCoach,
+      props: { initialTab: 'ops', only: ['ops', 'period', 'ops-conj'] }
+    },
+    'complex-coach-trig': {
+      component: ComplexCoach,
+      props: { initialTab: 'trig', only: ['trig', 'trig-mul'] }
+    },
     'solid-figures-shape': { component: SolidFigures, props: { initialTab: 'prism' } },
     'solid-figures-intuitive': { component: SolidFigures, props: { initialTab: 'pyramid' } },
     'solid-figures-metric': { component: SolidFigures, props: { initialTab: 'cylinder' } },
     'solid-figures-relation': { component: SolidFigures, props: { initialTab: 'cone' } },
     'solid-figures-parallel': { component: SolidFigures, props: { initialTab: 'frustum' } },
     'solid-figures-perp': { component: SolidFigures, props: { initialTab: 'sphere' } },
-    'solid-coach-shape': { component: SolidCoach, props: { initialTab: 'shape', only: ['shape'] } },
+    'solid-coach-shape': {
+      component: SolidCoach,
+      props: { initialTab: 'shape', only: ['shape', 'shape-net'] }
+    },
     'solid-coach-intuitive': {
       component: SolidCoach,
-      props: { initialTab: 'intuitive', only: ['intuitive'] }
+      props: { initialTab: 'intuitive', only: ['intuitive', 'intuitive-reverse'] }
     },
-    'solid-coach-metric': { component: SolidCoach, props: { initialTab: 'metric', only: ['metric', 'sphere'] } },
-    'solid-coach-parallel': { component: SolidCoach, props: { initialTab: 'parallel', only: ['parallel'] } },
-    'solid-coach-perp': { component: SolidCoach, props: { initialTab: 'perp', only: ['perp'] } },
-    'solid-coach-relation': { component: SolidCoach, props: { initialTab: 'relation', only: ['relation'] } },
+    'solid-coach-metric': {
+      component: SolidCoach,
+      props: {
+        initialTab: 'metric',
+        only: ['metric', 'sphere', 'metric-frustum', 'sphere-inner']
+      }
+    },
+    'solid-coach-parallel': {
+      component: SolidCoach,
+      props: { initialTab: 'parallel', only: ['parallel', 'parallel-plane'] }
+    },
+    'solid-coach-perp': {
+      component: SolidCoach,
+      props: { initialTab: 'perp', only: ['perp', 'perp-face'] }
+    },
+    'solid-coach-relation': {
+      component: SolidCoach,
+      props: { initialTab: 'relation', only: ['relation', 'relation-coplanar'] }
+    },
     'stats-sampling': { component: StatsLab, props: { initialMode: 'sampling' } },
     'stats-histogram': { component: StatsLab, props: { initialMode: 'histogram' } },
     'stats-summary': { component: StatsLab, props: { initialMode: 'summary' } },
-    'stats-coach-sampling': { component: StatsProbCoach, props: { initialTab: 'sampling', only: ['sampling'] } },
-    'stats-coach-hist': { component: StatsProbCoach, props: { initialTab: 'hist', only: ['hist'] } },
-    'stats-coach-summary': { component: StatsProbCoach, props: { initialTab: 'summary', only: ['summary'] } },
-    'stats-coach-case': { component: StatsProbCoach, props: { initialTab: 'case', only: ['case'] } },
-    'stats-coach-event': { component: StatsProbCoach, props: { initialTab: 'event', only: ['event'] } },
+    'stats-coach-sampling': {
+      component: StatsProbCoach,
+      props: { initialTab: 'sampling', only: ['sampling', 'sampling-simple'] }
+    },
+    'stats-coach-hist': {
+      component: StatsProbCoach,
+      props: { initialTab: 'hist', only: ['hist', 'hist-freq'] }
+    },
+    'stats-coach-summary': {
+      component: StatsProbCoach,
+      props: {
+        initialTab: 'summary',
+        only: ['summary', 'summary-compare', 'summary-transform']
+      }
+    },
+    'stats-coach-case': {
+      component: StatsProbCoach,
+      props: { initialTab: 'case', only: ['case', 'case-compare'] }
+    },
+    'stats-coach-event': {
+      component: StatsProbCoach,
+      props: { initialTab: 'event', only: ['event', 'event-opposite'] }
+    },
     'stats-coach-classical': {
       component: StatsProbCoach,
-      props: { initialTab: 'classical', only: ['classical'] }
+      props: { initialTab: 'classical', only: ['classical', 'classical-tree'] }
     },
     'stats-coach-independence': {
       component: StatsProbCoach,
-      props: { initialTab: 'independent', only: ['independent'] }
+      props: { initialTab: 'independent', only: ['independent', 'indep-match'] }
     },
     'stats-coach-frequency': {
       component: StatsProbCoach,
-      props: { initialTab: 'frequency', only: ['frequency'] }
+      props: { initialTab: 'frequency', only: ['frequency', 'frequency-game'] }
     },
     'prob-event': { component: ProbabilitySim, props: { initialMode: 'event' } },
     'prob-classical': { component: ProbabilitySim, props: { initialMode: 'classical' } },

@@ -117,6 +117,7 @@ describe('高一下数学（必修第二册）', () => {
       const props = math2.anims?.[coaches[0]]?.props as { initialTab?: string; only?: string[] } | undefined
       expect(props?.initialTab, `${l.id} 精讲缺少 initialTab`).toBeTruthy()
       expect(props?.only?.includes(props.initialTab!), `${l.id} 精讲的 only 未包含初始标签`).toBe(true)
+      expect(props?.only?.length, `${l.id} 至少应有 2 类常考例题`).toBeGreaterThanOrEqual(2)
     }
     expect(new Set(coachKeys).size, '不同小节应使用独立的精讲配置').toBe(24)
     expect(animIds.size).toBeGreaterThanOrEqual(30)

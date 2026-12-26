@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import CoachExample from './CoachExample.vue'
 
 interface OptionItem { key: string; text: string }
 interface Quiz { options: OptionItem[]; answer: string; wrongTip: string; rightTip: string; sel: string; checked: boolean }
@@ -16,7 +17,7 @@ function clamp(v: number, lo: number, hi: number) {
 const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(2))
 const frac = (n: number) => (Math.abs(n - Math.round(n)) < 1e-6 ? String(Math.round(n)) : n.toFixed(3))
 
-type Tab = 'sampling' | 'hist' | 'summary' | 'classical' | 'independent' | 'case' | 'event' | 'frequency'
+type Tab = 'sampling' | 'hist' | 'summary' | 'classical' | 'independent' | 'case' | 'event' | 'frequency' | 'sampling-simple' | 'hist-freq' | 'summary-compare' | 'summary-transform' | 'case-compare' | 'event-opposite' | 'classical-tree' | 'indep-match' | 'frequency-game'
 const props = defineProps<{ initialTab?: string; only?: string[] }>()
 
 const allTabs: { key: Tab; label: string }[] = [
@@ -27,7 +28,16 @@ const allTabs: { key: Tab; label: string }[] = [
   { key: 'independent' as Tab, label: '相互独立' },
   { key: 'case' as Tab, label: '统计案例' },
   { key: 'event' as Tab, label: '随机事件' },
-  { key: 'frequency' as Tab, label: '频率与概率' }
+  { key: 'frequency' as Tab, label: '频率与概率' },
+  { key: 'sampling-simple' as Tab, label: '简单随机抽样' },
+  { key: 'hist-freq' as Tab, label: '直方图求频率频数' },
+  { key: 'summary-compare' as Tab, label: '稳定性比较' },
+  { key: 'summary-transform' as Tab, label: '数据变换' },
+  { key: 'case-compare' as Tab, label: '图表与决策' },
+  { key: 'event-opposite' as Tab, label: '对立与至少' },
+  { key: 'classical-tree' as Tab, label: '有放回摸球' },
+  { key: 'indep-match' as Tab, label: '比赛问题' },
+  { key: 'frequency-game' as Tab, label: '游戏公平性' }
 ]
 const visibleTabs = computed(() =>
   props.only?.length ? allTabs.filter((t) => props.only!.includes(t.key)) : allTabs
@@ -376,6 +386,216 @@ function setFreqStep(i: number) {
   freqP.value = 0.7
   freqN.value = [100, 100, 100, 100, 100][freqStep.value]
 }
+/* ================= 补充例题 ================= */
+const exSamplingSimple = {
+  title: '例题 某总体共有 100 个个体，用简单随机抽样从中抽取容量为 10 的样本。求每个个体被抽到的概率，并说明简单随机抽样的特点。',
+  quizTitle: '自测：每个个体被抽到的概率为（　）',
+  options: [
+    { key: 'A', text: '1/100' },
+    { key: 'B', text: '1/10' },
+    { key: 'C', text: '1/90' },
+    { key: 'D', text: '10' }
+  ],
+  answer: 'B',
+  wrongTip: '每个个体被抽到的概率都相等，等于样本容量除以总体容量：10/100 = 1/10。',
+  rightTip: '简单随机抽样中每个个体被抽到的机会相等，概率 = 10/100 = 1/10。',
+  answerText: '每个个体被抽到的概率为 1/10。',
+  analysis: '简单随机抽样要求总体中每个个体被抽到的机会相等，且通常采用不放回抽取。样本容量 10，总体容量 100，所以每个个体被抽到的概率为 10/100 = 1/10。',
+  steps: [
+    '① 简单随机抽样：总体中每个个体被抽到的机会相等，常用抽签法或随机数法。',
+    '② 抽取容量 n = 10 的样本，总体容量 N = 100，每个个体被抽到的概率为 n/N = 10/100 = 1/10。',
+    '③ 抽样过程中每个个体被抽到的概率相同，与抽取顺序无关；简单随机抽样是不放回抽样。',
+    '④ 当总体容量较大时，可用随机数表法或随机数生成器产生编号进行抽取。',
+    '⑤ 方法：简单随机抽样概率问题用“样本容量/总体容量”；注意与有放回抽样的区别。'
+  ],
+  method: '简单随机抽样两个关键词：机会相等、不放回；每个个体被抽到的概率为 n/N。'
+}
+const exHistFreq = {
+  title: '例题 某频率分布直方图中，组距为 10，某一小组对应矩形的高为 0.025。若样本容量为 200，求该小组的频率与频数。',
+  quizTitle: '自测：该小组的频数为（　）',
+  options: [
+    { key: 'A', text: '25' },
+    { key: 'B', text: '40' },
+    { key: 'C', text: '50' },
+    { key: 'D', text: '100' }
+  ],
+  answer: 'C',
+  wrongTip: '小矩形面积 = 频率 = 组距×高 = 10×0.025 = 0.25；频数 = 频率×样本容量 = 0.25×200 = 50。',
+  rightTip: '频率 = 0.025×10 = 0.25，频数 = 0.25×200 = 50。',
+  answerText: '频率为 0.25，频数为 50。',
+  analysis: '直方图中纵轴是频率/组距，小矩形面积表示频率，所以该组频率为 0.025×10 = 0.25。样本容量为 200，频数 = 频率×样本容量 = 0.25×200 = 50。',
+  steps: [
+    '① 频率分布直方图纵轴为频率/组距，每组小矩形面积 = 组距×(频率/组距) = 频率。',
+    '② 该组频率 = 10×0.025 = 0.25。',
+    '③ 频数 = 频率×样本容量 = 0.25×200 = 50。',
+    '④ 检验：所有小矩形面积之和应为 1，该组面积占 25%。',
+    '⑤ 方法：直方图读图牢记“高×组距=频率”“频率×容量=频数”；注意纵轴不是频率本身。'
+  ],
+  method: '直方图两类计算：频率 = 组距×高；频数 = 频率×样本容量。审题先看纵轴标签和组距。'
+}
+const transformK = ref(3)
+const transformC = ref(1)
+const exSummaryCompare = {
+  title: '例题 甲、乙两名射击运动员各射击 5 次，成绩如下（单位：环）：甲 8, 9, 10, 9, 9；乙 10, 10, 8, 8, 9。比较两人的平均成绩与稳定性。',
+  quizTitle: '自测：下列说法正确的是（　）',
+  options: [
+    { key: 'A', text: '甲的平均成绩更高' },
+    { key: 'B', text: '乙的成绩更稳定' },
+    { key: 'C', text: '甲的成绩更稳定' },
+    { key: 'D', text: '两人方差相等' }
+  ],
+  answer: 'C',
+  wrongTip: '两人平均数都是 9；甲的方差 = (1+0+1+0+0)/5 = 0.4，乙的方差 = (1+1+1+1+0)/5 = 0.8，方差越小越稳定，甲更稳定。',
+  rightTip: '平均数均为 9，甲方差 0.4 小于乙方差 0.8，所以甲更稳定。',
+  answerText: 'C。',
+  analysis: '甲的平均数为 (8+9+10+9+9)/5 = 9，方差 s甲² = [(−1)²+0²+1²+0²+0²]/5 = 0.4；乙的平均数为 (10+10+8+8+9)/5 = 9，方差 s乙² = [1²+1²+(−1)²+(−1)²+0²]/5 = 0.8。平均数相同，甲方差较小，所以甲的成绩更稳定。',
+  steps: [
+    '① 分别求平均数：甲、乙平均数都为 9，平均水平相同。',
+    '② 甲方差 = [(8−9)²+(9−9)²+(10−9)²+(9−9)²+(9−9)²]/5 = 0.4。',
+    '③ 乙方差 = [(10−9)²+(10−9)²+(8−9)²+(8−9)²+(9−9)²]/5 = 0.8。',
+    '④ 甲方差 0.4 < 乙方差 0.8，方差越小波动越小，所以甲更稳定。',
+    '⑤ 方法：比较稳定性先看平均数是否相同，再比较方差（或标准差）；方差越小越稳定。'
+  ],
+  method: '稳定性比较：平均数相同看方差，方差小者稳定；平均数不同时需结合标准差与平均水平综合判断。'
+}
+const exSummaryTransform = {
+  title: '例题 已知一组数据 x₁, x₂, …, xₙ 的平均数为 2，方差为 3。（1）若每个数据变为 3xᵢ + 1，求新数据的平均数与方差。',
+  quizTitle: '自测：新数据的方差为（　）',
+  options: [
+    { key: 'A', text: '9' },
+    { key: 'B', text: '18' },
+    { key: 'C', text: '27' },
+    { key: 'D', text: '54' }
+  ],
+  answer: 'C',
+  wrongTip: '每个数据乘 3 方差变为原来的 3² = 9 倍，加 1 不改变方差，所以新方差 = 3×9 = 27。',
+  rightTip: '方差只受乘法影响：s新² = k²s² = 3²×3 = 27；加常数不改变方差。',
+  answerText: '新数据平均数为 7，方差为 27。',
+  analysis: '若每个数据变为 kxᵢ + c，则平均数变为 k×2 + c，方差变为 k² 倍。本题 k=3，c=1，所以新平均数 = 3×2+1 = 7，新方差 = 3²×3 = 27。',
+  steps: [
+    '① 数据变换规律：每个数据加同一个常数 c，平均数加 c，方差不变。',
+    '② 每个数据乘同一个正数 k，平均数乘 k，方差变为 k² 倍。',
+    '③ 本题先乘 3：平均数变为 2×3 = 6，方差变为 3×9 = 27。',
+    '④ 再加 1：平均数变为 6+1 = 7，方差仍为 27。',
+    '⑤ 方法：牢记“平移不影响方差，伸缩使标准差乘 |k|、方差乘 k²”；注意变换顺序不影响方差结果。'
+  ],
+  method: '数据变换：y = kx + c ⇒ ȳ = kx̄ + c，s_y² = k²s_x²，s_y = |k|s_x。'
+}
+const exCaseCompare = {
+  title: '例题 某公司 A、B 两个部门员工的月工资（元）满足：A 部门平均工资 6000，方差 1000；B 部门平均工资 6500，方差 2500。哪个部门平均工资更高？哪个部门工资更稳定？',
+  quizTitle: '自测：工资更稳定的部门是（　）',
+  options: [
+    { key: 'A', text: 'A 部门' },
+    { key: 'B', text: 'B 部门' },
+    { key: 'C', text: '一样稳定' },
+    { key: 'D', text: '无法判断' }
+  ],
+  answer: 'A',
+  wrongTip: '方差表示波动程度，A 部门方差 1000 小于 B 部门 2500，所以 A 部门工资更稳定；B 部门平均工资更高。',
+  rightTip: '平均数反映平均水平，方差反映稳定性；A 方差更小，所以 A 部门更稳定。',
+  answerText: 'B 部门平均工资更高，A 部门工资更稳定。',
+  analysis: 'B 部门平均工资 6500 > 6000，所以 B 部门平均水平更高；A 部门方差 1000 < 2500，方差越小数据越集中，所以 A 部门工资更稳定。',
+  steps: [
+    '① 比较平均水平看平均数：B 部门 6500 大于 A 部门 6000，所以 B 部门平均工资更高。',
+    '② 比较稳定性看方差：A 部门方差 1000 小于 B 部门 2500。',
+    '③ 方差越小，说明工资数据越集中、波动越小，所以 A 部门工资更稳定。',
+    '④ 注意“平均水平”和“稳定性”是两个不同角度，不能只看平均数大就说更好。',
+    '⑤ 方法：统计分析结论要分别回答“平均”“稳定”等方面，并结合实际背景解释。'
+  ],
+  method: '用样本/数据做决策：平均数看“高低”，方差（标准差）看“稳不稳”；结论要对应问题并说明依据。'
+}
+const exEventOpposite = {
+  title: '例题 将一枚质地均匀的硬币连续抛掷两次。求“至少有一次正面朝上”的概率。',
+  quizTitle: '自测：至少有一次正面朝上的概率为（　）',
+  options: [
+    { key: 'A', text: '1/4' },
+    { key: 'B', text: '1/2' },
+    { key: 'C', text: '3/4' },
+    { key: 'D', text: '1' }
+  ],
+  answer: 'C',
+  wrongTip: '至少一次正面的对立事件是“两次都是反面”，概率 1/4，所以所求概率 = 1 − 1/4 = 3/4。',
+  rightTip: '样本空间 4 个等可能结果，只有“反反”不满足；对立事件概率 1/4，所以所求 3/4。',
+  answerText: '3/4。',
+  analysis: '抛掷两次硬币的样本空间为 {(正,正),(正,反),(反,正),(反,反)}，共 4 个等可能结果。“至少一次正面”包含前 3 个结果，概率为 3/4；也可用对立事件：两次都是反面概率 1/4，所以 P = 1 − 1/4 = 3/4。',
+  steps: [
+    '① 列出样本空间：4 个等可能结果（正正、正反、反正、反反）。',
+    '② “至少一次正面”的对立事件是“两次都是反面”，只有 1 个结果。',
+    '③ P(两次都是反面) = 1/4，所以 P(至少一次正面) = 1 − 1/4 = 3/4。',
+    '④ 也可直接数“至少一次正面”包含 3 个结果，概率 3/4。',
+    '⑤ 方法：遇到“至少”“至多”先找对立事件，常能把计算简化；古典概型要确保样本点等可能。'
+  ],
+  method: '“至少一个”的对立事件是“一个都没有”，“至多一个”的对立事件是“至少两个”；用 1 − P(对立) 往往最快。'
+}
+const exClassicalTree = {
+  title: '例题 袋中有 2 个红球、1 个白球，有放回地依次摸出 2 个球。求两次都摸到红球的概率。',
+  quizTitle: '自测：两次都摸到红球的概率为（　）',
+  options: [
+    { key: 'A', text: '1/3' },
+    { key: 'B', text: '4/9' },
+    { key: 'C', text: '2/3' },
+    { key: 'D', text: '1/9' }
+  ],
+  answer: 'B',
+  wrongTip: '有放回：每次摸到红球的概率都是 2/3，且两次相互独立，所以两次都红概率 = 2/3×2/3 = 4/9。',
+  rightTip: '有放回摸球每次概率不变，两次都红 = (2/3)×(2/3) = 4/9。',
+  answerText: '4/9。',
+  analysis: '有放回摸球，每次摸到红球的概率都是 2/3，两次摸球相互独立，所以两次都摸到红球的概率为 (2/3)×(2/3) = 4/9。也可列出 3×3 = 9 个等可能有序结果，其中两次都红有 2×2 = 4 个。',
+  steps: [
+    '① 有放回抽样：每次摸球后放回，下一次摸球时袋中仍为 2 红 1 白。',
+    '② 每次摸到红球的概率均为 2/3，两次摸球相互独立。',
+    '③ 所以 P(两次都红) = 2/3 × 2/3 = 4/9。',
+    '④ 列举验证：把球编号，有序结果 3×3 = 9 个，两次都红有 2×2 = 4 个，概率 4/9。',
+    '⑤ 对比：若不放回，两次都红概率 = 2/3×1/2 = 1/3，注意区分“有放回”与“不放回”。'
+  ],
+  method: '摸球模型先判断“有放回/不放回”“有序/无序”：有放回每次概率不变，不放回分母逐次减少。'
+}
+const exIndepMatch = {
+  title: '例题 甲、乙两人进行三局两胜制比赛，每局甲获胜的概率为 0.6，各局结果相互独立（无平局）。求甲最终获胜的概率。',
+  quizTitle: '自测：甲最终获胜的概率为（　）',
+  options: [
+    { key: 'A', text: '0.36' },
+    { key: 'B', text: '0.48' },
+    { key: 'C', text: '0.648' },
+    { key: 'D', text: '0.72' }
+  ],
+  answer: 'C',
+  wrongTip: '甲 2:0 胜概率 0.6²=0.36；甲 2:1 胜概率 2×0.6²×0.4=0.288；合计 0.648。',
+  rightTip: '分两类：2:0 胜 0.36，2:1 胜 0.288，和为 0.648。',
+  answerText: '0.648。',
+  analysis: '甲获胜分两类：① 2:0 胜：前两局都胜，概率 0.6² = 0.36；② 2:1 胜：前两局一胜一负、第三局胜，概率 C₂¹×0.6×0.4×0.6 = 2×0.6²×0.4 = 0.288。所以甲获胜概率为 0.36 + 0.288 = 0.648。',
+  steps: [
+    '① 三局两胜制，甲获胜可能是 2:0 或 2:1。',
+    '② 2:0 胜：前两局甲都胜，概率 0.6×0.6 = 0.36。',
+    '③ 2:1 胜：前两局一胜一负（2 种顺序），第三局甲胜，概率 2×0.6×0.4×0.6 = 0.288。',
+    '④ 两类互斥，相加得 0.36 + 0.288 = 0.648。',
+    '⑤ 方法：比赛问题按“几局结束”分类，利用独立事件乘法与互斥事件加法；注意前两局顺序的 2 种情况。'
+  ],
+  method: '独立重复/比赛问题：先分类（几比几胜），每类拆成若干局结果相乘，再相加；互斥分类不重不漏。'
+}
+const exFrequencyGame = {
+  title: '例题 小明和小华做游戏：掷一枚质地均匀的骰子，若点数大于 3 则小明赢，否则小华赢。这个游戏公平吗？',
+  quizTitle: '自测：该游戏（　）',
+  options: [
+    { key: 'A', text: '公平' },
+    { key: 'B', text: '不公平，小明占优' },
+    { key: 'C', text: '不公平，小华占优' },
+    { key: 'D', text: '无法判断' }
+  ],
+  answer: 'A',
+  wrongTip: '骰子点数 4、5、6 共 3 个，1、2、3 共 3 个，双方获胜概率都是 3/6 = 1/2，所以公平。',
+  rightTip: '双方获胜的结果数相等（各 3 个），概率均为 1/2，游戏公平。',
+  answerText: '游戏公平。',
+  analysis: '掷骰子 6 个等可能结果中，点数大于 3 的有 4、5、6 共 3 个，所以 P(小明赢) = 3/6 = 1/2；点数不大于 3 的有 1、2、3 共 3 个，P(小华赢) = 3/6 = 1/2。双方获胜概率相等，所以游戏公平。',
+  steps: [
+    '① 掷一枚均匀骰子，样本空间 {1,2,3,4,5,6}，6 个结果等可能。',
+    '② 小明赢对应 {4,5,6}，共 3 个结果，P(小明赢) = 3/6 = 1/2。',
+    '③ 小华赢对应 {1,2,3}，共 3 个结果，P(小华赢) = 3/6 = 1/2。',
+    '④ 双方获胜概率相等，所以游戏公平；也可用大量重复试验的频率近似相等来判断。',
+    '⑤ 方法：判断公平性核心是比较双方获胜概率是否相等；若不相等，可通过调整规则使概率相等。'
+  ],
+  method: '游戏公平 ⇔ 双方获胜概率相等；改写规则时先算清楚每种结果的概率，再用频率估计检验。'
+}
 </script>
 
 <template>
@@ -628,7 +848,7 @@ function setFreqStep(i: number) {
     </template>
 
     <!-- 例 8 -->
-    <template v-else>
+    <template v-else-if="tab === 'frequency'">
       <div class="m2-qbox">
         <div class="m2-qtitle">例 8 某射手投篮命中率为 0.7，用 1~10 的随机整数模拟投篮（1~7 表示命中，8~10 表示未命中）。用频率估计概率，并判断下列说法。</div>
         <div class="m2-quiz-title">自测：下列关于频率与概率的说法正确的是（　）</div>
@@ -665,6 +885,170 @@ function setFreqStep(i: number) {
       <div class="m2-steps"><div v-for="(s, i) in freqSteps" :key="i" class="m2-step" :class="{ active: i === freqStep }">{{ s }}</div></div>
       <div class="m2-picks"><button :disabled="freqStep === 0" @click="setFreqStep(freqStep - 1)">上一步</button><button :disabled="freqStep >= freqSteps.length - 1" @click="setFreqStep(freqStep + 1)">下一步</button></div>
       <div class="m2-row"><b>方法提炼</b><span>随机模拟四步：建立概率模型 → 规定随机数含义 → 统计试验结果 → 用频率估计概率；小样本频率可能偏差大，试验次数越多估计通常越稳定。</span></div>
+    </template>
+    <!-- 补充：简单随机抽样 -->
+    <template v-else-if="tab === 'sampling-simple'">
+      <CoachExample v-bind="exSamplingSimple">
+        <svg class="m2-svg" viewBox="0 0 640 230" role="img" aria-label="简单随机抽样示意">
+          <g v-for="i in 100" :key="i">
+            <circle
+              :cx="50 + ((i - 1) % 20) * 26"
+              :cy="50 + Math.floor((i - 1) / 20) * 30"
+              r="8"
+              :fill="i <= 10 ? '#fbbf24' : '#1e293b'"
+              stroke="#60a5fa"
+              stroke-width="1"
+            />
+          </g>
+          <text x="440" y="80" font-size="12" fill="#cbd5e1">总体 N = 100（每个个体机会相等）</text>
+          <text x="440" y="110" font-size="12" fill="#fde68a">样本 n = 10</text>
+          <text x="440" y="140" font-size="12" fill="#86efac">每个个体被抽到概率 10/100 = 1/10</text>
+        </svg>
+        <div class="m2-readout"><span>N = 100</span><span>n = 10</span><span class="ok-text">P = 1/10</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：直方图求频率频数 -->
+    <template v-else-if="tab === 'hist-freq'">
+      <CoachExample v-bind="exHistFreq">
+        <svg class="m2-svg" viewBox="0 0 640 230" role="img" aria-label="直方图求频数示意">
+          <line class="m2-axis" x1="60" y1="190" x2="420" y2="190" />
+          <line class="m2-axis" x1="60" y1="190" x2="60" y2="30" />
+          <rect x="70" y="150" width="60" height="40" fill="#60a5fa" opacity="0.75" />
+          <rect x="130" y="90" width="60" height="100" fill="#60a5fa" opacity="0.75" />
+          <rect x="190" y="115" width="60" height="75" fill="#fbbf24" opacity="0.85" />
+          <rect x="250" y="140" width="60" height="50" fill="#60a5fa" opacity="0.75" />
+          <rect x="310" y="165" width="60" height="25" fill="#60a5fa" opacity="0.75" />
+          <text x="196" y="108" font-size="11" fill="#fde68a">h = 0.025</text>
+          <text x="440" y="80" font-size="12" fill="#cbd5e1">组距 = 10，高 = 0.025</text>
+          <text x="440" y="110" font-size="12" fill="#86efac">频率 = 10×0.025 = 0.25</text>
+          <text x="440" y="140" font-size="12" fill="#fde68a">频数 = 0.25×200 = 50</text>
+        </svg>
+        <div class="m2-readout"><span>频率 = 0.25</span><span class="ok-text">频数 = 50</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：稳定性比较 -->
+    <template v-else-if="tab === 'summary-compare'">
+      <CoachExample v-bind="exSummaryCompare">
+        <svg class="m2-svg" viewBox="0 0 640 230" role="img" aria-label="两组数据稳定性比较">
+          <line class="m2-axis" x1="70" y1="190" x2="520" y2="190" />
+          <line x1="70" y1="70" x2="520" y2="70" stroke="#64748b" stroke-dasharray="5 4" />
+          <text x="70" y="60" font-size="11" fill="#94a3b8">平均 9 环</text>
+          <g v-for="(v, i) in [8, 9, 10, 9, 9]" :key="'a' + i">
+            <circle :cx="100 + i * 40" :cy="190 - (v - 7) * 40" r="8" fill="#60a5fa" />
+          </g>
+          <g v-for="(v, i) in [10, 10, 8, 8, 9]" :key="'b' + i">
+            <circle :cx="320 + i * 40" :cy="190 - (v - 7) * 40" r="8" fill="#f472b6" />
+          </g>
+          <text x="90" y="215" font-size="12" fill="#93c5fd">甲：方差 0.4</text>
+          <text x="310" y="215" font-size="12" fill="#f9a8d4">乙：方差 0.8</text>
+          <text x="440" y="100" font-size="12" fill="#86efac">甲更稳定</text>
+        </svg>
+        <div class="m2-readout"><span>甲、乙平均成绩均为 9</span><span class="ok-text">甲方差 0.4，更稳定</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：数据变换 -->
+    <template v-else-if="tab === 'summary-transform'">
+      <CoachExample v-bind="exSummaryTransform">
+        <svg class="m2-svg" viewBox="0 0 640 210" role="img" aria-label="数据变换示意">
+          <text x="60" y="60" font-size="13" fill="#93c5fd">原数据：平均数 x̄ = 2，方差 s² = 3</text>
+          <text x="60" y="100" font-size="13" fill="#cbd5e1">变换：y = {{ transformK }}x + {{ transformC }}</text>
+          <text x="60" y="140" font-size="13" fill="#86efac">新平均数 = {{ transformK }}×2 + {{ transformC }} = {{ transformK * 2 + transformC }}</text>
+          <text x="60" y="175" font-size="13" fill="#fde68a">新方差 = {{ transformK }}²×3 = {{ transformK * transformK * 3 }}</text>
+        </svg>
+        <div class="m2-sliders">
+          <label><span>倍数 k = {{ transformK }}</span><input v-model.number="transformK" type="range" min="1" max="4" step="1" /></label>
+          <label><span>平移 c = {{ transformC }}</span><input v-model.number="transformC" type="range" min="-2" max="5" step="1" /></label>
+        </div>
+        <div class="m2-readout"><span>新平均数 = {{ transformK * 2 + transformC }}</span><span class="ok-text">新方差 = {{ transformK * transformK * 3 }}</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：统计决策 -->
+    <template v-else-if="tab === 'case-compare'">
+      <CoachExample v-bind="exCaseCompare">
+        <svg class="m2-svg" viewBox="0 0 640 220" role="img" aria-label="两部门工资比较">
+          <text x="60" y="54" font-size="12" fill="#93c5fd">A 部门：平均 6000 元，方差 1000</text>
+          <rect x="60" y="70" width="360" height="24" rx="6" fill="#60a5fa" opacity="0.8" />
+          <text x="60" y="128" font-size="12" fill="#f9a8d4">B 部门：平均 6500 元，方差 2500</text>
+          <rect x="60" y="144" width="390" height="24" rx="6" fill="#f472b6" opacity="0.8" />
+          <text x="60" y="196" font-size="12" fill="#86efac">B 平均更高；A 方差更小更稳定</text>
+        </svg>
+        <div class="m2-readout"><span>B 平均更高</span><span class="ok-text">A 更稳定（方差更小）</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：对立事件 -->
+    <template v-else-if="tab === 'event-opposite'">
+      <CoachExample v-bind="exEventOpposite">
+        <svg class="m2-svg" viewBox="0 0 640 220" role="img" aria-label="抛两枚硬币至少一次正面">
+          <g v-for="(o, i) in ['正正', '正反', '反正', '反反']" :key="o">
+            <rect :x="70 + i * 120" y="70" width="90" height="70" rx="10" :fill="i < 3 ? '#172554' : '#1e293b'" :stroke="i < 3 ? '#fbbf24' : '#64748b'" stroke-width="2" />
+            <text :x="115 + i * 120" y="112" text-anchor="middle" font-size="18" font-weight="700" :fill="i < 3 ? '#fde68a' : '#94a3b8'">{{ o }}</text>
+          </g>
+          <text x="70" y="180" font-size="12" fill="#86efac">至少一次正面 = 前 3 个结果，P = 3/4</text>
+          <text x="70" y="206" font-size="12" fill="#94a3b8">对立事件“两次都是反面”只有 1 个结果，概率 1/4</text>
+        </svg>
+        <div class="m2-readout"><span>P(两次反面) = 1/4</span><span class="ok-text">P(至少一次正面) = 3/4</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：有放回摸球 -->
+    <template v-else-if="tab === 'classical-tree'">
+      <CoachExample v-bind="exClassicalTree">
+        <svg class="m2-svg" viewBox="0 0 640 230" role="img" aria-label="有放回摸球结果表">
+          <g v-for="r in 3" :key="'r' + r">
+            <g v-for="c in 3" :key="'c' + c">
+              <rect
+                :x="70 + (c - 1) * 72"
+                :y="50 + (r - 1) * 50"
+                width="60"
+                height="40"
+                rx="8"
+                :fill="r <= 2 && c <= 2 ? '#172554' : '#1e293b'"
+                :stroke="r <= 2 && c <= 2 ? '#fbbf24' : '#64748b'"
+                stroke-width="1.6"
+              />
+              <text :x="100 + (c - 1) * 72" :y="76 + (r - 1) * 50" text-anchor="middle" font-size="12" fill="#cbd5e1">{{ r <= 2 && c <= 2 ? '红红' : r <= 2 || c <= 2 ? '红白' : '白白' }}</text>
+            </g>
+          </g>
+          <text x="360" y="80" font-size="12" fill="#cbd5e1">3×3 = 9 个等可能结果</text>
+          <text x="360" y="110" font-size="12" fill="#fde68a">两次都红：2×2 = 4 个</text>
+          <text x="360" y="140" font-size="12" fill="#86efac">P = 4/9</text>
+        </svg>
+        <div class="m2-readout"><span>有放回：每次概率 2/3</span><span class="ok-text">P(两次都红) = 4/9</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：比赛问题 -->
+    <template v-else-if="tab === 'indep-match'">
+      <CoachExample v-bind="exIndepMatch">
+        <svg class="m2-svg" viewBox="0 0 640 210" role="img" aria-label="三局两胜比赛概率">
+          <text x="60" y="60" font-size="12" fill="#93c5fd">甲每局胜率 0.6，负率 0.4，各局独立</text>
+          <text x="60" y="100" font-size="12" fill="#cbd5e1">甲 2:0 胜：0.6×0.6 = 0.36</text>
+          <text x="60" y="130" font-size="12" fill="#cbd5e1">甲 2:1 胜：2×0.6×0.4×0.6 = 0.288</text>
+          <text x="60" y="170" font-size="13" fill="#86efac">P(甲胜) = 0.36 + 0.288 = 0.648</text>
+        </svg>
+        <div class="m2-readout"><span>2:0 胜 0.36</span><span>2:1 胜 0.288</span><span class="ok-text">P = 0.648</span></div>
+      </CoachExample>
+    </template>
+
+    <!-- 补充：游戏公平性 -->
+    <template v-else>
+      <CoachExample v-bind="exFrequencyGame">
+        <svg class="m2-svg" viewBox="0 0 640 210" role="img" aria-label="骰子游戏公平性">
+          <g v-for="n in 6" :key="n">
+            <rect :x="60 + (n - 1) * 72" y="60" width="56" height="56" rx="10" :fill="n > 3 ? '#172554' : '#0f172a'" :stroke="n > 3 ? '#fbbf24' : '#60a5fa'" stroke-width="2" />
+            <text :x="88 + (n - 1) * 72" y="96" text-anchor="middle" font-size="20" font-weight="700" :fill="n > 3 ? '#fde68a' : '#93c5fd'">{{ n }}</text>
+          </g>
+          <text x="60" y="150" font-size="12" fill="#fde68a">小明赢：4,5,6（3 个结果）</text>
+          <text x="60" y="178" font-size="12" fill="#86efac">小华赢：1,2,3（3 个结果）</text>
+          <text x="360" y="120" font-size="13" font-weight="700" fill="#86efac">双方概率均为 1/2，公平</text>
+        </svg>
+        <div class="m2-readout"><span>P(小明赢) = 1/2</span><span>P(小华赢) = 1/2</span><span class="ok-text">游戏公平</span></div>
+      </CoachExample>
     </template>
   </div>
 </template>

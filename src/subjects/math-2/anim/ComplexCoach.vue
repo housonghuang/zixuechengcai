@@ -16,7 +16,19 @@ function clamp(v: number, lo: number, hi: number) {
 const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(2))
 
 type Tab = 'concept' | 'ops' | 'geo' | 'period' | 'trig'
-const tab = ref<Tab>('concept')
+const props = defineProps<{ initialTab?: string; only?: string[] }>()
+
+const allTabs: { key: Tab; label: string }[] = [
+  { key: 'concept' as Tab, label: '概念分类' },
+  { key: 'ops' as Tab, label: '四则运算' },
+  { key: 'geo' as Tab, label: '几何意义' },
+  { key: 'period' as Tab, label: 'i 的周期' },
+  { key: 'trig' as Tab, label: '三角形式' }
+]
+const visibleTabs = computed(() =>
+  props.only?.length ? allTabs.filter((t) => props.only!.includes(t.key)) : allTabs
+)
+const tab = ref<Tab>((props.initialTab as Tab) ?? 'concept')
 
 /* ================= 例 1：复数的概念与分类 ================= */
 const cm = ref(1)
@@ -234,12 +246,8 @@ function setTrigStep(i: number) {
       <span class="m2-title">复数 · 例题精讲</span>
       <span class="m2-sub">概念分类、四则运算、几何意义与模、i 的周期性、三角形式与乘方</span>
     </div>
-    <div class="m2-tabs">
-      <button :class="{ on: tab === 'concept' }" @click="tab = 'concept'">例 1 · 概念分类</button>
-      <button :class="{ on: tab === 'ops' }" @click="tab = 'ops'">例 2 · 四则运算</button>
-      <button :class="{ on: tab === 'geo' }" @click="tab = 'geo'">例 3 · 几何意义</button>
-      <button :class="{ on: tab === 'period' }" @click="tab = 'period'">例 4 · i 的周期</button>
-      <button :class="{ on: tab === 'trig' }" @click="tab = 'trig'">例 5 · 三角形式</button>
+<div class="m2-tabs">
+      <button v-for="t in visibleTabs" :key="t.key" :class="{ on: tab === t.key }" @click="tab = t.key">{{ t.label }}</button>
     </div>
 
     <!-- 例 1 -->

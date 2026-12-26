@@ -26,34 +26,34 @@ const ProbabilitySim = defineAsyncComponent(() => import('./anim/ProbabilitySim.
 const GRADE = 'g1s2'
 
 const lessonAnims: Record<string, string[]> = {
-  'vector-concept': ['vector-ops', 'vector-coach'],
-  'vector-linear': ['vector-linear-demo', 'vector-coach'],
-  'vector-dot': ['vector-dot-demo', 'vector-coach'],
-  'vector-basis': ['vector-coords-demo', 'vector-coach'],
-  'vector-coordinate': ['vector-coords-demo', 'vector-coach'],
-  'triangle-laws': ['triangle-laws', 'triangle-coach'],
-  'triangle-application': ['triangle-laws', 'triangle-coach'],
+  'vector-concept': ['vector-ops', 'vector-coach-concept'],
+  'vector-linear': ['vector-linear-demo', 'vector-coach-linear'],
+  'vector-dot': ['vector-dot-demo', 'vector-coach-dot'],
+  'vector-basis': ['vector-coords-demo', 'vector-coach-basis'],
+  'vector-coordinate': ['vector-coords-demo', 'vector-coach-coords'],
+  'triangle-laws': ['triangle-laws', 'triangle-coach-laws'],
+  'triangle-application': ['triangle-laws', 'triangle-coach-app'],
 
-  'complex-concept': ['complex-plane', 'complex-coach'],
-  'complex-ops': ['complex-plane', 'complex-coach'],
-  'complex-trig': ['complex-plane', 'complex-coach'],
+  'complex-concept': ['complex-plane', 'complex-coach-concept'],
+  'complex-ops': ['complex-plane', 'complex-coach-ops'],
+  'complex-trig': ['complex-plane', 'complex-coach-trig'],
 
-  'solid-shape': ['solid-figures', 'solid-coach'],
-  'solid-intuitive': ['solid-figures', 'solid-coach'],
-  'solid-metric': ['solid-figures', 'solid-coach'],
-  'space-relation': ['solid-figures', 'solid-coach'],
-  'space-parallel': ['solid-figures', 'solid-coach'],
-  'space-perpendicular': ['solid-figures', 'solid-coach'],
+  'solid-shape': ['solid-figures', 'solid-coach-shape'],
+  'solid-intuitive': ['solid-figures', 'solid-coach-intuitive'],
+  'solid-metric': ['solid-figures', 'solid-coach-metric'],
+  'space-relation': ['solid-figures', 'solid-coach-relation'],
+  'space-parallel': ['solid-figures', 'solid-coach-parallel'],
+  'space-perpendicular': ['solid-figures', 'solid-coach-perp'],
 
-  sampling: ['stats-sampling', 'stats-prob-coach'],
-  'sample-distribution': ['stats-histogram', 'stats-prob-coach'],
-  'sample-summary': ['stats-summary', 'stats-prob-coach'],
-  'stats-case': ['stats-histogram', 'stats-prob-coach'],
+  sampling: ['stats-sampling', 'stats-coach-sampling'],
+  'sample-distribution': ['stats-histogram', 'stats-coach-hist'],
+  'sample-summary': ['stats-summary', 'stats-coach-summary'],
+  'stats-case': ['stats-histogram', 'stats-coach-case'],
 
-  'random-event': ['prob-event', 'stats-prob-coach'],
-  'classical-prob': ['prob-classical', 'stats-prob-coach'],
-  independence: ['prob-independent', 'stats-prob-coach'],
-  'frequency-prob': ['prob-frequency', 'stats-prob-coach']
+  'random-event': ['prob-event', 'stats-coach-event'],
+  'classical-prob': ['prob-classical', 'stats-coach-classical'],
+  independence: ['prob-independent', 'stats-coach-independence'],
+  'frequency-prob': ['prob-frequency', 'stats-coach-frequency']
 }
 
 const comprehensiveLessonById: Record<string, string> = {
@@ -126,17 +126,54 @@ export const math2: Subject = {
     'vector-linear-demo': { component: VectorOps, props: { initialMode: 'add' } },
     'vector-dot-demo': { component: VectorOps, props: { initialMode: 'dot' } },
     'vector-coords-demo': { component: VectorOps, props: { initialMode: 'coords' } },
-    'vector-coach': { component: VectorCoach },
+    'vector-coach-concept': { component: VectorCoach, props: { initialTab: 'concept', only: ['concept'] } },
+    'vector-coach-linear': { component: VectorCoach, props: { initialTab: 'linear', only: ['concept', 'linear'] } },
+    'vector-coach-dot': { component: VectorCoach, props: { initialTab: 'dot', only: ['dot', 'triangle'] } },
+    'vector-coach-basis': { component: VectorCoach, props: { initialTab: 'basis', only: ['basis'] } },
+    'vector-coach-coords': { component: VectorCoach, props: { initialTab: 'coords', only: ['coords'] } },
     'triangle-laws': { component: TriangleLaws },
-    'triangle-coach': { component: TriangleCoach },
+    'triangle-coach-laws': {
+      component: TriangleCoach,
+      props: { initialTab: 'cosine', only: ['cosine', 'sine', 'shape', 'area'] }
+    },
+    'triangle-coach-app': { component: TriangleCoach, props: { initialTab: 'app', only: ['app'] } },
     'complex-plane': { component: ComplexPlane },
-    'complex-coach': { component: ComplexCoach },
+    'complex-coach-concept': {
+      component: ComplexCoach,
+      props: { initialTab: 'concept', only: ['concept', 'geo'] }
+    },
+    'complex-coach-ops': { component: ComplexCoach, props: { initialTab: 'ops', only: ['ops', 'period'] } },
+    'complex-coach-trig': { component: ComplexCoach, props: { initialTab: 'trig', only: ['trig'] } },
     'solid-figures': { component: SolidFigures },
-    'solid-coach': { component: SolidCoach },
+    'solid-coach-shape': { component: SolidCoach, props: { initialTab: 'shape', only: ['shape'] } },
+    'solid-coach-intuitive': {
+      component: SolidCoach,
+      props: { initialTab: 'intuitive', only: ['intuitive'] }
+    },
+    'solid-coach-metric': { component: SolidCoach, props: { initialTab: 'metric', only: ['metric', 'sphere'] } },
+    'solid-coach-parallel': { component: SolidCoach, props: { initialTab: 'parallel', only: ['parallel'] } },
+    'solid-coach-perp': { component: SolidCoach, props: { initialTab: 'perp', only: ['perp'] } },
+    'solid-coach-relation': { component: SolidCoach, props: { initialTab: 'relation', only: ['relation'] } },
     'stats-sampling': { component: StatsLab, props: { initialMode: 'sampling' } },
     'stats-histogram': { component: StatsLab, props: { initialMode: 'histogram' } },
     'stats-summary': { component: StatsLab, props: { initialMode: 'summary' } },
-    'stats-prob-coach': { component: StatsProbCoach },
+    'stats-coach-sampling': { component: StatsProbCoach, props: { initialTab: 'sampling', only: ['sampling'] } },
+    'stats-coach-hist': { component: StatsProbCoach, props: { initialTab: 'hist', only: ['hist'] } },
+    'stats-coach-summary': { component: StatsProbCoach, props: { initialTab: 'summary', only: ['summary'] } },
+    'stats-coach-case': { component: StatsProbCoach, props: { initialTab: 'case', only: ['case'] } },
+    'stats-coach-event': { component: StatsProbCoach, props: { initialTab: 'event', only: ['event'] } },
+    'stats-coach-classical': {
+      component: StatsProbCoach,
+      props: { initialTab: 'classical', only: ['classical'] }
+    },
+    'stats-coach-independence': {
+      component: StatsProbCoach,
+      props: { initialTab: 'independent', only: ['independent'] }
+    },
+    'stats-coach-frequency': {
+      component: StatsProbCoach,
+      props: { initialTab: 'frequency', only: ['frequency'] }
+    },
     'prob-event': { component: ProbabilitySim, props: { initialMode: 'event' } },
     'prob-classical': { component: ProbabilitySim, props: { initialMode: 'classical' } },
     'prob-independent': { component: ProbabilitySim, props: { initialMode: 'independent' } },

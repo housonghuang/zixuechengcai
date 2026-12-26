@@ -17,7 +17,22 @@ const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.rou
 const frac = (n: number) => (Math.abs(n - Math.round(n)) < 1e-6 ? String(Math.round(n)) : n.toFixed(3))
 
 type Tab = 'sampling' | 'hist' | 'summary' | 'classical' | 'independent' | 'case' | 'event' | 'frequency'
-const tab = ref<Tab>('sampling')
+const props = defineProps<{ initialTab?: string; only?: string[] }>()
+
+const allTabs: { key: Tab; label: string }[] = [
+  { key: 'sampling' as Tab, label: '分层抽样' },
+  { key: 'hist' as Tab, label: '直方图与百分位数' },
+  { key: 'summary' as Tab, label: '分层方差' },
+  { key: 'classical' as Tab, label: '古典概型' },
+  { key: 'independent' as Tab, label: '相互独立' },
+  { key: 'case' as Tab, label: '统计案例' },
+  { key: 'event' as Tab, label: '随机事件' },
+  { key: 'frequency' as Tab, label: '频率与概率' }
+]
+const visibleTabs = computed(() =>
+  props.only?.length ? allTabs.filter((t) => props.only!.includes(t.key)) : allTabs
+)
+const tab = ref<Tab>((props.initialTab as Tab) ?? 'sampling')
 
 /* ================= 例 1：分层抽样 ================= */
 const sampleN = ref(60)
@@ -369,15 +384,8 @@ function setFreqStep(i: number) {
       <span class="m2-title">统计与概率 · 例题精讲</span>
       <span class="m2-sub">分层抽样、直方图与百分位数、分层方差、古典概型、独立事件、统计案例、随机事件、频率与概率</span>
     </div>
-    <div class="m2-tabs">
-      <button :class="{ on: tab === 'sampling' }" @click="tab = 'sampling'">例 1 · 分层抽样</button>
-      <button :class="{ on: tab === 'hist' }" @click="tab = 'hist'">例 2 · 直方图与百分位数</button>
-      <button :class="{ on: tab === 'summary' }" @click="tab = 'summary'">例 3 · 分层方差</button>
-      <button :class="{ on: tab === 'classical' }" @click="tab = 'classical'">例 4 · 古典概型</button>
-      <button :class="{ on: tab === 'independent' }" @click="tab = 'independent'">例 5 · 相互独立</button>
-      <button :class="{ on: tab === 'case' }" @click="tab = 'case'">例 6 · 统计案例</button>
-      <button :class="{ on: tab === 'event' }" @click="tab = 'event'">例 7 · 随机事件</button>
-      <button :class="{ on: tab === 'frequency' }" @click="tab = 'frequency'">例 8 · 频率与概率</button>
+<div class="m2-tabs">
+      <button v-for="t in visibleTabs" :key="t.key" :class="{ on: tab === t.key }" @click="tab = t.key">{{ t.label }}</button>
     </div>
 
     <!-- 例 1 -->

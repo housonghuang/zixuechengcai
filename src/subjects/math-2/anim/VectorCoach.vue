@@ -15,8 +15,21 @@ function clamp(v: number, lo: number, hi: number) {
 }
 const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(2))
 
-type Tab = 'linear' | 'dot' | 'basis' | 'coords' | 'triangle' | 'concept'
-const tab = ref<Tab>('linear')
+type Tab = 'concept' | 'linear' | 'dot' | 'basis' | 'coords' | 'triangle'
+const props = defineProps<{ initialTab?: string; only?: string[] }>()
+
+const allTabs: { key: Tab; label: string }[] = [
+  { key: 'concept' as Tab, label: '概念与线性运算' },
+  { key: 'linear' as Tab, label: '三点共线' },
+  { key: 'dot' as Tab, label: '数量积' },
+  { key: 'basis' as Tab, label: '基底分解' },
+  { key: 'coords' as Tab, label: '坐标条件' },
+  { key: 'triangle' as Tab, label: '中线与模' }
+]
+const visibleTabs = computed(() =>
+  props.only?.length ? allTabs.filter((t) => props.only!.includes(t.key)) : allTabs
+)
+const tab = ref<Tab>((props.initialTab as Tab) ?? 'linear')
 
 /* ================= 例 1：三点共线 ================= */
 const colX = ref(0.4)
@@ -232,13 +245,8 @@ function setConceptStep(i: number) {
       <span class="m2-title">平面向量 · 例题精讲</span>
       <span class="m2-sub">概念与线性运算、三点共线、数量积与投影、基底分解、坐标条件、三角形中线</span>
     </div>
-    <div class="m2-tabs">
-      <button :class="{ on: tab === 'linear' }" @click="tab = 'linear'">例 1 · 三点共线</button>
-      <button :class="{ on: tab === 'dot' }" @click="tab = 'dot'">例 2 · 数量积</button>
-      <button :class="{ on: tab === 'basis' }" @click="tab = 'basis'">例 3 · 基底分解</button>
-      <button :class="{ on: tab === 'coords' }" @click="tab = 'coords'">例 4 · 坐标条件</button>
-      <button :class="{ on: tab === 'triangle' }" @click="tab = 'triangle'">例 5 · 中线与模</button>
-      <button :class="{ on: tab === 'concept' }" @click="tab = 'concept'">例 6 · 概念与线性运算</button>
+<div class="m2-tabs">
+      <button v-for="t in visibleTabs" :key="t.key" :class="{ on: tab === t.key }" @click="tab = t.key">{{ t.label }}</button>
     </div>
 
     <!-- 例 1 -->

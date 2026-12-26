@@ -16,7 +16,19 @@ function clamp(v: number, lo: number, hi: number) {
 const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(2))
 
 type Tab = 'cosine' | 'sine' | 'shape' | 'area' | 'app'
-const tab = ref<Tab>('cosine')
+const props = defineProps<{ initialTab?: string; only?: string[] }>()
+
+const allTabs: { key: Tab; label: string }[] = [
+  { key: 'cosine' as Tab, label: '余弦定理' },
+  { key: 'sine' as Tab, label: '正弦定理' },
+  { key: 'shape' as Tab, label: '判断形状' },
+  { key: 'area' as Tab, label: '面积最值' },
+  { key: 'app' as Tab, label: '测量应用' }
+]
+const visibleTabs = computed(() =>
+  props.only?.length ? allTabs.filter((t) => props.only!.includes(t.key)) : allTabs
+)
+const tab = ref<Tab>((props.initialTab as Tab) ?? 'cosine')
 
 /* ================= 例 1：余弦定理 ================= */
 const cosB = ref(2)
@@ -210,12 +222,8 @@ function setAppStep(i: number) {
       <span class="m2-title">解三角形 · 例题精讲</span>
       <span class="m2-sub">余弦定理、正弦定理、判断形状、面积最值、测量应用</span>
     </div>
-    <div class="m2-tabs">
-      <button :class="{ on: tab === 'cosine' }" @click="tab = 'cosine'">例 1 · 余弦定理</button>
-      <button :class="{ on: tab === 'sine' }" @click="tab = 'sine'">例 2 · 正弦定理</button>
-      <button :class="{ on: tab === 'shape' }" @click="tab = 'shape'">例 3 · 判断形状</button>
-      <button :class="{ on: tab === 'area' }" @click="tab = 'area'">例 4 · 面积最值</button>
-      <button :class="{ on: tab === 'app' }" @click="tab = 'app'">例 5 · 测量应用</button>
+<div class="m2-tabs">
+      <button v-for="t in visibleTabs" :key="t.key" :class="{ on: tab === t.key }" @click="tab = t.key">{{ t.label }}</button>
     </div>
 
     <!-- 例 1 -->

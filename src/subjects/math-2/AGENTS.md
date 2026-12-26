@@ -24,7 +24,7 @@ src/subjects/math-2/
 ├─ mindmaps.ts                 # 章节导图（5 张）
 ├─ lessonMindmaps.ts           # 小节导图（24 张）
 ├─ tags.ts                     # 知识点标签
-└─ anim/                       # 动画与精讲（11 个组件、19 个动画 key）
+└─ anim/                       # 动画与精讲（11 个组件、38 个动画 key）
    ├─ math2.css                # 动画/精讲通用样式与浅色主题覆盖
    ├─ VectorOps.vue            # 平面向量动态演示（概念/加减数乘/数量积/坐标）
    ├─ VectorCoach.vue          # 平面向量例题精讲（6 标签页）
@@ -64,11 +64,11 @@ src/subjects/math-2/
 
 ## 精讲 / 动画说明
 
-- **平面向量 · 例题精讲** `VectorCoach.vue`（`vector-concept`、`vector-linear`、`vector-dot`、`vector-basis`、`vector-coordinate` 挂 `vector-coach`）：6 个标签页分别对应概念与线性运算（平行四边形法则）、三点共线（系数和为 1）、数量积与投影、基底分解、坐标垂直与平行、三角形中线与模；每页含自测选择题、动态 SVG、答案解析、分步「上一步/下一步」与方法提炼。
-- **解三角形 · 例题精讲** `TriangleCoach.vue`（`triangle-laws`、`triangle-application` 挂 `triangle-coach`）：余弦定理、正弦定理、判断形状、面积最值、测量应用 5 个标签页；三角函数与不等式综合求最值、外接圆半径等。
-- **复数 · 例题精讲** `ComplexCoach.vue`（`complex-concept`、`complex-ops`、`complex-trig` 挂 `complex-coach`）：概念分类求参数、四则运算（分母实数化）、几何意义与模、i 的幂周期性、三角形式与棣莫弗定理 5 个标签页。
-- **立体几何 · 例题精讲** `SolidCoach.vue`（m8 全部 6 个小节挂 `solid-coach`）：基本立体图形结构辨析、斜二测面积、圆柱表面积体积、长方体外接球、线面平行证明（中位线）、线面角、空间位置关系与异面直线所成角 7 个标签页，配随步骤逐条显形的辅助线示意图。
-- **统计与概率 · 例题精讲** `StatsProbCoach.vue`（m9、m10 全部 8 个小节挂 `stats-prob-coach`）：分层抽样、直方图与百分位数、分层样本合并方差、不放回摸球古典概型、独立事件、统计案例分析、随机事件与概率性质、频率与概率 8 个标签页。
+- **平面向量 · 例题精讲** `VectorCoach.vue`（`vector-concept`、`vector-linear`、`vector-dot`、`vector-basis`、`vector-coordinate` 分别挂 `vector-coach-concept/linear/dot/basis/coords`，通过 `initialTab` + `only` 只显示本节相关标签页）：6 个标签页分别对应概念与线性运算（平行四边形法则）、三点共线（系数和为 1）、数量积与投影、基底分解、坐标垂直与平行、三角形中线与模；每页含自测选择题、动态 SVG、答案解析、分步「上一步/下一步」与方法提炼。
+- **解三角形 · 例题精讲** `TriangleCoach.vue`（`triangle-laws` 挂 `triangle-coach-laws` 显示余弦/正弦/判断形状/面积最值，`triangle-application` 挂 `triangle-coach-app` 只显示测量应用）：余弦定理、正弦定理、判断形状、面积最值、测量应用 5 个标签页；三角函数与不等式综合求最值、外接圆半径等。
+- **复数 · 例题精讲** `ComplexCoach.vue`（`complex-concept`、`complex-ops`、`complex-trig` 分别挂 `complex-coach-concept/ops/trig`，只显示本节相关标签页）：概念分类求参数、四则运算（分母实数化）、几何意义与模、i 的幂周期性、三角形式与棣莫弗定理 5 个标签页。
+- **立体几何 · 例题精讲** `SolidCoach.vue`（m8 全部 6 个小节分别挂 `solid-coach-shape/intuitive/metric/relation/parallel/perp`，每节只显示对应标签页）：基本立体图形结构辨析、斜二测面积、圆柱表面积体积、长方体外接球、线面平行证明（中位线）、线面角、空间位置关系与异面直线所成角 7 个标签页，配随步骤逐条显形的辅助线示意图。
+- **统计与概率 · 例题精讲** `StatsProbCoach.vue`（m9、m10 全部 8 个小节分别挂 `stats-coach-sampling/hist/summary/case/event/classical/independence/frequency`，每节只显示对应标签页）：分层抽样、直方图与百分位数、分层样本合并方差、不放回摸球古典概型、独立事件、统计案例分析、随机事件与概率性质、频率与概率 8 个标签页。
 - **动态演示**：
   - `VectorOps.vue`：概念/加减数乘/数量积/坐标四个标签页，滑块拖动向量坐标，显示平行四边形、投影、夹角、垂直与平行判定；
   - `TriangleLaws.vue`：滑块改变两边与夹角，实时计算第三边、其余角、外接圆半径与面积；
@@ -86,7 +86,7 @@ src/subjects/math-2/
 - 整卷限时训练：沿用高中数学规格 **19 题 / 120 分钟 / 满分 150 分**（单选 8×5 + 多选 3×6 + 填空 3×5 + 解答 5 题共 77 分；多选漏选给一半分，解答题交卷后自评）。
 - 单元过关：每章均有 ≥2 道多问综合题，使用数学 60 分 / 45 分钟小整卷（单选 4×5 + 多选 2×5 + 填空 2×5 + 解答 2×10）。
 - 思维导图：章节 5 张 + 小节 24 张。
-- 动画组件 11 个、动画 key 19 个；支持播放的动画目前均以滑块/按钮交互为主，无连续自动播放，故未接入倍速控件；若后续增加自动演示/补间播放，须按根目录规范接入 `PlaybackSpeedControl.vue` + `scalePlaybackDelta()`。
+- 动画组件 11 个、动画 key 38 个（精讲按小节独立配置动画 key）；支持播放的动画目前均以滑块/按钮交互为主，无连续自动播放，故未接入倍速控件；若后续增加自动演示/补间播放，须按根目录规范接入 `PlaybackSpeedControl.vue` + `scalePlaybackDelta()`。
 - 浅色主题：`anim/math2.css` 提供 `.app-root.theme-light .m2-*` 覆盖；新增自定义类名需同步补覆盖。
 
 ---

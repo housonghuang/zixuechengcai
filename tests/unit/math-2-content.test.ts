@@ -102,27 +102,24 @@ describe('高一下数学（必修第二册）', () => {
     }
   })
 
-  it('小节动画均已注册，且每个小节都有例题精讲', () => {
+  it('小节动画均已注册，且每个小节都有独立的例题精讲配置', () => {
     const animIds = new Set<string>()
+    const coachKeys: string[] = []
     for (const l of math2.chapters.flatMap((c) => c.lessons)) {
       const anims = l.anims ?? []
       for (const a of anims) {
         animIds.add(a)
         expect(math2.anims?.[a], `未注册动画 ${a}`).toBeTruthy()
       }
-      expect(anims.some((a) => a.includes('coach')), `${l.id} 缺少例题精讲`).toBe(true)
+      const coaches = anims.filter((a) => a.includes('coach'))
+      expect(coaches.length, `${l.id} 缺少例题精讲`).toBe(1)
+      coachKeys.push(coaches[0])
+      const props = math2.anims?.[coaches[0]]?.props as { initialTab?: string; only?: string[] } | undefined
+      expect(props?.initialTab, `${l.id} 精讲缺少 initialTab`).toBeTruthy()
+      expect(props?.only?.includes(props.initialTab!), `${l.id} 精讲的 only 未包含初始标签`).toBe(true)
     }
-    expect(animIds.size).toBeGreaterThanOrEqual(19)
-    for (const key of [
-      'vector-coach',
-      'triangle-coach',
-      'complex-coach',
-      'solid-coach',
-      'stats-prob-coach'
-    ]) {
-      expect(animIds.has(key), key).toBe(true)
-      expect(math2.anims?.[key], key).toBeTruthy()
-    }
+    expect(new Set(coachKeys).size, '不同小节应使用独立的精讲配置').toBe(24)
+    expect(animIds.size).toBeGreaterThanOrEqual(30)
   })
 
   it('章节会注入年级、单元题、导图和小节动画', () => {

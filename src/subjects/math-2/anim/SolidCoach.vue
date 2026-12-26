@@ -16,7 +16,21 @@ function clamp(v: number, lo: number, hi: number) {
 const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(2))
 
 type Tab = 'intuitive' | 'metric' | 'sphere' | 'parallel' | 'perp' | 'shape' | 'relation'
-const tab = ref<Tab>('intuitive')
+const props = defineProps<{ initialTab?: string; only?: string[] }>()
+
+const allTabs: { key: Tab; label: string }[] = [
+  { key: 'shape' as Tab, label: '基本立体图形' },
+  { key: 'intuitive' as Tab, label: '斜二测' },
+  { key: 'metric' as Tab, label: '表面积体积' },
+  { key: 'sphere' as Tab, label: '外接球' },
+  { key: 'parallel' as Tab, label: '线面平行' },
+  { key: 'perp' as Tab, label: '线面角' },
+  { key: 'relation' as Tab, label: '位置与异面角' }
+]
+const visibleTabs = computed(() =>
+  props.only?.length ? allTabs.filter((t) => props.only!.includes(t.key)) : allTabs
+)
+const tab = ref<Tab>((props.initialTab as Tab) ?? 'intuitive')
 
 /* ================= 例 1：斜二测 ================= */
 const side = ref(2)
@@ -263,14 +277,8 @@ function setRelationStep(i: number) {
       <span class="m2-title">立体几何 · 例题精讲</span>
       <span class="m2-sub">基本立体图形、斜二测、表面积体积、外接球、线面平行、线面角、空间位置关系</span>
     </div>
-    <div class="m2-tabs">
-      <button :class="{ on: tab === 'intuitive' }" @click="tab = 'intuitive'">例 1 · 斜二测</button>
-      <button :class="{ on: tab === 'metric' }" @click="tab = 'metric'">例 2 · 表面积体积</button>
-      <button :class="{ on: tab === 'sphere' }" @click="tab = 'sphere'">例 3 · 外接球</button>
-      <button :class="{ on: tab === 'parallel' }" @click="tab = 'parallel'">例 4 · 线面平行</button>
-      <button :class="{ on: tab === 'perp' }" @click="tab = 'perp'">例 5 · 线面角</button>
-      <button :class="{ on: tab === 'shape' }" @click="tab = 'shape'">例 6 · 基本立体图形</button>
-      <button :class="{ on: tab === 'relation' }" @click="tab = 'relation'">例 7 · 位置与异面角</button>
+<div class="m2-tabs">
+      <button v-for="t in visibleTabs" :key="t.key" :class="{ on: tab === t.key }" @click="tab = t.key">{{ t.label }}</button>
     </div>
 
     <!-- 例 1 -->

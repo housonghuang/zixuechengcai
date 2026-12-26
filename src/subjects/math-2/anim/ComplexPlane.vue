@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
+const props = defineProps<{ initialTab?: 'concept' | 'ops' | 'trig' }>()
 type Tab = 'concept' | 'ops' | 'trig'
-const tab = ref<Tab>('concept')
+const tab = ref<Tab>(props.initialTab ?? 'concept')
+watch(
+  () => props.initialTab,
+  (t) => {
+    if (t) tab.value = t
+  }
+)
 const a = ref(3)
 const b = ref(2)
 const c = ref(1)

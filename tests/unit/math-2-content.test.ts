@@ -122,6 +122,39 @@ describe('高一下数学（必修第二册）', () => {
     expect(animIds.size).toBeGreaterThanOrEqual(30)
   })
 
+  it('共用演示组件按小节默认选中对应标签页', () => {
+    const expected: Record<string, string> = {
+      'vector-ops': 'concept',
+      'vector-linear-demo': 'add',
+      'vector-dot-demo': 'dot',
+      'vector-coords-demo': 'coords',
+      'triangle-laws': 'cosine',
+      'triangle-laws-app': 'app',
+      'complex-plane-concept': 'concept',
+      'complex-plane-ops': 'ops',
+      'complex-plane-trig': 'trig',
+      'solid-figures-shape': 'prism',
+      'solid-figures-intuitive': 'pyramid',
+      'solid-figures-metric': 'cylinder',
+      'solid-figures-relation': 'cone',
+      'solid-figures-parallel': 'frustum',
+      'solid-figures-perp': 'sphere',
+      'stats-sampling': 'sampling',
+      'stats-histogram': 'histogram',
+      'stats-summary': 'summary',
+      'prob-event': 'event',
+      'prob-classical': 'classical',
+      'prob-independent': 'independent',
+      'prob-frequency': 'frequency'
+    }
+    for (const [key, value] of Object.entries(expected)) {
+      const entry = math2.anims?.[key]
+      expect(entry, key).toBeTruthy()
+      const props = entry?.props as { initialMode?: string; initialTab?: string } | undefined
+      expect(props?.initialMode ?? props?.initialTab, key).toBe(value)
+    }
+  })
+
   it('章节会注入年级、单元题、导图和小节动画', () => {
     expect(math2.chapters).toHaveLength(5)
     for (const c of math2.chapters) {

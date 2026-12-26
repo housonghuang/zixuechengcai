@@ -1,8 +1,17 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
+const props = defineProps<{
+  initialTab?: 'prism' | 'pyramid' | 'cylinder' | 'cone' | 'sphere' | 'frustum'
+}>()
 type Shape = 'prism' | 'pyramid' | 'cylinder' | 'cone' | 'sphere' | 'frustum'
-const shape = ref<Shape>('prism')
+const shape = ref<Shape>(props.initialTab ?? 'prism')
+watch(
+  () => props.initialTab,
+  (s) => {
+    if (s) shape.value = s
+  }
+)
 const h = ref(2.4)
 const r = ref(1.6)
 const rot = ref(35)

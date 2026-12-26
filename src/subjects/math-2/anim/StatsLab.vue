@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 const props = defineProps<{ initialMode?: 'sampling' | 'histogram' | 'summary' }>()
 type Tab = 'sampling' | 'histogram' | 'summary'
 const tab = ref<Tab>(props.initialMode ?? 'sampling')
+watch(
+  () => props.initialMode,
+  (m) => {
+    if (m) tab.value = m
+  }
+)
 
 /* ---------- 分层抽样 ---------- */
 const g1 = ref(500)

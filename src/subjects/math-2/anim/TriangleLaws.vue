@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
-type Tab = 'cosine' | 'sine' | 'area'
-const tab = ref<Tab>('cosine')
+const props = defineProps<{ initialTab?: 'cosine' | 'sine' | 'area' | 'app' }>()
+type Tab = 'cosine' | 'sine' | 'area' | 'app'
+const tab = ref<Tab>(props.initialTab ?? 'cosine')
+watch(
+  () => props.initialTab,
+  (t) => {
+    if (t) tab.value = t
+  }
+)
 const b = ref(5)
 const c = ref(6)
 const Adeg = ref(60)
@@ -42,6 +49,17 @@ const vals = computed(() => {
 function fmt(n: number) {
   return Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(1)
 }
+
+const appAB = ref(20)
+const appAlpha = ref(30)
+const appBeta = ref(45)
+const appInfo = computed(() => {
+  const ar = (appAlpha.value * Math.PI) / 180
+  const br = (appBeta.value * Math.PI) / 180
+  const denom = 1 / Math.tan(ar) - 1 / Math.tan(br)
+  const h = denom > 1e-9 ? appAB.value / denom : 0
+  return { h: h.toFixed(2), valid: denom > 1e-9 }
+})
 </script>
 
 <template>
@@ -54,9 +72,10 @@ function fmt(n: number) {
       <button :class="{ on: tab === 'cosine' }" @click="tab = 'cosine'">余弦定理</button>
       <button :class="{ on: tab === 'sine' }" @click="tab = 'sine'">正弦定理</button>
       <button :class="{ on: tab === 'area' }" @click="tab = 'area'">面积公式</button>
+      <button :class="{ on: tab === 'app' }" @click="tab = 'app'">测量应用</button>
     </div>
 
-    <svg class="m2-svg" viewBox="0 0 640 400" role="img" aria-label="解三角形动态演示">
+    <svg v-if="tab !== 'app'" class="m2-svg" viewBox="0 0 640 400" role="img" aria-label="解三角形动态演示">
       <polygon :points="`${pts.A.x},${pts.A.y} ${pts.B.x},${pts.B.y} ${pts.C.x},${pts.C.y}`" fill="#1e293b" stroke="#60a5fa" stroke-width="2.5" />
       <!-- 角 A 弧 -->
       <path
@@ -85,17 +104,43 @@ function fmt(n: number) {
       <text x="424" y="182" font-size="12" fill="#cbd5e1">外接圆半径 R ≈ {{ vals.R }}</text>
       <text x="424" y="198" font-size="10.5" fill="#94a3b8">a/sinA = b/sinB = c/sinC = 2R</text>
     </svg>
+    <svg v-else class="m2-svg" viewBox="0 0 640 320" role="img" aria-label="测量高度示意">
+      <line x1="70" y1="270" x2="590" y2="270" stroke="#64748b" stroke-width="1.5" />
+      <line x1="430" y1="270" x2="430" y2="70" stroke="#60a5fa" stroke-width="2.5" />
+      <line x1="150" y1="270" x2="430" y2="70" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 4" />
+      <line x1="330" y1="270" x2="430" y2="70" stroke="#f472b6" stroke-width="1.6" stroke-dasharray="5 4" />
+      <circle cx="150" cy="270" r="4" fill="#93c5fd" />
+      <circle cx="330" cy="270" r="4" fill="#f9a8d4" />
+      <text x="140" y="290" font-size="12" fill="#93c5fd">A</text>
+      <text x="322" y="290" font-size="12" fill="#f9a8d4">B</text>
+      <text x="436" y="74" font-size="12" fill="#fde68a">塔顶</text>
+      <text x="380" y="200" font-size="13" font-weight="700" fill="#86efac">h ≈ {{ appInfo.h }} m</text>
+      <text x="190" y="248" font-size="11" fill="#fbbf24">α = {{ appAlpha }}°</text>
+      <text x="330" y="248" font-size="11" fill="#f9a8d4">β = {{ appBeta }}°</text>
+      <text x="230" y="296" font-size="11" fill="#94a3b8">AB = {{ appAB }} m</text>
+      <text x="70" y="40" font-size="12" fill="#cbd5e1">h = AB / (cotα − cotβ)</text>
+    </svg>
 
-    <div class="m2-sliders">
+    <div v-if="tab !== 'app'" class="m2-sliders">
       <label><span>b = CA = {{ fmt(b) }}</span><input v-model.number="b" type="range" min="2" max="9" step="0.5" /></label>
       <label><span>c = AB = {{ fmt(c) }}</span><input v-model.number="c" type="range" min="2" max="9" step="0.5" /></label>
       <label><span>∠A = {{ Adeg }}°</span><input v-model.number="Adeg" type="range" min="20" max="160" step="1" /></label>
     </div>
+    <div v-else class="m2-sliders">
+      <label><span>AB = {{ appAB }} m</span><input v-model.number="appAB" type="range" min="10" max="50" step="5" /></label>
+      <label><span>α = {{ appAlpha }}°</span><input v-model.number="appAlpha" type="range" min="15" max="50" step="5" /></label>
+      <label><span>β = {{ appBeta }}°</span><input v-model.number="appBeta" type="range" min="35" max="70" step="5" /></label>
+    </div>
 
-    <div class="m2-readout">
+    <div v-if="tab !== 'app'" class="m2-readout">
       <span>a = √(b²+c²−2bc cosA) ≈ {{ vals.a }}</span>
       <span>b/sinB ≈ {{ (b / Math.sin((Number(vals.B) * Math.PI) / 180)).toFixed(2) }}</span>
       <span>S = ½bc sinA ≈ {{ vals.area }}</span>
+    </div>
+    <div v-else class="m2-readout">
+      <span>AB = {{ appAB }} m</span>
+      <span>α = {{ appAlpha }}°，β = {{ appBeta }}°</span>
+      <span class="ok-text">h ≈ {{ appInfo.h }} m</span>
     </div>
     <div class="m2-note">
       <template v-if="tab === 'cosine'">
@@ -104,8 +149,11 @@ function fmt(n: number) {
       <template v-else-if="tab === 'sine'">
         正弦定理：a/sinA = b/sinB = c/sinC = 2R（R 为外接圆半径），已知两角一边或两边及其中一边的对角时使用；注意用正弦定理求角时可能有两解，要结合大边对大角判断。
       </template>
-      <template v-else>
+      <template v-else-if="tab === 'area'">
         三角形面积：S = ½ab sinC = ½bc sinA = ½ac sinB；结合余弦定理与基本不等式可求周长、面积的最值；内切圆半径 r 满足 S = ½(a+b+c)r。
+      </template>
+      <template v-else>
+        测量应用：在塔底所在直线上取 A、B 两点，测得仰角 α、β 及 AB，则塔高 h = AB/(cotα − cotβ)；也可在三角形中用正弦定理求解。
       </template>
     </div>
   </div>

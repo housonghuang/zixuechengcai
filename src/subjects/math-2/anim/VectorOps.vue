@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 const props = defineProps<{ initialMode?: 'concept' | 'add' | 'dot' | 'coords' }>()
 type Mode = 'concept' | 'add' | 'dot' | 'coords'
 const mode = ref<Mode>(props.initialMode ?? 'concept')
+watch(
+  () => props.initialMode,
+  (m) => {
+    if (m) mode.value = m
+  }
+)
 
 const ax = ref(3)
 const ay = ref(1)

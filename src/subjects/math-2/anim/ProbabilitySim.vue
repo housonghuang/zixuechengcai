@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 const props = defineProps<{ initialMode?: 'event' | 'classical' | 'independent' | 'frequency' }>()
 type Tab = 'event' | 'classical' | 'independent' | 'frequency'
 const tab = ref<Tab>(props.initialMode ?? 'event')
+watch(
+  () => props.initialMode,
+  (m) => {
+    if (m) tab.value = m
+  }
+)
 
 /* ---------- 事件关系 ---------- */
 type EventPreset = 'mutex' | 'opposite' | 'intersect'

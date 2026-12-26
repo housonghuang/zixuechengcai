@@ -239,5 +239,347 @@ export const exercisesCoach: Record<string, Exercise[]> = {
       analysis: '（1）第一次摸到红球概率 2/3，第二次再摸到红球概率 1/2，所以都摸到红球概率 = 2/3×1/2 = 1/3。\n（2）第二次摸到红球分两类：红红 2/3×1/2 = 1/3，白红 1/3×1 = 1/3，合计 2/3（也可由对称性直接得到）。',
       tags: ['重点题型']
     }
+  ],
+  'vector-concept': [
+    {
+      id: 'vc-coach-1',
+      type: 'single',
+      stem: '下列说法正确的是：',
+      options: [
+        'A. 零向量没有方向',
+        'B. 单位向量都相等',
+        'C. 平行向量一定相等',
+        'D. 向量 AB 与 BA 互为相反向量'
+      ],
+      answer: 'D',
+      analysis: '零向量方向任意，A 错；单位向量方向不一定相同，B 错；平行向量方向可以相反，不一定相等，C 错；AB 与 BA 模相等方向相反，互为相反向量，D 对。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'vc-coach-2',
+      type: 'fill',
+      stem: '已知 |a| = 2，则 |−3a| = ____。',
+      answer: '6',
+      analysis: '|−3a| = |−3||a| = 3×2 = 6。',
+      tags: ['重点题型']
+    }
+  ],
+  'vector-linear': [
+    {
+      id: 'vc-coach-3',
+      type: 'single',
+      stem: '在四边形 ABCD 中，化简 AB + BC + CD 的结果是：',
+      options: ['A. AD', 'B. DA', 'C. AC', 'D. BD'],
+      answer: 'A',
+      analysis: '由向量加法的三角形法则，AB+BC = AC，AC+CD = AD。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'vc-coach-4',
+      type: 'fill',
+      stem: '设 e₁、e₂ 不共线，若 a = 2e₁ − e₂ 与 b = e₁ + λe₂ 共线，则 λ = ____。',
+      answer: '−1/2',
+      accept: ['−1/2', '-1/2', '-0.5', '−0.5'],
+      analysis: 'a∥b 且 e₁、e₂ 不共线，对应系数成比例：1/2 = λ/(−1)，解得 λ = −1/2。',
+      tags: ['重点题型']
+    }
+  ],
+  'vector-basis': [
+    {
+      id: 'vc-coach-5',
+      type: 'single',
+      stem: '设 e₁、e₂ 不共线，若 x e₁ + y e₂ = 0，则：',
+      options: ['A. x = y = 0', 'B. x = 0，y 任意', 'C. x = y', 'D. x + y = 0'],
+      answer: 'A',
+      analysis: '由平面向量基本定理，基底不共线时零向量的表示唯一，因此 x = y = 0。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'vc-coach-6',
+      type: 'fill',
+      stem: '已知 A(1, 2)，B(4, 5)，若 AB = λ(1, 1)，则 λ = ____。',
+      answer: '3',
+      analysis: 'AB = (4−1, 5−2) = (3, 3) = 3(1, 1)，所以 λ = 3。',
+      tags: ['重点题型']
+    }
+  ],
+  'vector-coordinate': [
+    {
+      id: 'vc-coach-7',
+      type: 'single',
+      stem: '已知 a = (1, 2)，b = (2, −1)，则 a·b 等于：',
+      options: ['A. 0', 'B. 4', 'C. −4', 'D. 5'],
+      answer: 'A',
+      analysis: 'a·b = 1×2 + 2×(−1) = 0，所以 a⊥b。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'vc-coach-8',
+      type: 'fill',
+      stem: '已知 a = (x, 1)，b = (2, 3)，若 a∥b，则 x = ____。',
+      answer: '2/3',
+      accept: ['2/3', '0.67'],
+      analysis: 'a∥b ⇔ x₁y₂ − x₂y₁ = 0，即 3x − 2 = 0，x = 2/3。',
+      tags: ['重点题型']
+    }
+  ],
+  'complex-concept': [
+    {
+      id: 'cplx-coach-1',
+      type: 'single',
+      stem: '若复数 z = (a² − 1) + (a + 1)i（a∈R）为纯虚数，则 a 等于：',
+      options: ['A. 1', 'B. −1', 'C. ±1', 'D. 0'],
+      answer: 'A',
+      analysis: '纯虚数需实部 a²−1=0 且虚部 a+1≠0，解得 a=1。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'cplx-coach-2',
+      type: 'fill',
+      stem: '复数 z = 3 − 4i 的共轭复数的虚部为____。',
+      answer: '4',
+      analysis: 'z̄ = 3 + 4i，其虚部为 4。',
+      tags: ['重点题型']
+    }
+  ],
+  'complex-ops': [
+    {
+      id: 'cplx-coach-3',
+      type: 'single',
+      stem: '(1 − i)² 等于：',
+      options: ['A. −2i', 'B. 2i', 'C. 2', 'D. −2'],
+      answer: 'A',
+      analysis: '(1−i)² = 1 − 2i + i² = 1 − 2i − 1 = −2i。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'cplx-coach-4',
+      type: 'fill',
+      stem: '已知复数 z = 2 + i，则 z·z̄ = ____。',
+      answer: '5',
+      analysis: 'z·z̄ = |z|² = 2² + 1² = 5。',
+      tags: ['重点题型']
+    }
+  ],
+  'complex-trig': [
+    {
+      id: 'cplx-coach-5',
+      type: 'single',
+      stem: '复数 z = cos(π/3) + i sin(π/3) 的模为：',
+      options: ['A. 1', 'B. 1/2', 'C. √3/2', 'D. 2'],
+      answer: 'A',
+      analysis: '三角形式 z = r(cosθ + i sinθ) 的模为 r = 1。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'cplx-coach-6',
+      type: 'fill',
+      stem: '(cos(π/4) + i sin(π/4))⁴ = ____。',
+      answer: '−1',
+      accept: ['−1', '-1'],
+      analysis: '由棣莫弗定理，原式 = cos(4×π/4) + i sin(4×π/4) = cosπ + i sinπ = −1。',
+      tags: ['重点题型']
+    }
+  ],
+  'solid-shape': [
+    {
+      id: 'solid-coach-6',
+      type: 'single',
+      stem: '以直角三角形的一条直角边所在直线为轴旋转一周，所得几何体是：',
+      options: ['A. 圆柱', 'B. 圆锥', 'C. 圆台', 'D. 球'],
+      answer: 'B',
+      analysis: '直角三角形绕一条直角边旋转一周形成圆锥。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'solid-coach-7',
+      type: 'fill',
+      stem: '一个棱柱共有 12 条棱，则它的面数为____。',
+      answer: '6',
+      analysis: '设底面为 n 边形，棱柱有 3n 条棱，3n=12 得 n=4，是四棱柱，面数为 n+2=6。',
+      tags: ['重点题型']
+    }
+  ],
+  'solid-intuitive': [
+    {
+      id: 'solid-coach-8',
+      type: 'single',
+      stem: '用斜二测画法画直观图时，平行于 x 轴的线段长度：',
+      options: ['A. 不变', 'B. 减半', 'C. 加倍', 'D. 变为 √2 倍'],
+      answer: 'A',
+      analysis: '斜二测画法中，平行于 x 轴的线段长度不变，平行于 y 轴的线段长度减半。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'solid-coach-9',
+      type: 'fill',
+      stem: '一个平面图形的面积为 12，用斜二测画法画出的直观图面积为____。',
+      answer: '3√2',
+      accept: ['3√2', '3根号2', '4.24'],
+      analysis: 'S直观图 = (√2/4)×12 = 3√2。',
+      tags: ['重点题型']
+    }
+  ],
+  'space-relation': [
+    {
+      id: 'solid-coach-10',
+      type: 'single',
+      stem: '空间中两条不重合的直线的位置关系有：',
+      options: ['A. 只有平行和相交', 'B. 平行、相交或异面', 'C. 只有平行和异面', 'D. 只有相交和异面'],
+      answer: 'B',
+      analysis: '空间中两条直线的位置关系有平行、相交、异面三种。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'solid-coach-11',
+      type: 'fill',
+      stem: '在正方体 ABCD-A₁B₁C₁D₁ 中，与棱 AB 平行的棱（不含 AB）共有____条。',
+      answer: '3',
+      analysis: '与 AB 平行的棱是 CD、A₁B₁、C₁D₁，共 3 条。',
+      tags: ['重点题型']
+    }
+  ],
+  'space-parallel': [
+    {
+      id: 'solid-coach-12',
+      type: 'single',
+      stem: '若直线 a∥平面 α，直线 b⊂α，则直线 a 与 b 的位置关系是：',
+      options: ['A. 一定平行', 'B. 一定异面', 'C. 平行或异面', 'D. 相交'],
+      answer: 'C',
+      analysis: 'a 与 b 不可能相交；可以平行，也可以异面。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'solid-coach-13',
+      type: 'fill',
+      stem: '在正方体 ABCD-A₁B₁C₁D₁ 中，与平面 ABCD 平行的棱共有____条。',
+      answer: '4',
+      analysis: '上底面的 4 条棱 A₁B₁、B₁C₁、C₁D₁、D₁A₁ 都与平面 ABCD 平行。',
+      tags: ['重点题型']
+    }
+  ],
+  sampling: [
+    {
+      id: 'sp-coach-6',
+      type: 'single',
+      stem: '某校高一 600 人、高二 500 人、高三 400 人，用分层抽样抽取 150 人，高一应抽取：',
+      options: ['A. 40 人', 'B. 50 人', 'C. 60 人', 'D. 70 人'],
+      answer: 'C',
+      analysis: '总人数 1500，抽样比 150/1500 = 1/10，高一抽 600×1/10 = 60 人。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'sp-coach-7',
+      type: 'fill',
+      stem: '总体含 400 个个体，用简单随机抽样抽取 50 个，则每个个体被抽到的概率为____。',
+      answer: '1/8',
+      accept: ['1/8', '0.125', '12.5%'],
+      analysis: '每个个体被抽到的概率均为 50/400 = 1/8。',
+      tags: ['重点题型']
+    }
+  ],
+  'sample-distribution': [
+    {
+      id: 'sp-coach-8',
+      type: 'single',
+      stem: '频率分布直方图中，纵轴表示：',
+      options: ['A. 频率', 'B. 频数', 'C. 频率/组距', 'D. 组距'],
+      answer: 'C',
+      analysis: '纵轴表示频率/组距，小矩形面积 = 组距×频率/组距 = 频率。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'sp-coach-9',
+      type: 'fill',
+      stem: '数据 2, 3, 5, 7, 8 的第 80 百分位数为____。',
+      answer: '7.5',
+      accept: ['7.5', '15/2'],
+      analysis: '5×80% = 4 为整数，取第 4、5 个数据的平均数：(7+8)/2 = 7.5。',
+      tags: ['重点题型']
+    }
+  ],
+  'stats-case': [
+    {
+      id: 'sp-coach-10',
+      type: 'single',
+      stem: '关于用样本估计总体，下列说法正确的是：',
+      options: [
+        'A. 样本容量越大，估计通常越可靠',
+        'B. 样本可以随意选取',
+        'C. 样本平均数一定等于总体平均数',
+        'D. 样本频率就是总体概率'
+      ],
+      answer: 'A',
+      analysis: '在抽样合理的前提下，样本容量越大，样本越能代表总体，估计通常越可靠；样本应随机抽取，估计值不一定等于真实值。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'sp-coach-11',
+      type: 'fill',
+      stem: '某校有 1000 名学生，随机抽取 100 人，其中近视 35 人，估计全校近视人数约为____。',
+      answer: '350',
+      analysis: '样本近视率 = 35/100 = 0.35，估计全校约 1000×0.35 = 350 人。',
+      tags: ['重点题型']
+    }
+  ],
+  'random-event': [
+    {
+      id: 'rnd-coach-1',
+      type: 'single',
+      stem: '从 1, 2, 3, 4 中任取一个数，事件“取到的数大于 4”是：',
+      options: ['A. 必然事件', 'B. 不可能事件', 'C. 随机事件', 'D. 基本事件'],
+      answer: 'B',
+      analysis: '1~4 中没有大于 4 的数，该事件不可能发生，是不可能事件。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'rnd-coach-2',
+      type: 'fill',
+      stem: '已知 P(A) = 0.35，则 P(Ā) = ____。',
+      answer: '0.65',
+      accept: ['0.65', '13/20'],
+      analysis: '对立事件概率 P(Ā) = 1 − P(A) = 1 − 0.35 = 0.65。',
+      tags: ['重点题型']
+    }
+  ],
+  'frequency-prob': [
+    {
+      id: 'freq-coach-1',
+      type: 'single',
+      stem: '抛一枚硬币 200 次，正面朝上 102 次，则正面朝上的频率为：',
+      options: ['A. 0.51', 'B. 0.5', 'C. 102', 'D. 0.49'],
+      answer: 'A',
+      analysis: '频率 = 频数/试验次数 = 102/200 = 0.51。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'freq-coach-2',
+      type: 'fill',
+      stem: '用 1~10 的随机整数模拟命中率为 0.8 的投篮，规定____表示命中（写成“a~b”）。',
+      answer: '1~8',
+      accept: ['1~8', '1-8', '1至8', '1到8'],
+      analysis: '1~10 中 1~8 占 80%，所以规定 1~8 表示命中，9、10 表示未命中。',
+      tags: ['重点题型']
+    }
+  ],
+  independence: [
+    {
+      id: 'pr-coach-6',
+      type: 'single',
+      stem: '甲、乙两人独立解同一道题，解出的概率分别为 0.6 和 0.5，则至少一人解出的概率为：',
+      options: ['A. 0.3', 'B. 0.5', 'C. 0.8', 'D. 0.9'],
+      answer: 'C',
+      analysis: '两人都没解出的概率 = (1−0.6)(1−0.5) = 0.4×0.5 = 0.2，所以至少一人解出的概率 = 1 − 0.2 = 0.8。',
+      tags: ['重点题型']
+    },
+    {
+      id: 'pr-coach-7',
+      type: 'fill',
+      stem: '已知事件 A、B 相互独立，P(A) = 0.4，P(B) = 0.5，则 P(A∪B) = ____。',
+      answer: '0.7',
+      accept: ['0.7', '7/10'],
+      analysis: 'P(AB) = 0.4×0.5 = 0.2，P(A∪B) = 0.4 + 0.5 − 0.2 = 0.7。',
+      tags: ['重点题型']
+    }
   ]
 }

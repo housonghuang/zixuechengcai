@@ -102,16 +102,24 @@ describe('高一下数学（必修第二册）', () => {
     }
   })
 
-  it('小节动画均已注册，且包含精讲动画', () => {
+  it('小节动画均已注册，且每个小节都有例题精讲', () => {
     const animIds = new Set<string>()
     for (const l of math2.chapters.flatMap((c) => c.lessons)) {
-      for (const a of l.anims ?? []) {
+      const anims = l.anims ?? []
+      for (const a of anims) {
         animIds.add(a)
         expect(math2.anims?.[a], `未注册动画 ${a}`).toBeTruthy()
       }
+      expect(anims.some((a) => a.includes('coach')), `${l.id} 缺少例题精讲`).toBe(true)
     }
-    expect(animIds.size).toBeGreaterThanOrEqual(14)
-    for (const key of ['vector-coach', 'triangle-coach', 'solid-coach', 'stats-prob-coach']) {
+    expect(animIds.size).toBeGreaterThanOrEqual(19)
+    for (const key of [
+      'vector-coach',
+      'triangle-coach',
+      'complex-coach',
+      'solid-coach',
+      'stats-prob-coach'
+    ]) {
       expect(animIds.has(key), key).toBe(true)
       expect(math2.anims?.[key], key).toBeTruthy()
     }

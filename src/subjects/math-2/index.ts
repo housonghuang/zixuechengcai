@@ -16,6 +16,7 @@ const VectorCoach = defineAsyncComponent(() => import('./anim/VectorCoach.vue'))
 const TriangleLaws = defineAsyncComponent(() => import('./anim/TriangleLaws.vue'))
 const TriangleCoach = defineAsyncComponent(() => import('./anim/TriangleCoach.vue'))
 const ComplexPlane = defineAsyncComponent(() => import('./anim/ComplexPlane.vue'))
+const ComplexCoach = defineAsyncComponent(() => import('./anim/ComplexCoach.vue'))
 const SolidFigures = defineAsyncComponent(() => import('./anim/SolidFigures.vue'))
 const SolidCoach = defineAsyncComponent(() => import('./anim/SolidCoach.vue'))
 const StatsLab = defineAsyncComponent(() => import('./anim/StatsLab.vue'))
@@ -25,34 +26,34 @@ const ProbabilitySim = defineAsyncComponent(() => import('./anim/ProbabilitySim.
 const GRADE = 'g1s2'
 
 const lessonAnims: Record<string, string[]> = {
-  'vector-concept': ['vector-ops'],
-  'vector-linear': ['vector-linear-demo'],
+  'vector-concept': ['vector-ops', 'vector-coach'],
+  'vector-linear': ['vector-linear-demo', 'vector-coach'],
   'vector-dot': ['vector-dot-demo', 'vector-coach'],
-  'vector-basis': ['vector-coords-demo'],
-  'vector-coordinate': ['vector-coords-demo'],
+  'vector-basis': ['vector-coords-demo', 'vector-coach'],
+  'vector-coordinate': ['vector-coords-demo', 'vector-coach'],
   'triangle-laws': ['triangle-laws', 'triangle-coach'],
   'triangle-application': ['triangle-laws', 'triangle-coach'],
 
-  'complex-concept': ['complex-plane'],
-  'complex-ops': ['complex-plane'],
-  'complex-trig': ['complex-plane'],
+  'complex-concept': ['complex-plane', 'complex-coach'],
+  'complex-ops': ['complex-plane', 'complex-coach'],
+  'complex-trig': ['complex-plane', 'complex-coach'],
 
-  'solid-shape': ['solid-figures'],
-  'solid-intuitive': ['solid-figures'],
+  'solid-shape': ['solid-figures', 'solid-coach'],
+  'solid-intuitive': ['solid-figures', 'solid-coach'],
   'solid-metric': ['solid-figures', 'solid-coach'],
-  'space-relation': ['solid-figures'],
-  'space-parallel': ['solid-figures'],
+  'space-relation': ['solid-figures', 'solid-coach'],
+  'space-parallel': ['solid-figures', 'solid-coach'],
   'space-perpendicular': ['solid-figures', 'solid-coach'],
 
-  sampling: ['stats-sampling'],
+  sampling: ['stats-sampling', 'stats-prob-coach'],
   'sample-distribution': ['stats-histogram', 'stats-prob-coach'],
   'sample-summary': ['stats-summary', 'stats-prob-coach'],
-  'stats-case': ['stats-histogram'],
+  'stats-case': ['stats-histogram', 'stats-prob-coach'],
 
-  'random-event': ['prob-event'],
+  'random-event': ['prob-event', 'stats-prob-coach'],
   'classical-prob': ['prob-classical', 'stats-prob-coach'],
   independence: ['prob-independent', 'stats-prob-coach'],
-  'frequency-prob': ['prob-frequency']
+  'frequency-prob': ['prob-frequency', 'stats-prob-coach']
 }
 
 const comprehensiveLessonById: Record<string, string> = {
@@ -129,6 +130,7 @@ export const math2: Subject = {
     'triangle-laws': { component: TriangleLaws },
     'triangle-coach': { component: TriangleCoach },
     'complex-plane': { component: ComplexPlane },
+    'complex-coach': { component: ComplexCoach },
     'solid-figures': { component: SolidFigures },
     'solid-coach': { component: SolidCoach },
     'stats-sampling': { component: StatsLab, props: { initialMode: 'sampling' } },

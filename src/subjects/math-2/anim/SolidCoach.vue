@@ -15,7 +15,7 @@ function clamp(v: number, lo: number, hi: number) {
 }
 const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(2))
 
-type Tab = 'intuitive' | 'metric' | 'sphere' | 'parallel' | 'perp'
+type Tab = 'intuitive' | 'metric' | 'sphere' | 'parallel' | 'perp' | 'shape' | 'relation'
 const tab = ref<Tab>('intuitive')
 
 /* ================= 例 1：斜二测 ================= */
@@ -183,13 +183,85 @@ const perpQuiz = makeQuiz(
   'BB₁⊥平面 ABCD，AB 是 AB₁ 的射影，所求角为 ∠B₁AB，tan∠B₁AB = 1，所以为 45°。',
   '∠B₁AB 为 AB₁ 与平面 ABCD 所成角，tan∠B₁AB = BB₁/AB = 1，故为 45°。'
 )
+/* ================= 例 6：基本立体图形 ================= */
+type ShapeKey = 'prism' | 'pyramid' | 'frustum' | 'cylinder' | 'cone' | 'sphere'
+const shapeSel = ref<ShapeKey>('prism')
+const shapeKeys: ShapeKey[] = ['prism', 'pyramid', 'frustum', 'cylinder', 'cone', 'sphere']
+const shapeNames: Record<ShapeKey, string> = {
+  prism: '棱柱',
+  pyramid: '棱锥',
+  frustum: '棱台',
+  cylinder: '圆柱',
+  cone: '圆锥',
+  sphere: '球'
+}
+const shapeDesc = computed(() => {
+  const map: Record<ShapeKey, string> = {
+    prism: '两个底面平行且全等，侧棱互相平行；侧面是平行四边形。',
+    pyramid: '一个底面和一个公共顶点，侧面是三角形；底面可以是任意多边形。',
+    frustum: '用平行于底面的平面截棱锥，底面与截面之间的部分；上下底面相似。',
+    cylinder: '矩形绕一边旋转一周形成；轴截面是矩形。',
+    cone: '直角三角形绕一条直角边旋转一周形成；轴截面是等腰三角形。',
+    sphere: '半圆绕直径旋转一周形成；任意截面都是圆。'
+  }
+  return map[shapeSel.value]
+})
+const shapeQuiz = makeQuiz(
+  [
+    { key: 'A', text: '棱台的上、下底面全等' },
+    { key: 'B', text: '棱柱的侧棱互相平行' },
+    { key: 'C', text: '棱锥的底面一定是三角形' },
+    { key: 'D', text: '圆柱的轴截面是圆' }
+  ],
+  'B',
+  '棱柱的侧棱互相平行且相等，B 正确；棱台上下底面相似不一定全等；棱锥底面可以是任意多边形；圆柱轴截面是矩形。',
+  '棱柱结构特征：两底面平行全等，侧棱互相平行且相等。'
+)
+const shapeSteps = [
+  '① 多面体：棱柱有两个平行且全等的底面、侧棱互相平行；棱锥有一个底面和一个公共顶点；棱台由平行于底面的平面截棱锥得到，上下底面相似。',
+  '② 旋转体：圆柱由矩形绕一边旋转得到，圆锥由直角三角形绕直角边旋转得到，圆台由直角梯形绕直角腰旋转得到，球由半圆绕直径旋转得到。',
+  '③ 辨析：棱台的上下底面相似但不一定全等；棱锥底面可以是三角形、四边形等多边形；圆柱轴截面是矩形，圆锥轴截面是等腰三角形。',
+  '④ 选择按钮切换几何体，观察右侧特征描述；考试中常结合展开图、截面、切接问题考查。',
+  '⑤ 方法：结构辨析抓“底面形状、侧棱/母线、轴截面”；旋转体优先用轴截面把空间问题化为平面图形。'
+]
+const shapeStep = ref(0)
+function setShapeStep(i: number) {
+  shapeStep.value = clamp(i, 0, shapeSteps.length - 1)
+  shapeSel.value = (['prism', 'cylinder', 'cone', 'frustum', 'sphere'] as ShapeKey[])[shapeStep.value]
+}
+
+/* ================= 例 7：位置关系与异面直线 ================= */
+const relationShowAux = ref(true)
+const relationQuiz = makeQuiz(
+  [
+    { key: 'A', text: '30°' },
+    { key: 'B', text: '45°' },
+    { key: 'C', text: '60°' },
+    { key: 'D', text: '90°' }
+  ],
+  'C',
+  '把 B₁C 平移到 A₁D，则 ∠BA₁D 就是异面直线 A₁B 与 B₁C 所成的角；△A₁BD 三边都是正方体面对角线，是等边三角形，所以为 60°。',
+  'B₁C∥A₁D，连接 BD，则 △A₁BD 是等边三角形（三边均为面对角线），∠BA₁D = 60°。'
+)
+const relationSteps = [
+  '① 正方体中 A₁B 与 B₁C 是异面直线；求异面直线所成角的方法是把其中一条平移，使两条直线相交。',
+  '② 因为 B₁C∥A₁D（它们分别是相对面内的平行面对角线），把 B₁C 平移到 A₁D，则 A₁B 与 A₁D 相交于 A₁。',
+  '③ ∠BA₁D 就是异面直线 A₁B 与 B₁C 所成的角。连接 BD。',
+  '④ 设正方体棱长为 a，则 A₁B = A₁D = BD = √2a，所以 △A₁BD 是等边三角形，∠BA₁D = 60°。',
+  '⑤ 方法：异面直线所成角范围 (0°, 90°]，平移顶点到同一点后用余弦定理或构造三角形求解；空间位置关系判断注意“异面直线不同在任何一个平面内”。'
+]
+const relationStep = ref(0)
+function setRelationStep(i: number) {
+  relationStep.value = clamp(i, 0, relationSteps.length - 1)
+  relationShowAux.value = relationStep.value >= 1
+}
 </script>
 
 <template>
   <div class="m2-anim solid-coach">
     <div class="m2-head">
       <span class="m2-title">立体几何 · 例题精讲</span>
-      <span class="m2-sub">斜二测、表面积体积、外接球、线面平行、线面角</span>
+      <span class="m2-sub">基本立体图形、斜二测、表面积体积、外接球、线面平行、线面角、空间位置关系</span>
     </div>
     <div class="m2-tabs">
       <button :class="{ on: tab === 'intuitive' }" @click="tab = 'intuitive'">例 1 · 斜二测</button>
@@ -197,6 +269,8 @@ const perpQuiz = makeQuiz(
       <button :class="{ on: tab === 'sphere' }" @click="tab = 'sphere'">例 3 · 外接球</button>
       <button :class="{ on: tab === 'parallel' }" @click="tab = 'parallel'">例 4 · 线面平行</button>
       <button :class="{ on: tab === 'perp' }" @click="tab = 'perp'">例 5 · 线面角</button>
+      <button :class="{ on: tab === 'shape' }" @click="tab = 'shape'">例 6 · 基本立体图形</button>
+      <button :class="{ on: tab === 'relation' }" @click="tab = 'relation'">例 7 · 位置与异面角</button>
     </div>
 
     <!-- 例 1 -->
@@ -352,7 +426,7 @@ const perpQuiz = makeQuiz(
     </template>
 
     <!-- 例 5 -->
-    <template v-else>
+    <template v-else-if="tab === 'perp'">
       <div class="m2-qbox">
         <div class="m2-qtitle">例 5 在棱长为 1 的正方体 ABCD-A₁B₁C₁D₁ 中，求直线 AB₁ 与平面 ABCD 所成的角。</div>
         <div class="m2-quiz-title">自测：所成角为（　）</div>
@@ -391,6 +465,126 @@ const perpQuiz = makeQuiz(
       <div class="m2-steps"><div v-for="(s, i) in perpSteps" :key="i" class="m2-step" :class="{ active: i === perpStep }">{{ s }}</div></div>
       <div class="m2-picks"><button :disabled="perpStep === 0" @click="perpStep = Math.max(0, perpStep - 1)">上一步</button><button :disabled="perpStep >= perpSteps.length - 1" @click="perpStep = Math.min(perpSteps.length - 1, perpStep + 1)">下一步</button></div>
       <div class="m2-row"><b>方法提炼</b><span>求线面角三步：找垂足 → 连射影 → 在直角三角形中求角；也可用空间向量求 sinθ = |cos〈方向向量, 法向量〉|，注意线面角范围。</span></div>
+    </template>
+    <!-- 例 6 -->
+    <template v-else-if="tab === 'shape'">
+      <div class="m2-qbox">
+        <div class="m2-qtitle">例 6 下列关于基本立体图形的说法中，正确的是（　）。</div>
+        <div class="m2-quiz-title">自测：选择正确的一项</div>
+        <div class="m2-picks opts"><button v-for="o in shapeQuiz.options" :key="o.key" :class="{ on: shapeQuiz.sel === o.key }" @click="pickQuiz(shapeQuiz, o.key)"><b>{{ o.key }}.</b> {{ o.text }}</button></div>
+        <div class="m2-picks"><button :disabled="!shapeQuiz.sel" @click="shapeQuiz.checked = true">提交答案</button></div>
+        <div v-if="shapeQuiz.checked" class="m2-row" :class="shapeQuiz.sel === shapeQuiz.answer ? 'ok' : 'bad'"><b>{{ shapeQuiz.sel === shapeQuiz.answer ? '回答正确！' : '再想一想，正确答案是 ' + shapeQuiz.answer }}</b><span>{{ shapeQuiz.sel === shapeQuiz.answer ? shapeQuiz.rightTip : shapeQuiz.wrongTip }}</span></div>
+      </div>
+      <div class="m2-formula">棱柱：两底面平行全等、侧棱平行；棱台：上下底面相似；旋转体看轴截面</div>
+      <div class="m2-picks">
+        <button v-for="k in shapeKeys" :key="k" :class="{ on: shapeSel === k }" @click="shapeSel = k">{{ shapeNames[k] }}</button>
+      </div>
+      <svg class="m2-svg" viewBox="0 0 640 300" role="img" aria-label="基本立体图形演示">
+        <template v-if="shapeSel === 'prism'">
+          <polygon points="140,220 310,220 370,180 200,180" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8" />
+          <polygon points="140,220 200,180 200,90 140,130" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8" />
+          <polygon points="200,180 370,180 370,90 200,90" fill="#172554" stroke="#60a5fa" stroke-width="1.8" />
+          <line x1="140" y1="130" x2="310" y2="130" stroke="#60a5fa" stroke-width="1.4" stroke-dasharray="5 4" />
+          <line x1="310" y1="130" x2="370" y2="90" stroke="#60a5fa" stroke-width="1.4" stroke-dasharray="5 4" />
+          <line x1="310" y1="130" x2="310" y2="220" stroke="#60a5fa" stroke-width="1.4" stroke-dasharray="5 4" />
+        </template>
+        <template v-else-if="shapeSel === 'pyramid'">
+          <polygon points="140,230 330,230 390,190 200,190" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8" />
+          <polygon points="140,230 330,230 265,80" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8" />
+          <line x1="330" y1="230" x2="265" y2="80" stroke="#60a5fa" stroke-width="1.6" />
+          <line x1="390" y1="190" x2="265" y2="80" stroke="#60a5fa" stroke-width="1.4" stroke-dasharray="5 4" />
+          <line x1="200" y1="190" x2="265" y2="80" stroke="#60a5fa" stroke-width="1.4" stroke-dasharray="5 4" />
+          <circle cx="265" cy="80" r="4" fill="#93c5fd" />
+        </template>
+        <template v-else-if="shapeSel === 'frustum'">
+          <polygon points="130,230 340,230 400,190 190,190" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8" />
+          <polygon points="200,140 320,140 355,110 235,110" fill="#172554" stroke="#93c5fd" stroke-width="1.8" />
+          <line x1="130" y1="230" x2="200" y2="140" stroke="#60a5fa" stroke-width="1.6" />
+          <line x1="190" y1="190" x2="235" y2="110" stroke="#60a5fa" stroke-width="1.4" stroke-dasharray="5 4" />
+          <line x1="340" y1="230" x2="320" y2="140" stroke="#60a5fa" stroke-width="1.6" />
+          <line x1="400" y1="190" x2="355" y2="110" stroke="#60a5fa" stroke-width="1.6" />
+        </template>
+        <template v-else-if="shapeSel === 'cylinder'">
+          <ellipse cx="230" cy="230" rx="90" ry="24" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8" />
+          <rect x="140" y="90" width="180" height="140" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8" />
+          <ellipse cx="230" cy="90" rx="90" ry="24" fill="#172554" stroke="#93c5fd" stroke-width="1.8" />
+          <line x1="230" y1="230" x2="320" y2="230" stroke="#94a3b8" stroke-dasharray="4 4" />
+        </template>
+        <template v-else-if="shapeSel === 'cone'">
+          <ellipse cx="230" cy="230" rx="90" ry="24" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8" />
+          <line x1="230" y1="80" x2="140" y2="230" stroke="#60a5fa" stroke-width="1.8" />
+          <line x1="230" y1="80" x2="320" y2="230" stroke="#60a5fa" stroke-width="1.8" />
+          <circle cx="230" cy="80" r="4" fill="#93c5fd" />
+        </template>
+        <template v-else>
+          <circle cx="230" cy="160" r="85" fill="#1e293b" stroke="#60a5fa" stroke-width="2" />
+          <ellipse cx="230" cy="160" rx="85" ry="24" fill="none" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="5 4" />
+          <ellipse cx="230" cy="160" rx="32" ry="85" fill="none" stroke="#fbbf24" stroke-width="1.4" />
+        </template>
+        <text x="400" y="66" font-size="14" font-weight="700" fill="#93c5fd">{{ shapeNames[shapeSel] }}</text>
+        <text x="400" y="98" font-size="12" fill="#cbd5e1">{{ shapeDesc }}</text>
+        <text x="400" y="132" font-size="11" fill="#94a3b8">切换上方按钮，观察不同几何体的结构特征</text>
+      </svg>
+      <div class="m2-readout"><span>当前：{{ shapeNames[shapeSel] }}</span><span class="ok-text">{{ shapeDesc }}</span></div>
+      <div class="m2-analysis-head">答案解析</div>
+      <div class="m2-row"><b>答案</b><span>B。</span></div>
+      <div class="m2-row"><b>解析</b><span>A 错：棱台的上下底面相似但不一定全等；B 对：棱柱侧棱互相平行且相等；C 错：棱锥底面可以是任意多边形；D 错：圆柱轴截面是矩形。</span></div>
+      <div class="m2-steps"><div v-for="(s, i) in shapeSteps" :key="i" class="m2-step" :class="{ active: i === shapeStep }">{{ s }}</div></div>
+      <div class="m2-picks"><button :disabled="shapeStep === 0" @click="setShapeStep(shapeStep - 1)">上一步</button><button :disabled="shapeStep >= shapeSteps.length - 1" @click="setShapeStep(shapeStep + 1)">下一步</button></div>
+      <div class="m2-row"><b>方法提炼</b><span>结构辨析抓底面与侧棱/母线特征；旋转体用轴截面转化为平面图形；棱台、圆台注意“上下底面相似”。</span></div>
+    </template>
+
+    <!-- 例 7 -->
+    <template v-else>
+      <div class="m2-qbox">
+        <div class="m2-qtitle">例 7 在正方体 ABCD-A₁B₁C₁D₁ 中，求异面直线 A₁B 与 B₁C 所成的角。</div>
+        <div class="m2-quiz-title">自测：所成角为（　）</div>
+        <div class="m2-picks opts"><button v-for="o in relationQuiz.options" :key="o.key" :class="{ on: relationQuiz.sel === o.key }" @click="pickQuiz(relationQuiz, o.key)"><b>{{ o.key }}.</b> {{ o.text }}</button></div>
+        <div class="m2-picks"><button :disabled="!relationQuiz.sel" @click="relationQuiz.checked = true">提交答案</button></div>
+        <div v-if="relationQuiz.checked" class="m2-row" :class="relationQuiz.sel === relationQuiz.answer ? 'ok' : 'bad'"><b>{{ relationQuiz.sel === relationQuiz.answer ? '回答正确！' : '再想一想，正确答案是 ' + relationQuiz.answer }}</b><span>{{ relationQuiz.sel === relationQuiz.answer ? relationQuiz.rightTip : relationQuiz.wrongTip }}</span></div>
+      </div>
+      <div class="m2-formula">异面直线所成角：平移→相交→解三角形，范围 (0°, 90°]</div>
+      <svg class="m2-svg" viewBox="0 0 640 300" role="img" aria-label="异面直线所成角演示">
+        <line x1="150" y1="250" x2="370" y2="250" stroke="#60a5fa" stroke-width="1.8" />
+        <line x1="370" y1="250" x2="450" y2="200" stroke="#60a5fa" stroke-width="1.8" />
+        <line x1="450" y1="200" x2="230" y2="200" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="5 4" />
+        <line x1="230" y1="200" x2="150" y2="250" stroke="#60a5fa" stroke-width="1.8" />
+        <line x1="150" y1="250" x2="150" y2="110" stroke="#60a5fa" stroke-width="1.8" />
+        <line x1="370" y1="250" x2="370" y2="110" stroke="#60a5fa" stroke-width="1.8" />
+        <line x1="450" y1="200" x2="450" y2="60" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="5 4" />
+        <line x1="230" y1="200" x2="230" y2="60" stroke="#60a5fa" stroke-width="1.8" />
+        <line x1="150" y1="110" x2="370" y2="110" stroke="#60a5fa" stroke-width="1.6" />
+        <line x1="370" y1="110" x2="450" y2="60" stroke="#60a5fa" stroke-width="1.6" />
+        <line x1="450" y1="60" x2="230" y2="60" stroke="#60a5fa" stroke-width="1.6" stroke-dasharray="5 4" />
+        <line x1="230" y1="60" x2="150" y2="110" stroke="#60a5fa" stroke-width="1.6" />
+        <!-- 异面直线 -->
+        <line x1="150" y1="110" x2="370" y2="250" stroke="#fbbf24" stroke-width="2.4" />
+        <line x1="370" y1="110" x2="450" y2="200" stroke="#f472b6" stroke-width="2.4" />
+        <!-- 平移辅助线 A1D || B1C -->
+        <line v-if="relationShowAux" x1="150" y1="110" x2="230" y2="200" stroke="#4ade80" stroke-width="2.2" stroke-dasharray="5 3" />
+        <line v-if="relationShowAux" x1="230" y1="200" x2="370" y2="250" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 4" />
+        <circle cx="150" cy="110" r="4.5" fill="#93c5fd" />
+        <circle cx="230" cy="200" r="4.5" fill="#93c5fd" />
+        <circle cx="370" cy="250" r="4.5" fill="#93c5fd" />
+        <text x="136" y="104" font-size="12" fill="#93c5fd">A₁</text>
+        <text x="234" y="218" font-size="12" fill="#93c5fd">D</text>
+        <text x="374" y="268" font-size="12" fill="#93c5fd">B</text>
+        <text x="360" y="104" font-size="12" fill="#f9a8d4">B₁</text>
+        <text x="454" y="200" font-size="12" fill="#93c5fd">C</text>
+        <text x="190" y="176" font-size="12" fill="#fde68a">A₁B</text>
+        <text x="414" y="158" font-size="12" fill="#f9a8d4">B₁C</text>
+        <text v-if="relationShowAux" x="162" y="150" font-size="11" fill="#86efac">A₁D∥B₁C</text>
+        <text x="360" y="50" font-size="12" fill="#cbd5e1">△A₁BD 三边均为面对角线 ⇒ 等边三角形</text>
+        <text x="360" y="78" font-size="13" font-weight="700" fill="#fde68a">∠BA₁D = 60°</text>
+      </svg>
+      <div class="m2-picks"><button :class="{ on: relationShowAux }" @click="relationShowAux = !relationShowAux">{{ relationShowAux ? '隐藏' : '显示' }}平移辅助线</button></div>
+      <div class="m2-readout"><span>B₁C∥A₁D</span><span>∠BA₁D 为所求角</span><span class="ok-text">∠BA₁D = 60°</span></div>
+      <div class="m2-analysis-head">答案解析</div>
+      <div class="m2-row"><b>答案</b><span>60°。</span></div>
+      <div class="m2-row"><b>解析</b><span>因为 B₁C∥A₁D，所以 A₁B 与 B₁C 所成的角等于 A₁B 与 A₁D 所成的角 ∠BA₁D。连接 BD，设棱长为 a，则 A₁B = A₁D = BD = √2a，△A₁BD 为等边三角形，所以 ∠BA₁D = 60°。</span></div>
+      <div class="m2-steps"><div v-for="(s, i) in relationSteps" :key="i" class="m2-step" :class="{ active: i === relationStep }">{{ s }}</div></div>
+      <div class="m2-picks"><button :disabled="relationStep === 0" @click="setRelationStep(relationStep - 1)">上一步</button><button :disabled="relationStep >= relationSteps.length - 1" @click="setRelationStep(relationStep + 1)">下一步</button></div>
+      <div class="m2-row"><b>方法提炼</b><span>异面直线所成角：选一个顶点作平移（常用平行面对角线、中位线）→ 把角放到三角形中 → 用余弦定理或等边/直角关系求角；注意范围 (0°, 90°]。</span></div>
     </template>
   </div>
 </template>

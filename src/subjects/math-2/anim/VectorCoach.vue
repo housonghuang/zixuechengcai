@@ -15,7 +15,7 @@ function clamp(v: number, lo: number, hi: number) {
 }
 const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(2))
 
-type Tab = 'linear' | 'dot' | 'basis' | 'coords' | 'triangle'
+type Tab = 'linear' | 'dot' | 'basis' | 'coords' | 'triangle' | 'concept'
 const tab = ref<Tab>('linear')
 
 /* ================= 例 1：三点共线 ================= */
@@ -199,13 +199,38 @@ function setTriStep(i: number) {
   else if (triStep.value === 2) { triB.value = 2; triC.value = 2; triA.value = 60 }
   else { triB.value = 4; triC.value = 3; triA.value = 60 }
 }
+/* ================= 例 6：概念与线性运算 ================= */
+const conceptT = ref(0.5)
+const conceptQuiz = makeQuiz(
+  [
+    { key: 'A', text: 'AC' },
+    { key: 'B', text: 'BD' },
+    { key: 'C', text: 'CA' },
+    { key: 'D', text: 'DB' }
+  ],
+  'A',
+  '在 ▱ABCD 中，AB 与 AD 是共起点 A 的两个邻边，由平行四边形法则，对角线 AC = AB + AD。',
+  '以 AB、AD 为邻边作平行四边形 ABCD，共起点的对角线 AC 就是 AB + AD。'
+)
+const conceptSteps = [
+  '① 平行四边形法则：以同一起点 A 的两个向量 AB、AD 为邻边作平行四边形 ABCD，则共起点的对角线 AC = AB + AD。',
+  '② 减法法则：AB − AD = DB（共起点，连终点，指向被减向量的终点 B）；也可写成 AB − AD = AB + DA。',
+  '③ 数乘：λa 与 a 共线，|λa| = |λ||a|；λ > 0 同向，λ < 0 反向，λ = 0 得零向量。',
+  '④ 概念辨析：零向量方向任意且与任意向量平行；单位向量模为 1 但方向不一定相同；向量不能比较大小，模可以比较。',
+  '⑤ 方法：线性运算化简优先画三角形/平行四边形；判断共线用 b = λa（a ≠ 0）；遇到中线想“中点向量公式”。'
+]
+const conceptStep = ref(0)
+function setConceptStep(i: number) {
+  conceptStep.value = clamp(i, 0, conceptSteps.length - 1)
+  conceptT.value = [0.5, 0.2, 0.8, 0.5, 0.6][conceptStep.value]
+}
 </script>
 
 <template>
   <div class="m2-anim vec-coach">
     <div class="m2-head">
       <span class="m2-title">平面向量 · 例题精讲</span>
-      <span class="m2-sub">三点共线、数量积与投影、基底分解、坐标条件、三角形中线</span>
+      <span class="m2-sub">概念与线性运算、三点共线、数量积与投影、基底分解、坐标条件、三角形中线</span>
     </div>
     <div class="m2-tabs">
       <button :class="{ on: tab === 'linear' }" @click="tab = 'linear'">例 1 · 三点共线</button>
@@ -213,6 +238,7 @@ function setTriStep(i: number) {
       <button :class="{ on: tab === 'basis' }" @click="tab = 'basis'">例 3 · 基底分解</button>
       <button :class="{ on: tab === 'coords' }" @click="tab = 'coords'">例 4 · 坐标条件</button>
       <button :class="{ on: tab === 'triangle' }" @click="tab = 'triangle'">例 5 · 中线与模</button>
+      <button :class="{ on: tab === 'concept' }" @click="tab = 'concept'">例 6 · 概念与线性运算</button>
     </div>
 
     <!-- 例 1 -->
@@ -360,7 +386,7 @@ function setTriStep(i: number) {
     </template>
 
     <!-- 例 5 -->
-    <template v-else>
+    <template v-else-if="tab === 'triangle'">
       <div class="m2-qbox">
         <div class="m2-qtitle">例 5 在 △ABC 中，AB = AC = 2，A = 60°，D 为 BC 的中点。求 |AD|。</div>
         <div class="m2-quiz-title">自测：|AD| =（　）</div>
@@ -394,6 +420,50 @@ function setTriStep(i: number) {
       <div class="m2-steps"><div v-for="(s, i) in triSteps" :key="i" class="m2-step" :class="{ active: i === triStep }">{{ s }}</div></div>
       <div class="m2-picks"><button :disabled="triStep === 0" @click="setTriStep(triStep - 1)">上一步</button><button :disabled="triStep >= triSteps.length - 1" @click="setTriStep(triStep + 1)">下一步</button></div>
       <div class="m2-row"><b>方法提炼</b><span>中点向量公式 AD = ½(AB+AC)；求模先平方转化为数量积；中线长公式可由向量法直接推出。</span></div>
+    </template>
+    <!-- 例 6 -->
+    <template v-else>
+      <div class="m2-qbox">
+        <div class="m2-qtitle">例 6 在平行四边形 ABCD 中，AB + AD =（　）；AB − AD =（　）。</div>
+        <div class="m2-quiz-title">自测：AB + AD =（　）</div>
+        <div class="m2-picks opts"><button v-for="o in conceptQuiz.options" :key="o.key" :class="{ on: conceptQuiz.sel === o.key }" @click="pickQuiz(conceptQuiz, o.key)"><b>{{ o.key }}.</b> {{ o.text }}</button></div>
+        <div class="m2-picks"><button :disabled="!conceptQuiz.sel" @click="conceptQuiz.checked = true">提交答案</button></div>
+        <div v-if="conceptQuiz.checked" class="m2-row" :class="conceptQuiz.sel === conceptQuiz.answer ? 'ok' : 'bad'"><b>{{ conceptQuiz.sel === conceptQuiz.answer ? '回答正确！' : '再想一想，正确答案是 ' + conceptQuiz.answer }}</b><span>{{ conceptQuiz.sel === conceptQuiz.answer ? conceptQuiz.rightTip : conceptQuiz.wrongTip }}</span></div>
+      </div>
+      <div class="m2-formula">平行四边形法则：AB + AD = AC；减法：AB − AD = DB</div>
+      <svg class="m2-svg" viewBox="0 0 640 320" role="img" aria-label="向量概念与线性运算演示">
+        <defs>
+          <marker id="vc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#60a5fa" />
+          </marker>
+          <marker id="vc-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24" />
+          </marker>
+        </defs>
+        <polygon points="100,260 320,260 400,130 180,130" fill="#1e293b" stroke="#60a5fa" stroke-width="2" />
+        <line x1="100" y1="260" x2="320" y2="260" stroke="#60a5fa" stroke-width="2.6" marker-end="url(#vc-arrow)" />
+        <line x1="100" y1="260" x2="180" y2="130" stroke="#4ade80" stroke-width="2.6" marker-end="url(#vc-arrow)" />
+        <line x1="100" y1="260" x2="400" y2="130" stroke="#fbbf24" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#vc-arrow-amber)" />
+        <circle :cx="100 + conceptT * 300" :cy="260 - conceptT * 130" r="6" fill="#fbbf24" />
+        <text x="86" y="282" font-size="13" fill="#93c5fd">A</text>
+        <text x="326" y="282" font-size="13" fill="#93c5fd">B</text>
+        <text x="406" y="128" font-size="13" fill="#93c5fd">C</text>
+        <text x="166" y="122" font-size="13" fill="#93c5fd">D</text>
+        <text x="190" y="282" font-size="12" fill="#93c5fd">AB</text>
+        <text x="118" y="190" font-size="12" fill="#86efac">AD</text>
+        <text x="270" y="170" font-size="12" fill="#fde68a">AC = AB + AD</text>
+        <text x="420" y="60" font-size="12" fill="#cbd5e1">P 在 AC 上：AP = t·AC，t = {{ conceptT.toFixed(2) }}</text>
+        <text x="420" y="90" font-size="12" fill="#cbd5e1">AB − AD = DB（由 D 指向 B）</text>
+        <text x="420" y="120" font-size="12" fill="#94a3b8">|λa| = |λ||a|，方向由 λ 正负决定</text>
+      </svg>
+      <div class="m2-sliders"><label><span>对角线上的点 P：t = {{ conceptT.toFixed(2) }}</span><input v-model.number="conceptT" type="range" min="0" max="1" step="0.05" /></label></div>
+      <div class="m2-readout"><span>AB + AD = AC</span><span>AB − AD = DB</span><span class="ok-text">P = A + t·AC</span></div>
+      <div class="m2-analysis-head">答案解析</div>
+      <div class="m2-row"><b>答案</b><span>AB + AD = AC；AB − AD = DB。</span></div>
+      <div class="m2-row"><b>解析</b><span>由向量加法的平行四边形法则，共起点的对角线 AC = AB + AD；由减法法则，AB − AD = AB + DA = DB。</span></div>
+      <div class="m2-steps"><div v-for="(s, i) in conceptSteps" :key="i" class="m2-step" :class="{ active: i === conceptStep }">{{ s }}</div></div>
+      <div class="m2-picks"><button :disabled="conceptStep === 0" @click="setConceptStep(conceptStep - 1)">上一步</button><button :disabled="conceptStep >= conceptSteps.length - 1" @click="setConceptStep(conceptStep + 1)">下一步</button></div>
+      <div class="m2-row"><b>方法提炼</b><span>概念辨析抓“零向量、单位向量、相等与共线”；线性化简化成三角形或平行四边形，减法口诀“共起点、连终点、指向被减向量终点”。</span></div>
     </template>
   </div>
 </template>

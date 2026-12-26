@@ -16,7 +16,7 @@ function clamp(v: number, lo: number, hi: number) {
 const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(2))
 const frac = (n: number) => (Math.abs(n - Math.round(n)) < 1e-6 ? String(Math.round(n)) : n.toFixed(3))
 
-type Tab = 'sampling' | 'hist' | 'summary' | 'classical' | 'independent'
+type Tab = 'sampling' | 'hist' | 'summary' | 'classical' | 'independent' | 'case' | 'event' | 'frequency'
 const tab = ref<Tab>('sampling')
 
 /* ================= 例 1：分层抽样 ================= */
@@ -238,13 +238,136 @@ function setIndepStep(i: number) {
   pA.value = 2 / 3
   pB.value = 1 / 2
 }
+/* ================= 例 6：统计分析案例 ================= */
+const caseTotal = ref(2000)
+const caseSampleHit = ref(120)
+const caseInfo = computed(() => {
+  const rate = caseSampleHit.value / 200
+  return { rate: (rate * 100).toFixed(1), estimate: Math.round(caseTotal.value * rate) }
+})
+const caseQuiz = makeQuiz(
+  [
+    { key: 'A', text: '800 人' },
+    { key: 'B', text: '1000 人' },
+    { key: 'C', text: '1200 人' },
+    { key: 'D', text: '1500 人' }
+  ],
+  'C',
+  '样本达标率 = 120/200 = 60%，用样本估计总体：全校达标人数约为 2000×60% = 1200 人。',
+  '先算样本频率 120/200 = 0.6，再乘总体容量 2000，得 1200 人。'
+)
+const caseSteps = [
+  '① 明确问题：估计全校 2000 名学生的运动达标人数。采用样本估计总体的思想。',
+  '② 抽取一个容量为 200 的样本，其中达标 120 人，样本达标频率为 120/200 = 0.6。',
+  '③ 用样本频率估计总体概率（比例），全校达标人数约为 2000×0.6 = 1200 人。',
+  '④ 注意：样本必须具有随机性与代表性；样本容量越大，估计通常越稳定可靠，但估计值不一定是精确值。',
+  '⑤ 方法：统计分析流程“明确问题 → 抽样 → 整理数据 → 用样本估计总体 → 作出结论”；解答题要写清样本频率与总体容量的乘积。'
+]
+const caseStep = ref(0)
+function setCaseStep(i: number) {
+  caseStep.value = clamp(i, 0, caseSteps.length - 1)
+  caseTotal.value = 2000
+  caseSampleHit.value = 120
+}
+
+/* ================= 例 7：随机事件与概率性质 ================= */
+type EventPreset = 'intersect' | 'mutex' | 'opposite'
+const eventPreset = ref<EventPreset>('intersect')
+const eventInfo = computed(() => {
+  const A = eventPreset.value === 'mutex' ? [1, 2] : eventPreset.value === 'opposite' ? [1, 3, 5] : [2, 4, 6]
+  const B = eventPreset.value === 'mutex' ? [3, 4] : eventPreset.value === 'opposite' ? [2, 4, 6] : [5, 6]
+  const inter = A.filter((x) => B.includes(x))
+  const union = [...new Set([...A, ...B])]
+  return {
+    A,
+    B,
+    inter,
+    union,
+    pab: inter.length / 6,
+    punion: union.length / 6,
+    mutex: inter.length === 0,
+    opposite: inter.length === 0 && union.length === 6
+  }
+})
+const eventQuiz = makeQuiz(
+  [
+    { key: 'A', text: '1/2' },
+    { key: 'B', text: '2/3' },
+    { key: 'C', text: '5/6' },
+    { key: 'D', text: '3/4' }
+  ],
+  'B',
+  'A∩B = {6}，P(A∪B) = P(A) + P(B) − P(A∩B) = 3/6 + 2/6 − 1/6 = 4/6 = 2/3。',
+  'A = {2,4,6}，B = {5,6}，A∪B = {2,4,5,6} 共 4 个样本点，P(A∪B) = 4/6 = 2/3。'
+)
+const eventSteps = [
+  '① 掷一枚骰子，样本空间 Ω = {1,2,3,4,5,6}，共 6 个等可能样本点。',
+  '② 设 A = “点数为偶数” = {2,4,6}，B = “点数大于 4” = {5,6}，则 P(A) = 3/6 = 1/2，P(B) = 2/6 = 1/3。',
+  '③ A∩B = {6}，说明 A、B 可以同时发生，不互斥；P(A∩B) = 1/6。',
+  '④ 由加法公式 P(A∪B) = P(A) + P(B) − P(A∩B) = 1/2 + 1/3 − 1/6 = 2/3；也可直接数 A∪B = {2,4,5,6} 得 4/6 = 2/3。',
+  '⑤ 方法：概率性质题先列样本空间与事件集合，互斥看交集是否为空，对立看交集为空且并集为 Ω；“至少”常转化为对立事件。'
+]
+const eventStep = ref(0)
+function setEventStep(i: number) {
+  eventStep.value = clamp(i, 0, eventSteps.length - 1)
+  eventPreset.value = (['intersect', 'intersect', 'intersect', 'intersect', 'opposite'] as EventPreset[])[eventStep.value]
+}
+
+/* ================= 例 8：频率与概率 ================= */
+const freqP = ref(0.7)
+const freqN = ref(100)
+const freqSimN = ref(0)
+const freqHeads = ref(0)
+const freqInfo = computed(() => {
+  const simFreq = freqSimN.value > 0 ? freqHeads.value / freqSimN.value : 0
+  return {
+    expected: Math.round(freqP.value * freqN.value),
+    simFreq: simFreq.toFixed(3),
+    simCount: freqSimN.value,
+    hits: freqHeads.value
+  }
+})
+function simulateFreq(times: number) {
+  let h = freqHeads.value
+  for (let i = 0; i < times; i++) if (Math.random() < freqP.value) h += 1
+  freqHeads.value = h
+  freqSimN.value += times
+}
+function resetFreq() {
+  freqHeads.value = 0
+  freqSimN.value = 0
+}
+const freqQuiz = makeQuiz(
+  [
+    { key: 'A', text: '频率就是概率' },
+    { key: 'B', text: '概率随试验次数变化' },
+    { key: 'C', text: '大量重复试验时，频率稳定在概率附近' },
+    { key: 'D', text: '试验次数越多，频率一定等于概率' }
+  ],
+  'C',
+  '频率是试验得到的变化的值，概率是确定的；大量重复试验下频率稳定于概率附近，但频率不一定等于概率。',
+  '频率具有随机性，概率是事件固有属性；随着试验次数增加，频率会在概率附近摆动并趋于稳定。'
+)
+const freqSteps = [
+  '① 频率 = 频数 / 试验次数，是试验得到的值，会随试验结果变化；概率是事件本身固有的确定值。',
+  '② 大量重复试验中，频率会稳定在概率附近，因此可以用频率估计概率，例如抛硬币 1000 次正面 512 次，频率 0.512，可估计概率约为 0.5。',
+  '③ 用随机数模拟：命中率为 0.7 的投篮可用 1~10 的随机整数模拟，出现 1~7 表示命中、8~10 表示未命中，再统计频率估计概率。',
+  '④ 游戏公平性判断：分别计算双方获胜的概率，若相等则公平，否则可调整规则；也可用频率估计双方获胜概率。',
+  '⑤ 方法：区分“频率（试验值、可变）”与“概率（客观值、确定）”；估计类问题用大量重复试验的频率；注意小概率事件也可能发生。'
+]
+const freqStep = ref(0)
+function setFreqStep(i: number) {
+  freqStep.value = clamp(i, 0, freqSteps.length - 1)
+  freqP.value = 0.7
+  freqN.value = [100, 100, 100, 100, 100][freqStep.value]
+}
 </script>
 
 <template>
   <div class="m2-anim stats-prob-coach">
     <div class="m2-head">
       <span class="m2-title">统计与概率 · 例题精讲</span>
-      <span class="m2-sub">分层抽样、直方图与百分位数、分层方差、古典概型、独立事件</span>
+      <span class="m2-sub">分层抽样、直方图与百分位数、分层方差、古典概型、独立事件、统计案例、随机事件、频率与概率</span>
     </div>
     <div class="m2-tabs">
       <button :class="{ on: tab === 'sampling' }" @click="tab = 'sampling'">例 1 · 分层抽样</button>
@@ -252,6 +375,9 @@ function setIndepStep(i: number) {
       <button :class="{ on: tab === 'summary' }" @click="tab = 'summary'">例 3 · 分层方差</button>
       <button :class="{ on: tab === 'classical' }" @click="tab = 'classical'">例 4 · 古典概型</button>
       <button :class="{ on: tab === 'independent' }" @click="tab = 'independent'">例 5 · 相互独立</button>
+      <button :class="{ on: tab === 'case' }" @click="tab = 'case'">例 6 · 统计案例</button>
+      <button :class="{ on: tab === 'event' }" @click="tab = 'event'">例 7 · 随机事件</button>
+      <button :class="{ on: tab === 'frequency' }" @click="tab = 'frequency'">例 8 · 频率与概率</button>
     </div>
 
     <!-- 例 1 -->
@@ -379,7 +505,7 @@ function setIndepStep(i: number) {
     </template>
 
     <!-- 例 5 -->
-    <template v-else>
+    <template v-else-if="tab === 'independent'">
       <div class="m2-qbox">
         <div class="m2-qtitle">例 5 甲、乙两人独立参加答题，甲通过的概率为 2/3，乙通过的概率为 1/2。（1）求两人都通过的概率；（2）求至少一人通过的概率。</div>
         <div class="m2-quiz-title">自测：两人都通过的概率为（　）</div>
@@ -412,6 +538,125 @@ function setIndepStep(i: number) {
       <div class="m2-steps"><div v-for="(s, i) in indepSteps" :key="i" class="m2-step" :class="{ active: i === indepStep }">{{ s }}</div></div>
       <div class="m2-picks"><button :disabled="indepStep === 0" @click="setIndepStep(indepStep - 1)">上一步</button><button :disabled="indepStep >= indepSteps.length - 1" @click="setIndepStep(indepStep + 1)">下一步</button></div>
       <div class="m2-row"><b>方法提炼</b><span>独立事件“同时发生”用乘法；互斥事件“至少一个”用加法；“至少有一个”通用对立事件 1 − P(一个都没有)。</span></div>
+    </template>
+    <!-- 例 6 -->
+    <template v-else-if="tab === 'case'">
+      <div class="m2-qbox">
+        <div class="m2-qtitle">例 6 某校共有学生 2000 人，随机抽取 200 人调查每周运动是否达标，其中 120 人达标。估计该校运动达标的学生人数。</div>
+        <div class="m2-quiz-title">自测：估计全校达标人数约为（　）</div>
+        <div class="m2-picks opts"><button v-for="o in caseQuiz.options" :key="o.key" :class="{ on: caseQuiz.sel === o.key }" @click="pickQuiz(caseQuiz, o.key)"><b>{{ o.key }}.</b> {{ o.text }}</button></div>
+        <div class="m2-picks"><button :disabled="!caseQuiz.sel" @click="caseQuiz.checked = true">提交答案</button></div>
+        <div v-if="caseQuiz.checked" class="m2-row" :class="caseQuiz.sel === caseQuiz.answer ? 'ok' : 'bad'"><b>{{ caseQuiz.sel === caseQuiz.answer ? '回答正确！' : '再想一想，正确答案是 ' + caseQuiz.answer }}</b><span>{{ caseQuiz.sel === caseQuiz.answer ? caseQuiz.rightTip : caseQuiz.wrongTip }}</span></div>
+      </div>
+      <div class="m2-formula">估计总体中具有某特征的人数 = 总体容量 × 样本频率</div>
+      <svg class="m2-svg" viewBox="0 0 640 260" role="img" aria-label="用样本估计总体演示">
+        <text x="40" y="56" font-size="12" fill="#93c5fd">样本（200 人）</text>
+        <rect x="40" y="70" width="520" height="30" rx="8" fill="#0f172a" stroke="#334155" />
+        <rect x="40" y="70" :width="(caseSampleHit / 200) * 520" height="30" rx="8" fill="#4ade80" opacity="0.85" />
+        <text x="572" y="90" font-size="12" fill="#86efac">{{ caseInfo.rate }}%</text>
+        <text x="40" y="146" font-size="12" fill="#93c5fd">总体（{{ caseTotal }} 人）估计</text>
+        <rect x="40" y="160" width="520" height="30" rx="8" fill="#0f172a" stroke="#334155" />
+        <rect x="40" y="160" :width="caseInfo.estimate / caseTotal * 520" height="30" rx="8" fill="#fbbf24" opacity="0.85" />
+        <text x="572" y="180" font-size="12" fill="#fde68a">≈ {{ caseInfo.estimate }} 人</text>
+        <text x="40" y="224" font-size="11" fill="#94a3b8">样本达标率 120/200 = 0.6，估计总体达标人数 2000 × 0.6 = 1200</text>
+      </svg>
+      <div class="m2-sliders">
+        <label><span>全校人数 = {{ caseTotal }}</span><input v-model.number="caseTotal" type="range" min="1000" max="3000" step="100" /></label>
+        <label><span>样本中达标人数（样本容量 200）= {{ caseSampleHit }}</span><input v-model.number="caseSampleHit" type="range" min="60" max="180" step="10" /></label>
+      </div>
+      <div class="m2-readout"><span>样本达标率 = {{ caseInfo.rate }}%</span><span>总体容量 = {{ caseTotal }}</span><span class="ok-text">估计达标 ≈ {{ caseInfo.estimate }} 人</span></div>
+      <div class="m2-analysis-head">答案解析</div>
+      <div class="m2-row"><b>答案</b><span>约 1200 人。</span></div>
+      <div class="m2-row"><b>解析</b><span>样本达标频率 = 120/200 = 0.6。用样本频率估计总体比例，全校达标人数约为 2000×0.6 = 1200 人。</span></div>
+      <div class="m2-steps"><div v-for="(s, i) in caseSteps" :key="i" class="m2-step" :class="{ active: i === caseStep }">{{ s }}</div></div>
+      <div class="m2-picks"><button :disabled="caseStep === 0" @click="setCaseStep(caseStep - 1)">上一步</button><button :disabled="caseStep >= caseSteps.length - 1" @click="setCaseStep(caseStep + 1)">下一步</button></div>
+      <div class="m2-row"><b>方法提炼</b><span>用样本估计总体：先求样本频率（比例或平均数），再乘总体容量；答题时交代样本具有代表性，并说明“约为”而非确定值。</span></div>
+    </template>
+
+    <!-- 例 7 -->
+    <template v-else-if="tab === 'event'">
+      <div class="m2-qbox">
+        <div class="m2-qtitle">例 7 掷一枚质地均匀的骰子，设 A = “点数为偶数”，B = “点数大于 4”。求 P(A∪B)。</div>
+        <div class="m2-quiz-title">自测：P(A∪B) =（　）</div>
+        <div class="m2-picks opts"><button v-for="o in eventQuiz.options" :key="o.key" :class="{ on: eventQuiz.sel === o.key }" @click="pickQuiz(eventQuiz, o.key)"><b>{{ o.key }}.</b> {{ o.text }}</button></div>
+        <div class="m2-picks"><button :disabled="!eventQuiz.sel" @click="eventQuiz.checked = true">提交答案</button></div>
+        <div v-if="eventQuiz.checked" class="m2-row" :class="eventQuiz.sel === eventQuiz.answer ? 'ok' : 'bad'"><b>{{ eventQuiz.sel === eventQuiz.answer ? '回答正确！' : '再想一想，正确答案是 ' + eventQuiz.answer }}</b><span>{{ eventQuiz.sel === eventQuiz.answer ? eventQuiz.rightTip : eventQuiz.wrongTip }}</span></div>
+      </div>
+      <div class="m2-formula">P(A∪B) = P(A) + P(B) − P(A∩B)；互斥时 P(A∩B) = 0</div>
+      <div class="m2-picks">
+        <button :class="{ on: eventPreset === 'intersect' }" @click="eventPreset = 'intersect'">例 7：A 偶，B &gt; 4</button>
+        <button :class="{ on: eventPreset === 'mutex' }" @click="eventPreset = 'mutex'">互斥：A={1,2}，B={3,4}</button>
+        <button :class="{ on: eventPreset === 'opposite' }" @click="eventPreset = 'opposite'">对立：奇数与偶数</button>
+      </div>
+      <svg class="m2-svg" viewBox="0 0 640 240" role="img" aria-label="随机事件关系演示">
+        <text x="30" y="34" font-size="12" fill="#94a3b8">样本空间 Ω = {1, 2, 3, 4, 5, 6}</text>
+        <g v-for="n in 6" :key="n">
+          <rect
+            :x="30 + (n - 1) * 92"
+            y="56"
+            width="72"
+            height="72"
+            rx="12"
+            :fill="eventInfo.A.includes(n) || eventInfo.B.includes(n) ? '#172554' : '#0f172a'"
+            stroke="#60a5fa"
+            stroke-width="1.8"
+          />
+          <text :x="66 + (n - 1) * 92" y="100" text-anchor="middle" font-size="20" font-weight="700" fill="#93c5fd">{{ n }}</text>
+          <text v-if="eventInfo.A.includes(n)" :x="66 + (n - 1) * 92" y="148" text-anchor="middle" font-size="11" fill="#86efac">A</text>
+          <text v-if="eventInfo.B.includes(n)" :x="66 + (n - 1) * 92" y="166" text-anchor="middle" font-size="11" fill="#f9a8d4">B</text>
+        </g>
+        <text x="30" y="204" font-size="12" fill="#cbd5e1">A = { {{ eventInfo.A.join(', ') }} }，B = { {{ eventInfo.B.join(', ') }} }</text>
+        <text x="30" y="230" font-size="12" fill="#fde68a">
+          {{ eventInfo.mutex ? (eventInfo.opposite ? 'A、B 互斥且对立' : 'A、B 互斥：A∩B = ∅') : 'A∩B = {' + eventInfo.inter.join(', ') + '}，不互斥' }}
+        </text>
+      </svg>
+      <div class="m2-readout"><span>P(A) = {{ eventInfo.A.length }}/6</span><span>P(B) = {{ eventInfo.B.length }}/6</span><span>P(A∩B) = {{ eventInfo.inter.length }}/6</span><span class="ok-text">P(A∪B) = {{ eventInfo.union.length }}/6 = {{ (eventInfo.punion).toFixed(2) }}</span></div>
+      <div class="m2-analysis-head">答案解析</div>
+      <div class="m2-row"><b>答案</b><span>2/3。</span></div>
+      <div class="m2-row"><b>解析</b><span>A = {2,4,6}，B = {5,6}，A∩B = {6} 非空，不互斥。P(A∪B) = P(A) + P(B) − P(A∩B) = 3/6 + 2/6 − 1/6 = 4/6 = 2/3（或直接数 A∪B = {2,4,5,6}）。</span></div>
+      <div class="m2-steps"><div v-for="(s, i) in eventSteps" :key="i" class="m2-step" :class="{ active: i === eventStep }">{{ s }}</div></div>
+      <div class="m2-picks"><button :disabled="eventStep === 0" @click="setEventStep(eventStep - 1)">上一步</button><button :disabled="eventStep >= eventSteps.length - 1" @click="setEventStep(eventStep + 1)">下一步</button></div>
+      <div class="m2-row"><b>方法提炼</b><span>事件关系用集合理解：互斥 ⇔ 交集为空，对立 ⇔ 交集为空且并集为全集；概率加法公式别漏减交集；求“至少/至多”可考虑对立事件。</span></div>
+    </template>
+
+    <!-- 例 8 -->
+    <template v-else>
+      <div class="m2-qbox">
+        <div class="m2-qtitle">例 8 某射手投篮命中率为 0.7，用 1~10 的随机整数模拟投篮（1~7 表示命中，8~10 表示未命中）。用频率估计概率，并判断下列说法。</div>
+        <div class="m2-quiz-title">自测：下列关于频率与概率的说法正确的是（　）</div>
+        <div class="m2-picks opts"><button v-for="o in freqQuiz.options" :key="o.key" :class="{ on: freqQuiz.sel === o.key }" @click="pickQuiz(freqQuiz, o.key)"><b>{{ o.key }}.</b> {{ o.text }}</button></div>
+        <div class="m2-picks"><button :disabled="!freqQuiz.sel" @click="freqQuiz.checked = true">提交答案</button></div>
+        <div v-if="freqQuiz.checked" class="m2-row" :class="freqQuiz.sel === freqQuiz.answer ? 'ok' : 'bad'"><b>{{ freqQuiz.sel === freqQuiz.answer ? '回答正确！' : '再想一想，正确答案是 ' + freqQuiz.answer }}</b><span>{{ freqQuiz.sel === freqQuiz.answer ? freqQuiz.rightTip : freqQuiz.wrongTip }}</span></div>
+      </div>
+      <div class="m2-formula">频率 = 频数/试验次数；大量重复试验中频率稳定于概率附近</div>
+      <svg class="m2-svg" viewBox="0 0 640 260" role="img" aria-label="频率与概率对比演示">
+        <line class="m2-axis" x1="60" y1="210" x2="600" y2="210" />
+        <line class="m2-axis" x1="60" y1="210" x2="60" y2="30" />
+        <rect x="150" :y="210 - freqP * 180" width="90" :height="freqP * 180" rx="6" fill="#60a5fa" opacity="0.85" />
+        <text x="195" :y="210 - freqP * 180 - 10" text-anchor="middle" font-size="12" fill="#93c5fd">概率 {{ freqP.toFixed(1) }}</text>
+        <text x="195" y="232" text-anchor="middle" font-size="12" fill="#94a3b8">理论概率</text>
+        <rect x="360" :y="210 - (freqSimN > 0 ? Number(freqInfo.simFreq) : 0) * 180" width="90" :height="(freqSimN > 0 ? Number(freqInfo.simFreq) : 0) * 180" rx="6" fill="#4ade80" opacity="0.85" />
+        <text x="405" :y="210 - (freqSimN > 0 ? Number(freqInfo.simFreq) : 0) * 180 - 10" text-anchor="middle" font-size="12" fill="#86efac">频率 {{ freqInfo.simFreq }}</text>
+        <text x="405" y="232" text-anchor="middle" font-size="12" fill="#94a3b8">模拟 {{ freqInfo.simCount }} 次（命中 {{ freqInfo.hits }}）</text>
+        <line x1="60" :y1="210 - freqP * 180" x2="600" :y2="210 - freqP * 180" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="6 4" />
+      </svg>
+      <div class="m2-sliders">
+        <label><span>命中率 p = {{ freqP.toFixed(1) }}</span><input v-model.number="freqP" type="range" min="0.1" max="0.9" step="0.1" /></label>
+        <label><span>预计投篮次数 n = {{ freqN }}（命中约 {{ freqInfo.expected }} 次）</span><input v-model.number="freqN" type="range" min="100" max="1000" step="100" /></label>
+      </div>
+      <div class="m2-picks">
+        <button @click="simulateFreq(20)">模拟 20 次</button>
+        <button @click="simulateFreq(100)">模拟 100 次</button>
+        <button @click="simulateFreq(500)">模拟 500 次</button>
+        <button @click="resetFreq()">重置</button>
+      </div>
+      <div class="m2-readout"><span>理论概率 = {{ freqP.toFixed(1) }}</span><span>模拟频率 = {{ freqInfo.simFreq }}</span><span class="ok-text">预计 {{ freqN }} 次命中约 {{ freqInfo.expected }} 次</span></div>
+      <div class="m2-analysis-head">答案解析</div>
+      <div class="m2-row"><b>答案</b><span>C。</span></div>
+      <div class="m2-row"><b>解析</b><span>频率是试验值，会随试验次数变化；概率是确定的客观值。大量重复试验时频率稳定在概率附近，可用频率估计概率，但频率不一定等于概率。故 C 正确，A、B、D 错误。</span></div>
+      <div class="m2-steps"><div v-for="(s, i) in freqSteps" :key="i" class="m2-step" :class="{ active: i === freqStep }">{{ s }}</div></div>
+      <div class="m2-picks"><button :disabled="freqStep === 0" @click="setFreqStep(freqStep - 1)">上一步</button><button :disabled="freqStep >= freqSteps.length - 1" @click="setFreqStep(freqStep + 1)">下一步</button></div>
+      <div class="m2-row"><b>方法提炼</b><span>随机模拟四步：建立概率模型 → 规定随机数含义 → 统计试验结果 → 用频率估计概率；小样本频率可能偏差大，试验次数越多估计通常越稳定。</span></div>
     </template>
   </div>
 </template>

@@ -1,0 +1,444 @@
+/* 高一下物理动画与精讲通用样式（深色默认 + 浅色主题覆盖） */
+.p2-player {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 16px;
+  margin: 16px 0;
+  color: #e2e8f0;
+}
+.p2-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+.p2-head .title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+.p2-head .sub {
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+.p2-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.p2-tabs button {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.p2-tabs button.on {
+  background: #172554;
+  border-color: #3b82f6;
+  color: #bfdbfe;
+  font-weight: 700;
+}
+.p2-tabs button:hover {
+  border-color: #3b82f6;
+}
+.p2-qbox {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.p2-qtitle {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: #f1f5f9;
+  font-weight: 600;
+  white-space: pre-line;
+}
+.p2-quiz-title {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #cbd5e1;
+  white-space: pre-line;
+}
+.p2-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.p2-picks button {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  cursor: pointer;
+  text-align: left;
+}
+.p2-picks button.on {
+  background: #172554;
+  border-color: #3b82f6;
+  color: #bfdbfe;
+  font-weight: 700;
+}
+.p2-picks button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.p2-picks.opts button {
+  flex: 1 1 260px;
+}
+.p2-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: #cbd5e1;
+  white-space: pre-line;
+}
+.p2-row b {
+  color: #93c5fd;
+  flex: 0 0 auto;
+}
+.p2-row.ok {
+  border-color: #10b981;
+}
+.p2-row.ok b {
+  color: #34d399;
+}
+.p2-row.bad {
+  border-color: #ef4444;
+}
+.p2-row.bad b {
+  color: #f87171;
+}
+.p2-method b {
+  color: #fbbf24;
+}
+.p2-formula {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #0f172a;
+  border-left: 3px solid #3b82f6;
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #bfdbfe;
+  font-family: Consolas, 'Courier New', monospace;
+  white-space: pre-line;
+}
+.p2-analysis-head {
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fbbf24;
+}
+.p2-steps {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.p2-step {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  font-size: 12.5px;
+  color: #94a3b8;
+  line-height: 1.75;
+  cursor: pointer;
+  white-space: pre-line;
+}
+.p2-step.active {
+  border-color: #f59e0b;
+  color: #fde68a;
+  background: #1e293b;
+}
+.p2-diagram {
+  margin-top: 10px;
+}
+.p2-diagram-label {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+.p2-diagram-body svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #0b1220;
+  border: 1px solid #334155;
+  border-radius: 12px;
+}
+.p2-example .p2-row:first-of-type {
+  margin-top: 8px;
+}
+.p2-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.p2-btn {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.p2-btn.on,
+.p2-btn:hover {
+  border-color: #3b82f6;
+  color: #bfdbfe;
+}
+.p2-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.p2-sliders {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.p2-sliders label {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 10px;
+  align-items: center;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  font-family: Consolas, 'Courier New', monospace;
+}
+.p2-sliders input[type='range'] {
+  accent-color: #3b82f6;
+}
+.p2-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.p2-readout span {
+  padding: 6px 10px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  font-family: Consolas, 'Courier New', monospace;
+}
+.p2-note {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: #94a3b8;
+  line-height: 1.7;
+}
+.p2-formulas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.p2-formulas span {
+  padding: 8px 10px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  line-height: 1.65;
+  font-family: Consolas, 'Courier New', monospace;
+}
+.p2-formulas b {
+  color: #93c5fd;
+}
+
+/* SVG 通用配色（通过类名适配浅色主题） */
+.p2-diagram-body svg .p2-bg { fill: #0b1220; }
+.p2-diagram-body svg .p2-panel { fill: #1e293b; stroke: #334155; }
+.p2-diagram-body svg .p2-grid { stroke: #334155; }
+.p2-diagram-body svg .p2-axis { stroke: #94a3b8; }
+.p2-diagram-body svg .p2-text { fill: #cbd5e1; }
+.p2-diagram-body svg .p2-muted { fill: #94a3b8; }
+.p2-diagram-body svg .p2-blue { fill: #60a5fa; }
+.p2-diagram-body svg .p2-blue-s { stroke: #60a5fa; }
+.p2-diagram-body svg .p2-amber { fill: #fbbf24; }
+.p2-diagram-body svg .p2-amber-s { stroke: #fbbf24; }
+.p2-diagram-body svg .p2-green { fill: #34d399; }
+.p2-diagram-body svg .p2-green-s { stroke: #34d399; }
+.p2-diagram-body svg .p2-red { fill: #f87171; }
+.p2-diagram-body svg .p2-red-s { stroke: #f87171; }
+.p2-diagram-body svg .p2-orange { fill: #fb923c; }
+.p2-diagram-body svg .p2-orange-s { stroke: #fb923c; }
+.p2-diagram-body svg .p2-purple { fill: #c084fc; }
+.p2-diagram-body svg .p2-purple-s { stroke: #c084fc; }
+.p2-diagram-body svg .p2-fill-blue { fill: #1d4ed8; stroke: #93c5fd; }
+.p2-diagram-body svg .p2-fill-panel { fill: #1e293b; stroke: #475569; }
+.p2-diagram-body svg .p2-dash { stroke-dasharray: 5 5; }
+.p2-diagram-body svg .p2-dot { fill: #fbbf24; }
+.p2-diagram-body svg .p2-ball { fill: #60a5fa; stroke: #dbeafe; stroke-width: 1.5; }
+.p2-diagram-body svg .p2-arrow { fill: none; stroke-width: 2.5; }
+.p2-diagram-body svg .p2-move {
+  animation: p2-float 2.4s ease-in-out infinite alternate;
+}
+.p2-diagram-body svg .p2-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: p2-spin 3.2s linear infinite;
+}
+.p2-diagram-body svg .p2-pulse {
+  animation: p2-pulse 1.6s ease-in-out infinite;
+}
+@keyframes p2-float {
+  from { transform: translateX(-18px); }
+  to { transform: translateX(18px); }
+}
+@keyframes p2-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes p2-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p2-diagram-body svg .p2-move,
+  .p2-diagram-body svg .p2-spin,
+  .p2-diagram-body svg .p2-pulse {
+    animation: none;
+  }
+}
+
+/* 浅色主题 */
+.app-root.theme-light .p2-player {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+.app-root.theme-light .p2-head .title {
+  color: #0f172a;
+}
+.app-root.theme-light .p2-head .sub,
+.app-root.theme-light .p2-note,
+.app-root.theme-light .p2-diagram-label {
+  color: #475569;
+}
+.app-root.theme-light .p2-tabs button {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+.app-root.theme-light .p2-tabs button.on {
+  background: #dbeafe;
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+.app-root.theme-light .p2-qbox,
+.app-root.theme-light .p2-row,
+.app-root.theme-light .p2-step,
+.app-root.theme-light .p2-formula,
+.app-root.theme-light .p2-readout span,
+.app-root.theme-light .p2-formulas span {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+.app-root.theme-light .p2-qtitle {
+  color: #0f172a;
+}
+.app-root.theme-light .p2-quiz-title {
+  color: #334155;
+}
+.app-root.theme-light .p2-picks button,
+.app-root.theme-light .p2-btn {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+.app-root.theme-light .p2-picks button.on,
+.app-root.theme-light .p2-btn.on,
+.app-root.theme-light .p2-btn:hover {
+  background: #dbeafe;
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+.app-root.theme-light .p2-row b {
+  color: #1d4ed8;
+}
+.app-root.theme-light .p2-row.ok b {
+  color: #047857;
+}
+.app-root.theme-light .p2-row.bad b {
+  color: #b91c1c;
+}
+.app-root.theme-light .p2-method b {
+  color: #b45309;
+}
+.app-root.theme-light .p2-formula {
+  color: #1d4ed8;
+}
+.app-root.theme-light .p2-analysis-head {
+  color: #b45309;
+}
+.app-root.theme-light .p2-step {
+  color: #64748b;
+}
+.app-root.theme-light .p2-step.active {
+  border-color: #d97706;
+  color: #92400e;
+  background: #fffbeb;
+}
+.app-root.theme-light .p2-sliders label,
+.app-root.theme-light .p2-readout span {
+  color: #334155;
+}
+.app-root.theme-light .p2-diagram-body svg {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+.app-root.theme-light .p2-diagram-body svg .p2-bg { fill: #f8fafc; }
+.app-root.theme-light .p2-diagram-body svg .p2-panel { fill: #ffffff; stroke: #cbd5e1; }
+.app-root.theme-light .p2-diagram-body svg .p2-grid { stroke: #cbd5e1; }
+.app-root.theme-light .p2-diagram-body svg .p2-axis { stroke: #475569; }
+.app-root.theme-light .p2-diagram-body svg .p2-text { fill: #1e293b; }
+.app-root.theme-light .p2-diagram-body svg .p2-muted { fill: #475569; }
+.app-root.theme-light .p2-diagram-body svg .p2-blue { fill: #2563eb; }
+.app-root.theme-light .p2-diagram-body svg .p2-blue-s { stroke: #2563eb; }
+.app-root.theme-light .p2-diagram-body svg .p2-amber { fill: #b45309; }
+.app-root.theme-light .p2-diagram-body svg .p2-amber-s { stroke: #b45309; }
+.app-root.theme-light .p2-diagram-body svg .p2-green { fill: #047857; }
+.app-root.theme-light .p2-diagram-body svg .p2-green-s { stroke: #047857; }
+.app-root.theme-light .p2-diagram-body svg .p2-red { fill: #b91c1c; }
+.app-root.theme-light .p2-diagram-body svg .p2-red-s { stroke: #b91c1c; }
+.app-root.theme-light .p2-diagram-body svg .p2-orange { fill: #c2410c; }
+.app-root.theme-light .p2-diagram-body svg .p2-orange-s { stroke: #c2410c; }
+.app-root.theme-light .p2-diagram-body svg .p2-purple { fill: #7e22ce; }
+.app-root.theme-light .p2-diagram-body svg .p2-purple-s { stroke: #7e22ce; }
+.app-root.theme-light .p2-diagram-body svg .p2-fill-blue { fill: #bfdbfe; stroke: #2563eb; }
+.app-root.theme-light .p2-diagram-body svg .p2-fill-panel { fill: #ffffff; stroke: #94a3b8; }
+.app-root.theme-light .p2-diagram-body svg .p2-dot { fill: #b45309; }
+.app-root.theme-light .p2-diagram-body svg .p2-ball { fill: #2563eb; stroke: #1e3a8a; }
+.app-root.theme-light .p2-diagram-body svg .p2-arrow { stroke-width: 2.5; }
+@media (max-width: 560px) {
+  .p2-sliders label {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

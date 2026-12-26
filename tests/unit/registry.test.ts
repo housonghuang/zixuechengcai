@@ -20,13 +20,14 @@ describe('registry', () => {
     await loadAllSubjects()
   })
 
-  it('注册了高中数学（高一上、高一下）、物理、化学、生物、小学六年级数学和初一上册数学', () => {
+  it('注册了高中数学（高一上、高一下）、物理（高一上、高一下）、化学、生物、小学六年级数学和初一上册数学', () => {
     expect(subjects.map((s) => s.id)).toEqual([
       'math',
       'physics',
       'chemistry',
       'biology',
       'math-2',
+      'physics-2',
       'primary-math',
       'primary-math-2',
       'junior-math'
@@ -37,6 +38,9 @@ describe('registry', () => {
     expect(getSubject('math-2')?.name).toBe('数学')
     expect(getSubject('math-2')?.chapters.every((c) => c.gradeId === 'g1s2')).toBe(true)
     expect(getSubject('math-2')?.chapters).toHaveLength(5)
+    expect(getSubject('physics-2')?.name).toBe('物理')
+    expect(getSubject('physics-2')?.chapters.every((c) => c.gradeId === 'g1s2')).toBe(true)
+    expect(getSubject('physics-2')?.chapters).toHaveLength(4)
     expect(getSubject('primary-math')?.name).toBe('数学')
     expect(getSubject('primary-math')?.chapters.every((c) => c.gradeId === 'g6s1')).toBe(true)
     expect(getSubject('primary-math-2')?.chapters.every((c) => c.gradeId === 'g6s2')).toBe(true)

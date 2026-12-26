@@ -68,12 +68,12 @@ const isMath = computed(
   () => subjectId.value === 'math' || subjectId.value === 'math-2' || subjectId.value === 'junior-math'
 )
 const hasSymbolPad = computed(() =>
-  ['chemistry', 'physics', 'math', 'math-2', 'junior-math'].includes(subjectId.value)
+  ['chemistry', 'physics', 'physics-2', 'math', 'math-2', 'junior-math'].includes(subjectId.value)
 )
 const fillPlaceholder = computed(() => {
   if (subjectId.value === 'chemistry') return '输入答案（可用简写）'
   if (isMath.value) return '输入数值、区间或表达式'
-  if (subjectId.value === 'physics') return '输入数值和单位'
+  if (subjectId.value === 'physics' || subjectId.value === 'physics-2') return '输入数值和单位'
   return '输入答案'
 })
 const fillHint = computed(() => {
@@ -83,14 +83,14 @@ const fillHint = computed(() => {
   if (isMath.value) {
     return '可输入数值、集合、区间或表达式，如 {1,2}、x≥1、π/3；也可点符号栏。'
   }
-  if (subjectId.value === 'physics') {
+  if (subjectId.value === 'physics' || subjectId.value === 'physics-2') {
     return '可输入数值和单位，如 2 m/s、4.5 N；也可点符号栏。'
   }
   return '输入答案后提交。'
 })
 const shortHint = computed(() => {
   if (isMath.value) return '可输入表达式或结论，如 x>2、−1<x<3。'
-  if (subjectId.value === 'physics') return '可输入数值、单位和方向，如 4 m/s、水平向右。'
+  if (subjectId.value === 'physics' || subjectId.value === 'physics-2') return '可输入数值、单位和方向，如 4 m/s、水平向右。'
   if (subjectId.value === 'chemistry') return '可输入化学式、方程式或结论。'
   return '输入答案或结论。'
 })

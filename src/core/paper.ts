@@ -46,6 +46,7 @@ export interface FullPaper extends Paper {
  */
 export const PAPER_SPECS: Record<string, PaperSpec> = {
   physics: { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 90 * 60 },
+  'physics-2': { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 90 * 60 },
   chemistry: { total: 15, basic: 5, medium: 7, hard: 3, shorts: 3, durationSec: 75 * 60 },
   biology: { total: 16, basic: 4, medium: 8, hard: 4, shorts: 4, durationSec: 75 * 60 },
   math: { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
@@ -122,10 +123,12 @@ const PHYSICS_EXPERIMENT_LESSONS = new Set([
   'paper-tape',
   'hooke-law',
   'force-experiment',
-  'acceleration-experiment'
+  'acceleration-experiment',
+  'projectile-experiment',
+  'mechanical-energy-experiment'
 ])
 
-function buildPhysicsPaper(all: Tagged[]): FullPaper {
+function buildPhysicsPaper(all: Tagged[], subjectId = 'physics'): FullPaper {
   const used = new Set<string>()
 
   const singleBasic = pick(all, used, (t) => isSingle(t) && byDiff(t, 1), 4)
@@ -184,7 +187,7 @@ function buildPhysicsPaper(all: Tagged[]): FullPaper {
     }
   ]
 
-  return { sections, spec: getPaperSpec('physics'), durationSec: getPaperSpec('physics').durationSec }
+  return { sections, spec: getPaperSpec(subjectId), durationSec: getPaperSpec(subjectId).durationSec }
 }
 
 function buildChemistryPaper(all: Tagged[]): FullPaper {
@@ -412,6 +415,7 @@ function buildPrimaryPaper(all: Tagged[], subjectId: string): FullPaper {
 export function buildFullPaper(subject: Subject): FullPaper {
   const all = tagAll(subject)
   if (subject.id === 'physics') return buildPhysicsPaper(all)
+  if (subject.id === 'physics-2') return buildPhysicsPaper(all, 'physics-2')
   if (subject.id === 'chemistry') return buildChemistryPaper(all)
   if (subject.id === 'biology') return buildBiologyPaper(all)
   if (subject.id === 'math') return buildMathPaper(all)

@@ -382,6 +382,440 @@ const tabs: TabItem[] = [
         <text x="120" y="40" class="p2-muted" font-size="12">沿运动方向收缩，垂直方向不变</text>
       `)
     }
+  },
+  {
+    key: 'kepler-area',
+    label: '例 2 · 面积定律与近日远日点',
+    panel: {
+      title: '例 2（基础常考）',
+      quizTitle: '某行星沿椭圆轨道绕太阳运动，近日点到太阳的距离为 r₁，远日点到太阳的距离为 r₂，则行星在近日点与远日点的速率之比以及从近日点到远日点速率的变化分别为（　）',
+      options: [
+        { key: 'A', text: 'r₂ : r₁，一直减小' },
+        { key: 'B', text: 'r₁ : r₂，一直增大' },
+        { key: 'C', text: 'r₂ : r₁，先减小后增大' },
+        { key: 'D', text: 'r₁ : r₂，先增大后减小' }
+      ],
+      answer: 'A',
+      wrongTip: '开普勒第二定律：相等时间扫过相等面积，近日点速率最大、远日点速率最小。',
+      rightTip: 'v₁r₁ = v₂r₂，v₁ : v₂ = r₂ : r₁；从近日点到远日点速率一直减小。',
+      answerText: 'A',
+      analysis:
+        '由开普勒第二定律，行星与太阳连线在相等时间内扫过相等面积，近日点和远日点附近有 v₁r₁ = v₂r₂，所以 v₁ : v₂ = r₂ : r₁；从近日点到远日点，行星到太阳的距离不断增大，速率一直减小，A 正确。',
+      steps: [
+        '① 面积定律：相等时间扫过相等面积，近日点附近弧长与距离乘积相等。',
+        '② 取极短时间 Δt：v₁Δt·r₁ = v₂Δt·r₂，得 v₁r₁ = v₂r₂。',
+        '③ 所以 v₁ : v₂ = r₂ : r₁。',
+        '④ 从近日点到远日点，距离 r 逐渐增大，由 v ∝ 1/r 知速率一直减小。',
+        '⑤ 近日点速率最大，远日点速率最小；但面积定律不给出具体数值，只用于比较。'
+      ],
+      method: '开普勒第二定律：近日点速率最大、远日点速率最小，v₁r₁ = v₂r₂；从近日点到远日点速率一直减小，反之一直增大。',
+      formula: 'v₁r₁ = v₂r₂，v₁ : v₂ = r₂ : r₁',
+      diagramLabel: '椭圆轨道近日点与远日点',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <ellipse cx="300" cy="110" rx="180" ry="78" fill="none" class="p2-blue-s" stroke-width="2.5"/>
+        <circle cx="120" cy="110" r="18" class="p2-amber"/>
+        <text x="92" y="146" class="p2-amber" font-size="12">太阳</text>
+        <circle cx="120" cy="32" r="7" class="p2-ball"/>
+        <text x="130" y="28" class="p2-blue" font-size="12">近日点 v₁ 最大</text>
+        <circle cx="480" cy="110" r="7" class="p2-ball"/>
+        <text x="486" y="102" class="p2-blue" font-size="12">远日点 v₂ 最小</text>
+        <line x1="120" y1="110" x2="120" y2="32" class="p2-axis p2-dash"/>
+        <line x1="120" y1="110" x2="480" y2="110" class="p2-axis p2-dash"/>
+        <text x="330" y="196" class="p2-text" font-size="12">r₁、r₂ 为到太阳的距离，r₁ &lt; r₂，v₁ &gt; v₂</text>
+      `)
+    }
+  },
+  {
+    key: 'law-patch',
+    label: '例 4 · 割补法求万有引力',
+    panel: {
+      title: '例 4（模拟题改编）',
+      quizTitle: '一半径为 R、质量为 M 的均匀球体，在球内挖去一个半径为 R/2、与球心相切的球形空腔，则剩余部分对球心处一质量为 m 的质点的万有引力大小为（　）',
+      options: [
+        { key: 'A', text: 'GMm/(8R²)' },
+        { key: 'B', text: 'GMm/(4R²)' },
+        { key: 'C', text: 'GMm/(2R²)' },
+        { key: 'D', text: 'GMm/R²' }
+      ],
+      answer: 'C',
+      wrongTip: '完整球对球心处质点的引力为零；挖去的小球可视为质量集中在球心的质点。',
+      rightTip: '挖去小球质量 M/8、球心距原球心 R/2，F挖 = G(M/8)m/(R/2)² = GMm/(2R²)。',
+      answerText: 'C',
+      analysis:
+        '完整球体对球心处质点的引力为零。挖去的球半径 R/2，体积为原来的 1/8，质量 M/8，其球心到原球心距离 R/2，对球心处质点引力 F挖 = G(M/8)m/(R/2)² = GMm/(2R²)。剩余部分引力与 F挖 大小相等、方向相反（背离空腔），大小为 GMm/(2R²)，C 正确。',
+      steps: [
+        '① 补全法：先把空腔填满，视为完整均匀球体。',
+        '② 完整球体对球心处质点的引力为零（对称性，各方向引力抵消）。',
+        '③ 挖去部分：半径 R/2，体积是原球 1/8，质量 M′ = M/8。',
+        '④ 挖去部分球心距原球心 R/2，对球心处质点引力 F挖 = G(M/8)m/(R/2)² = GMm/(2R²)。',
+        '⑤ 剩余部分引力 F剩 = F完整 − F挖 = 0 − (−F挖) = GMm/(2R²)，方向背离空腔，大小 GMm/(2R²)。'
+      ],
+      method: '割补法：不完整球体 → 补成完整球，先求完整球引力（球心处为零），再减去填补部分的引力（填补部分视为球心处质点）。',
+      formula: 'F = G m₁m₂/r²；F剩 = F完整 − F挖',
+      diagramLabel: '割补法求剩余球体引力',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <circle cx="260" cy="110" r="76" class="p2-fill-blue"/>
+        <circle cx="298" cy="110" r="38" class="p2-bg"/>
+        <circle cx="298" cy="110" r="38" fill="none" class="p2-axis" stroke-dasharray="5 4"/>
+        <circle cx="260" cy="110" r="6" class="p2-dot"/>
+        <text x="248" y="138" class="p2-text" font-size="12">O（质点 m）</text>
+        <line x1="260" y1="110" x2="298" y2="110" class="p2-amber-s" stroke-width="2"/>
+        <text x="266" y="102" class="p2-amber" font-size="11">R/2</text>
+        <text x="420" y="84" class="p2-text" font-size="12">完整球对 O 处质点：F = 0</text>
+        <text x="420" y="110" class="p2-text" font-size="12">挖去球：质量 M/8，球心距 R/2</text>
+        <text x="420" y="136" class="p2-green" font-size="12">F剩 = GMm/(2R²)</text>
+      `)
+    }
+  },
+  {
+    key: 'law-rotation',
+    label: '例 5 · 重力与地球自转',
+    panel: {
+      title: '例 5（模拟题改编）',
+      quizTitle: '已知地球质量为 M、半径为 R、自转周期为 T，引力常量为 G，则地球赤道上物体的重力加速度为（　）',
+      options: [
+        { key: 'A', text: 'GM/R²' },
+        { key: 'B', text: 'GM/R² − 4π²R/T²' },
+        { key: 'C', text: 'GM/R² + 4π²R/T²' },
+        { key: 'D', text: '4π²R/T²' }
+      ],
+      answer: 'B',
+      wrongTip: '考虑自转时，万有引力一个分力提供随地球自转的向心力，剩下的才是重力。',
+      rightTip: 'GMm/R² − mg = m(4π²/T²)R，g = GM/R² − 4π²R/T²。',
+      answerText: 'B',
+      analysis:
+        '赤道上物体随地球自转，万有引力与支持力的合力提供向心力：GMm/R² − mg = m(4π²/T²)R，得 g = GM/R² − 4π²R/T²，B 正确。',
+      steps: [
+        '① 赤道上物体随地球自转做圆周运动，半径 r = R，周期 T。',
+        '② 万有引力指向地心，一个分力提供向心力 F向 = m(4π²/T²)R，另一个分力为重力 mg。',
+        '③ 列式：GMm/R² − mg = m(4π²/T²)R。',
+        '④ 解得 g = GM/R² − 4π²R/T²。',
+        '⑤ 两极处物体不随地球自转，重力最大：g极 = GM/R²；随纬度升高，g 略有增大。'
+      ],
+      method: '考虑自转：万有引力 = 重力 + 随地球自转的向心力（矢量关系）；赤道重力最小，两极重力最大；忽略自转时 GM = gR²。',
+      formula: '赤道：GMm/R² − mg = m(4π²/T²)R；两极：g = GM/R²',
+      diagramLabel: '地球自转与重力',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <circle cx="260" cy="110" r="72" class="p2-fill-blue"/>
+        <ellipse cx="260" cy="110" rx="72" ry="20" fill="none" class="p2-axis" stroke-dasharray="4 4"/>
+        <line x1="260" y1="110" x2="332" y2="110" class="p2-amber-s" stroke-width="2"/>
+        <text x="292" y="100" class="p2-amber" font-size="12">R</text>
+        <circle cx="332" cy="110" r="7" class="p2-dot"/>
+        <line x1="332" y1="110" x2="262" y2="110" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="300" y="132" class="p2-green" font-size="12">F向</text>
+        <line x1="332" y1="110" x2="392" y2="110" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
+        <text x="366" y="102" class="p2-red" font-size="12">mg</text>
+        <text x="420" y="86" class="p2-text" font-size="12">GMm/R² = mg + m(4π²/T²)R</text>
+        <text x="420" y="112" class="p2-green" font-size="12">g = GM/R² − 4π²R/T²</text>
+      `)
+    }
+  },
+  {
+    key: 'density',
+    label: '例 8 · 环绕法求天体密度',
+    panel: {
+      title: '例 8（高考常考）',
+      quizTitle: '一颗卫星绕某行星做匀速圆周运动，轨道半径为行星半径的 2 倍，周期为 T，引力常量为 G，则该行星的平均密度为（　）',
+      options: [
+        { key: 'A', text: '3π/(GT²)' },
+        { key: 'B', text: '24π/(GT²)' },
+        { key: 'C', text: '32π/(GT²)' },
+        { key: 'D', text: '96π/(GT²)' }
+      ],
+      answer: 'B',
+      wrongTip: '先用环绕法求中心天体质量 M = 4π²r³/(GT²)，注意 r = 2R，再除以体积 (4/3)πR³。',
+      rightTip: 'M = 32π²R³/(GT²)，ρ = M/[(4/3)πR³] = 24π/(GT²)。',
+      answerText: 'B',
+      analysis:
+        'r = 2R，由 GMm/r² = m(4π²/T²)r 得 M = 4π²(2R)³/(GT²) = 32π²R³/(GT²)；行星体积 V = (4/3)πR³，密度 ρ = M/V = 24π/(GT²)，B 正确。',
+      steps: [
+        '① 环绕法：GMm/r² = m(4π²/T²)r。',
+        '② 注意 r = 2R，解得 M = 4π²r³/(GT²) = 4π²×8R³/(GT²) = 32π²R³/(GT²)。',
+        '③ 行星体积 V = (4/3)πR³。',
+        '④ ρ = M/V = [32π²R³/(GT²)] / [(4/3)πR³] = 24π/(GT²)。',
+        '⑤ 特例：近地卫星 r = R 时 ρ = 3π/(GT²)。'
+      ],
+      method: '环绕法：M = 4π²r³/(GT²)；ρ = M/[(4/3)πR³] = 3πr³/(GT²R³)；注意轨道半径 r 与中心天体半径 R 的区别。',
+      formula: 'M = 4π²r³/(GT²)，ρ = 3πr³/(GT²R³)',
+      diagramLabel: '卫星轨道半径与行星半径',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <circle cx="250" cy="110" r="40" class="p2-fill-blue"/>
+        <circle cx="250" cy="110" r="80" fill="none" class="p2-green-s" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <circle cx="330" cy="110" r="7" class="p2-ball"/>
+        <line x1="250" y1="110" x2="290" y2="110" class="p2-amber-s" stroke-width="2"/>
+        <text x="258" y="102" class="p2-amber" font-size="12">R</text>
+        <line x1="250" y1="140" x2="330" y2="140" class="p2-green-s" stroke-width="2"/>
+        <text x="280" y="156" class="p2-green" font-size="12">r = 2R</text>
+        <text x="410" y="84" class="p2-text" font-size="12">M = 4π²(2R)³/(GT²)</text>
+        <text x="410" y="110" class="p2-text" font-size="12">ρ = M / [(4/3)πR³]</text>
+        <text x="410" y="136" class="p2-green" font-size="12">ρ = 24π/(GT²)</text>
+      `)
+    }
+  },
+  {
+    key: 'cosmic',
+    label: '例 10 · 宇宙速度与第一宇宙速度',
+    panel: {
+      title: '例 10（基础常考）',
+      quizTitle: '已知地球半径 R = 6.4×10⁶ m，地球表面重力加速度 g = 9.8 m/s²，则地球的第一宇宙速度约为（　）',
+      options: [
+        { key: 'A', text: '3.2 km/s' },
+        { key: 'B', text: '7.9 km/s' },
+        { key: 'C', text: '11.2 km/s' },
+        { key: 'D', text: '16.7 km/s' }
+      ],
+      answer: 'B',
+      wrongTip: '第一宇宙速度是近地卫星的环绕速度：mg = mv₁²/R。',
+      rightTip: 'v₁ = √(gR) = √(9.8×6.4×10⁶) ≈ 7.9×10³ m/s = 7.9 km/s。',
+      answerText: 'B',
+      analysis:
+        '近地卫星轨道半径 r ≈ R，万有引力（重力）提供向心力：mg = m v₁²/R，得 v₁ = √(gR) = √(9.8×6.4×10⁶) ≈ 7.9×10³ m/s = 7.9 km/s，B 正确。11.2 km/s 是第二宇宙速度，16.7 km/s 是第三宇宙速度。',
+      steps: [
+        '① 第一宇宙速度：物体在地面附近绕地球做匀速圆周运动的速度。',
+        '② 轨道半径 r ≈ R，重力（万有引力）提供向心力：mg = m v₁²/R。',
+        '③ 解得 v₁ = √(gR) = √(9.8×6.4×10⁶) ≈ 7.9×10³ m/s。',
+        '④ 也可用 v₁ = √(GM/R)，结果相同。',
+        '⑤ 第一宇宙速度是最小发射速度，也是最大环绕速度；v₂ = 11.2 km/s 脱离地球，v₃ = 16.7 km/s 脱离太阳。'
+      ],
+      method: '第一宇宙速度两种推导：mg = mv²/R → v = √(gR)；GMm/R² = mv²/R → v = √(GM/R)；数值约 7.9 km/s。',
+      formula: 'v₁ = √(gR) = √(GM/R) ≈ 7.9 km/s',
+      diagramLabel: '三个宇宙速度与发射轨迹',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <circle cx="180" cy="120" r="46" class="p2-fill-blue"/>
+        <text x="156" y="124" class="p2-text" font-size="12">地球</text>
+        <path d="M226,120 Q330,30 520,40" fill="none" class="p2-blue-s" stroke-width="2.5"/>
+        <text x="360" y="34" class="p2-blue" font-size="12">v₁ = 7.9 km/s：绕地球</text>
+        <path d="M226,120 Q380,100 560,140" fill="none" class="p2-amber-s" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="360" y="160" class="p2-amber" font-size="12">v₂ = 11.2 km/s：脱离地球</text>
+        <path d="M226,120 Q420,170 600,90" fill="none" class="p2-green-s" stroke-width="2" stroke-dasharray="3 5"/>
+        <text x="380" y="196" class="p2-green" font-size="12">v₃ = 16.7 km/s：脱离太阳</text>
+      `)
+    }
+  },
+  {
+    key: 'transfer',
+    label: '例 12 · 卫星变轨',
+    panel: {
+      title: '例 12（高考常考）',
+      quizTitle: '卫星在半径为 r 的圆轨道上运行，要变轨到半径为 3r 的圆轨道，下列说法正确的是（　）',
+      options: [
+        { key: 'A', text: '在半径 r 轨道上加速，做离心运动进入转移轨道' },
+        { key: 'B', text: '在半径 r 轨道上减速，做近心运动进入转移轨道' },
+        { key: 'C', text: '变轨后卫星的机械能减小' },
+        { key: 'D', text: '变轨前后卫星在同一点的加速度变大' }
+      ],
+      answer: 'A',
+      wrongTip: '低轨到高轨需要加速做离心运动；同一点万有引力不变，加速度不变。',
+      rightTip: '加速使所需向心力大于万有引力，做离心运动；发动机做功，机械能增大。',
+      answerText: 'A',
+      analysis:
+        '在半径 r 轨道上加速，速度增大，所需向心力大于万有引力，卫星做离心运动进入更高轨道，A 正确、B 错误；变轨过程中发动机对卫星做正功，机械能增大，C 错误；同一点到地心距离相同，万有引力相同，加速度相同，D 错误。',
+      steps: [
+        '① 在半径 r 圆轨道上：G Mm/r² = m v²/r，v = √(GM/r)。',
+        '② 若在切点加速，v 增大，所需向心力 mv²/r 大于万有引力，卫星做离心运动。',
+        '③ 卫星沿椭圆转移轨道运动到远地点（距地心 3r 处），再加速进入半径 3r 的圆轨道。',
+        '④ 变轨过程中发动机做功，卫星机械能增大；同一点万有引力相同，加速度相同。',
+        '⑤ 反之，从高轨到低轨需在切点减速，做近心运动，机械能减小。'
+      ],
+      method: '变轨口诀：加速离心（低轨→高轨），减速近心（高轨→低轨）；同一点加速度相同，但速度、机械能不同；转移轨道为椭圆，切点是其端点。',
+      formula: '低轨加速 → 离心 → 高轨；高轨减速 → 近心 → 低轨',
+      diagramLabel: '卫星变轨与椭圆转移轨道',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <circle cx="250" cy="110" r="36" class="p2-fill-blue"/>
+        <circle cx="250" cy="110" r="70" fill="none" class="p2-green-s" stroke-width="2" stroke-dasharray="5 4"/>
+        <circle cx="250" cy="110" r="120" fill="none" class="p2-amber-s" stroke-width="2" stroke-dasharray="5 4"/>
+        <ellipse cx="310" cy="110" rx="95" ry="80" fill="none" class="p2-blue-s" stroke-width="2.5"/>
+        <circle cx="320" cy="110" r="6" class="p2-dot"/>
+        <text x="300" y="136" class="p2-text" font-size="11">P（加速）</text>
+        <circle cx="405" cy="110" r="6" class="p2-dot"/>
+        <text x="380" y="86" class="p2-text" font-size="11">Q（再加速）</text>
+        <text x="430" y="70" class="p2-text" font-size="12">r 轨道 → 椭圆转移 → 3r 轨道</text>
+        <text x="430" y="96" class="p2-green" font-size="12">低轨加速，高轨再加速（圆化）</text>
+      `)
+    }
+  },
+  {
+    key: 'relativity-2',
+    label: '例 14 · 时间延缓与质能方程',
+    panel: {
+      title: '例 14（模拟题改编）',
+      quizTitle: '一艘飞船以 0.6c 的速度相对地面匀速飞行，飞船上时钟测得经过的时间为 1 年；若 1 g 质量完全转化为能量，则地面观察者测得的时间和释放的能量约为（c = 3.0×10⁸ m/s）（　）',
+      options: [
+        { key: 'A', text: '1.25 年，9×10¹³ J' },
+        { key: 'B', text: '0.8 年，9×10¹³ J' },
+        { key: 'C', text: '1.25 年，9×10¹⁶ J' },
+        { key: 'D', text: '1.67 年，9×10¹³ J' }
+      ],
+      answer: 'A',
+      wrongTip: '运动时钟变慢，地面测得时间 Δt = Δt₀/√(1−v²/c²)；E = mc² 中质量用 kg。',
+      rightTip: 'Δt = 1/√(1−0.6²) = 1.25 年；E = 1×10⁻³×(3×10⁸)² = 9×10¹³ J。',
+      answerText: 'A',
+      analysis:
+        '时间延缓：Δt = Δt₀/√(1 − v²/c²) = 1/√(1 − 0.6²) = 1/0.8 = 1.25 年；质能方程：E = mc² = 1×10⁻³×(3.0×10⁸)² = 9×10¹³ J，A 正确。',
+      steps: [
+        '① 时间延缓公式：Δt = Δt₀/√(1 − v²/c²)。',
+        '② 代入 v = 0.6c：√(1 − 0.36) = 0.8，Δt = 1/0.8 = 1.25 年。',
+        '③ 质能方程：E = mc²，m = 1 g = 1×10⁻³ kg。',
+        '④ E = 1×10⁻³×(3.0×10⁸)² = 9×10¹³ J。',
+        '⑤ 低速时相对论效应可忽略，回到牛顿力学。'
+      ],
+      method: '相对论计算：先算 γ = 1/√(1−v²/c²)，则 Δt = γΔt₀，l = l₀/γ；质能方程 E = mc²，注意质量单位换算为 kg。',
+      formula: 'Δt = Δt₀/√(1−v²/c²)，l = l₀√(1−v²/c²)，E = mc²',
+      diagramLabel: '高速飞船与时间延缓',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <rect x="110" y="70" width="180" height="34" rx="10" class="p2-fill-blue"/>
+        <text x="150" y="92" class="p2-text" font-size="12">飞船 v = 0.6c</text>
+        <circle cx="290" cy="88" r="18" fill="none" class="p2-amber-s" stroke-width="2.5"/>
+        <line x1="290" y1="88" x2="290" y2="76" class="p2-amber-s" stroke-width="2"/>
+        <line x1="290" y1="88" x2="300" y2="94" class="p2-amber-s" stroke-width="2"/>
+        <text x="120" y="130" class="p2-muted" font-size="12">飞船时钟：Δt₀ = 1 年</text>
+        <text x="400" y="86" class="p2-text" font-size="12">地面测得：Δt = γΔt₀ = 1.25 年</text>
+        <text x="400" y="112" class="p2-green" font-size="12">E = mc² = 9×10¹³ J</text>
+        <text x="400" y="138" class="p2-muted" font-size="12">γ = 1/0.8 = 1.25</text>
+      `)
+    }
+  },
+  {
+    key: 'binary-calc',
+    label: '例 16 · 双星轨道半径与周期',
+    panel: {
+      title: '例 16（高考常考）',
+      quizTitle: '双星系统中两星质量分别为 m₁ = 3m、m₂ = m，相距 L，在相互万有引力作用下绕连线上某点做匀速圆周运动，引力常量为 G，则两星的轨道半径和双星周期分别为（　）',
+      options: [
+        { key: 'A', text: 'L/4、3L/4，π√(L³/(Gm))' },
+        { key: 'B', text: '3L/4、L/4，π√(L³/(Gm))' },
+        { key: 'C', text: 'L/4、3L/4，2π√(L³/(Gm))' },
+        { key: 'D', text: 'L/2、L/2，π√(L³/(3Gm))' }
+      ],
+      answer: 'A',
+      wrongTip: '双星角速度相同，m₁r₁ = m₂r₂，r₁ + r₂ = L；周期用 G(m₁+m₂)/L² = ω²L 求。',
+      rightTip: 'r₁ = L/4，r₂ = 3L/4；ω = √(4Gm/L³)，T = 2π/ω = π√(L³/(Gm))。',
+      answerText: 'A',
+      analysis:
+        '双星角速度相同，m₁r₁ = m₂r₂，即 3m·r₁ = m·r₂，又 r₁ + r₂ = L，得 r₁ = L/4，r₂ = 3L/4。对系统：G·(3m·m)/L² = 3m·(4π²/T²)·(L/4)，化简得 3Gm/L² = 3π²L/T²，T² = π²L³/(Gm)，T = π√(L³/(Gm))，A 正确。',
+      steps: [
+        '① 双星角速度、周期相同，万有引力提供各自向心力：m₁ω²r₁ = m₂ω²r₂。',
+        '② 得 m₁r₁ = m₂r₂，3m·r₁ = m·r₂，r₂ = 3r₁。',
+        '③ 又 r₁ + r₂ = L，解得 r₁ = L/4，r₂ = 3L/4。',
+        '④ 对 m₁：G·3m·m/L² = 3m·(4π²/T²)·(L/4)，化简得 3Gm/L² = 3π²L/T²。',
+        '⑤ T² = π²L³/(Gm)，T = π√(L³/(Gm))，选 A。'
+      ],
+      method: '双星：同 ω、同 T，r₁ + r₂ = L，m₁r₁ = m₂r₂；G(m₁+m₂)/L² = ω²L，T = 2π√(L³/(G(m₁+m₂)))。',
+      formula: 'r₁ : r₂ = m₂ : m₁，T = 2π√(L³/(G(m₁+m₂)))',
+      diagramLabel: '双星轨道半径与共同圆心',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <line x1="90" y1="110" x2="550" y2="110" class="p2-axis" stroke-width="2"/>
+        <circle cx="230" cy="110" r="16" class="p2-amber"/>
+        <text x="208" y="86" class="p2-amber" font-size="12">m₁ = 3m</text>
+        <circle cx="450" cy="110" r="12" class="p2-blue"/>
+        <text x="456" y="86" class="p2-blue" font-size="12">m₂ = m</text>
+        <circle cx="395" cy="110" r="6" class="p2-dot"/>
+        <text x="382" y="136" class="p2-muted" font-size="12">O</text>
+        <line x1="230" y1="146" x2="395" y2="146" class="p2-amber-s" stroke-width="2"/>
+        <text x="300" y="164" class="p2-amber" font-size="12">r₁ = L/4</text>
+        <line x1="395" y1="146" x2="450" y2="146" class="p2-blue-s" stroke-width="2"/>
+        <text x="410" y="164" class="p2-blue" font-size="12">r₂ = 3L/4</text>
+        <text x="120" y="198" class="p2-green" font-size="12">T = π√(L³/(Gm))</text>
+      `)
+    }
+  },
+  {
+    key: 'chase',
+    label: '例 17 · 卫星追及问题',
+    panel: {
+      title: '例 17（模拟题改编）',
+      quizTitle: '两颗卫星绕同一中心天体在同一平面内同向做匀速圆周运动，周期分别为 T₁、T₂（T₁ < T₂），则两卫星相邻两次相距最近的时间间隔为（　）',
+      options: [
+        { key: 'A', text: 'T₁T₂/(T₂ − T₁)' },
+        { key: 'B', text: 'T₁T₂/(T₁ + T₂)' },
+        { key: 'C', text: '(T₂ − T₁)/2' },
+        { key: 'D', text: '2T₁T₂/(T₂ − T₁)' }
+      ],
+      answer: 'A',
+      wrongTip: '相距最近时，两卫星转过的角度之差为 2π 的整数倍。',
+      rightTip: '(ω₁ − ω₂)t = 2π，ω₁ = 2π/T₁，ω₂ = 2π/T₂，解得 t = T₁T₂/(T₂ − T₁)。',
+      answerText: 'A',
+      analysis:
+        '两卫星角速度 ω₁ = 2π/T₁，ω₂ = 2π/T₂，因为 T₁ < T₂，所以 ω₁ > ω₂。相邻两次相距最近时，内圈卫星比外圈卫星多转一圈：(ω₁ − ω₂)t = 2π，即 2π(1/T₁ − 1/T₂)t = 2π，解得 t = T₁T₂/(T₂ − T₁)，A 正确。',
+      steps: [
+        '① 由周期求角速度：ω₁ = 2π/T₁，ω₂ = 2π/T₂，ω₁ > ω₂。',
+        '② 相距最近：两卫星与中心天体共线且在同侧，角度差为 2π。',
+        '③ 列式：(ω₁ − ω₂)t = 2π。',
+        '④ 代入：2π(1/T₁ − 1/T₂)t = 2π，得 t = T₁T₂/(T₂ − T₁)。',
+        '⑤ 相距最远：角度差为 π 的奇数倍，(ω₁ − ω₂)t = (2n+1)π，n = 0 时 t = T₁T₂/[2(T₂ − T₁)]。'
+      ],
+      method: '卫星追及：同向转动用角度差列式——相距最近 (ω₁−ω₂)t = 2πn，相距最远 (ω₁−ω₂)t = (2n+1)π；ω = 2π/T。',
+      formula: '(ω₁ − ω₂)t = 2π → t = T₁T₂/(T₂ − T₁)',
+      diagramLabel: '两卫星同向追及',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <circle cx="280" cy="110" r="36" class="p2-fill-blue"/>
+        <text x="258" y="114" class="p2-text" font-size="12">中心天体</text>
+        <circle cx="280" cy="110" r="72" fill="none" class="p2-green-s" stroke-width="2" stroke-dasharray="5 4"/>
+        <circle cx="280" cy="110" r="120" fill="none" class="p2-amber-s" stroke-width="2" stroke-dasharray="5 4"/>
+        <circle cx="352" cy="110" r="7" class="p2-green"/>
+        <text x="358" y="102" class="p2-green" font-size="11">卫星 1（T₁ 小）</text>
+        <circle cx="400" cy="110" r="7" class="p2-amber"/>
+        <text x="406" y="102" class="p2-amber" font-size="11">卫星 2（T₂ 大）</text>
+        <text x="420" y="150" class="p2-text" font-size="12">(ω₁ − ω₂)t = 2π</text>
+        <text x="420" y="176" class="p2-green" font-size="12">t = T₁T₂/(T₂ − T₁)</text>
+      `)
+    }
+  },
+  {
+    key: 'compare',
+    label: '例 18 · 近地卫星、同步卫星与赤道物体',
+    panel: {
+      title: '例 18（名校期中常考）',
+      quizTitle: '关于近地卫星、地球同步卫星和静止在赤道上随地球自转的物体，三者线速度大小关系正确的是（　）',
+      options: [
+        { key: 'A', text: 'v近 > v同 > v赤' },
+        { key: 'B', text: 'v近 > v赤 > v同' },
+        { key: 'C', text: 'v同 > v近 > v赤' },
+        { key: 'D', text: 'v赤 > v同 > v近' }
+      ],
+      answer: 'A',
+      wrongTip: '先分清谁由万有引力提供向心力（近地、同步卫星），谁与地球同轴转动（赤道物体）。',
+      rightTip: '近地卫星 v ≈ 7.9 km/s，同步卫星 v ≈ 3.1 km/s，赤道物体 v ≈ 0.47 km/s。',
+      answerText: 'A',
+      analysis:
+        '近地卫星和同步卫星都由万有引力提供向心力，由 v = √(GM/r) 知轨道半径越大线速度越小，所以 v近 > v同；同步卫星与赤道上物体角速度相同，由 v = ωr 知半径越大线速度越大，同步卫星轨道半径远大于地球半径，所以 v同 > v赤。因此 v近 > v同 > v赤，A 正确。',
+      steps: [
+        '① 近地卫星：r ≈ R，v近 = √(GM/R) ≈ 7.9 km/s（最大环绕速度）。',
+        '② 同步卫星：r ≈ 6.6R，由 v = √(GM/r) 得 v同 ≈ 3.1 km/s，v近 > v同。',
+        '③ 赤道上物体随地球自转，与同步卫星角速度相同（T = 24 h）。',
+        '④ 由 v = ωr，同步卫星半径远大于地球半径，所以 v同 > v赤（v赤 ≈ 0.47 km/s）。',
+        '⑤ 综合得 v近 > v同 > v赤，选 A；向心加速度同理 a近 > a同 > a赤。'
+      ],
+      method: '三类对象比较：近地卫星、同步卫星由万有引力提供向心力（用 v = √(GM/r)）；赤道物体与同步卫星同轴转动（用 v = ωr）；先分组再比较。',
+      formula: '卫星：v = √(GM/r)；同轴：v = ωr',
+      diagramLabel: '近地卫星、同步卫星与赤道物体',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <circle cx="250" cy="110" r="40" class="p2-fill-blue"/>
+        <text x="226" y="114" class="p2-text" font-size="12">地球</text>
+        <circle cx="250" cy="110" r="52" fill="none" class="p2-green-s" stroke-width="2" stroke-dasharray="4 4"/>
+        <circle cx="302" cy="110" r="6" class="p2-green"/>
+        <text x="306" y="100" class="p2-green" font-size="11">近地卫星</text>
+        <circle cx="250" cy="110" r="130" fill="none" class="p2-amber-s" stroke-width="2" stroke-dasharray="5 4"/>
+        <circle cx="250" cy="20" r="6" class="p2-amber"/>
+        <text x="260" y="16" class="p2-amber" font-size="11">同步卫星</text>
+        <circle cx="290" cy="110" r="5" class="p2-dot"/>
+        <text x="292" y="136" class="p2-text" font-size="11">赤道物体</text>
+        <text x="420" y="86" class="p2-text" font-size="12">v近 ≈ 7.9 km/s</text>
+        <text x="420" y="112" class="p2-text" font-size="12">v同 ≈ 3.1 km/s</text>
+        <text x="420" y="138" class="p2-green" font-size="12">v赤 ≈ 0.47 km/s</text>
+        <text x="420" y="164" class="p2-amber" font-size="12">v近 &gt; v同 &gt; v赤</text>
+      `)
+    }
   }
 ]
 

@@ -3,6 +3,7 @@ import { buildFullPaper, buildUnitPaper, PAPER_SPECS } from '../../src/core/pape
 import { physics2 } from '../../src/subjects/physics-2'
 import { chapters } from '../../src/subjects/physics-2/content'
 import { exercisesCoach } from '../../src/subjects/physics-2/exercisesCoach'
+import { exercisesCoachMore } from '../../src/subjects/physics-2/exercisesCoachMore'
 import { lessonMindmaps } from '../../src/subjects/physics-2/lessonMindmaps'
 import { lessonTags, chapterTags } from '../../src/subjects/physics-2/tags'
 
@@ -89,9 +90,9 @@ describe('high school physics compulsory volume 2', () => {
 
   it('精讲配套题覆盖每节常考题型并带「重点题型」标签', () => {
     for (const l of allLessons) {
-      expect(exercisesCoach[l.id], l.id).toBeTruthy()
-      expect(exercisesCoach[l.id].length, l.id).toBeGreaterThanOrEqual(1)
-      for (const ex of exercisesCoach[l.id]) {
+      const list = [...(exercisesCoach[l.id] ?? []), ...(exercisesCoachMore[l.id] ?? [])]
+      expect(list.length, l.id).toBeGreaterThanOrEqual(2)
+      for (const ex of list) {
         expect(ex.tags, ex.id).toContain('重点题型')
       }
     }
@@ -121,7 +122,7 @@ describe('high school physics compulsory volume 2', () => {
         expect(ex.answer, `${ex.id} 答案应按小问给出`).toContain('（1）')
       }
     }
-    expect(keyCount).toBeGreaterThanOrEqual(30)
+    expect(keyCount).toBeGreaterThanOrEqual(60)
   })
 
   it('物理（高一下）整卷与各章单元小整卷可按规格生成', () => {

@@ -20,6 +20,7 @@ src/subjects/physics-2/
 ├─ exercisesMore.ts            # 中档题库（每节 2 题，难度 2）
 ├─ exercisesHard.ts            # 拔高题（每节 1 题）+ 每章 2 道多问综合题
 ├─ exercisesCoach.ts           # 精讲例题配套题（33 题，全部带「重点题型」）
+├─ exercisesCoachMore.ts       # 精讲扩充配套题（36 题，覆盖新增常考题型，全部带「重点题型」）
 ├─ exercisesExtra.ts           # 多选题与实验填空题（补齐整卷题型配比）
 ├─ unitExercises.ts            # 单元过关（每章 10 题：6 单选 + 2 多选 + 2 多问解答）
 ├─ tags.ts                     # 知识点标签（按小节继承）
@@ -32,10 +33,10 @@ src/subjects/physics-2/
    ├─ CircularLab.vue          # 圆周运动动态演示（5 个模式）
    ├─ GravitationLab.vue       # 万有引力与航天动态演示（6 个模式）
    ├─ EnergyLab.vue            # 机械能动态演示（6 个模式）
-   ├─ ProjectileCoach.vue      # 抛体运动例题精讲（8 个标签页）
-   ├─ CircularCoach.vue        # 圆周运动例题精讲（8 个标签页）
-   ├─ GravitationCoach.vue     # 万有引力与航天例题精讲（8 个标签页）
-   └─ EnergyCoach.vue          # 机械能例题精讲（8 个标签页）
+   ├─ ProjectileCoach.vue      # 抛体运动例题精讲（15 个标签页）
+   ├─ CircularCoach.vue        # 圆周运动例题精讲（16 个标签页）
+   ├─ GravitationCoach.vue     # 万有引力与航天例题精讲（18 个标签页）
+   └─ EnergyCoach.vue          # 机械能例题精讲（19 个标签页）
 ```
 
 ---
@@ -63,7 +64,7 @@ src/subjects/physics-2/
 - 重点、易错、高考考点用 `> ⚠️` / `> 🎯` 标出，典型例题用 `> 📌` 指引到下方精讲。
 - 题目来源只写“高考常考”“模拟题改编”“名校期中常考”等，不出现学校名称或具体考试名称。
 - 每个小节正文、导图、标签、练习、动画五件套齐全；每章有章节导图、章节标签和 10 道单元过关题。
-- 全部 243 道题（小节练习 203 + 单元过关 40）id 全局唯一；精讲配套题与多问综合题带 `重点题型` 标签。
+- 全部 279 道题（小节练习 239 + 单元过关 40）id 全局唯一；精讲配套题与多问综合题带 `重点题型` 标签。
 - 整卷沿用物理规格 17 题 / 90 分钟 / 100 分（单选 8×4 + 多选 4×6 + 实验 2×10 + 计算 3×8），单元过关为 60 分 / 30 分钟小整卷（6 单选 + 2 多选 + 2 多问计算）。
 
 ---
@@ -77,19 +78,19 @@ src/subjects/physics-2/
 - `GravitationLab.vue`：`planet-motion-demo`（开普勒第二定律行星变速动画，接入倍速）、`gravitation-demo`（F = Gm₁m₂/r²）、`gravitation-achievements-demo`（M 与 ρ 随 r、T 变化）、`spaceflight-demo`（v、T 随轨道半径变化）、`relativity-demo`（尺缩与钟慢）、`gravitation-binary-demo`（双星半径与周期）。
 - `EnergyLab.vue`：`work-power-demo`（W = Fl cosα）、`gravitational-potential-demo`（E_p = mgh）、`kinetic-energy-demo`（粗糙面滑行动能定理）、`mechanical-energy-demo`（机械能守恒）、`mechanical-energy-experiment-demo`（gh 与 ½v² 误差对比）、`energy-relation-demo`（传送带相对位移、Q、ΔE电）。
 
-### 例题精讲（22 个 key，4 个组件，共 32 个常考题型标签页）
+### 例题精讲（22 个 key，4 个组件，共 68 个常考题型标签页）
 
-- `ProjectileCoach.vue`：曲线运动轨迹与受力、小船渡河、绳联物体速度分解、平抛实验求初速度、平抛基本规律与偏角、平抛落回斜面、平抛临界（球网）、平抛轨迹图像；key 为 `projectile-coach-curve / compose / experiment / basic / comprehensive`（通过 `initialTab` + `only` 按小节显示对应标签页）。
-- `CircularCoach.vue`：传动装置比较、圆周运动参量计算、圆锥摆向心力来源、向心加速度与传动、竖直面轻杆模型、圆筒内壁临界、拱形桥临界、圆周与平抛结合；key 为 `circular-coach-transmission / force / accel / life / comprehensive`。
-- `GravitationCoach.vue`：开普勒第三定律、黄金代换与高空重力加速度、黄金代换比质量、天体质量与密度、卫星运行参量比较、同步卫星与赤道物体、双星模型、相对论长度收缩；key 为 `gravitation-coach-kepler / law / mass / space / relativity / comprehensive`。
-- `EnergyCoach.vue`：恒力做功与总功、机车启动、弹性势能、动能定理多过程、曲线运动中的动能定理、连接体机械能守恒、验证机械能守恒实验、传送带能量；key 为 `energy-coach-work / potential / kinetic / conservation / experiment / comprehensive`。
-- 每个标签页均有自测选项、答案解析、可点击的分步解析、方法提炼与 SVG 受力/过程示意图；不配语音讲解（遵循新增例题默认不配语音的规则）。
+- `ProjectileCoach.vue`（15 页）：曲线运动轨迹与受力、速率变化与轨迹判断、小船渡河、绳联物体速度分解、合运动性质判断、平抛实验求初速度、频闪照片与抛出点判断、平抛基本规律与偏角、平抛落地速度与位移、斜抛运动射高与射程、平抛落回斜面、平抛垂直撞斜面、平抛临界（球网）、平抛轨迹图像、类平抛运动（光滑斜面）；key 为 `projectile-coach-curve / compose / experiment / basic / comprehensive`。
+- `CircularCoach.vue`（16 页）：传动装置比较、圆周运动参量计算、自行车传动与钟表、圆锥摆向心力来源、水平转盘的向心力、圆锥筒内壁的向心力、向心加速度与传动、向心加速度图像、竖直面轻杆模型、拱形桥临界、火车转弯规定速度、凹形桥与超失重、圆筒内壁临界、圆周与平抛结合、转盘连接体临界、竖直圆综合（轻绳+能量）；key 为 `circular-coach-transmission / force / accel / life / comprehensive`。
+- `GravitationCoach.vue`（18 页）：开普勒第三定律、面积定律与近日远日点、黄金代换与高空重力加速度、割补法求万有引力、重力与地球自转、黄金代换比质量、天体质量与密度、环绕法求天体密度、卫星运行参量比较、宇宙速度与第一宇宙速度、同步卫星与赤道物体、卫星变轨、相对论长度收缩、时间延缓与质能方程、双星模型、双星轨道半径与周期、卫星追及问题、近地卫星/同步卫星/赤道物体比较；key 为 `gravitation-coach-kepler / law / mass / space / relativity / comprehensive`。
+- `EnergyCoach.vue`（19 页）：恒力做功与总功、摩擦力做功与摩擦生热、机车恒定功率启动、机车恒定加速度启动、弹性势能、重力做功与重力势能变化、重力势能图像、动能定理多过程、变力做功与 F-x 图像、曲线运动中的动能定理、连接体机械能守恒、单体机械能守恒（圆弧轨道）、弹簧系统机械能守恒、验证机械能守恒实验、实验数据处理与误差、摆球与光电门方案、传送带能量、板块模型摩擦生热、多过程能量守恒与弹簧；key 为 `energy-coach-work / potential / kinetic / conservation / experiment / comprehensive`。
+- 每个小节挂 2~5 个标签页（不再只有 1 道例题），每个标签页均有自测选项、答案解析、可点击的分步解析、方法提炼与 SVG 受力/过程示意图；不配语音讲解（遵循新增例题默认不配语音的规则）。
 
 ---
 
 ## 整卷 / 单元过关 / 思维导图 / 当前状态
 
-- 物理（高一下）：**4 章 22 节**，243 道题（小节练习 203 + 单元过关 40），44 个动画 key（22 个动态演示 + 22 个精讲注册 key，8 个组件）。
+- 物理（高一下）：**4 章 22 节**，279 道题（小节练习 239 + 单元过关 40），44 个动画 key（22 个动态演示 + 22 个精讲注册 key，8 个组件，精讲共 68 个常考题型标签页）。
 - 章节导图 4 张 + 小节导图 22 张。
 - 单元过关：每章 10 题，含 2 道多问综合题，使用物理 60 分 / 30 分钟小整卷；整卷按物理 17 题 / 90 分钟 / 100 分生成。
 - 已接入播放倍速：`ProjectileLab.vue`、`CircularLab.vue`、`GravitationLab.vue`（连续播放模式均接入 `PlaybackSpeedControl.vue` + `scalePlaybackDelta()`）。

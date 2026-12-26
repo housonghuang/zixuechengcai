@@ -177,7 +177,8 @@
   color: #94a3b8;
   margin-bottom: 4px;
 }
-.p2-diagram-body svg {
+.p2-diagram-body svg,
+.p2-player > svg:not([width='0']) {
   width: 100%;
   height: auto;
   display: block;
@@ -272,39 +273,39 @@
 }
 
 /* SVG 通用配色（通过类名适配浅色主题） */
-.p2-diagram-body svg .p2-bg { fill: #0b1220; }
-.p2-diagram-body svg .p2-panel { fill: #1e293b; stroke: #334155; }
-.p2-diagram-body svg .p2-grid { stroke: #334155; }
-.p2-diagram-body svg .p2-axis { stroke: #94a3b8; }
-.p2-diagram-body svg .p2-text { fill: #cbd5e1; }
-.p2-diagram-body svg .p2-muted { fill: #94a3b8; }
-.p2-diagram-body svg .p2-blue { fill: #60a5fa; }
-.p2-diagram-body svg .p2-blue-s { stroke: #60a5fa; }
-.p2-diagram-body svg .p2-amber { fill: #fbbf24; }
-.p2-diagram-body svg .p2-amber-s { stroke: #fbbf24; }
-.p2-diagram-body svg .p2-green { fill: #34d399; }
-.p2-diagram-body svg .p2-green-s { stroke: #34d399; }
-.p2-diagram-body svg .p2-red { fill: #f87171; }
-.p2-diagram-body svg .p2-red-s { stroke: #f87171; }
-.p2-diagram-body svg .p2-orange { fill: #fb923c; }
-.p2-diagram-body svg .p2-orange-s { stroke: #fb923c; }
-.p2-diagram-body svg .p2-purple { fill: #c084fc; }
-.p2-diagram-body svg .p2-purple-s { stroke: #c084fc; }
-.p2-diagram-body svg .p2-fill-blue { fill: #1d4ed8; stroke: #93c5fd; }
-.p2-diagram-body svg .p2-fill-panel { fill: #1e293b; stroke: #475569; }
-.p2-diagram-body svg .p2-dash { stroke-dasharray: 5 5; }
-.p2-diagram-body svg .p2-dot { fill: #fbbf24; }
-.p2-diagram-body svg .p2-ball { fill: #60a5fa; stroke: #dbeafe; stroke-width: 1.5; }
-.p2-diagram-body svg .p2-arrow { fill: none; stroke-width: 2.5; }
-.p2-diagram-body svg .p2-move {
+.p2-player svg .p2-bg { fill: #0b1220; }
+.p2-player svg .p2-panel { fill: #1e293b; stroke: #334155; }
+.p2-player svg .p2-grid { stroke: #334155; }
+.p2-player svg .p2-axis { stroke: #94a3b8; }
+.p2-player svg .p2-text { fill: #cbd5e1; }
+.p2-player svg .p2-muted { fill: #94a3b8; }
+.p2-player svg .p2-blue { fill: #60a5fa; }
+.p2-player svg .p2-blue-s { stroke: #60a5fa; }
+.p2-player svg .p2-amber { fill: #fbbf24; }
+.p2-player svg .p2-amber-s { stroke: #fbbf24; }
+.p2-player svg .p2-green { fill: #34d399; }
+.p2-player svg .p2-green-s { stroke: #34d399; }
+.p2-player svg .p2-red { fill: #f87171; }
+.p2-player svg .p2-red-s { stroke: #f87171; }
+.p2-player svg .p2-orange { fill: #fb923c; }
+.p2-player svg .p2-orange-s { stroke: #fb923c; }
+.p2-player svg .p2-purple { fill: #c084fc; }
+.p2-player svg .p2-purple-s { stroke: #c084fc; }
+.p2-player svg .p2-fill-blue { fill: #1d4ed8; stroke: #93c5fd; }
+.p2-player svg .p2-fill-panel { fill: #1e293b; stroke: #475569; }
+.p2-player svg .p2-dash { stroke-dasharray: 5 5; }
+.p2-player svg .p2-dot { fill: #fbbf24; }
+.p2-player svg .p2-ball { fill: #60a5fa; stroke: #dbeafe; stroke-width: 1.5; }
+.p2-player svg .p2-arrow { fill: none; stroke-width: 2.5; }
+.p2-player svg .p2-move {
   animation: p2-float 2.4s ease-in-out infinite alternate;
 }
-.p2-diagram-body svg .p2-spin {
+.p2-player svg .p2-spin {
   transform-box: fill-box;
   transform-origin: center;
   animation: p2-spin 3.2s linear infinite;
 }
-.p2-diagram-body svg .p2-pulse {
+.p2-player svg .p2-pulse {
   animation: p2-pulse 1.6s ease-in-out infinite;
 }
 @keyframes p2-float {
@@ -319,9 +320,9 @@
   50% { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .p2-diagram-body svg .p2-move,
-  .p2-diagram-body svg .p2-spin,
-  .p2-diagram-body svg .p2-pulse {
+  .p2-player svg .p2-move,
+  .p2-player svg .p2-spin,
+  .p2-player svg .p2-pulse {
     animation: none;
   }
 }
@@ -409,33 +410,34 @@
 .app-root.theme-light .p2-readout span {
   color: #334155;
 }
-.app-root.theme-light .p2-diagram-body svg {
+.app-root.theme-light .p2-diagram-body svg,
+.app-root.theme-light .p2-player > svg:not([width='0']) {
   background: #f8fafc;
   border-color: #cbd5e1;
 }
-.app-root.theme-light .p2-diagram-body svg .p2-bg { fill: #f8fafc; }
-.app-root.theme-light .p2-diagram-body svg .p2-panel { fill: #ffffff; stroke: #cbd5e1; }
-.app-root.theme-light .p2-diagram-body svg .p2-grid { stroke: #cbd5e1; }
-.app-root.theme-light .p2-diagram-body svg .p2-axis { stroke: #475569; }
-.app-root.theme-light .p2-diagram-body svg .p2-text { fill: #1e293b; }
-.app-root.theme-light .p2-diagram-body svg .p2-muted { fill: #475569; }
-.app-root.theme-light .p2-diagram-body svg .p2-blue { fill: #2563eb; }
-.app-root.theme-light .p2-diagram-body svg .p2-blue-s { stroke: #2563eb; }
-.app-root.theme-light .p2-diagram-body svg .p2-amber { fill: #b45309; }
-.app-root.theme-light .p2-diagram-body svg .p2-amber-s { stroke: #b45309; }
-.app-root.theme-light .p2-diagram-body svg .p2-green { fill: #047857; }
-.app-root.theme-light .p2-diagram-body svg .p2-green-s { stroke: #047857; }
-.app-root.theme-light .p2-diagram-body svg .p2-red { fill: #b91c1c; }
-.app-root.theme-light .p2-diagram-body svg .p2-red-s { stroke: #b91c1c; }
-.app-root.theme-light .p2-diagram-body svg .p2-orange { fill: #c2410c; }
-.app-root.theme-light .p2-diagram-body svg .p2-orange-s { stroke: #c2410c; }
-.app-root.theme-light .p2-diagram-body svg .p2-purple { fill: #7e22ce; }
-.app-root.theme-light .p2-diagram-body svg .p2-purple-s { stroke: #7e22ce; }
-.app-root.theme-light .p2-diagram-body svg .p2-fill-blue { fill: #bfdbfe; stroke: #2563eb; }
-.app-root.theme-light .p2-diagram-body svg .p2-fill-panel { fill: #ffffff; stroke: #94a3b8; }
-.app-root.theme-light .p2-diagram-body svg .p2-dot { fill: #b45309; }
-.app-root.theme-light .p2-diagram-body svg .p2-ball { fill: #2563eb; stroke: #1e3a8a; }
-.app-root.theme-light .p2-diagram-body svg .p2-arrow { stroke-width: 2.5; }
+.app-root.theme-light .p2-player svg .p2-bg { fill: #f8fafc; }
+.app-root.theme-light .p2-player svg .p2-panel { fill: #ffffff; stroke: #cbd5e1; }
+.app-root.theme-light .p2-player svg .p2-grid { stroke: #cbd5e1; }
+.app-root.theme-light .p2-player svg .p2-axis { stroke: #475569; }
+.app-root.theme-light .p2-player svg .p2-text { fill: #1e293b; }
+.app-root.theme-light .p2-player svg .p2-muted { fill: #475569; }
+.app-root.theme-light .p2-player svg .p2-blue { fill: #2563eb; }
+.app-root.theme-light .p2-player svg .p2-blue-s { stroke: #2563eb; }
+.app-root.theme-light .p2-player svg .p2-amber { fill: #b45309; }
+.app-root.theme-light .p2-player svg .p2-amber-s { stroke: #b45309; }
+.app-root.theme-light .p2-player svg .p2-green { fill: #047857; }
+.app-root.theme-light .p2-player svg .p2-green-s { stroke: #047857; }
+.app-root.theme-light .p2-player svg .p2-red { fill: #b91c1c; }
+.app-root.theme-light .p2-player svg .p2-red-s { stroke: #b91c1c; }
+.app-root.theme-light .p2-player svg .p2-orange { fill: #c2410c; }
+.app-root.theme-light .p2-player svg .p2-orange-s { stroke: #c2410c; }
+.app-root.theme-light .p2-player svg .p2-purple { fill: #7e22ce; }
+.app-root.theme-light .p2-player svg .p2-purple-s { stroke: #7e22ce; }
+.app-root.theme-light .p2-player svg .p2-fill-blue { fill: #bfdbfe; stroke: #2563eb; }
+.app-root.theme-light .p2-player svg .p2-fill-panel { fill: #ffffff; stroke: #94a3b8; }
+.app-root.theme-light .p2-player svg .p2-dot { fill: #b45309; }
+.app-root.theme-light .p2-player svg .p2-ball { fill: #2563eb; stroke: #1e3a8a; }
+.app-root.theme-light .p2-player svg .p2-arrow { stroke-width: 2.5; }
 @media (max-width: 560px) {
   .p2-sliders label {
     grid-template-columns: 1fr;

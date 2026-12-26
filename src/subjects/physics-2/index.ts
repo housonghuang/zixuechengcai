@@ -7,6 +7,7 @@ import { exercises } from './exercises'
 import { exercisesMore } from './exercisesMore'
 import { exercisesHard } from './exercisesHard'
 import { exercisesCoach } from './exercisesCoach'
+import { exercisesCoachMore } from './exercisesCoachMore'
 import { exercisesExtra } from './exercisesExtra'
 import { unitExercises } from './unitExercises'
 import { lessonTags, chapterTags } from './tags'
@@ -38,7 +39,7 @@ const chaptersWithExtras = chapters.map((c) => ({
 }))
 
 const allExercises: Record<string, Exercise[]> = {}
-for (const source of [exercises, exercisesMore, exercisesHard, exercisesCoach, exercisesExtra]) {
+for (const source of [exercises, exercisesMore, exercisesHard, exercisesCoach, exercisesCoachMore, exercisesExtra]) {
   for (const [key, list] of Object.entries(source)) {
     allExercises[key] = [...(allExercises[key] ?? []), ...list]
   }
@@ -80,91 +81,91 @@ export const physics2: Subject = {
     'energy-relation-demo': { component: EnergyLab, props: { initialMode: 'relation' } },
     'projectile-coach-curve': {
       component: ProjectileCoach,
-      props: { initialTab: 'curve', only: ['curve'] }
+      props: { initialTab: 'curve', only: ['curve', 'curve-2'] }
     },
     'projectile-coach-compose': {
       component: ProjectileCoach,
-      props: { initialTab: 'compose', only: ['compose', 'rope'] }
+      props: { initialTab: 'compose', only: ['compose', 'rope', 'compose-kind'] }
     },
     'projectile-coach-experiment': {
       component: ProjectileCoach,
-      props: { initialTab: 'experiment', only: ['experiment'] }
+      props: { initialTab: 'experiment', only: ['experiment', 'experiment-2'] }
     },
     'projectile-coach-basic': {
       component: ProjectileCoach,
-      props: { initialTab: 'basic', only: ['basic'] }
+      props: { initialTab: 'basic', only: ['basic', 'basic-2', 'basic-3'] }
     },
     'projectile-coach-comprehensive': {
       component: ProjectileCoach,
-      props: { initialTab: 'incline', only: ['incline', 'critical', 'image'] }
+      props: { initialTab: 'incline', only: ['incline', 'perp', 'critical', 'image', 'classify'] }
     },
     'circular-coach-transmission': {
       component: CircularCoach,
-      props: { initialTab: 'transmission', only: ['transmission', 'basic'] }
+      props: { initialTab: 'transmission', only: ['transmission', 'basic', 'bike'] }
     },
     'circular-coach-force': {
       component: CircularCoach,
-      props: { initialTab: 'force', only: ['force'] }
+      props: { initialTab: 'force', only: ['force', 'disc-force', 'funnel'] }
     },
     'circular-coach-accel': {
       component: CircularCoach,
-      props: { initialTab: 'accel', only: ['accel'] }
+      props: { initialTab: 'accel', only: ['accel', 'accel-image'] }
     },
     'circular-coach-life': {
       component: CircularCoach,
-      props: { initialTab: 'car', only: ['vertical', 'car'] }
+      props: { initialTab: 'car', only: ['vertical', 'car', 'train', 'bridge'] }
     },
     'circular-coach-comprehensive': {
       component: CircularCoach,
-      props: { initialTab: 'horizontal', only: ['horizontal', 'comprehensive'] }
+      props: { initialTab: 'horizontal', only: ['horizontal', 'comprehensive', 'connect', 'vertical-comp'] }
     },
     'gravitation-coach-kepler': {
       component: GravitationCoach,
-      props: { initialTab: 'kepler', only: ['kepler'] }
+      props: { initialTab: 'kepler', only: ['kepler', 'kepler-area'] }
     },
     'gravitation-coach-law': {
       component: GravitationCoach,
-      props: { initialTab: 'law', only: ['law'] }
+      props: { initialTab: 'law', only: ['law', 'law-patch', 'law-rotation'] }
     },
     'gravitation-coach-mass': {
       component: GravitationCoach,
-      props: { initialTab: 'weigh', only: ['weigh', 'mass'] }
+      props: { initialTab: 'weigh', only: ['weigh', 'mass', 'density'] }
     },
     'gravitation-coach-space': {
       component: GravitationCoach,
-      props: { initialTab: 'launch', only: ['launch', 'geostationary'] }
+      props: { initialTab: 'launch', only: ['launch', 'cosmic', 'geostationary', 'transfer'] }
     },
     'gravitation-coach-relativity': {
       component: GravitationCoach,
-      props: { initialTab: 'relativity', only: ['relativity'] }
+      props: { initialTab: 'relativity', only: ['relativity', 'relativity-2'] }
     },
     'gravitation-coach-comprehensive': {
       component: GravitationCoach,
-      props: { initialTab: 'binary', only: ['binary', 'geostationary'] }
+      props: { initialTab: 'binary', only: ['binary', 'binary-calc', 'chase', 'compare'] }
     },
     'energy-coach-work': {
       component: EnergyCoach,
-      props: { initialTab: 'work', only: ['work', 'power'] }
+      props: { initialTab: 'work', only: ['work', 'work-2', 'power', 'power-2'] }
     },
     'energy-coach-potential': {
       component: EnergyCoach,
-      props: { initialTab: 'potential', only: ['potential'] }
+      props: { initialTab: 'potential', only: ['potential', 'potential-2', 'potential-3'] }
     },
     'energy-coach-kinetic': {
       component: EnergyCoach,
-      props: { initialTab: 'kinetic', only: ['kinetic', 'curve-work'] }
+      props: { initialTab: 'kinetic', only: ['kinetic', 'kinetic-2', 'curve-work'] }
     },
     'energy-coach-conservation': {
       component: EnergyCoach,
-      props: { initialTab: 'conservation', only: ['conservation'] }
+      props: { initialTab: 'conservation', only: ['conservation', 'conservation-2', 'conservation-3'] }
     },
     'energy-coach-experiment': {
       component: EnergyCoach,
-      props: { initialTab: 'experiment', only: ['experiment'] }
+      props: { initialTab: 'experiment', only: ['experiment', 'experiment-2', 'experiment-3'] }
     },
     'energy-coach-comprehensive': {
       component: EnergyCoach,
-      props: { initialTab: 'relation', only: ['relation'] }
+      props: { initialTab: 'relation', only: ['relation', 'relation-2', 'relation-3'] }
     }
   },
   exercises: allExercises

@@ -408,6 +408,319 @@ const tabs: TabItem[] = [
         <text x="330" y="80" class="p2-blue" font-size="12">y = kx²</text>
       `)
     }
+  },
+  {
+    key: 'curve-2',
+    label: '例 2 · 速率变化与轨迹判断',
+    panel: {
+      title: '例 2（模拟题改编）',
+      quizTitle: '一物体在恒定合力 F 作用下沿曲线从 M 运动到 N，轨迹向下弯曲，其速率先减小后增大。下列说法正确的是（　）',
+      options: [
+        { key: 'A', text: '合力方向先与速度成钝角，后与速度成锐角' },
+        { key: 'B', text: '合力方向始终与速度方向垂直' },
+        { key: 'C', text: '物体的加速度先减小后增大' },
+        { key: 'D', text: '物体做变加速曲线运动' }
+      ],
+      answer: 'A',
+      wrongTip: '合力恒定则加速度恒定；速率减小对应钝角，增大对应锐角。',
+      rightTip: '恒力作用下加速度不变，夹角由钝变锐时速率先减后增。',
+      answerText: 'A',
+      analysis:
+        '合力恒定，由牛顿第二定律加速度恒定，物体做匀变速曲线运动，C、D 错误；速率减小时合力与速度夹角为钝角，速率增大时夹角为锐角，所以夹角由钝角变为锐角（经过直角时速率最小），A 正确；合力与速度始终垂直时速率不变，B 错误。',
+      steps: [
+        '① 合力恒定 → 加速度恒定 → 匀变速曲线运动。',
+        '② 速率减小：合力在速度方向的分量与速度反向，即夹角为钝角。',
+        '③ 速率增大：夹角为锐角。',
+        '④ 速率先减小后增大，夹角由钝角变为锐角，经过直角时速率最小。',
+        '⑤ 轨迹向下弯曲，合力指向凹侧（下方），与“先钝后锐”一致。'
+      ],
+      method: '速率变化只看合力（加速度）与速度的夹角：锐角加速、钝角减速、直角速率不变；恒力 → 匀变速曲线运动，不是变加速。',
+      formula: 'F 恒定 → a 恒定；夹角锐/直/钝 → 加速/速率不变/减速',
+      diagramLabel: '恒力作用下曲线运动速率变化',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <path d="M70,60 Q260,200 560,120" fill="none" class="p2-blue-s" stroke-width="3"/>
+        <circle cx="190" cy="138" r="7" class="p2-dot"/>
+        <line x1="190" y1="138" x2="280" y2="118" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <line x1="190" y1="138" x2="140" y2="168" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="286" y="114" class="p2-green" font-size="12">v</text>
+        <text x="104" y="176" class="p2-amber" font-size="12">F（钝角，减速）</text>
+        <circle cx="420" cy="132" r="7" class="p2-dot"/>
+        <line x1="420" y1="132" x2="510" y2="126" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <line x1="420" y1="132" x2="470" y2="162" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="454" y="178" class="p2-amber" font-size="12">F（锐角，加速）</text>
+      `)
+    }
+  },
+  {
+    key: 'compose-kind',
+    label: '例 4 · 合运动性质判断',
+    panel: {
+      title: '例 4（名校期中常考）',
+      quizTitle: '一物体同时参与两个分运动：x 方向以 3 m/s 做匀速直线运动，y 方向从静止开始以 4 m/s² 做匀加速直线运动。关于合运动，下列说法正确的是（　）',
+      options: [
+        { key: 'A', text: '匀变速直线运动' },
+        { key: 'B', text: '匀变速曲线运动' },
+        { key: 'C', text: '匀速直线运动' },
+        { key: 'D', text: '变加速曲线运动' }
+      ],
+      answer: 'B',
+      wrongTip: '合初速度沿 x 方向，合加速度沿 y 方向，两者不共线。',
+      rightTip: '初速度与加速度不共线且加速度恒定 → 匀变速曲线运动（类平抛）。',
+      answerText: 'B',
+      analysis:
+        '合初速度 v₀ = 3 m/s 沿 x 方向，合加速度 a = 4 m/s² 沿 y 方向，二者垂直不共线；合加速度恒定，所以合运动是匀变速曲线运动（类平抛运动），B 正确。',
+      steps: [
+        '① 分运动合成：v₀ = vₓ = 3 m/s（沿 x 方向），a = 4 m/s²（沿 y 方向）。',
+        '② 合初速度方向与合加速度方向垂直，不共线 → 曲线运动。',
+        '③ 合加速度恒定 → 匀变速曲线运动。',
+        '④ 与平抛运动模型相同：沿初速度方向匀速，沿加速度方向匀加速。',
+        '⑤ 若两分运动初速度为零且匀加速，合运动为匀加速直线运动，注意条件不同。'
+      ],
+      method: '合运动性质判断：先求合初速度与合加速度，再看是否共线——共线为直线（同向加速、反向减速），不共线为曲线；加速度恒定则为匀变速。',
+      formula: 'v合 = √(vₓ² + v_y²)，a合 = √(aₓ² + a_y²)；共线 → 直线，不共线 → 曲线',
+      diagramLabel: '分运动合成与类平抛轨迹',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <line x1="90" y1="170" x2="540" y2="170" class="p2-axis" stroke-width="2" marker-end="url(#p2a-axis)"/>
+        <line x1="90" y1="170" x2="90" y2="30" class="p2-axis" stroke-width="2"/>
+        <text x="544" y="174" class="p2-muted" font-size="12">x</text>
+        <text x="74" y="34" class="p2-muted" font-size="12">y</text>
+        <circle cx="90" cy="170" r="7" class="p2-ball"/>
+        <line x1="90" y1="170" x2="200" y2="170" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="140" y="190" class="p2-green" font-size="12">v₀ = 3 m/s（x）</text>
+        <line x1="90" y1="170" x2="90" y2="80" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="100" y="112" class="p2-amber" font-size="12">a = 4 m/s²（y）</text>
+        <path d="M90,170 Q230,170 430,60" fill="none" class="p2-blue-s" stroke-width="3" stroke-dasharray="6 4"/>
+        <text x="300" y="150" class="p2-blue" font-size="12">类平抛轨迹（向下弯曲）</text>
+      `)
+    }
+  },
+  {
+    key: 'experiment-2',
+    label: '例 6 · 频闪照片与抛出点判断',
+    panel: {
+      title: '例 6（实验题常考）',
+      quizTitle: '某平抛运动频闪照片上相邻像点时间间隔 T = 0.1 s，A、B、C 三点水平间距均为 0.20 m，竖直间距 AB = 0.10 m、BC = 0.20 m，g 取 10 m/s²。下列说法正确的是（　）',
+      options: [
+        { key: 'A', text: '小球平抛的初速度为 2 m/s' },
+        { key: 'B', text: 'B 点竖直分速度为 1.0 m/s' },
+        { key: 'C', text: 'A 点就是平抛的抛出点' },
+        { key: 'D', text: '相邻像点时间间隔为 0.2 s' }
+      ],
+      answer: 'A',
+      wrongTip: '先用 Δy = gT² 验证时间间隔，再用中间时刻速度求 B 点竖直分速度。',
+      rightTip: 'v₀ = x/T = 2 m/s；v_By = (0.10+0.20)/(2T) = 1.5 m/s ≠ 0，A 不是抛出点。',
+      answerText: 'A',
+      analysis:
+        '竖直方向 Δy = 0.20 − 0.10 = 0.10 m = gT²，得 T = 0.1 s，与频闪间隔一致；水平方向 v₀ = x/T = 0.20/0.1 = 2 m/s，A 正确、D 错误；B 点竖直分速度 v_By = (0.10 + 0.20)/(2×0.1) = 1.5 m/s，B 错误；v_Ay = v_By − gT = 0.5 m/s ≠ 0，A 点不是抛出点，C 错误。',
+      steps: [
+        '① 竖直方向由 Δy = gT² 求 T：0.10 = 10T²，T = 0.1 s。',
+        '② 水平方向匀速：v₀ = x/T = 0.20/0.1 = 2 m/s。',
+        '③ B 点竖直分速度等于 AC 段竖直平均速度：v_By = (0.10 + 0.20)/(2×0.1) = 1.5 m/s。',
+        '④ A 点竖直分速度 v_Ay = v_By − gT = 1.5 − 1.0 = 0.5 m/s，不为零，A 不是抛出点。',
+        '⑤ 抛出点在 A 点左上方，A 到抛出点的时间 t = v_Ay/g = 0.05 s。'
+      ],
+      method: '频闪照片三步：Δy = gT² 求 T；v₀ = x/T；中间点竖直速度 = 该点前后两段竖直位移之和除以 2T；判断抛出点看该点竖直分速度是否为零。',
+      formula: 'Δy = gT²，v₀ = x/T，v_By = (y_AB + y_BC)/(2T)',
+      diagramLabel: '频闪照片 A、B、C 三点',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <line x1="100" y1="30" x2="100" y2="200" class="p2-axis" stroke-width="2"/>
+        <line x1="100" y1="30" x2="580" y2="30" class="p2-axis" stroke-width="2"/>
+        <circle cx="140" cy="70" r="7" class="p2-dot"/>
+        <circle cx="280" cy="90" r="7" class="p2-dot"/>
+        <circle cx="420" cy="130" r="7" class="p2-dot"/>
+        <line x1="140" y1="70" x2="280" y2="70" class="p2-amber-s" stroke-dasharray="4 4"/>
+        <line x1="280" y1="90" x2="420" y2="90" class="p2-amber-s" stroke-dasharray="4 4"/>
+        <text x="200" y="62" class="p2-amber" font-size="12">0.20 m</text>
+        <text x="340" y="82" class="p2-amber" font-size="12">0.20 m</text>
+        <line x1="280" y1="70" x2="280" y2="90" class="p2-blue-s" stroke-width="2"/>
+        <text x="288" y="84" class="p2-blue" font-size="11">0.10 m</text>
+        <line x1="420" y1="90" x2="420" y2="130" class="p2-blue-s" stroke-width="2"/>
+        <text x="428" y="114" class="p2-blue" font-size="11">0.20 m</text>
+        <text x="130" y="60" class="p2-text" font-size="12">A</text>
+        <text x="270" y="80" class="p2-text" font-size="12">B</text>
+        <text x="410" y="120" class="p2-text" font-size="12">C</text>
+        <text x="300" y="180" class="p2-text" font-size="12">T = 0.1 s，v₀ = 2 m/s</text>
+      `)
+    }
+  },
+  {
+    key: 'basic-2',
+    label: '例 8 · 平抛落地速度与水平位移',
+    panel: {
+      title: '例 8（基础常考）',
+      quizTitle: '从高 20 m 处以 10 m/s 的速度水平抛出一个小球，g 取 10 m/s²，不计空气阻力，则小球落地时的速度大小和水平位移分别为（　）',
+      options: [
+        { key: 'A', text: '10 m/s，20 m' },
+        { key: 'B', text: '10√5 m/s，20 m' },
+        { key: 'C', text: '20 m/s，10 m' },
+        { key: 'D', text: '30 m/s，20 m' }
+      ],
+      answer: 'B',
+      wrongTip: '落地速度是水平分速度与竖直分速度的矢量合成，不是简单相加。',
+      rightTip: 't = 2 s，x = 20 m，v_y = 20 m/s，v = √(10² + 20²) = 10√5 m/s。',
+      answerText: 'B',
+      analysis:
+        't = √(2h/g) = √(2×20/10) = 2 s；水平位移 x = v₀t = 10×2 = 20 m；落地竖直分速度 v_y = gt = 20 m/s；落地速度 v = √(v₀² + v_y²) = √(100 + 400) = 10√5 m/s，B 正确。',
+      steps: [
+        '① 竖直方向自由落体：t = √(2h/g) = 2 s。',
+        '② 水平方向匀速：x = v₀t = 20 m。',
+        '③ 落地竖直分速度：v_y = gt = 20 m/s。',
+        '④ 落地速度大小：v = √(v₀² + v_y²) = √500 = 10√5 m/s ≈ 22.4 m/s。',
+        '⑤ 落地速度方向与水平夹角 tanθ = v_y/v₀ = 2。'
+      ],
+      method: '平抛落地速度：先由高度求时间 t = √(2h/g)，再求 v_y = gt、x = v₀t，最后矢量合成 v = √(v₀² + v_y²)。',
+      formula: 't = √(2h/g)，x = v₀t，v_y = gt，v = √(v₀² + v_y²)',
+      diagramLabel: '平抛落地速度分解',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <line x1="80" y1="30" x2="80" y2="190" class="p2-axis" stroke-width="2"/>
+        <line x1="80" y1="190" x2="560" y2="190" class="p2-axis" stroke-width="2"/>
+        <circle cx="80" cy="30" r="7" class="p2-ball"/>
+        <path d="M80,30 Q300,30 480,180" fill="none" class="p2-blue-s" stroke-width="3"/>
+        <circle cx="480" cy="180" r="7" class="p2-ball"/>
+        <line x1="480" y1="180" x2="560" y2="180" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <line x1="480" y1="180" x2="480" y2="100" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <line x1="480" y1="180" x2="560" y2="100" class="p2-arrow p2-blue-s" marker-end="url(#p2a-blue)"/>
+        <text x="530" y="196" class="p2-green" font-size="12">v₀ = 10 m/s</text>
+        <text x="488" y="116" class="p2-amber" font-size="12">v_y = 20 m/s</text>
+        <text x="566" y="96" class="p2-blue" font-size="12">v</text>
+        <text x="40" y="114" class="p2-text" font-size="12">h = 20 m</text>
+        <text x="260" y="212" class="p2-text" font-size="12">x = 20 m</text>
+      `)
+    }
+  },
+  {
+    key: 'basic-3',
+    label: '例 9 · 斜抛运动射高与射程',
+    panel: {
+      title: '例 9（模拟题改编）',
+      quizTitle: '以 20 m/s 的初速度、与水平方向成 30° 角斜向上抛出一小球，g 取 10 m/s²，不计空气阻力，则小球上升的最大高度和水平射程分别为（　）',
+      options: [
+        { key: 'A', text: '5 m，20√3 m' },
+        { key: 'B', text: '5 m，10√3 m' },
+        { key: 'C', text: '10 m，20√3 m' },
+        { key: 'D', text: '15 m，40√3 m' }
+      ],
+      answer: 'A',
+      wrongTip: '把斜抛分解为水平匀速和竖直竖直上抛；射程用水平分速度乘总飞行时间。',
+      rightTip: 'v_y0 = 10 m/s，H = 5 m，t = 2 s，R = 10√3×2 = 20√3 m。',
+      answerText: 'A',
+      analysis:
+        '水平分速度 vₓ = v₀cos30° = 10√3 m/s，竖直分速度 v_y0 = v₀sin30° = 10 m/s；最大高度 H = v_y0²/(2g) = 100/20 = 5 m；飞行时间 t = 2v_y0/g = 2 s；水平射程 R = vₓt = 10√3×2 = 20√3 m ≈ 34.6 m，A 正确。',
+      steps: [
+        '① 分解：vₓ = v₀cos30° = 10√3 m/s（水平匀速），v_y0 = v₀sin30° = 10 m/s（竖直上抛）。',
+        '② 上升最大高度：H = v_y0²/(2g) = 10²/20 = 5 m。',
+        '③ 上升时间 t上 = v_y0/g = 1 s，由对称性总飞行时间 t = 2 s。',
+        '④ 水平射程：R = vₓt = 10√3×2 = 20√3 m。',
+        '⑤ 也可直接用 R = v₀²sin2θ/g = 400×sin60°/10 = 20√3 m。'
+      ],
+      method: '斜抛运动分解为水平匀速与竖直竖直上抛：H = v₀²sin²θ/(2g)，t = 2v₀sinθ/g，R = v₀²sin2θ/g；θ = 45° 时射程最大。',
+      formula: 'H = v₀²sin²θ/(2g)，t = 2v₀sinθ/g，R = v₀²sin2θ/g',
+      diagramLabel: '斜抛运动分解',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <line x1="70" y1="190" x2="590" y2="190" class="p2-axis" stroke-width="2"/>
+        <path d="M110,190 Q300,10 490,190" fill="none" class="p2-blue-s" stroke-width="3"/>
+        <circle cx="110" cy="190" r="7" class="p2-ball"/>
+        <line x1="110" y1="190" x2="190" y2="144" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="160" y="132" class="p2-green" font-size="12">v₀ = 20 m/s</text>
+        <line x1="110" y1="190" x2="170" y2="190" class="p2-amber-s" stroke-dasharray="4 4"/>
+        <line x1="110" y1="190" x2="110" y2="60" class="p2-axis p2-dash"/>
+        <text x="300" y="34" class="p2-text" font-size="12">最高点 v_y = 0，vₓ = 10√3 m/s</text>
+        <text x="210" y="212" class="p2-text" font-size="12">R = 20√3 m</text>
+        <text x="60" y="80" class="p2-muted" font-size="12">H = 5 m</text>
+      `)
+    }
+  },
+  {
+    key: 'perp',
+    label: '例 11 · 平抛垂直撞斜面',
+    panel: {
+      title: '例 11（高考常考）',
+      quizTitle: '小球以 6 m/s 的初速度水平抛出后，恰好垂直撞击倾角为 37° 的斜面，g 取 10 m/s²，sin37° = 0.6，cos37° = 0.8，则小球飞行的时间和撞击时的速度大小分别为（　）',
+      options: [
+        { key: 'A', text: '0.6 s，10 m/s' },
+        { key: 'B', text: '0.8 s，10 m/s' },
+        { key: 'C', text: '0.8 s，8 m/s' },
+        { key: 'D', text: '1.0 s，12 m/s' }
+      ],
+      answer: 'B',
+      wrongTip: '垂直撞斜面看速度偏角：速度方向与斜面垂直，tan37° = v₀/(gt)。',
+      rightTip: 't = v₀/(g tan37°) = 0.8 s，v_y = 8 m/s，v = √(6² + 8²) = 10 m/s。',
+      answerText: 'B',
+      analysis:
+        '垂直撞击斜面时速度方向与斜面垂直，速度与水平方向夹角为 90° − 37° = 53°，tan37° = v₀/(gt)（即 gt = v₀/tan37°），t = v₀/(g tan37°) = 6/(10×0.75) = 0.8 s；v_y = gt = 8 m/s，v = √(v₀² + v_y²) = √(36 + 64) = 10 m/s，B 正确。',
+      steps: [
+        '① 垂直撞斜面 → 速度方向垂直于斜面，速度与水平方向夹角为 90° − θ。',
+        '② 由几何关系：tanθ = v₀/v_y = v₀/(gt)（θ 为斜面倾角）。',
+        '③ 解得 t = v₀/(g tan37°) = 6/(10×0.75) = 0.8 s。',
+        '④ v_y = gt = 8 m/s，v = √(v₀² + v_y²) = √(36 + 64) = 10 m/s。',
+        '⑤ 对比：若落回斜面，则用位移偏角 tanθ = gt/(2v₀)，方程不同。'
+      ],
+      method: '平抛与斜面两类：落回斜面看位移偏角 tanθ = gt/(2v₀)；垂直撞斜面看速度偏角 tanθ = v₀/(gt)。',
+      formula: '垂直撞斜面：tanθ = v₀/(gt) → t = v₀/(g tanθ)',
+      diagramLabel: '平抛垂直撞击斜面',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <line x1="80" y1="190" x2="580" y2="190" class="p2-axis" stroke-width="2"/>
+        <line x1="360" y1="190" x2="560" y2="60" class="p2-axis" stroke-width="2.5"/>
+        <text x="380" y="176" class="p2-muted" font-size="12">θ = 37°</text>
+        <circle cx="110" cy="60" r="7" class="p2-ball"/>
+        <line x1="110" y1="60" x2="190" y2="60" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="140" y="50" class="p2-green" font-size="12">v₀ = 6 m/s</text>
+        <path d="M110,60 Q260,60 400,130" fill="none" class="p2-blue-s" stroke-width="3"/>
+        <circle cx="400" cy="130" r="7" class="p2-dot"/>
+        <line x1="400" y1="130" x2="450" y2="92" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
+        <text x="456" y="88" class="p2-red" font-size="12">v ⊥ 斜面</text>
+        <line x1="400" y1="130" x2="460" y2="130" class="p2-axis p2-dash"/>
+        <line x1="400" y1="130" x2="400" y2="190" class="p2-axis p2-dash"/>
+      `)
+    }
+  },
+  {
+    key: 'classify',
+    label: '例 15 · 类平抛运动（光滑斜面）',
+    panel: {
+      title: '例 15（模拟题改编）',
+      quizTitle: '在倾角为 30° 的光滑斜面上，从某点沿水平方向以初速度 v₀ 抛出一个小物块，g 取 10 m/s²，则物块沿斜面向下方向的加速度和运动性质分别为（　）',
+      options: [
+        { key: 'A', text: '10 m/s²，匀变速曲线运动' },
+        { key: 'B', text: '5 m/s²，匀变速曲线运动' },
+        { key: 'C', text: '5 m/s²，匀速圆周运动' },
+        { key: 'D', text: '10 m/s²，变加速曲线运动' }
+      ],
+      answer: 'B',
+      wrongTip: '光滑斜面上物块沿斜面向下的合力是 mg sinθ，不是 mg。',
+      rightTip: 'a = g sin30° = 5 m/s²，方向沿斜面向下且恒定，与 v₀ 垂直 → 类平抛。',
+      answerText: 'B',
+      analysis:
+        '物块在光滑斜面上受重力和支持力，沿斜面向下的合力为 mg sin30°，加速度 a = g sin30° = 5 m/s²，方向沿斜面向下且恒定；初速度 v₀ 沿斜面内水平方向，与加速度垂直，物块做类平抛运动（匀变速曲线运动），B 正确。',
+      steps: [
+        '① 在斜面内建立坐标系：沿初速度 v₀ 方向为 x 轴，沿斜面向下为 y 轴。',
+        '② 受力分析：沿斜面向下合力 F = mg sin30°，垂直斜面方向重力分量与支持力平衡。',
+        '③ 加速度 a = F/m = g sin30° = 5 m/s²，恒定且与 v₀ 垂直。',
+        '④ 沿 x 方向匀速，沿 y 方向匀加速，轨迹为抛物线（类平抛）。',
+        '⑤ 因加速度恒定，属于匀变速曲线运动，不是变加速运动。'
+      ],
+      method: '类平抛条件：初速度与恒定合力垂直；处理方法与平抛完全相同——沿 v₀ 匀速，沿合力匀加速；光滑斜面 a = g sinθ。',
+      formula: 'a = F合/m = g sinθ；x = v₀t，y = ½at²',
+      diagramLabel: '光滑斜面上的类平抛运动',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <polygon points="110,180 560,180 560,40" class="p2-fill-panel"/>
+        <line x1="110" y1="180" x2="560" y2="40" class="p2-axis" stroke-width="2.5"/>
+        <text x="128" y="170" class="p2-muted" font-size="12">θ = 30°</text>
+        <circle cx="240" cy="132" r="7" class="p2-ball"/>
+        <line x1="240" y1="132" x2="320" y2="132" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="272" y="122" class="p2-green" font-size="12">v₀</text>
+        <path d="M240,132 Q330,132 400,160" fill="none" class="p2-blue-s" stroke-width="3" stroke-dasharray="5 4"/>
+        <line x1="240" y1="132" x2="300" y2="162" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="304" y="174" class="p2-amber" font-size="12">a = g sin30° = 5 m/s²</text>
+      `)
+    }
   }
 ]
 

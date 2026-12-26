@@ -414,6 +414,353 @@ const tabs: TabItem[] = [
         <circle cx="360" cy="190" r="7" class="p2-dot"/>
       `)
     }
+  },
+  {
+    key: 'bike',
+    label: '例 3 · 自行车传动与钟表',
+    panel: {
+      title: '例 3（模拟题改编）',
+      quizTitle: '自行车大齿轮有 45 齿，小齿轮有 15 齿，后轮半径为 0.33 m。若大齿轮转速为 1 r/s，链条不打滑，则后轮边缘的线速度约为（　）',
+      options: [
+        { key: 'A', text: '0.66π m/s' },
+        { key: 'B', text: '1.32π m/s' },
+        { key: 'C', text: '1.98π m/s' },
+        { key: 'D', text: '2.64π m/s' }
+      ],
+      answer: 'C',
+      wrongTip: '大、小齿轮通过链条传动，边缘线速度相同，齿数比等于半径比。',
+      rightTip: 'ω小 = 3ω大 = 6π rad/s，后轮与小齿轮同轴，v = ω小R = 1.98π m/s。',
+      answerText: 'C',
+      analysis:
+        '大、小齿轮边缘线速度相同，齿数比等于半径比：ω大×45 = ω小×15，ω小 = 3ω大 = 3×2π = 6π rad/s；后轮与小齿轮同轴，ω后 = 6π rad/s，v = ω后R = 6π×0.33 = 1.98π m/s ≈ 6.22 m/s，C 正确。',
+      steps: [
+        '① 大齿轮转速 n = 1 r/s，ω大 = 2πn = 2π rad/s。',
+        '② 链条传动：大、小齿轮边缘线速度相同，ω大·r大 = ω小·r小，齿数比 45 : 15 = 3 : 1，所以 ω小 = 3ω大 = 6π rad/s。',
+        '③ 小齿轮与后轮同轴转动：ω后 = ω小 = 6π rad/s。',
+        '④ 后轮边缘线速度：v = ω后R = 6π×0.33 = 1.98π m/s。',
+        '⑤ 钟表时针、分针、秒针周期分别为 12 h、1 h、1 min，角速度比 1 : 12 : 720。'
+      ],
+      method: '传动问题：链条/皮带连接看边缘线速度相同（ω₁r₁ = ω₂r₂），同轴连接看角速度相同；再用 v = ωr、ω = 2πn。',
+      formula: '链条：ω₁r₁ = ω₂r₂；同轴：ω 相同；v = ωr = 2πrn',
+      diagramLabel: '自行车齿轮与后轮传动',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <circle cx="150" cy="110" r="56" fill="none" class="p2-blue-s" stroke-width="3"/>
+        <circle cx="380" cy="110" r="24" fill="none" class="p2-green-s" stroke-width="3"/>
+        <circle cx="380" cy="110" r="78" fill="none" class="p2-amber-s" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="150" y1="54" x2="380" y2="86" class="p2-axis" stroke-width="2"/>
+        <line x1="150" y1="166" x2="380" y2="134" class="p2-axis" stroke-width="2"/>
+        <circle cx="150" cy="110" r="5" class="p2-dot"/>
+        <circle cx="380" cy="110" r="5" class="p2-dot"/>
+        <text x="90" y="200" class="p2-blue" font-size="12">大齿轮 45 齿</text>
+        <text x="330" y="200" class="p2-green" font-size="12">小齿轮 15 齿</text>
+        <text x="470" y="90" class="p2-amber" font-size="12">后轮 R = 0.33 m</text>
+        <text x="470" y="116" class="p2-text" font-size="12">v = 1.98π m/s</text>
+      `)
+    }
+  },
+  {
+    key: 'disc-force',
+    label: '例 5 · 水平转盘的向心力',
+    panel: {
+      title: '例 5（基础常考）',
+      quizTitle: '质量 1 kg 的物块放在水平转盘上，到转轴的距离为 0.2 m，随转盘以 5 rad/s 的角速度做匀速圆周运动，则物块所需向心力的大小及来源分别是（　）',
+      options: [
+        { key: 'A', text: '5 N，静摩擦力' },
+        { key: 'B', text: '5 N，重力' },
+        { key: 'C', text: '1 N，静摩擦力' },
+        { key: 'D', text: '25 N，绳的拉力' }
+      ],
+      answer: 'A',
+      wrongTip: '物块随转盘一起转动，向心力由指向圆心的静摩擦力提供。',
+      rightTip: 'F = mω²r = 1×25×0.2 = 5 N，由静摩擦力提供。',
+      answerText: 'A',
+      analysis:
+        '物块随转盘一起匀速转动，竖直方向重力与支持力平衡，水平方向由指向圆心的静摩擦力提供向心力：F = mω²r = 1×5²×0.2 = 5 N，A 正确。',
+      steps: [
+        '① 受力分析：重力、支持力平衡；水平方向只受静摩擦力。',
+        '② 物块做匀速圆周运动，静摩擦力指向圆心提供向心力。',
+        '③ 计算：F = mω²r = 1×5²×0.2 = 5 N。',
+        '④ 静摩擦力最大值决定临界角速度：ω_max = √(μg/r)。',
+        '⑤ 向心力是效果力，受力分析时只画静摩擦力，不另画向心力。'
+      ],
+      method: '向心力来源分析：先找圆周运动的平面和圆心，再看向半径方向的合力由哪个实际力提供（转盘—静摩擦，圆锥摆—重力与拉力合力，漏斗—支持力分量）。',
+      formula: 'F = mω²r = mv²/r；转盘：f = mω²r',
+      diagramLabel: '水平转盘上物块的向心力',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <ellipse cx="300" cy="120" rx="190" ry="66" fill="none" class="p2-axis" stroke-width="2"/>
+        <line x1="300" y1="60" x2="300" y2="180" class="p2-axis p2-dash"/>
+        <rect x="410" y="102" width="42" height="32" rx="4" class="p2-fill-blue"/>
+        <line x1="410" y1="120" x2="320" y2="120" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="330" y="110" class="p2-amber" font-size="12">f = 5 N</text>
+        <text x="300" y="204" class="p2-muted" font-size="12">转轴</text>
+        <text x="430" y="80" class="p2-text" font-size="12">r = 0.2 m</text>
+        <text x="470" y="140" class="p2-text" font-size="13">F = mω²r = 5 N</text>
+      `)
+    }
+  },
+  {
+    key: 'funnel',
+    label: '例 6 · 圆锥筒内壁的向心力',
+    panel: {
+      title: '例 6（名校期中常考）',
+      quizTitle: '光滑圆锥筒内壁与竖直方向的夹角为 θ，一物块在筒内距轴线 r 处随筒一起在水平面内做匀速圆周运动，重力加速度为 g，则所需向心力的来源和角速度分别为（　）',
+      options: [
+        { key: 'A', text: '支持力的水平分量，ω = √(g/(r tanθ))' },
+        { key: 'B', text: '重力，ω = √(g/r)' },
+        { key: 'C', text: '静摩擦力，ω = √(μg/r)' },
+        { key: 'D', text: '支持力的竖直分量，ω = √(gr tanθ)' }
+      ],
+      answer: 'A',
+      wrongTip: '支持力垂直于筒壁，分解到水平和竖直方向：竖直分量平衡重力，水平分量提供向心力。',
+      rightTip: 'N sinθ = mg，N cosθ = mω²r，相除得 tanθ = g/(ω²r)。',
+      answerText: 'A',
+      analysis:
+        '物块受重力 mg 和支持力 N，支持力垂直于筒壁。竖直方向 N sinθ = mg，水平方向 N cosθ = mω²r，两式相除得 tanθ = g/(ω²r)，所以 ω = √(g/(r tanθ))，向心力由支持力的水平分量提供，A 正确。',
+      steps: [
+        '① 几何关系：筒壁与竖直方向夹角 θ，支持力垂直于筒壁，与水平方向夹角 θ。',
+        '② 竖直方向：N sinθ = mg（平衡重力）。',
+        '③ 水平方向：N cosθ = mω²r（提供向心力）。',
+        '④ 两式相除：tanθ = g/(ω²r)，解得 ω = √(g/(r tanθ))。',
+        '⑤ 注意：筒壁光滑时没有摩擦力，向心力只能由支持力的水平分量提供。'
+      ],
+      method: '圆锥筒/漏斗模型：支持力垂直于壁，分解到竖直（平衡重力）和水平（提供向心力）；由两式相除消去 N 求 ω，r 是圆周半径不是母线长。',
+      formula: 'N sinθ = mg，N cosθ = mω²r → ω = √(g/(r tanθ))',
+      diagramLabel: '圆锥筒内壁物块受力',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <line x1="170" y1="30" x2="330" y2="190" class="p2-axis" stroke-width="3"/>
+        <line x1="430" y1="30" x2="270" y2="190" class="p2-axis" stroke-width="3"/>
+        <ellipse cx="300" cy="120" rx="94" ry="22" fill="none" class="p2-axis" stroke-dasharray="5 4"/>
+        <circle cx="394" cy="120" r="10" class="p2-ball"/>
+        <line x1="394" y1="120" x2="394" y2="176" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
+        <text x="402" y="168" class="p2-red" font-size="12">mg</text>
+        <line x1="394" y1="120" x2="334" y2="92" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="342" y="84" class="p2-green" font-size="12">N</text>
+        <line x1="394" y1="120" x2="300" y2="120" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="320" y="136" class="p2-amber" font-size="12">N cosθ</text>
+        <line x1="300" y1="120" x2="300" y2="60" class="p2-axis p2-dash"/>
+        <text x="250" y="70" class="p2-muted" font-size="12">θ</text>
+      `)
+    }
+  },
+  {
+    key: 'accel-image',
+    label: '例 8 · 向心加速度图像',
+    panel: {
+      title: '例 8（图像题常考）',
+      quizTitle: '某质点做匀速圆周运动，作出向心加速度 a 随角速度平方 ω² 变化的图像为过原点的直线，测得斜率为 0.5（均为国际单位）。当 ω = 4 rad/s 时，质点的向心加速度为（　）',
+      options: [
+        { key: 'A', text: '2 m/s²' },
+        { key: 'B', text: '4 m/s²' },
+        { key: 'C', text: '8 m/s²' },
+        { key: 'D', text: '16 m/s²' }
+      ],
+      answer: 'C',
+      wrongTip: 'a = rω²，a-ω² 图像的斜率等于半径 r，不是 1/r。',
+      rightTip: '斜率 k = r = 0.5 m，a = rω² = 0.5×16 = 8 m/s²。',
+      answerText: 'C',
+      analysis:
+        '由 a = ω²r 可知 a-ω² 图像为过原点直线，斜率 k = r = 0.5 m；当 ω = 4 rad/s 时，a = rω² = 0.5×4² = 8 m/s²，C 正确。',
+      steps: [
+        '① 向心加速度公式：a = ω²r。',
+        '② 以 ω² 为横轴、a 为纵轴，图线为过原点直线，斜率 k = r。',
+        '③ 由题图斜率 k = 0.5，得半径 r = 0.5 m。',
+        '④ 当 ω = 4 rad/s：a = rω² = 0.5×16 = 8 m/s²。',
+        '⑤ 对比：a-v² 图像斜率 k = 1/r；a-ω² 图像斜率 k = r；注意横轴物理量。'
+      ],
+      method: '向心加速度图像：先写 a = v²/r 或 a = ω²r，再看横轴是 v² 还是 ω²——a-v² 斜率 1/r，a-ω² 斜率 r。',
+      formula: 'a = v²/r = ω²r；a-ω² 图像斜率 k = r',
+      diagramLabel: 'a-ω² 图像',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <line x1="110" y1="180" x2="560" y2="180" class="p2-axis" stroke-width="2" marker-end="url(#p2a-axis)"/>
+        <line x1="110" y1="180" x2="110" y2="30" class="p2-axis" stroke-width="2"/>
+        <text x="548" y="200" class="p2-muted" font-size="12">ω²</text>
+        <text x="80" y="34" class="p2-muted" font-size="12">a</text>
+        <text x="94" y="196" class="p2-muted" font-size="12">O</text>
+        <line x1="110" y1="180" x2="450" y2="60" class="p2-blue-s" stroke-width="3"/>
+        <line x1="280" y1="180" x2="280" y2="123" class="p2-axis p2-dash"/>
+        <line x1="110" y1="123" x2="280" y2="123" class="p2-axis p2-dash"/>
+        <text x="300" y="100" class="p2-text" font-size="12">斜率 k = r = 0.5 m</text>
+        <text x="300" y="126" class="p2-green" font-size="12">a = 0.5ω² = 8 m/s²</text>
+      `)
+    }
+  },
+  {
+    key: 'train',
+    label: '例 11 · 火车转弯规定速度',
+    panel: {
+      title: '例 11（高考常考）',
+      quizTitle: '某铁路转弯处的弯道半径为 300 m，内外轨高度差形成的倾角 θ 满足 tanθ = 0.05，g 取 10 m/s²，则火车通过该弯道的设计（规定）速度约为（　）',
+      options: [
+        { key: 'A', text: '10 m/s' },
+        { key: 'B', text: '12.2 m/s' },
+        { key: 'C', text: '15 m/s' },
+        { key: 'D', text: '20 m/s' }
+      ],
+      answer: 'B',
+      wrongTip: '规定速度时由重力和支持力的合力提供向心力：mg tanθ = mv₀²/r。',
+      rightTip: 'v₀ = √(gr tanθ) = √(10×300×0.05) = √150 ≈ 12.2 m/s。',
+      answerText: 'B',
+      analysis:
+        '火车以规定速度转弯时，轮缘对内外轨均无侧向挤压，重力与支持力的合力提供向心力：mg tanθ = m v₀²/r，得 v₀ = √(gr tanθ) = √(10×300×0.05) = √150 ≈ 12.2 m/s，B 正确。',
+      steps: [
+        '① 规定速度时，火车只受重力 mg 和支持力 N，两者合力水平指向圆心。',
+        '② 由几何关系，合力 F = mg tanθ。',
+        '③ 向心力：mg tanθ = m v₀²/r。',
+        '④ 解得 v₀ = √(gr tanθ) = √(10×300×0.05) = √150 ≈ 12.2 m/s。',
+        '⑤ 若 v > v₀，外轨挤压轮缘；若 v < v₀，内轨挤压轮缘；规定速度与火车质量无关。'
+      ],
+      method: '火车转弯：规定速度 v₀ = √(gr tanθ)，与质量无关；速度偏大外轨受力，偏小内轨受力。',
+      formula: 'mg tanθ = mv₀²/r → v₀ = √(gr tanθ)',
+      diagramLabel: '火车转弯的受力与倾角',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <line x1="80" y1="170" x2="560" y2="170" class="p2-axis" stroke-width="2"/>
+        <line x1="120" y1="170" x2="430" y2="92" class="p2-axis" stroke-width="3"/>
+        <rect x="250" y="102" width="76" height="36" rx="6" class="p2-fill-blue" transform="rotate(-15 288 120)"/>
+        <line x1="288" y1="120" x2="288" y2="180" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
+        <text x="296" y="168" class="p2-red" font-size="12">mg</text>
+        <line x1="288" y1="120" x2="288" y2="54" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="296" y="62" class="p2-green" font-size="12">N</text>
+        <line x1="288" y1="120" x2="348" y2="120" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="352" y="116" class="p2-amber" font-size="12">F合 = mg tanθ</text>
+        <text x="120" y="196" class="p2-muted" font-size="12">θ</text>
+        <text x="420" y="150" class="p2-text" font-size="12">v₀ = √(gr tanθ) ≈ 12.2 m/s</text>
+      `)
+    }
+  },
+  {
+    key: 'bridge',
+    label: '例 12 · 凹形桥与超失重',
+    panel: {
+      title: '例 12（基础常考）',
+      quizTitle: '质量 1000 kg 的汽车以 5 m/s 的速度通过半径为 20 m 的凹形桥最低点，g 取 10 m/s²，则桥面对汽车的支持力为（　）',
+      options: [
+        { key: 'A', text: '7500 N' },
+        { key: 'B', text: '10000 N' },
+        { key: 'C', text: '11250 N' },
+        { key: 'D', text: '12500 N' }
+      ],
+      answer: 'C',
+      wrongTip: '凹形桥最低点，支持力与重力的合力提供向心力，方向向上。',
+      rightTip: 'N − mg = mv²/r，N = 10000 + 1000×25/20 = 11250 N。',
+      answerText: 'C',
+      analysis:
+        '最低点：N − mg = mv²/r，N = mg + mv²/r = 1000×10 + 1000×5²/20 = 10000 + 1250 = 11250 N，C 正确。',
+      steps: [
+        '① 凹形桥最低点，向心加速度向上，汽车处于超重状态。',
+        '② 由牛顿第二定律：N − mg = mv²/r。',
+        '③ N = mg + mv²/r = 1000×10 + 1000×5²/20 = 10000 + 1250 = 11250 N。',
+        '④ 与拱形桥对比：拱形桥最高点 mg − N = mv²/r，N < mg（失重）。',
+        '⑤ 汽车对桥面的压力与桥面对汽车的支持力是一对作用力与反作用力，大小相等。'
+      ],
+      method: '拱形桥最高点：mg − N = mv²/r，N < mg（失重）；凹形桥最低点：N − mg = mv²/r，N > mg（超重）；临界 v = √(gr)。',
+      formula: '凹桥：N = mg + mv²/r；拱桥：N = mg − mv²/r',
+      diagramLabel: '汽车通过凹形桥最低点',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <path d="M70,40 Q280,200 490,40" fill="none" class="p2-axis" stroke-width="4"/>
+        <rect x="240" y="144" width="80" height="34" rx="8" class="p2-fill-blue"/>
+        <line x1="280" y1="144" x2="280" y2="84" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="290" y="96" class="p2-green" font-size="12">N</text>
+        <line x1="280" y1="178" x2="280" y2="210" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
+        <text x="290" y="204" class="p2-red" font-size="12">mg</text>
+        <text x="420" y="100" class="p2-text" font-size="12">N − mg = mv²/r</text>
+        <text x="420" y="126" class="p2-green" font-size="12">N = 11250 N（超重）</text>
+      `)
+    }
+  },
+  {
+    key: 'connect',
+    label: '例 15 · 转盘连接体临界',
+    panel: {
+      title: '例 15（高考常考）',
+      quizTitle: '质量分别为 m_A = 1 kg、m_B = 2 kg 的物块 A、B 用轻绳连接放在水平转盘上，轻绳过转轴，A、B 到转轴的距离分别为 0.1 m、0.2 m，两物块与转盘间动摩擦因数均为 0.5，最大静摩擦力等于滑动摩擦力，g 取 10 m/s²。轻绳刚要出现拉力时和两物块恰好要滑动时转盘的角速度分别为（　）',
+      options: [
+        { key: 'A', text: '5 rad/s，√30 rad/s' },
+        { key: 'B', text: '√30 rad/s，5 rad/s' },
+        { key: 'C', text: '5 rad/s，10 rad/s' },
+        { key: 'D', text: '√50 rad/s，√30 rad/s' }
+      ],
+      answer: 'A',
+      wrongTip: '先判断哪个物块先达到最大静摩擦；绳出现拉力后，两物块与绳组成系统，整体列式求恰好滑动。',
+      rightTip: 'B 先达到最大静摩擦：ω₁ = √(μg/r_B) = 5 rad/s；整体恰好滑动：μm_Ag + μm_Bg = (m_A r_A + m_B r_B)ω₂² → ω₂ = √30 rad/s。',
+      answerText: 'A',
+      analysis:
+        '绳无拉力时各自静摩擦力提供向心力，B 所需向心力先达到最大静摩擦：μm_Bg = m_Bω₁²r_B，ω₁ = √(μg/r_B) = √(5/0.2) = 5 rad/s，此时 A 的摩擦力 f_A = m_Aω₁²r_A = 2.5 N < 5 N。继续增大 ω，绳出现拉力，当 A 的摩擦力也达到最大时整体恰好滑动：μm_Ag + μm_Bg = (m_A r_A + m_B r_B)ω₂²，即 5 + 10 = (0.1 + 0.4)ω₂² = 0.5ω₂²，ω₂ = √30 rad/s，A 正确。',
+      steps: [
+        '① 绳无拉力时，各自静摩擦力提供向心力。',
+        '② 分别求临界：A：ω_A = √(μg/r_A) = √(5/0.1) = √50 rad/s；B：ω_B = √(μg/r_B) = √(5/0.2) = 5 rad/s，B 先达到最大静摩擦。',
+        '③ 所以绳刚要出现拉力时 ω₁ = 5 rad/s。',
+        '④ 继续增大 ω，绳有拉力，两物块与绳作为整体恰好滑动时，两物块摩擦力都达到最大：μm_Ag + μm_Bg = (m_A r_A + m_B r_B)ω₂²。',
+        '⑤ 代入数据：5 + 10 = (1×0.1 + 2×0.2)ω₂² = 0.5ω₂²，ω₂ = √30 rad/s ≈ 5.48 rad/s。'
+      ],
+      method: '转盘连接体：先判断谁先达到最大静摩擦（比较 μg/r），绳出现拉力后整体列式；整体向心力由各物块静摩擦力共同提供，绳拉力为内力。',
+      formula: 'ω₁ = √(μg/r_B)；整体：μm_Ag + μm_Bg = (m_A r_A + m_B r_B)ω₂²',
+      diagramLabel: '转盘上绳联两物块',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <ellipse cx="300" cy="115" rx="200" ry="68" fill="none" class="p2-axis" stroke-width="2"/>
+        <line x1="300" y1="47" x2="300" y2="183" class="p2-axis p2-dash"/>
+        <rect x="340" y="100" width="38" height="30" rx="4" class="p2-fill-blue"/>
+        <rect x="438" y="100" width="38" height="30" rx="4" class="p2-fill-blue"/>
+        <line x1="340" y1="115" x2="438" y2="115" class="p2-green-s" stroke-width="2"/>
+        <text x="348" y="94" class="p2-text" font-size="11">A</text>
+        <text x="446" y="94" class="p2-text" font-size="11">B</text>
+        <text x="310" y="146" class="p2-muted" font-size="11">r_A = 0.1 m</text>
+        <text x="400" y="166" class="p2-muted" font-size="11">r_B = 0.2 m</text>
+        <text x="330" y="42" class="p2-amber" font-size="12">ω₁ = 5 rad/s，ω₂ = √30 rad/s</text>
+      `)
+    }
+  },
+  {
+    key: 'vertical-comp',
+    label: '例 16 · 竖直圆综合（轻绳+能量）',
+    panel: {
+      title: '例 16（高考常考）',
+      quizTitle: '质量 m = 0.5 kg 的小球用长 L = 0.4 m 的轻绳系于 O 点，在竖直平面内做圆周运动，小球恰好能通过最高点，g 取 10 m/s²，不计空气阻力，则小球通过最低点时的速度大小和绳的拉力分别为（　）',
+      options: [
+        { key: 'A', text: '2√5 m/s，30 N' },
+        { key: 'B', text: '2 m/s，30 N' },
+        { key: 'C', text: '2√5 m/s，15 N' },
+        { key: 'D', text: '4 m/s，30 N' }
+      ],
+      answer: 'A',
+      wrongTip: '恰好通过最高点时绳拉力为零，mg = mv₁²/L；从最高点到最低点用机械能守恒求速度。',
+      rightTip: 'v₁ = √(gL) = 2 m/s，v₂ = √(v₁² + 4gL) = 2√5 m/s，最低点 T = mg + mv₂²/L = 30 N。',
+      answerText: 'A',
+      analysis:
+        '恰好通过最高点时绳拉力为零，mg = mv₁²/L，v₁ = √(gL) = √4 = 2 m/s；从最高点到最低点机械能守恒：½mv₁² + 2mgL = ½mv₂²，v₂² = v₁² + 4gL = 4 + 16 = 20，v₂ = 2√5 m/s；最低点 T − mg = mv₂²/L = 0.5×20/0.4 = 25 N，T = 25 + 5 = 30 N，A 正确。',
+      steps: [
+        '① 最高点临界：绳拉力为零，重力提供向心力：mg = mv₁²/L，v₁ = √(gL) = 2 m/s。',
+        '② 从最高点到最低点，只有重力做功，机械能守恒：½mv₁² + 2mgL = ½mv₂²。',
+        '③ v₂² = v₁² + 4gL = 4 + 16 = 20，v₂ = 2√5 m/s ≈ 4.47 m/s。',
+        '④ 最低点：T − mg = mv₂²/L = 0.5×20/0.4 = 25 N。',
+        '⑤ T = 25 + 5 = 30 N（恰好等于 6mg）。'
+      ],
+      method: '竖直圆综合：最高点列向心力方程求临界速度 → 最高点到最低点用机械能守恒（或动能定理）求速度 → 最低点再列向心力方程求拉力。',
+      formula: '最高点：mg = mv₁²/L；½mv₁² + 2mgL = ½mv₂²；最低点：T − mg = mv₂²/L',
+      diagramLabel: '竖直圆轻绳模型最高点与最低点',
+      diagram: wrap(`
+        <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
+        <circle cx="280" cy="110" r="76" fill="none" class="p2-axis" stroke-dasharray="6 5"/>
+        <circle cx="280" cy="110" r="5" class="p2-dot"/>
+        <line x1="280" y1="110" x2="280" y2="34" class="p2-blue-s" stroke-width="2.5"/>
+        <circle cx="280" cy="34" r="9" class="p2-ball"/>
+        <line x1="280" y1="110" x2="280" y2="186" class="p2-blue-s" stroke-width="2.5"/>
+        <circle cx="280" cy="186" r="9" class="p2-ball"/>
+        <line x1="280" y1="34" x2="280" y2="70" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
+        <text x="290" y="62" class="p2-red" font-size="12">mg</text>
+        <line x1="280" y1="186" x2="280" y2="132" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="290" y="146" class="p2-green" font-size="12">T = 30 N</text>
+        <text x="420" y="86" class="p2-text" font-size="12">最高点：v₁ = √(gL) = 2 m/s</text>
+        <text x="420" y="112" class="p2-text" font-size="12">最低点：v₂ = 2√5 m/s</text>
+        <text x="420" y="138" class="p2-green" font-size="12">T = 6mg = 30 N</text>
+      `)
+    }
   }
 ]
 

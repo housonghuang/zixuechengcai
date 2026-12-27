@@ -36,6 +36,7 @@ describe('high school physics compulsory volume 1', () => {
     expect(lesson.body).toContain('滑块—木板模型')
     expect(lesson.body).toContain('连接体模型')
     expect(lesson.body).toContain('等时圆模型')
+    expect(lesson.body).toContain('叠放体 A（2m）在 B（m）上')
     expect(lesson.body).toContain('解题总思路')
     expect(lesson.body).toContain('高考常考')
     expect(lesson.anims).toEqual(['newton-laws-comprehensive-coach'])
@@ -62,8 +63,8 @@ describe('high school physics compulsory volume 1', () => {
     }
   })
 
-  it('专题综合题库共 20 题，素材题统一带「重点题型」标签，答案与选项完整', () => {
-    expect(comprehensiveList).toHaveLength(20)
+  it('专题综合题库共 21 题，素材题统一带「重点题型」标签，答案与选项完整', () => {
+    expect(comprehensiveList).toHaveLength(21)
     const ids = new Set<string>()
     let keyCount = 0
     for (const ex of comprehensiveList) {
@@ -109,9 +110,14 @@ describe('high school physics compulsory volume 1', () => {
       expect(ex.tags?.length, ex.id).toBeGreaterThan(0)
     }
     const newList = physicalLessonExercises('newton-laws-comprehensive')
-    expect(newList).toHaveLength(20)
+    expect(newList).toHaveLength(21)
     for (const ex of newList) expect(ex.tags).toContain('牛顿运动定律综合应用')
     expect(newList.find((e) => e.id === 'newton-laws-comprehensive-2')?.tags).toContain('重点题型')
+    const stacking = newList.find((e) => e.id === 'newton-laws-comprehensive-21')
+    expect(stacking?.answer).toBe('BCD')
+    expect(stacking?.tags).toEqual(
+      expect.arrayContaining(['重点题型', '滑块—木板模型', '临界问题', '整体法与隔离法'])
+    )
   })
 
   it('小节动画均已注册，共 17 个动画 key', () => {

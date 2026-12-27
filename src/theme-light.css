@@ -1870,6 +1870,25 @@ html.theme-light body {
 .app-root.theme-light .player.newton-laws svg .nl-spring {
   stroke: #475569 !important;
 }
+.app-root.theme-light .player.newton-laws svg .nl-stack-panel {
+  fill: #ffffff !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.newton-laws svg .nl-stack-txt {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.newton-laws svg .nl-stack-accent {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.newton-laws svg .nl-stack-ok {
+  fill: #15803d !important;
+}
+.app-root.theme-light .player.newton-laws svg .nl-stack-ground-force {
+  stroke: #059669 !important;
+}
+.app-root.theme-light .player.newton-laws svg #nlc-arrow-stackg path {
+  fill: #059669 !important;
+}
 
 /* 化学：物质的量高考常考例题精讲 */
 .app-root.theme-light .player.mole-coach svg {

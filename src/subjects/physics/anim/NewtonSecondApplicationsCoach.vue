@@ -666,11 +666,12 @@ const WD_CX = WD_AX + WD_W
 const WD_CY = WD_AY - WD_H
 const WD_SLOPE_X = WD_AX + 0.42 * WD_W
 const WD_SLOPE_Y = WD_AY - 0.42 * WD_H
-const WD_BX = WD_SLOPE_X - WD_SIN * 14
-const WD_BY = WD_SLOPE_Y - WD_COS * 14
+const WD_BX = WD_SLOPE_X - WD_SIN * 12
+const WD_BY = WD_SLOPE_Y - WD_COS * 12
 const wdF = ref(0)
 const wdPlaying = ref(false)
 const wdShowDecomp = ref(false)
+const wdShowFbd = ref(false)
 let wdRaf = 0
 let wdLast = 0
 const wdA = computed(() => wdF.value / WD_TOTAL)
@@ -708,31 +709,56 @@ const wdNeedText = computed(() => {
   if (Math.abs(v) < 0.05) return '0'
   return `${Math.abs(v).toFixed(1)} N（${v > 0 ? '沿斜面向上' : '沿斜面向下'}）`
 })
-// 力的箭头长度统一按当前最大力自适应缩放，既保证小力看得清，也避免大力超出画布
-const wdVecScale = computed(() =>
-  Math.min(4.2, Math.max(2.0, 112 / Math.max(WD_M * WD_G, wdN.value, Math.abs(wdFriction.value))))
-)
-const wdGravityTip = computed(() => ({
-  x: WD_BX,
-  y: WD_BY + WD_M * WD_G * wdVecScale.value
-}))
+// 力的箭头统一使用固定比例，保证 mg 及其分力等恒力的箭头长度不随 F 变化
+const WD_SCALE = 2.4
+const wdGravityTip = { x: WD_BX, y: WD_BY + WD_M * WD_G * WD_SCALE }
 const wdNTip = computed(() => ({
-  x: WD_BX - WD_SIN * wdN.value * wdVecScale.value,
-  y: WD_BY - WD_COS * wdN.value * wdVecScale.value
+  x: WD_BX - WD_SIN * wdN.value * WD_SCALE,
+  y: WD_BY - WD_COS * wdN.value * WD_SCALE
 }))
 const wdFTip = computed(() => ({
-  x: WD_BX + WD_COS * wdFriction.value * wdVecScale.value,
-  y: WD_BY - WD_SIN * wdFriction.value * wdVecScale.value
+  x: WD_BX + WD_COS * wdFriction.value * WD_SCALE,
+  y: WD_BY - WD_SIN * wdFriction.value * WD_SCALE
 }))
 // 重力按沿斜面 / 垂直斜面分解（仅显示，数值恒为 mg sin37°、mg cos37°）
-const wdGravitySinTip = computed(() => ({
-  x: WD_BX - WD_COS * WD_M * WD_G * WD_SIN * wdVecScale.value,
-  y: WD_BY + WD_SIN * WD_M * WD_G * WD_SIN * wdVecScale.value
+const wdGravitySinTip = {
+  x: WD_BX - WD_COS * WD_M * WD_G * WD_SIN * WD_SCALE,
+  y: WD_BY + WD_SIN * WD_M * WD_G * WD_SIN * WD_SCALE
+}
+const wdGravityCosTip = {
+  x: WD_BX + WD_SIN * WD_M * WD_G * WD_COS * WD_SCALE,
+  y: WD_BY + WD_COS * WD_M * WD_G * WD_COS * WD_SCALE
+}
+const wdFrictionValueText = computed(() => {
+  if (Math.abs(wdFriction.value) < 0.05) return '0'
+  return `${Math.abs(wdFriction.value).toFixed(1)} N（${wdFriction.value > 0 ? '沿斜面向上' : '沿斜面向下'}）`
+})
+// 隔离木块受力图（单独画布）的几何与各力端点
+const FBD_AX = 96
+const FBD_AY = 286
+const FBD_DX = 288
+const FBD_DY = 216
+const FBD_SLOPE_X = FBD_AX + 0.45 * FBD_DX
+const FBD_SLOPE_Y = FBD_AY - 0.45 * FBD_DY
+const FBD_BX = FBD_SLOPE_X - WD_SIN * 12
+const FBD_BY = FBD_SLOPE_Y - WD_COS * 12
+const fbdGravityTip = { x: FBD_BX, y: FBD_BY + WD_M * WD_G * WD_SCALE }
+const fbdNTip = computed(() => ({
+  x: FBD_BX - WD_SIN * wdN.value * WD_SCALE,
+  y: FBD_BY - WD_COS * wdN.value * WD_SCALE
 }))
-const wdGravityCosTip = computed(() => ({
-  x: WD_BX + WD_SIN * WD_M * WD_G * WD_COS * wdVecScale.value,
-  y: WD_BY + WD_COS * WD_M * WD_G * WD_COS * wdVecScale.value
+const fbdFTip = computed(() => ({
+  x: FBD_BX + WD_COS * wdFriction.value * WD_SCALE,
+  y: FBD_BY - WD_SIN * wdFriction.value * WD_SCALE
 }))
+const fbdGravitySinTip = {
+  x: FBD_BX - WD_COS * WD_M * WD_G * WD_SIN * WD_SCALE,
+  y: FBD_BY + WD_SIN * WD_M * WD_G * WD_SIN * WD_SCALE
+}
+const fbdGravityCosTip = {
+  x: FBD_BX + WD_SIN * WD_M * WD_G * WD_COS * WD_SCALE,
+  y: FBD_BY + WD_COS * WD_M * WD_G * WD_COS * WD_SCALE
+}
 function stopWedge() {
   wdPlaying.value = false
   if (wdRaf) cancelAnimationFrame(wdRaf)
@@ -1722,7 +1748,7 @@ onBeforeUnmount(() => {
         <text :x="WD_AX + 52" :y="WD_AY - 10" font-size="11" fill="#fbbf24">θ = 37°</text>
         <!-- 木块 -->
         <g :transform="`translate(${WD_BX}, ${WD_BY}) rotate(-37)`">
-          <rect x="-23" y="-13" width="46" height="26" rx="5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+          <rect x="-20" y="-10" width="40" height="20" rx="5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
         </g>
         <text x="284" y="276" font-size="10.5" fill="#bfdbfe">木块 m = 2 kg</text>
         <!-- 水平推力 F（向左） -->
@@ -1826,21 +1852,21 @@ onBeforeUnmount(() => {
           </text>
           <text
             v-else
-            :x="wdFTip.x + 8"
-            :y="wdFTip.y + 16"
-            text-anchor="start"
+            :x="Math.max(wdFTip.x - 8, 128)"
+            :y="wdFTip.y + 14"
+            text-anchor="end"
             font-size="10"
             fill="#86efac"
           >
             f = {{ Math.abs(wdFriction).toFixed(1) }} N（沿斜面向下）
           </text>
         </template>
-        <text v-else :x="WD_BX + 36" :y="WD_BY + 6" font-size="10" fill="#86efac">f = 0</text>
+        <text v-else :x="WD_BX + 34" :y="WD_BY + 6" font-size="10" fill="#86efac">f = 0</text>
         <template v-if="wdShowDecomp">
-          <text :x="wdGravitySinTip.x - 6" :y="wdGravitySinTip.y + 2" text-anchor="end" font-size="10" fill="#fbbf24">
+          <text :x="wdGravitySinTip.x - 8" :y="wdGravitySinTip.y - 4" text-anchor="end" font-size="10" fill="#fbbf24">
             mg sin37° = 12 N
           </text>
-          <text :x="wdGravityCosTip.x + 6" :y="wdGravityCosTip.y + 4" text-anchor="start" font-size="10" fill="#c084fc">
+          <text :x="wdGravityCosTip.x + 8" :y="wdGravityCosTip.y + 6" text-anchor="start" font-size="10" fill="#c084fc">
             mg cos37° = 16 N
           </text>
         </template>
@@ -1863,6 +1889,195 @@ onBeforeUnmount(() => {
         <text x="512" y="292" font-size="10.5" fill="#94a3b8">F = 60 N 时 f需 = 0</text>
       </svg>
 
+      <svg v-if="wdShowFbd" viewBox="0 0 760 328" role="img" aria-label="隔离木块 m 的受力分析图">
+        <defs>
+          <marker id="nsa-arrow-fbdg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#f87171" />
+          </marker>
+          <marker id="nsa-arrow-fbdn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#38bdf8" />
+          </marker>
+          <marker id="nsa-arrow-fbdf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#34d399" />
+          </marker>
+          <marker id="nsa-arrow-fbdgs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#fbbf24" />
+          </marker>
+          <marker id="nsa-arrow-fbdgc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#c084fc" />
+          </marker>
+          <marker id="nsa-arrow-fbda" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#fbbf24" />
+          </marker>
+        </defs>
+        <!-- 斜面参考线 -->
+        <line
+          :x1="FBD_AX"
+          :y1="FBD_AY"
+          :x2="FBD_AX + FBD_DX"
+          :y2="FBD_AY - FBD_DY"
+          stroke="#64748b"
+          stroke-width="2.5"
+          stroke-dasharray="7 5"
+        />
+        <text :x="FBD_AX + FBD_DX - 14" :y="FBD_AY - FBD_DY - 12" text-anchor="end" font-size="10.5" fill="#94a3b8">
+          斜面参考线
+        </text>
+        <path
+          :d="`M ${FBD_AX + 44} ${FBD_AY} A 44 44 0 0 0 ${FBD_AX + 44 * Math.cos(WD_RAD)} ${FBD_AY - 44 * Math.sin(WD_RAD)}`"
+          fill="none"
+          stroke="#fbbf24"
+          stroke-width="2"
+        />
+        <text :x="FBD_AX + 52" :y="FBD_AY - 10" font-size="11" fill="#fbbf24">θ = 37°</text>
+        <!-- 隔离木块 -->
+        <g :transform="`translate(${FBD_BX}, ${FBD_BY}) rotate(-37)`">
+          <rect x="-20" y="-10" width="40" height="20" rx="5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+        </g>
+        <text :x="FBD_BX - 48" :y="FBD_BY - 56" text-anchor="end" font-size="11" fill="#bfdbfe">木块 m = 2 kg</text>
+        <!-- 重力 -->
+        <line
+          :x1="FBD_BX"
+          :y1="FBD_BY"
+          :x2="fbdGravityTip.x"
+          :y2="fbdGravityTip.y"
+          stroke="#f87171"
+          stroke-width="3"
+          marker-end="url(#nsa-arrow-fbdg)"
+        />
+        <!-- 支持力 -->
+        <line
+          :x1="FBD_BX"
+          :y1="FBD_BY"
+          :x2="fbdNTip.x"
+          :y2="fbdNTip.y"
+          stroke="#38bdf8"
+          stroke-width="3"
+          marker-end="url(#nsa-arrow-fbdn)"
+        />
+        <!-- 摩擦力 -->
+        <template v-if="Math.abs(wdFriction) >= 0.5">
+          <line
+            :x1="FBD_BX"
+            :y1="FBD_BY"
+            :x2="fbdFTip.x"
+            :y2="fbdFTip.y"
+            stroke="#34d399"
+            stroke-width="3"
+            marker-end="url(#nsa-arrow-fbdf)"
+          />
+        </template>
+        <!-- 重力分解 -->
+        <template v-if="wdShowDecomp">
+          <line
+            :x1="fbdGravitySinTip.x"
+            :y1="fbdGravitySinTip.y"
+            :x2="fbdGravityTip.x"
+            :y2="fbdGravityTip.y"
+            stroke="#64748b"
+            stroke-width="1.3"
+            stroke-dasharray="4 4"
+          />
+          <line
+            :x1="fbdGravityCosTip.x"
+            :y1="fbdGravityCosTip.y"
+            :x2="fbdGravityTip.x"
+            :y2="fbdGravityTip.y"
+            stroke="#64748b"
+            stroke-width="1.3"
+            stroke-dasharray="4 4"
+          />
+          <line
+            :x1="FBD_BX"
+            :y1="FBD_BY"
+            :x2="fbdGravitySinTip.x"
+            :y2="fbdGravitySinTip.y"
+            stroke="#fbbf24"
+            stroke-width="2.5"
+            stroke-dasharray="6 4"
+            marker-end="url(#nsa-arrow-fbdgs)"
+          />
+          <line
+            :x1="FBD_BX"
+            :y1="FBD_BY"
+            :x2="fbdGravityCosTip.x"
+            :y2="fbdGravityCosTip.y"
+            stroke="#c084fc"
+            stroke-width="2.5"
+            stroke-dasharray="6 4"
+            marker-end="url(#nsa-arrow-fbdgc)"
+          />
+        </template>
+        <!-- 力的标注 -->
+        <text :x="FBD_BX + 8" :y="fbdGravityTip.y + 8" font-size="10" fill="#fca5a5">mg = 20 N</text>
+        <text :x="fbdNTip.x - 6" :y="fbdNTip.y - 4" text-anchor="end" font-size="10" fill="#7dd3fc">
+          N = {{ wdN.toFixed(1) }} N
+        </text>
+        <template v-if="Math.abs(wdFriction) >= 0.5">
+          <text
+            v-if="wdFriction > 0"
+            :x="fbdFTip.x + 8"
+            :y="fbdFTip.y + 12"
+            text-anchor="start"
+            font-size="10"
+            fill="#86efac"
+          >
+            f = {{ Math.abs(wdFriction).toFixed(1) }} N（沿斜面向上）
+          </text>
+          <text
+            v-else
+            :x="Math.max(fbdFTip.x - 8, 140)"
+            :y="fbdFTip.y + 14"
+            text-anchor="end"
+            font-size="10"
+            fill="#86efac"
+          >
+            f = {{ Math.abs(wdFriction).toFixed(1) }} N（沿斜面向下）
+          </text>
+        </template>
+        <text v-else :x="FBD_BX + 34" :y="FBD_BY + 6" font-size="10" fill="#86efac">f = 0</text>
+        <template v-if="wdShowDecomp">
+          <text
+            :x="fbdGravitySinTip.x - 8"
+            :y="fbdGravitySinTip.y - 4"
+            text-anchor="end"
+            font-size="10"
+            fill="#fbbf24"
+          >
+            mg sin37° = 12 N
+          </text>
+          <text
+            :x="fbdGravityCosTip.x + 8"
+            :y="fbdGravityCosTip.y + 6"
+            text-anchor="start"
+            font-size="10"
+            fill="#c084fc"
+          >
+            mg cos37° = 16 N
+          </text>
+        </template>
+        <!-- 加速度方向 -->
+        <line x1="190" y1="306" x2="124" y2="306" stroke="#fbbf24" stroke-width="3.5" marker-end="url(#nsa-arrow-fbda)" />
+        <text x="200" y="310" font-size="10.5" fill="#fde68a">
+          木块 a = F/8 = {{ wdA.toFixed(2) }} m/s²（水平向左）
+        </text>
+        <!-- 右侧受力说明 -->
+        <rect class="wedge-callout" x="500" y="16" width="232" height="290" rx="12" fill="#0f172a" stroke="#334155" />
+        <text x="512" y="40" font-size="11.5" font-weight="700" fill="#fbbf24">隔离木块 m = 2 kg（受力分析）</text>
+        <text x="512" y="64" font-size="10.5" fill="#fca5a5">① 重力 mg = 20 N（竖直向下）</text>
+        <text x="512" y="86" font-size="10.5" fill="#7dd3fc">② 支持力 N = {{ wdN.toFixed(1) }} N（垂直斜面向上）</text>
+        <text x="512" y="108" font-size="10.5" fill="#86efac">③ 摩擦力 f = {{ wdFrictionValueText }}</text>
+        <text x="512" y="134" font-size="10.5" font-weight="700" fill="#c084fc">重力分力（沿 / 垂直斜面分解）：</text>
+        <text x="520" y="156" font-size="10.5" fill="#fbbf24">沿斜面 mg sin37° = 12 N（向下）</text>
+        <text x="520" y="176" font-size="10.5" fill="#c084fc">垂直斜面 mg cos37° = 16 N（向下）</text>
+        <text x="512" y="202" font-size="10.5" fill="#fde68a">木块加速度 a = {{ wdA.toFixed(2) }} m/s²（向左）</text>
+        <text x="512" y="228" font-size="10" fill="#cbd5e1">沿斜面：f − mg sin37° = −ma cos37°</text>
+        <text x="512" y="248" font-size="10" fill="#cbd5e1">垂直斜面：N − mg cos37° = ma sin37°</text>
+        <text x="512" y="276" font-size="10.5" font-weight="700" :fill="wdOver ? '#f87171' : '#86efac'">
+          {{ wdOver ? '|f需| > fmax：会相对滑动' : '|f需| ≤ fmax：相对静止' }}
+        </text>
+      </svg>
+
       <div class="readout">
         <span>F = {{ wdF.toFixed(0) }} N</span>
         <span>a = {{ wdA.toFixed(2) }} m/s²（向左）</span>
@@ -1877,6 +2092,9 @@ onBeforeUnmount(() => {
         <button @click="wdReset">↺ 重置</button>
         <button :class="{ on: wdShowDecomp }" @click="wdShowDecomp = !wdShowDecomp">
           📐 受力分析（{{ wdShowDecomp ? '隐藏分力' : '显示分力' }}）
+        </button>
+        <button :class="{ on: wdShowFbd }" @click="wdShowFbd = !wdShowFbd">
+          🧱 隔离木块 m（{{ wdShowFbd ? '隐藏受力图' : '显示受力图' }}）
         </button>
         <button :class="{ on: wdF < 0.5 }" @click="wdPreset(0)">F = 0</button>
         <button :class="{ on: Math.abs(wdF - 60) < 0.5 }" @click="wdPreset(60)">F = 60 N（f = 0）</button>

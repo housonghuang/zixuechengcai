@@ -294,7 +294,7 @@ export const lessonMindmaps: Record<string, string> = {
 - 斜面 + 水平滑轨多过程
 - 临界：斜劈与小球
 - 斜面 v-t 往返多过程
-- 斜劈与木块：水平推力范围 0 ≤ F ≤ 310 N
+- 斜劈与木块：a ≤ g(sinθ + μ cosθ)/(cosθ − μ sinθ)，水平推力范围 0 ≤ F ≤ 310 N
 `,
   'newton-laws-comprehensive': `# 牛顿运动定律综合应用
 ## 动力学图像

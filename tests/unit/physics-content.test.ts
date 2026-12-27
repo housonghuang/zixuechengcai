@@ -120,6 +120,23 @@ describe('high school physics compulsory volume 1', () => {
     )
   })
 
+  it('斜劈与木块例题解析先用符号列方程，再代入求临界加速度与水平推力范围', () => {
+    const apps = physics.exercises?.['newton-second-applications'] ?? []
+    const wedge = apps.find((e) => e.id === 'newton-second-applications-22')
+    expect(wedge?.answer).toBe('0 ≤ F ≤ 310 N。')
+    const analysis = wedge?.analysis ?? ''
+    expect(analysis).toContain('N − mg cosθ = ma sinθ')
+    expect(analysis).toContain('f − mg sinθ = −ma cosθ')
+    expect(analysis).toContain('|g sinθ − a cosθ| ≤ μ(g cosθ + a sinθ)')
+    expect(analysis).toContain('a ≤ g(sinθ + μ cosθ)/(cosθ − μ sinθ)')
+    expect(analysis).toContain('a ≥ g(sinθ − μ cosθ)/(cosθ + μ sinθ)')
+    expect(analysis).toContain('f = −μN')
+    expect(analysis).toContain('F = (M+m)a')
+    expect(analysis).toContain('38.75 m/s²')
+    expect(analysis).toContain('310 N')
+    expect(lessonMindmaps['newton-second-applications']).toContain('g(sinθ + μ cosθ)/(cosθ − μ sinθ)')
+  })
+
   it('小节动画均已注册，共 17 个动画 key', () => {
     const referenced = new Set<string>()
     for (const l of allLessons) {

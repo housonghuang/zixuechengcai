@@ -696,8 +696,8 @@ const wdStatus = computed(() => {
   if (wdOver.value) return '超过临界：所需静摩擦大于 μN，木块相对斜面向上滑动'
   if (wdCritical.value)
     return wdFrictionNeed.value > 0
-      ? '临界：f = μN（沿斜面向上），恰好不相对滑动'
-      : '临界：f = μN（沿斜面向下），恰好不相对滑动（F = 310 N 是上限）'
+      ? '临界：|f| = μN（沿斜面向上），恰好不相对滑动'
+      : '临界：|f| = μN（沿斜面向下），恰好不相对滑动（F = 310 N 是上限）'
   if (wdZeroFric.value)
     return 'F = 60 N：所需静摩擦力恰好为 0，N 与 mg 的合力提供向左的加速度'
   return wdFrictionNeed.value > 0
@@ -827,11 +827,12 @@ function wdPreset(f: number) {
   wdF.value = Math.max(0, Math.min(WD_F_LIMIT, f))
 }
 const wedgeSteps = [
-  '① 先隔离木块（m = 2 kg）：木块与斜劈相对静止，共同加速度 a 水平向左。受重力 mg = 20 N（竖直向下）、支持力 N（垂直斜面向上）和静摩擦力 f（沿斜面）。垂直斜面方向有向下的分加速度：N − mg cos37° = ma sin37°，得 N = 16 + 1.2a（N）；沿斜面方向（取沿斜面向上为正）：f − mg sin37° = −ma cos37°，得 f = 12 − 1.6a（N）。a 增大时 f 先减小到 0（a = 7.5 m/s²，F = 60 N），再反向沿斜面向下增大。',
-  '② 不相对滑动的条件是不超过最大静摩擦：|f| ≤ μN，即 |12 − 1.6a| ≤ 0.8(16 + 1.2a) = 12.8 + 0.96a。因为 a ≥ 0 时右边恒正，去绝对值得 −(12.8 + 0.96a) ≤ 12 − 1.6a ≤ 12.8 + 0.96a，分别解两个不等式：由 12 − 1.6a ≤ 12.8 + 0.96a，移项得 −1.6a − 0.96a ≤ 12.8 − 12，即 −2.56a ≤ 0.8，所以 a ≥ −0.3125（与 a ≥ 0 一起恒成立）；由 12 − 1.6a ≥ −(12.8 + 0.96a)，整理得 12 − 1.6a ≥ −12.8 − 0.96a，移项得 12 + 12.8 ≥ 1.6a − 0.96a，即 24.8 ≥ 0.64a，所以 a ≤ 24.8 ÷ 0.64 = 38.75 m/s²。因此 0 ≤ a ≤ 38.75 m/s²，临界加速度 a = 38.75 m/s²。',
-  '③ 验证临界状态（也可直接由临界条件 f = −μN 列方程求 a）：12 − 1.6a = −0.8(16 + 1.2a)，展开得 12 − 1.6a = −12.8 − 0.96a，移项得 12 + 12.8 = 1.6a − 0.96a，即 24.8 = 0.64a，解得 a = 24.8 ÷ 0.64 = 38.75 m/s²。此时 N = 16 + 1.2×38.75 = 62.5 N，f = 12 − 1.6×38.75 = −50 N（沿斜面向下），|f| = 50 N = μN，恰好达到最大静摩擦；a 再大木块就相对斜面向上滑动。',
-  '④ 再由整体求外力：F = (M+m)a = (6 + 2)a = 8a，结合 0 ≤ a ≤ 38.75 m/s² 得 0 ≤ F ≤ 8×38.75 = 310 N；临界推力 Fmax = 8×38.75 = 310 N。',
-  '⑤ 检验下界：F = 0 时 a = 0，N = 16 N，f = 12 N ≤ μN = 12.8 N，且 μ = 0.8 > tan37° = 0.75，不施力时木块本身就能静止在斜面上；又因推力水平向左，F ≥ 0，所以 0 ≤ F ≤ 310 N。'
+  '① 隔离木块，先用符号列原始方程。木块与斜面体相对静止，共同加速度 a 水平向左。把 a 分解到斜面方向和垂直斜面方向：沿斜面向下的分加速度为 a cosθ，垂直斜面向外的分加速度为 a sinθ。取垂直斜面向外为正、沿斜面向上为正，木块受重力 mg、支持力 N、静摩擦力 f：\n　垂直斜面：N − mg cosθ = ma sinθ → N = m(g cosθ + a sinθ)\n　沿斜面：f − mg sinθ = −ma cosθ → f = m(g sinθ − a cosθ)',
+  '② 不相对滑动的条件是 |f| ≤ μN。先把 N、f 的符号式代入：\n　|m(g sinθ − a cosθ)| ≤ μm(g cosθ + a sinθ)\n　两边约去 m（m > 0），得 |g sinθ − a cosθ| ≤ μ(g cosθ + a sinθ)。',
+  '③ 去绝对值并完整移项，先符号求解 a：因 a ≥ 0，右边 μ(g cosθ + a sinθ) > 0。\n　由 f ≤ μN：g sinθ − a cosθ ≤ μ(g cosθ + a sinθ) → g(sinθ − μ cosθ) ≤ a(cosθ + μ sinθ) → a ≥ g(sinθ − μ cosθ)/(cosθ + μ sinθ)\n　由 f ≥ −μN：g sinθ − a cosθ ≥ −μ(g cosθ + a sinθ) → g(sinθ + μ cosθ) ≥ a(cosθ − μ sinθ) → a ≤ g(sinθ + μ cosθ)/(cosθ − μ sinθ)\n　再代入 g = 10 m/s²、sinθ = sin37° = 0.6、cosθ = cos37° = 0.8、μ = 0.8：\n　a ≥ 10×(0.6 − 0.8×0.8)/(0.8 + 0.8×0.6) = 10×(−0.04)/1.28 = −0.4/1.28 = −0.3125 m/s²\n　a ≤ 10×(0.6 + 0.8×0.8)/(0.8 − 0.8×0.6) = 10×1.24/0.32 = 12.4/0.32 = 38.75 m/s²\n　结合 a ≥ 0，得 0 ≤ a ≤ 38.75 m/s²，临界加速度 a = 38.75 m/s²。',
+  '④ 用临界方程 f = −μN 验证：\n　m(g sinθ − a cosθ) = −μm(g cosθ + a sinθ) → g sinθ − a cosθ = −μg cosθ − μa sinθ → a(cosθ − μ sinθ) = g(sinθ + μ cosθ)\n　a = g(sinθ + μ cosθ)/(cosθ − μ sinθ) = 10×(0.6 + 0.8×0.8)/(0.8 − 0.8×0.6) = 12.4/0.32 = 38.75 m/s²。\n　此时 N = m(g cosθ + a sinθ) = 2×(10×0.8 + 38.75×0.6) = 62.5 N，f = m(g sinθ − a cosθ) = 2×(10×0.6 − 38.75×0.8) = −50 N（沿斜面向下），|f| = 50 N = μN，恰好达到最大静摩擦；a 再大木块就相对斜面向上滑动。',
+  '⑤ 对整体用 F = (M+m)a 求范围：F = (M+m)a = (6 + 2)a = 8a。由 0 ≤ a ≤ 38.75 m/s² 得 0 ≤ F ≤ 8×38.75 = 310 N，临界推力 Fmax = 310 N。',
+  '⑥ 检验下界：F = 0 时 a = 0，N = m g cosθ = 2×10×0.8 = 16 N，f = m g sinθ = 2×10×0.6 = 12 N ≤ μN = 12.8 N（等价于 μ = 0.8 > tanθ = 0.75），不施力时木块本身就能静止在斜面上；又因推力水平向左，F ≥ 0，所以 0 ≤ F ≤ 310 N。'
 ]
 const wedgeStep = ref(0)
 
@@ -1729,7 +1730,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="formula">{{ wdStatus }}</div>
-      <svg viewBox="0 0 760 356" role="img" aria-label="斜劈与木块水平推力范围受力分析">
+      <svg viewBox="0 0 820 356" role="img" aria-label="斜劈与木块水平推力范围受力分析">
         <defs>
           <marker id="nsa-arrow-wdg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M0,0 L10,5 L0,10 z" fill="#f87171" />
@@ -1760,7 +1761,7 @@ onBeforeUnmount(() => {
           </marker>
         </defs>
         <!-- 光滑水平面 -->
-        <line x1="36" y1="306" x2="732" y2="306" stroke="#475569" stroke-width="3" stroke-dasharray="6 4" />
+        <line x1="36" y1="306" x2="494" y2="306" stroke="#475569" stroke-width="3" stroke-dasharray="6 4" />
         <text x="42" y="330" font-size="11" fill="#94a3b8">光滑水平面</text>
         <!-- 斜劈 -->
         <polygon
@@ -1987,24 +1988,21 @@ onBeforeUnmount(() => {
         </template>
 
         <!-- 右侧受力分析与计算面板 -->
-        <rect class="wedge-callout" x="500" y="20" width="232" height="316" rx="12" fill="#0f172a" stroke="#334155" />
-        <text x="512" y="44" font-size="11.5" font-weight="700" fill="#93c5fd">① 隔离木块 m = 2 kg（a 向左）</text>
-        <text x="512" y="64" font-size="10.5" fill="#cbd5e1">N = mg cos37° + ma sin37°</text>
-        <text x="520" y="82" font-size="11" fill="#7dd3fc">= {{ wdN.toFixed(1) }} N</text>
-        <text x="512" y="104" font-size="10.5" fill="#cbd5e1">f需 = mg sin37° − ma cos37°</text>
-        <text x="520" y="122" font-size="11" fill="#86efac">= {{ wdNeedText }}</text>
-        <text x="512" y="144" font-size="11" font-weight="700" fill="#fbbf24">② 不滑动条件：|f需| ≤ μN</text>
-        <text x="512" y="162" font-size="10.5" fill="#cbd5e1">μN = {{ wdFrictionMax.toFixed(1) }} N</text>
-        <text x="512" y="182" font-size="11" font-weight="700" :fill="wdOver ? '#f87171' : '#86efac'">
-          {{ wdOver ? '|f需| > μN：会相对滑动' : '|f需| ≤ μN：相对静止' }}
-        </text>
-        <text x="512" y="204" font-size="10.5" font-weight="700" fill="#fde68a">临界（f = −μN）列方程：</text>
-        <text x="512" y="222" font-size="10" fill="#fde68a">12 − 1.6a = −0.8(16 + 1.2a)</text>
-        <text x="512" y="240" font-size="10" fill="#fde68a">12 − 1.6a = −12.8 − 0.96a</text>
-        <text x="512" y="258" font-size="10" fill="#fde68a">24.8 = 0.64a → a = 38.75 m/s²</text>
-        <text x="512" y="282" font-size="11" font-weight="700" fill="#fde68a">③ 再整体：F = (M+m)a = 8a</text>
-        <text x="512" y="302" font-size="10.5" fill="#cbd5e1">F ≤ 8 × 38.75 = 310 N</text>
-        <text x="512" y="322" font-size="10.5" fill="#94a3b8">当前 a = F/8 = {{ wdA.toFixed(2) }} m/s²</text>
+        <rect class="wedge-callout" x="500" y="12" width="306" height="332" rx="12" fill="#0f172a" stroke="#334155" />
+        <text x="512" y="34" font-size="11.5" font-weight="700" fill="#93c5fd">① 隔离木块（a 向左，沿斜面向上为正）</text>
+        <text x="512" y="56" font-size="10.5" fill="#cbd5e1">垂直斜面：N − mg cosθ = ma sinθ</text>
+        <text x="512" y="78" font-size="10.5" fill="#cbd5e1">沿斜面：f − mg sinθ = −ma cosθ</text>
+        <text x="512" y="100" font-size="10.5" fill="#7dd3fc">→ N = m(g cosθ + a sinθ)</text>
+        <text x="512" y="122" font-size="10.5" fill="#86efac">→ f = m(g sinθ − a cosθ)</text>
+        <text x="512" y="146" font-size="11" font-weight="700" fill="#fbbf24">② 不滑动：|f| ≤ μN（临界 f = −μN）</text>
+        <text x="512" y="168" font-size="10.5" fill="#fde68a">|g sinθ − a cosθ| ≤ μ(g cosθ + a sinθ)</text>
+        <text x="512" y="190" font-size="10.5" fill="#cbd5e1">去绝对值、移项解出 a：</text>
+        <text x="512" y="212" font-size="10.5" fill="#fde68a">a ≤ g(sinθ + μ cosθ)/(cosθ − μ sinθ)</text>
+        <text x="512" y="234" font-size="10.5" fill="#fde68a">= 10×(0.6 + 0.8×0.8)/(0.8 − 0.8×0.6)</text>
+        <text x="512" y="256" font-size="10.5" fill="#86efac">= 12.4/0.32 = 38.75 m/s²</text>
+        <text x="512" y="282" font-size="11" font-weight="700" fill="#fde68a">③ 整体：F = (M+m)a = 8a</text>
+        <text x="512" y="304" font-size="10.5" fill="#cbd5e1">Fmax = 8×38.75 = 310 N</text>
+        <text x="512" y="326" font-size="10.5" fill="#94a3b8">当前 N = {{ wdN.toFixed(1) }} N，a = {{ wdA.toFixed(2) }} m/s²</text>
       </svg>
 
       <svg v-if="wdShowFbd" viewBox="0 0 760 328" role="img" aria-label="隔离木块 m 的受力分析图">
@@ -2274,11 +2272,11 @@ onBeforeUnmount(() => {
         <text x="512" y="86" font-size="10.5" fill="#7dd3fc">② 支持力 N = {{ wdN.toFixed(1) }} N（垂直斜面向上）</text>
         <text x="512" y="108" font-size="10.5" fill="#86efac">③ 摩擦力 f = {{ wdFrictionValueText }}</text>
         <text x="512" y="134" font-size="10.5" font-weight="700" fill="#c084fc">分力（虚线，沿 / 垂直斜面分解）：</text>
-        <text x="520" y="156" font-size="10.5" fill="#fbbf24">沿斜面 mg sin37° = 12 N（向下）</text>
-        <text x="520" y="176" font-size="10.5" fill="#c084fc">垂直斜面 mg cos37° = 16 N（向下）</text>
+        <text x="520" y="156" font-size="10.5" fill="#fbbf24">沿斜面 mg sinθ = 12 N（向下）</text>
+        <text x="520" y="176" font-size="10.5" fill="#c084fc">垂直斜面 mg cosθ = 16 N（向下）</text>
         <text x="512" y="202" font-size="10.5" fill="#fde68a">木块加速度 a = {{ wdA.toFixed(2) }} m/s²（向左）</text>
-        <text x="512" y="228" font-size="10" fill="#cbd5e1">沿斜面：f − mg sin37° = −ma cos37°</text>
-        <text x="512" y="248" font-size="10" fill="#cbd5e1">垂直斜面：N − mg cos37° = ma sin37°</text>
+        <text x="512" y="228" font-size="10.5" fill="#cbd5e1">沿斜面：f − mg sinθ = −ma cosθ</text>
+        <text x="512" y="248" font-size="10.5" fill="#cbd5e1">垂直斜面：N − mg cosθ = ma sinθ</text>
         <text x="512" y="276" font-size="10.5" font-weight="700" :fill="wdOver ? '#f87171' : '#86efac'">
           {{ wdOver ? '|f需| > fmax：会相对滑动' : '|f需| ≤ fmax：相对静止' }}
         </text>
@@ -2323,10 +2321,25 @@ onBeforeUnmount(() => {
       <div class="row">
         <b>解析</b>
         <span>
-          ① 先隔离木块，求临界加速度。木块与斜面体相对静止时具有共同的水平加速度 a（方向水平向左）。木块受重力 mg = 20 N（竖直向下）、支持力 N（垂直斜面向上偏左）和静摩擦力 f。垂直斜面方向：N − mg cos37° = ma sin37°，得 N = m(g cos37° + a sin37°) = 2×(10×0.8 + 0.6a) = 16 + 1.2a（N）。沿斜面方向（取沿斜面向上为正）：f − mg sin37° = −ma cos37°，得 f = m(g sin37° − a cos37°) = 2×(10×0.6 − 0.8a) = 12 − 1.6a（N）。<br />
-          ② 列不滑动的不等式 |f| ≤ μN，完整求解 a：|12 − 1.6a| ≤ 0.8(16 + 1.2a)，即 |12 − 1.6a| ≤ 12.8 + 0.96a。因为 a ≥ 0 时右边恒正，去绝对值得 −(12.8 + 0.96a) ≤ 12 − 1.6a ≤ 12.8 + 0.96a，分别解两个不等式：由 12 − 1.6a ≤ 12.8 + 0.96a，移项得 −1.6a − 0.96a ≤ 12.8 − 12，即 −2.56a ≤ 0.8，所以 a ≥ −0.3125（与 a ≥ 0 一起恒成立）；由 12 − 1.6a ≥ −(12.8 + 0.96a)，整理得 12 − 1.6a ≥ −12.8 − 0.96a，移项得 12 + 12.8 ≥ 1.6a − 0.96a，即 24.8 ≥ 0.64a，所以 a ≤ 24.8 ÷ 0.64 = 38.75 m/s²。因此 0 ≤ a ≤ 38.75 m/s²，临界加速度 a = 38.75 m/s²。<br />
-          ③ 验证临界状态（也可直接由临界条件 f = −μN 列方程求 a）：12 − 1.6a = −0.8(16 + 1.2a)，展开得 12 − 1.6a = −12.8 − 0.96a，移项得 12 + 12.8 = 1.6a − 0.96a，即 24.8 = 0.64a，解得 a = 24.8 ÷ 0.64 = 38.75 m/s²。此时 N = 16 + 1.2×38.75 = 62.5 N，f = 12 − 1.6×38.75 = −50 N（沿斜面向下），|f| = 50 N = μN，恰好达到最大静摩擦；a 再大木块就相对斜面向上滑动。<br />
-          ④ 再对整体求 F：F = (M+m)a = (6 + 2)a = 8a，由 0 ≤ a ≤ 38.75 m/s² 得 0 ≤ F ≤ 8×38.75 = 310 N，其中临界推力 Fmax = 8×38.75 = 310 N。检验下界：F = 0 时 a = 0，N = 16 N，f = 12 N ≤ μN = 12.8 N，且 μ = 0.8 &gt; tan37° = 0.75，木块本身就能静止在斜面上；又推力水平向左，F ≥ 0，故 0 ≤ F ≤ 310 N。
+          ① 先隔离木块，用符号列原始方程。木块与斜面体相对静止时具有共同的水平加速度 a（方向水平向左）。把 a 分解到斜面方向和垂直斜面方向：沿斜面向下的分加速度为 a cosθ，垂直斜面向外的分加速度为 a sinθ。取垂直斜面向外为正、沿斜面向上为正，木块受重力 mg（竖直向下）、支持力 N（垂直斜面向上偏左）和静摩擦力 f：<br />
+          　垂直斜面方向：N − mg cosθ = ma sinθ ⇒ N = m(g cosθ + a sinθ)　…(1)<br />
+          　沿斜面方向：f − mg sinθ = −ma cosθ ⇒ f = m(g sinθ − a cosθ)　…(2)<br />
+          　随 a 增大，f 先减小到 0（a = g tanθ = 7.5 m/s²，F = 60 N），再反向沿斜面向下增大。<br />
+          ② 列不滑动条件 |f| ≤ μN，先符号运算再代入求 a。把 (1)(2) 代入并约去 m：<br />
+          　|m(g sinθ − a cosθ)| ≤ μm(g cosθ + a sinθ) ⇒ |g sinθ − a cosθ| ≤ μ(g cosθ + a sinθ)。<br />
+          　因 a ≥ 0，右边 μ(g cosθ + a sinθ) &gt; 0，去绝对值得：−μ(g cosθ + a sinθ) ≤ g sinθ − a cosθ ≤ μ(g cosθ + a sinθ)。<br />
+          　由 f ≤ μN：g sinθ − a cosθ ≤ μ(g cosθ + a sinθ) ⇒ g(sinθ − μ cosθ) ≤ a(cosθ + μ sinθ) ⇒ a ≥ g(sinθ − μ cosθ)/(cosθ + μ sinθ)；<br />
+          　由 f ≥ −μN：g sinθ − a cosθ ≥ −μ(g cosθ + a sinθ) ⇒ g(sinθ + μ cosθ) ≥ a(cosθ − μ sinθ) ⇒ a ≤ g(sinθ + μ cosθ)/(cosθ − μ sinθ)。<br />
+          　代入 g = 10 m/s²、sinθ = sin37° = 0.6、cosθ = cos37° = 0.8、μ = 0.8：<br />
+          　a ≥ 10×(0.6 − 0.8×0.8)/(0.8 + 0.8×0.6) = 10×(−0.04)/1.28 = −0.4/1.28 = −0.3125 m/s²；<br />
+          　a ≤ 10×(0.6 + 0.8×0.8)/(0.8 − 0.8×0.6) = 10×1.24/0.32 = 12.4/0.32 = 38.75 m/s²。<br />
+          　结合 a ≥ 0，得 0 ≤ a ≤ 38.75 m/s²，临界加速度 a = 38.75 m/s²。<br />
+          ③ 用临界方程 f = −μN 验证：由 (2) 式，m(g sinθ − a cosθ) = −μm(g cosθ + a sinθ)<br />
+          　⇒ g sinθ − a cosθ = −μg cosθ − μa sinθ ⇒ a(cosθ − μ sinθ) = g(sinθ + μ cosθ)<br />
+          　⇒ a = g(sinθ + μ cosθ)/(cosθ − μ sinθ) = 10×(0.6 + 0.8×0.8)/(0.8 − 0.8×0.6) = 12.4/0.32 = 38.75 m/s²。<br />
+          　此时 N = m(g cosθ + a sinθ) = 2×(10×0.8 + 38.75×0.6) = 62.5 N，f = m(g sinθ − a cosθ) = 2×(10×0.6 − 38.75×0.8) = −50 N（沿斜面向下），|f| = 50 N = μN = 0.8×62.5 N，恰好达到最大静摩擦；a 再大木块就相对斜面向上滑动。<br />
+          ④ 再对整体求 F：F = (M+m)a = (6 + 2)a = 8a，由 0 ≤ a ≤ 38.75 m/s² 得 0 ≤ F ≤ 8×38.75 = 310 N，其中临界推力 Fmax = 310 N。<br />
+          ⑤ 检验下界：F = 0 时 a = 0，N = m g cosθ = 2×10×0.8 = 16 N，f = m g sinθ = 2×10×0.6 = 12 N ≤ μN = 12.8 N（等价于 μ = 0.8 &gt; tanθ = 0.75），木块本身就能静止在斜面上；又推力水平向左，F ≥ 0，故 0 ≤ F ≤ 310 N。
         </span>
       </div>
       <div class="steps">
@@ -2338,7 +2351,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="row">
         <b>方法提炼</b>
-        <span>求外力范围时先隔离临界物体：斜面上物体随斜面体一起水平加速时，仍可沿斜面和垂直斜面两个方向分解加速度，但要注意垂直斜面方向的加速度分量并不为零，本题中 N = mg cosθ + ma sinθ，f = mg sinθ − ma cosθ；由不相对滑动的条件 |f| ≤ μN 列不等式，完整移项、合并同类项求出共同加速度的范围（临界 a），再对整体用 F = (M+m)a 求推力范围。临界时的 a 也可由 f = −μN（或 f = μN）列方程直接解出，两种方法互相验证。注意图中画出的 ma 是合力（F合 = ma，等于 mg、N、f 的矢量和），不是额外受到的力；N 是斜面的实际支持力，其大小满足 N = mg cosθ + ma sinθ。随 a 增大 f 先减小到零再反向增大；最后还要检查 F = 0 时物体能否静止（μ 与 tanθ 的大小关系）。</span>
+        <span>求外力范围时先隔离临界物体：斜面上物体随斜面体一起水平加速时，仍可沿斜面和垂直斜面两个方向分解加速度，但要注意垂直斜面方向的加速度分量并不为零。本题的原始符号方程是 N − mg cosθ = ma sinθ、f − mg sinθ = −ma cosθ，即 N = m(g cosθ + a sinθ)、f = m(g sinθ − a cosθ)；再由不相对滑动的条件 |f| ≤ μN 约去 m，得 |g sinθ − a cosθ| ≤ μ(g cosθ + a sinθ)，完整移项可解出 a 的上限 a ≤ g(sinθ + μ cosθ)/(cosθ − μ sinθ) 和下限 a ≥ g(sinθ − μ cosθ)/(cosθ + μ sinθ)。先保留符号运算、最后再代入 g、θ、μ 的数值，避免一开始就代入数字导致移项混乱；临界时的 a 也可由 f = −μN 列方程直接解出验证。求出 a 的范围后再对整体用 F = (M+m)a 求推力范围。注意图中画出的 ma 是合力（F合 = ma，等于 mg、N、f 的矢量和），不是额外受到的力；随 a 增大 f 先减小到零再反向增大；最后还要检查 F = 0 时物体能否静止（μ 与 tanθ 的大小关系）。</span>
       </div>
     </template>
 
@@ -2637,6 +2650,7 @@ onBeforeUnmount(() => {
   font-size: 12.5px;
   color: #94a3b8;
   line-height: 1.7;
+  white-space: pre-line;
 }
 .step.active {
   border-color: #f59e0b;

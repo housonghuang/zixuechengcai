@@ -4,7 +4,7 @@ import NarrationButton from '../../../core/components/NarrationButton.vue'
 import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
 import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
-type Tab = 'elevator' | 'scale' | 'luggage' | 'slide' | 'critical' | 'vtIncline'
+type Tab = 'elevator' | 'scale' | 'luggage' | 'slide' | 'critical' | 'vtIncline' | 'wedge'
 const tab = ref<Tab>('elevator')
 const { speed: playbackSpeed } = usePlaybackSpeed()
 
@@ -647,6 +647,125 @@ const vtSteps = [
 ]
 const vtStep = ref(0)
 
+/* ================= 例 7：斜劈与木块（水平推力范围） ================= */
+const WD_M = 2
+const WD_MB = 6
+const WD_TOTAL = WD_M + WD_MB
+const WD_MU = 0.8
+const WD_SIN = 0.6
+const WD_COS = 0.8
+const WD_G = 10
+const WD_F_LIMIT = 380
+const WD_FMAX = 310
+const WD_RAD = (37 * Math.PI) / 180
+const WD_AX = 84
+const WD_AY = 306
+const WD_W = 300
+const WD_H = WD_W * Math.tan(WD_RAD)
+const WD_CX = WD_AX + WD_W
+const WD_CY = WD_AY - WD_H
+const WD_SLOPE_X = WD_AX + 0.42 * WD_W
+const WD_SLOPE_Y = WD_AY - 0.42 * WD_H
+const WD_BX = WD_SLOPE_X - WD_SIN * 18
+const WD_BY = WD_SLOPE_Y - WD_COS * 18
+const WD_SCALE = 1.8
+const wdF = ref(0)
+const wdPlaying = ref(false)
+let wdRaf = 0
+let wdLast = 0
+const wdA = computed(() => wdF.value / WD_TOTAL)
+const wdN = computed(() => WD_M * (WD_G * WD_COS + wdA.value * WD_SIN))
+const wdFrictionNeed = computed(() => WD_M * (WD_G * WD_SIN - wdA.value * WD_COS))
+const wdFrictionMax = computed(() => WD_MU * wdN.value)
+const wdOver = computed(
+  () => Math.abs(wdFrictionNeed.value) > wdFrictionMax.value + 1e-6
+)
+const wdCritical = computed(
+  () => Math.abs(Math.abs(wdFrictionNeed.value) - wdFrictionMax.value) <= 0.05
+)
+const wdZeroFric = computed(() => Math.abs(wdFrictionNeed.value) < 0.05)
+const wdFriction = computed(() => {
+  const need = wdFrictionNeed.value
+  const mag = Math.min(Math.abs(need), wdFrictionMax.value)
+  return need >= 0 ? mag : -mag
+})
+const wdStatus = computed(() => {
+  if (wdF.value < 0.5)
+    return 'F = 0：木块静止在斜面上，静摩擦力 12 N（沿斜面向上）≤ 最大静摩擦 12.8 N'
+  if (wdOver.value) return '超过临界：所需静摩擦大于 μN，木块相对斜面向上滑动'
+  if (wdCritical.value)
+    return wdFrictionNeed.value > 0
+      ? '临界：f = μN（沿斜面向上），恰好不相对滑动'
+      : '临界：f = μN（沿斜面向下），恰好不相对滑动（F = 310 N 是上限）'
+  if (wdZeroFric.value)
+    return 'F = 60 N：所需静摩擦力恰好为 0，N 与 mg 的合力提供向左的加速度'
+  return wdFrictionNeed.value > 0
+    ? '相对静止：静摩擦力沿斜面向上，大小小于最大静摩擦'
+    : '相对静止：静摩擦力沿斜面向下，大小小于最大静摩擦'
+})
+const wdNeedText = computed(() => {
+  const v = wdFrictionNeed.value
+  if (Math.abs(v) < 0.05) return '0'
+  return `${Math.abs(v).toFixed(1)} N（${v > 0 ? '沿斜面向上' : '沿斜面向下'}）`
+})
+const wdGravityTip = { x: WD_BX, y: WD_BY + WD_M * WD_G * WD_SCALE }
+const wdNTip = computed(() => ({
+  x: WD_BX - WD_SIN * wdN.value * WD_SCALE,
+  y: WD_BY - WD_COS * wdN.value * WD_SCALE
+}))
+const wdFTip = computed(() => ({
+  x: WD_BX + WD_COS * wdFriction.value * WD_SCALE,
+  y: WD_BY + WD_SIN * wdFriction.value * WD_SCALE
+}))
+function stopWedge() {
+  wdPlaying.value = false
+  if (wdRaf) cancelAnimationFrame(wdRaf)
+  wdRaf = 0
+  wdLast = 0
+}
+function wdReset() {
+  stopWedge()
+  wdF.value = 0
+}
+function wdTick(now: number) {
+  if (!wdPlaying.value) return
+  if (!wdLast) wdLast = now
+  const dt = Math.min(0.05, (now - wdLast) / 1000)
+  wdLast = now
+  wdF.value = Math.min(
+    WD_F_LIMIT,
+    wdF.value + scalePlaybackDelta(dt * 85, playbackSpeed.value)
+  )
+  if (wdF.value >= WD_F_LIMIT - 1e-6) {
+    wdF.value = WD_F_LIMIT
+    stopWedge()
+    return
+  }
+  wdRaf = requestAnimationFrame(wdTick)
+}
+function wdToggle() {
+  if (wdPlaying.value) {
+    stopWedge()
+    return
+  }
+  if (wdF.value >= WD_F_LIMIT - 1e-3) wdF.value = 0
+  wdPlaying.value = true
+  wdLast = 0
+  wdRaf = requestAnimationFrame(wdTick)
+}
+function wdPreset(f: number) {
+  stopWedge()
+  wdF.value = Math.max(0, Math.min(WD_F_LIMIT, f))
+}
+const wedgeSteps = [
+  '① 木块与斜劈相对静止时，二者以共同加速度 a 一起向左运动。对整体：a = F/(M+m) = F/8，方向水平向左；F = 0 时 a = 0，整体静止。',
+  '② 隔离木块（m = 2 kg）：受重力 mg = 20 N（竖直向下）、支持力 N（垂直斜面向上偏左）、静摩擦力 f（沿斜面）。垂直斜面方向有向下的分加速度，N − mg cos37° = ma sin37°，所以 N = m(g cos37° + a sin37°) = 16 + 1.2a。',
+  '③ 沿斜面方向（取沿斜面向上为正）：f − mg sin37° = −ma cos37°，所以 f = m(g sin37° − a cos37°) = 12 − 1.6a。a 增大时 f 先减小：a = 7.5 m/s²（F = 60 N）时 f = 0；之后 f 反向沿斜面向下并增大。',
+  '④ 不发生相对滑动的条件：|f| ≤ μN，即 |12 − 1.6a| ≤ 0.8(16 + 1.2a) = 12.8 + 0.96a。a ≤ 7.5 m/s² 时恒成立；a > 7.5 m/s² 时 1.6a − 12 ≤ 12.8 + 0.96a，解得 a ≤ 38.75 m/s²。',
+  '⑤ 整体 F = (M+m)a = 8a，所以 0 ≤ F ≤ 310 N。上限 F = 310 N 时 a = 38.75 m/s²，N = 62.5 N，f = 50 N = μN（沿斜面向下），恰好临界；F 再大木块就相对斜面向上滑动。下界为 0 是因为 μ = 0.8 > tan37° = 0.75，不推力时木块本身就能静止在斜面上。'
+]
+const wedgeStep = ref(0)
+
 function stopAll() {
   stopElev()
   if (scaleRaf) {
@@ -656,6 +775,7 @@ function stopAll() {
   stopLug()
   stopSlide()
   stopVt()
+  stopWedge()
 }
 
 /* ================= 语音讲解与动画联动 ================= */
@@ -688,7 +808,7 @@ function onNarrationStart() {
     slideT.value = 1.2
   } else if (tab.value === 'critical') {
     critGotoStep(0)
-  } else {
+  } else if (tab.value === 'vtIncline') {
     vtStep.value = 0
     vtPreset(VT_NARRATION_TIMES[0])
   }
@@ -713,7 +833,7 @@ function onNarrationStep(step: number) {
     slideT.value = Math.min(SLIDE_NARRATION_TIMES[s], slideTotalT.value)
   } else if (tab.value === 'critical') {
     critGotoStep(s)
-  } else {
+  } else if (tab.value === 'vtIncline') {
     vtStep.value = s
     vtPreset(VT_NARRATION_TIMES[s])
   }
@@ -740,9 +860,11 @@ onBeforeUnmount(() => {
       <button :class="{ on: tab === 'slide' }" @click="tab = 'slide'">例 4 · 物流滑轨</button>
       <button :class="{ on: tab === 'critical' }" @click="tab = 'critical'">例 5 · 临界：斜劈与小球</button>
       <button :class="{ on: tab === 'vtIncline' }" @click="tab = 'vtIncline'">例 6 · 斜面 v-t 多过程</button>
+      <button :class="{ on: tab === 'wedge' }" @click="tab = 'wedge'">例 7 · 斜劈与木块</button>
     </div>
 
     <NarrationButton
+      v-if="tab !== 'wedge'"
       :srcs="narrationSrcs"
       @start="onNarrationStart"
       @step="onNarrationStep"
@@ -1529,6 +1651,181 @@ onBeforeUnmount(() => {
       </div>
     </template>
 
+    <!-- ============ 例 7 ============ -->
+    <template v-else-if="tab === 'wedge'">
+      <div class="qbox">
+        <div class="qtitle">
+          例 7 如图所示，一块质量 m = 2 kg 的木块放置在质量 M = 6 kg、倾角 θ = 37° 的粗糙斜面体上，木块与斜面体间的动摩擦因数 μ = 0.8，二者静止在光滑水平面上。现对斜面体施加一个水平向左的作用力 F，若要保证木块和斜面体不发生相对滑动，求 F 的大小范围。（设最大静摩擦力等于滑动摩擦力，g 取 10 m/s²，sin37° = 0.6，cos37° = 0.8）
+        </div>
+      </div>
+
+      <div class="formula">{{ wdStatus }}</div>
+      <svg viewBox="0 0 640 356" role="img" aria-label="斜劈与木块水平推力范围受力分析">
+        <defs>
+          <marker id="nsa-arrow-wdg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#f87171" />
+          </marker>
+          <marker id="nsa-arrow-wdn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#38bdf8" />
+          </marker>
+          <marker id="nsa-arrow-wdf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#34d399" />
+          </marker>
+          <marker id="nsa-arrow-wdF" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#f97316" />
+          </marker>
+          <marker id="nsa-arrow-wda" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#fbbf24" />
+          </marker>
+        </defs>
+        <!-- 光滑水平面 -->
+        <line x1="36" y1="306" x2="610" y2="306" stroke="#475569" stroke-width="3" stroke-dasharray="6 4" />
+        <text x="42" y="330" font-size="11" fill="#94a3b8">光滑水平面</text>
+        <!-- 斜劈 -->
+        <polygon
+          :points="`${WD_AX},${WD_AY} ${WD_CX},${WD_AY} ${WD_CX},${WD_CY}`"
+          fill="#1e3a8a"
+          opacity="0.4"
+          stroke="#60a5fa"
+          stroke-width="1.5"
+        />
+        <line :x1="WD_AX" :y1="WD_AY" :x2="WD_CX" :y2="WD_CY" stroke="#93c5fd" stroke-width="4" />
+        <text :x="WD_AX + 96" :y="WD_AY - 24" font-size="12" fill="#bfdbfe">斜面体 M = 6 kg</text>
+        <path
+          :d="`M ${WD_AX + 44} ${WD_AY} A 44 44 0 0 0 ${WD_AX + 44 * Math.cos(WD_RAD)} ${WD_AY - 44 * Math.sin(WD_RAD)}`"
+          fill="none"
+          stroke="#fbbf24"
+          stroke-width="2"
+        />
+        <text :x="WD_AX + 52" :y="WD_AY - 10" font-size="11" fill="#fbbf24">θ = 37°</text>
+        <!-- 木块 -->
+        <g :transform="`translate(${WD_BX}, ${WD_BY}) rotate(-37)`">
+          <rect x="-32" y="-19" width="64" height="38" rx="5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+          <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">m = 2 kg</text>
+        </g>
+        <!-- 水平推力 F（向左） -->
+        <line x1="486" y1="246" x2="416" y2="246" stroke="#f97316" stroke-width="4" marker-end="url(#nsa-arrow-wdF)" />
+        <text x="452" y="232" text-anchor="middle" font-size="12" font-weight="700" fill="#fb923c">
+          F = {{ wdF.toFixed(0) }} N
+        </text>
+        <!-- 整体加速度方向 -->
+        <line x1="206" y1="38" x2="122" y2="38" stroke="#fbbf24" stroke-width="3.5" marker-end="url(#nsa-arrow-wda)" />
+        <text x="216" y="42" font-size="11.5" fill="#fde68a">
+          整体 a = F/8 = {{ wdA.toFixed(2) }} m/s²（向左）
+        </text>
+        <!-- 木块受力：重力 -->
+        <line
+          :x1="WD_BX"
+          :y1="WD_BY"
+          :x2="wdGravityTip.x"
+          :y2="wdGravityTip.y"
+          stroke="#f87171"
+          stroke-width="3"
+          marker-end="url(#nsa-arrow-wdg)"
+        />
+        <text :x="WD_BX + 8" :y="wdGravityTip.y + 12" font-size="10" fill="#fca5a5">mg = 20 N</text>
+        <!-- 木块受力：支持力 -->
+        <line
+          :x1="WD_BX"
+          :y1="WD_BY"
+          :x2="wdNTip.x"
+          :y2="wdNTip.y"
+          stroke="#38bdf8"
+          stroke-width="3"
+          marker-end="url(#nsa-arrow-wdn)"
+        />
+        <text :x="wdNTip.x - 4" :y="wdNTip.y - 6" text-anchor="end" font-size="10" fill="#7dd3fc">
+          N = {{ wdN.toFixed(1) }} N
+        </text>
+        <!-- 木块受力：静摩擦力 -->
+        <template v-if="Math.abs(wdFriction) > 0.05">
+          <line
+            :x1="WD_BX"
+            :y1="WD_BY"
+            :x2="wdFTip.x"
+            :y2="wdFTip.y"
+            stroke="#34d399"
+            stroke-width="3"
+            marker-end="url(#nsa-arrow-wdf)"
+          />
+          <text
+            :x="wdFTip.x + (wdFriction > 0 ? 6 : -6)"
+            :y="wdFTip.y + (wdFriction > 0 ? 16 : 18)"
+            :text-anchor="wdFriction > 0 ? 'start' : 'end'"
+            font-size="10"
+            fill="#86efac"
+          >
+            f = {{ Math.abs(wdFriction).toFixed(1) }} N
+          </text>
+        </template>
+        <text v-else :x="WD_BX + 10" :y="WD_BY + 24" font-size="10" fill="#86efac">f = 0</text>
+
+        <!-- 右侧受力分析与计算面板 -->
+        <rect class="wedge-callout" x="404" y="20" width="226" height="284" rx="12" fill="#0f172a" stroke="#334155" />
+        <text x="416" y="44" font-size="11.5" font-weight="700" fill="#fbbf24">① 整体法：a = F/(M+m) = F/8</text>
+        <text x="416" y="66" font-size="11" fill="#fde68a">a = {{ wdA.toFixed(2) }} m/s²（水平向左）</text>
+        <text x="416" y="94" font-size="11.5" font-weight="700" fill="#93c5fd">② 隔离木块 m = 2 kg</text>
+        <text x="416" y="116" font-size="10.5" fill="#cbd5e1">N = mg cos37° + ma sin37°</text>
+        <text x="424" y="136" font-size="11" fill="#7dd3fc">= {{ wdN.toFixed(1) }} N</text>
+        <text x="416" y="160" font-size="10.5" fill="#cbd5e1">f需 = mg sin37° − ma cos37°</text>
+        <text x="424" y="180" font-size="11" fill="#86efac">= {{ wdNeedText }}</text>
+        <text x="416" y="204" font-size="10.5" fill="#cbd5e1">最大静摩擦 fmax = μN</text>
+        <text x="424" y="224" font-size="11" fill="#7dd3fc">= {{ wdFrictionMax.toFixed(1) }} N</text>
+        <text x="416" y="252" font-size="11.5" font-weight="700" :fill="wdOver ? '#f87171' : '#86efac'">
+          {{ wdOver ? '|f需| > fmax：会相对滑动' : '|f需| ≤ fmax：相对静止' }}
+        </text>
+        <text x="416" y="274" font-size="10.5" fill="#94a3b8">临界上限：F = 310 N，a = 38.75 m/s²</text>
+        <text x="416" y="292" font-size="10.5" fill="#94a3b8">F = 60 N 时 f需 = 0</text>
+      </svg>
+
+      <div class="readout">
+        <span>F = {{ wdF.toFixed(0) }} N</span>
+        <span>a = {{ wdA.toFixed(2) }} m/s²（向左）</span>
+        <span>N = {{ wdN.toFixed(1) }} N</span>
+        <span>f需 = {{ wdNeedText }}</span>
+        <span>fmax = μN = {{ wdFrictionMax.toFixed(1) }} N</span>
+        <span :class="{ 'ok-text': !wdOver }">{{ wdOver ? '超过临界，会相对滑动' : '|f需| ≤ fmax，相对静止' }}</span>
+      </div>
+      <div class="picks">
+        <button @click="wdToggle">{{ wdPlaying ? '⏸ 暂停' : '▶ 演示推力变化' }}</button>
+        <button @click="wdReset">↺ 重置</button>
+        <button :class="{ on: wdF < 0.5 }" @click="wdPreset(0)">F = 0</button>
+        <button :class="{ on: Math.abs(wdF - 60) < 0.5 }" @click="wdPreset(60)">F = 60 N（f = 0）</button>
+        <button :class="{ on: Math.abs(wdF - WD_FMAX) < 0.5 }" @click="wdPreset(WD_FMAX)">F = 310 N（临界）</button>
+        <button :class="{ on: Math.abs(wdF - 360) < 0.5 }" @click="wdPreset(360)">F = 360 N（超限）</button>
+        <PlaybackSpeedControl v-model="playbackSpeed" />
+      </div>
+      <div class="sliders">
+        <label><span>水平推力 F = {{ wdF.toFixed(0) }} N</span><input v-model.number="wdF" type="range" min="0" max="380" step="1" /></label>
+      </div>
+
+      <div class="analysis-head">答案解析</div>
+      <div class="row">
+        <b>答案</b>
+        <span>0 ≤ F ≤ 310 N。</span>
+      </div>
+      <div class="row">
+        <b>解析</b>
+        <span>
+          木块与斜面体相对静止时，二者具有相同的水平加速度。对整体，由牛顿第二定律得 a = F/(M+m) = F/8，方向水平向左；F = 0 时 a = 0，整体静止。<br />
+          隔离木块，受重力 mg = 20 N、支持力 N 和静摩擦力 f。沿垂直斜面方向：N = mg cos37° + ma sin37° = 2×(10×0.8 + 0.6a) = 16 + 1.2a（N）。沿斜面方向（取沿斜面向上为正）：f = mg sin37° − ma cos37° = 2×(10×0.6 − 0.8a) = 12 − 1.6a（N）。<br />
+          不相对滑动的条件为 |f| ≤ μN，即 |12 − 1.6a| ≤ 0.8(16 + 1.2a) = 12.8 + 0.96a：当 0 ≤ a ≤ 7.5 m/s² 时，12 − 1.6a ≤ 12.8 + 0.96a 恒成立；当 a &gt; 7.5 m/s² 时，1.6a − 12 ≤ 12.8 + 0.96a，解得 a ≤ 38.75 m/s²。<br />
+          所以 0 ≤ a ≤ 38.75 m/s²，F = 8a，即 0 ≤ F ≤ 310 N。F = 310 N 时，N = 62.5 N，f = 50 N = μN，方向沿斜面向下，恰好达到最大静摩擦。由于 μ = 0.8 &gt; tan37° = 0.75，不加推力时木块本身就能静止在斜面上，因此 F 的最小值为 0。
+        </span>
+      </div>
+      <div class="steps">
+        <div v-for="(s, i) in wedgeSteps" :key="s" class="step" :class="{ active: i === wedgeStep }">{{ s }}</div>
+      </div>
+      <div class="picks">
+        <button :disabled="wedgeStep === 0" @click="wedgeStep--">上一步</button>
+        <button :disabled="wedgeStep >= wedgeSteps.length - 1" @click="wedgeStep++">下一步</button>
+      </div>
+      <div class="row">
+        <b>方法提炼</b>
+        <span>斜面上物体随斜面体一起水平加速时，仍可沿斜面和垂直斜面两个方向分解加速度，但要注意：垂直斜面方向的加速度分量并不为零。本题中 N = mg cosθ + ma sinθ，沿斜面方向的摩擦力 f = mg sinθ − ma cosθ；随 a 增大 f 先减小到零再反向增大，不相对滑动的条件是 |f| ≤ μN。先由整体法求 a，再隔离列式解不等式；最后还要检查 F = 0 时物体能否静止（μ 与 tanθ 的大小关系）。</span>
+      </div>
+    </template>
+
     <!-- ============ 例 4 ============ -->
     <template v-else>
       <div class="qbox">
@@ -1611,7 +1908,7 @@ onBeforeUnmount(() => {
     </template>
 
     <p class="note">
-      通用思路：两类动力学问题都以加速度为桥梁——已知力求运动，或已知运动求力；超重、失重只看加速度方向（向上超重、向下失重、a = g 向下完全失重），与速度方向无关；临界问题先找“支持力为零或绳恰好松弛”的临界条件；v-t 图像问题抓住斜率为加速度、面积为位移并注意分段。精讲例题：电梯 a-t 图像、台秤与斜面、拉篮与最省力、物流滑轨、临界（斜劈与小球）、斜面 v-t 多过程。
+      通用思路：两类动力学问题都以加速度为桥梁——已知力求运动，或已知运动求力；超重、失重只看加速度方向（向上超重、向下失重、a = g 向下完全失重），与速度方向无关；临界问题先找“支持力为零或绳恰好松弛”的临界条件；v-t 图像问题抓住斜率为加速度、面积为位移并注意分段。精讲例题：电梯 a-t 图像、台秤与斜面、拉篮与最省力、物流滑轨、临界（斜劈与小球）、斜面 v-t 多过程、斜劈与木块（水平推力范围）。
     </p>
   </div>
 </template>

@@ -122,8 +122,8 @@ const tabs: TabItem[] = [
         <circle cx="260" cy="110" r="6" class="p2-dot"/>
         <line x1="260" y1="110" x2="316" y2="56" class="p2-blue-s" stroke-width="2.5"/>
         <circle cx="316" cy="56" r="7" class="p2-ball"/>
-        <line x1="316" y1="56" x2="376" y2="26" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
-        <text x="330" y="42" class="p2-green" font-size="12">v</text>
+        <line x1="316" y1="56" x2="366" y2="108" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="356" y="124" class="p2-green" font-size="12">v（切线方向）</text>
         <text x="276" y="78" class="p2-blue" font-size="12">r = 0.2 m</text>
         <path d="M260,110 L316,56" class="p2-axis"/>
         <path d="M290,110 A30,30 0 0 0 281,89" fill="none" class="p2-amber-s" stroke-width="2"/>
@@ -173,10 +173,10 @@ const tabs: TabItem[] = [
         <text x="322" y="150" class="p2-muted" font-size="12">r = L sinθ</text>
         <line x1="370" y1="130" x2="370" y2="200" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
         <text x="380" y="192" class="p2-red" font-size="12">mg</text>
-        <line x1="370" y1="130" x2="334" y2="34" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
-        <text x="380" y="72" class="p2-green" font-size="12">T</text>
-        <line x1="370" y1="130" x2="290" y2="130" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
-        <text x="300" y="122" class="p2-amber" font-size="12">F向 = mg tanθ</text>
+        <line x1="370" y1="130" x2="318" y2="59" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="322" y="54" class="p2-green" font-size="12">T（沿绳）</text>
+        <line x1="370" y1="130" x2="318" y2="130" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="282" y="152" class="p2-amber" font-size="12">F向 = mg tanθ</text>
         <line x1="290" y1="20" x2="290" y2="130" class="p2-axis" stroke-dasharray="3 4"/>
         <text x="296" y="74" class="p2-muted" font-size="12">θ = 37°</text>
         <text x="480" y="80" class="p2-text" font-size="13">T cosθ = mg</text>
@@ -327,7 +327,7 @@ const tabs: TabItem[] = [
     label: '例 7 · 拱形桥临界',
     panel: {
       title: '例 7（基础常考）',
-      quizTitle: '质量 1000 kg 的汽车以 20 m/s 的速度通过半径为 40 m 的拱形桥最高点时，恰好对桥面没有压力，g 取 10 m/s²，则汽车的速度为（　）',
+      quizTitle: '一辆质量 1000 kg 的汽车以某一速度通过半径为 40 m 的拱形桥最高点时，恰好对桥面没有压力，g 取 10 m/s²，则汽车的速度为（　）',
       options: [
         { key: 'A', text: '10 m/s' },
         { key: 'B', text: '20 m/s' },
@@ -359,8 +359,8 @@ const tabs: TabItem[] = [
         <text x="292" y="26" class="p2-green" font-size="12">N</text>
         <line x1="280" y1="86" x2="280" y2="150" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
         <text x="292" y="140" class="p2-red" font-size="12">mg</text>
-        <line x1="280" y1="20" x2="420" y2="20" class="p2-axis p2-dash"/>
-        <text x="330" y="14" class="p2-muted" font-size="12">r = 40 m</text>
+        <line x1="280" y1="120" x2="280" y2="190" class="p2-axis p2-dash"/>
+        <text x="290" y="170" class="p2-muted" font-size="12">r = 40 m</text>
         <text x="500" y="86" class="p2-text" font-size="13">mg − N = mv²/r</text>
         <text x="500" y="112" class="p2-text" font-size="13">N = 0 时</text>
         <text x="500" y="138" class="p2-green" font-size="13">v = √(gr) = 20 m/s</text>
@@ -532,16 +532,20 @@ const tabs: TabItem[] = [
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
         <line x1="170" y1="30" x2="330" y2="190" class="p2-axis" stroke-width="3"/>
         <line x1="430" y1="30" x2="270" y2="190" class="p2-axis" stroke-width="3"/>
-        <ellipse cx="300" cy="120" rx="94" ry="22" fill="none" class="p2-axis" stroke-dasharray="5 4"/>
-        <circle cx="394" cy="120" r="10" class="p2-ball"/>
-        <line x1="394" y1="120" x2="394" y2="176" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
-        <text x="402" y="168" class="p2-red" font-size="12">mg</text>
-        <line x1="394" y1="120" x2="334" y2="92" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
-        <text x="342" y="84" class="p2-green" font-size="12">N</text>
-        <line x1="394" y1="120" x2="300" y2="120" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
-        <text x="320" y="136" class="p2-amber" font-size="12">N cosθ</text>
-        <line x1="300" y1="120" x2="300" y2="60" class="p2-axis p2-dash"/>
-        <text x="250" y="70" class="p2-muted" font-size="12">θ</text>
+        <line x1="300" y1="20" x2="300" y2="200" class="p2-axis p2-dash"/>
+        <ellipse cx="300" cy="120" rx="38" ry="10" fill="none" class="p2-axis" stroke-dasharray="5 4"/>
+        <circle cx="338" cy="120" r="9" class="p2-ball"/>
+        <line x1="338" y1="120" x2="338" y2="176" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
+        <text x="346" y="168" class="p2-red" font-size="12">mg</text>
+        <line x1="338" y1="120" x2="282" y2="64" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="276" y="58" class="p2-green" font-size="12">N（垂直于壁）</text>
+        <line x1="338" y1="120" x2="282" y2="120" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="282" y="136" class="p2-amber" font-size="11">N cosθ = mω²r</text>
+        <line x1="338" y1="120" x2="338" y2="64" class="p2-axis p2-dash"/>
+        <text x="344" y="80" class="p2-muted" font-size="11">N sinθ = mg</text>
+        <text x="314" y="148" class="p2-muted" font-size="12">r</text>
+        <text x="414" y="92" class="p2-muted" font-size="11">壁与竖直夹角 θ</text>
+        <text x="430" y="54" class="p2-text" font-size="12">ω = √(g/(r tanθ))</text>
       `)
     }
   },
@@ -618,17 +622,21 @@ const tabs: TabItem[] = [
       diagramLabel: '火车转弯的受力与倾角',
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
-        <line x1="80" y1="170" x2="560" y2="170" class="p2-axis" stroke-width="2"/>
-        <line x1="120" y1="170" x2="430" y2="92" class="p2-axis" stroke-width="3"/>
-        <rect x="250" y="102" width="76" height="36" rx="6" class="p2-fill-blue" transform="rotate(-15 288 120)"/>
-        <line x1="288" y1="120" x2="288" y2="180" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
-        <text x="296" y="168" class="p2-red" font-size="12">mg</text>
-        <line x1="288" y1="120" x2="288" y2="54" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
-        <text x="296" y="62" class="p2-green" font-size="12">N</text>
-        <line x1="288" y1="120" x2="348" y2="120" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
-        <text x="352" y="116" class="p2-amber" font-size="12">F合 = mg tanθ</text>
-        <text x="120" y="196" class="p2-muted" font-size="12">θ</text>
-        <text x="420" y="150" class="p2-text" font-size="12">v₀ = √(gr tanθ) ≈ 12.2 m/s</text>
+        <line x1="100" y1="206" x2="500" y2="126" class="p2-axis" stroke-width="3"/>
+        <line x1="100" y1="200" x2="500" y2="120" class="p2-axis" stroke-width="1.5"/>
+        <rect x="258" y="133" width="84" height="34" rx="6" class="p2-fill-blue" transform="rotate(-11.3 300 150)"/>
+        <circle cx="280" cy="173" r="5" class="p2-panel" stroke-width="2"/>
+        <circle cx="327" cy="164" r="5" class="p2-panel" stroke-width="2"/>
+        <line x1="300" y1="150" x2="300" y2="206" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
+        <text x="308" y="200" class="p2-red" font-size="12">mg</text>
+        <line x1="300" y1="150" x2="289" y2="95" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="296" y="88" class="p2-green" font-size="12">N（垂直于轨道）</text>
+        <line x1="300" y1="150" x2="238" y2="150" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="100" y="64" class="p2-amber" font-size="11">F合 = mg tanθ</text>
+        <text x="100" y="80" class="p2-amber" font-size="11">（指向圆心，示意放大）</text>
+        <line x1="300" y1="150" x2="300" y2="110" class="p2-axis p2-dash"/>
+        <text x="360" y="212" class="p2-muted" font-size="11">倾角 θ 示意放大（tanθ = 0.05）</text>
+        <text x="390" y="188" class="p2-text" font-size="12">v₀ = √(gr tanθ) ≈ 12.2 m/s</text>
       `)
     }
   },
@@ -663,11 +671,13 @@ const tabs: TabItem[] = [
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
         <path d="M70,40 Q280,200 490,40" fill="none" class="p2-axis" stroke-width="4"/>
-        <rect x="240" y="144" width="80" height="34" rx="8" class="p2-fill-blue"/>
-        <line x1="280" y1="144" x2="280" y2="84" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
-        <text x="290" y="96" class="p2-green" font-size="12">N</text>
-        <line x1="280" y1="178" x2="280" y2="210" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
-        <text x="290" y="204" class="p2-red" font-size="12">mg</text>
+        <rect x="240" y="88" width="80" height="30" rx="8" class="p2-fill-blue"/>
+        <circle cx="262" cy="120" r="8" class="p2-panel" stroke-width="2"/>
+        <circle cx="298" cy="120" r="8" class="p2-panel" stroke-width="2"/>
+        <line x1="280" y1="103" x2="280" y2="40" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="290" y="52" class="p2-green" font-size="12">N = 11250 N</text>
+        <line x1="280" y1="103" x2="280" y2="159" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
+        <text x="290" y="154" class="p2-red" font-size="12">mg = 10000 N</text>
         <text x="420" y="100" class="p2-text" font-size="12">N − mg = mv²/r</text>
         <text x="420" y="126" class="p2-green" font-size="12">N = 11250 N（超重）</text>
       `)
@@ -680,39 +690,42 @@ const tabs: TabItem[] = [
       title: '例 15（高考常考）',
       quizTitle: '质量分别为 m_A = 1 kg、m_B = 2 kg 的物块 A、B 用轻绳连接放在水平转盘上，轻绳过转轴，A、B 到转轴的距离分别为 0.1 m、0.2 m，两物块与转盘间动摩擦因数均为 0.5，最大静摩擦力等于滑动摩擦力，g 取 10 m/s²。轻绳刚要出现拉力时和两物块恰好要滑动时转盘的角速度分别为（　）',
       options: [
-        { key: 'A', text: '5 rad/s，√30 rad/s' },
-        { key: 'B', text: '√30 rad/s，5 rad/s' },
+        { key: 'A', text: '5 rad/s，√50 rad/s' },
+        { key: 'B', text: '√50 rad/s，5 rad/s' },
         { key: 'C', text: '5 rad/s，10 rad/s' },
-        { key: 'D', text: '√50 rad/s，√30 rad/s' }
+        { key: 'D', text: '5 rad/s，√30 rad/s' }
       ],
       answer: 'A',
-      wrongTip: '先判断哪个物块先达到最大静摩擦；绳出现拉力后，两物块与绳组成系统，整体列式求恰好滑动。',
-      rightTip: 'B 先达到最大静摩擦：ω₁ = √(μg/r_B) = 5 rad/s；整体恰好滑动：μm_Ag + μm_Bg = (m_A r_A + m_B r_B)ω₂² → ω₂ = √30 rad/s。',
+      wrongTip: '先判断哪个物块先达到最大静摩擦；绳出现拉力后，A 所需向心力较小，其静摩擦力会先减小到零再反向（向外）。',
+      rightTip: 'B 先达到最大静摩擦：ω₁ = √(μg/r_B) = 5 rad/s；恰好滑动时 B 的摩擦力向内最大、A 的摩擦力向外最大：μm_Bg − μm_Ag = (m_B r_B − m_A r_A)ω₂²，得 ω₂ = √50 rad/s。',
       answerText: 'A',
       analysis:
-        '绳无拉力时各自静摩擦力提供向心力，B 所需向心力先达到最大静摩擦：μm_Bg = m_Bω₁²r_B，ω₁ = √(μg/r_B) = √(5/0.2) = 5 rad/s，此时 A 的摩擦力 f_A = m_Aω₁²r_A = 2.5 N < 5 N。继续增大 ω，绳出现拉力，当 A 的摩擦力也达到最大时整体恰好滑动：μm_Ag + μm_Bg = (m_A r_A + m_B r_B)ω₂²，即 5 + 10 = (0.1 + 0.4)ω₂² = 0.5ω₂²，ω₂ = √30 rad/s，A 正确。',
+        '绳无拉力时各自静摩擦力提供向心力，B 所需向心力先达到最大静摩擦：μm_Bg = m_Bω₁²r_B，ω₁ = √(μg/r_B) = √(5/0.2) = 5 rad/s，此时 A 的摩擦力 f_A = m_Aω₁²r_A = 2.5 N < 5 N。继续增大 ω，绳出现拉力：对 B，T + f_B = m_Bω²r_B；对 A，因 A 所需向心力较小而绳拉力较大，A 的静摩擦力方向向外：T − f_A = m_Aω²r_A。恰好滑动时 f_B = μm_Bg = 10 N（向内），f_A = μm_Ag = 5 N（向外），联立得 m_Bω₂²r_B − μm_Bg = m_Aω₂²r_A + μm_Ag，即 0.4ω₂² − 10 = 0.1ω₂² + 5，0.3ω₂² = 15，ω₂ = √50 ≈ 7.07 rad/s；此时 T = 10 N，A 正确。',
       steps: [
         '① 绳无拉力时，各自静摩擦力提供向心力。',
         '② 分别求临界：A：ω_A = √(μg/r_A) = √(5/0.1) = √50 rad/s；B：ω_B = √(μg/r_B) = √(5/0.2) = 5 rad/s，B 先达到最大静摩擦。',
-        '③ 所以绳刚要出现拉力时 ω₁ = 5 rad/s。',
-        '④ 继续增大 ω，绳有拉力，两物块与绳作为整体恰好滑动时，两物块摩擦力都达到最大：μm_Ag + μm_Bg = (m_A r_A + m_B r_B)ω₂²。',
-        '⑤ 代入数据：5 + 10 = (1×0.1 + 2×0.2)ω₂² = 0.5ω₂²，ω₂ = √30 rad/s ≈ 5.48 rad/s。'
+        '③ 所以绳刚要出现拉力时 ω₁ = 5 rad/s，此时 A 所需摩擦力 f_A = 2.5 N < 5 N。',
+        '④ 继续增大 ω，绳有拉力。绳过转轴，对两侧物块的拉力都指向转轴：对 B：T + f_B = m_Bω²r_B；对 A：A 所需向心力较小，f_A 先减小到零再反向向外，T − f_A = m_Aω²r_A。',
+        '⑤ 恰好滑动时 B 的摩擦力向内最大 10 N、A 的摩擦力向外最大 5 N：T = 0.4ω₂² − 10，且 T = 0.1ω₂² + 5，解得 0.3ω₂² = 15，ω₂ = √50 rad/s ≈ 7.07 rad/s，此时 T = 10 N。'
       ],
-      method: '转盘连接体：先判断谁先达到最大静摩擦（比较 μg/r），绳出现拉力后整体列式；整体向心力由各物块静摩擦力共同提供，绳拉力为内力。',
-      formula: 'ω₁ = √(μg/r_B)；整体：μm_Ag + μm_Bg = (m_A r_A + m_B r_B)ω₂²',
-      diagramLabel: '转盘上绳联两物块',
+      method: '转盘连接体：先判断谁先达到最大静摩擦（比较 μg/r）；绳出现拉力后需分别隔离两物块分析摩擦力方向——本题 B 的摩擦力向内最大、A 的摩擦力向外最大（因 A 所需向心力较小而绳拉力较大），联立两式求临界角速度。',
+      formula: 'ω₁ = √(μg/r_B) = 5 rad/s；B：T + μm_Bg = m_Bω₂²r_B；A：T − μm_Ag = m_Aω₂²r_A → ω₂ = √50 rad/s',
+      diagramLabel: '转盘上绳联两物块（绳过转轴，A、B 在轴两侧）',
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
         <ellipse cx="300" cy="115" rx="200" ry="68" fill="none" class="p2-axis" stroke-width="2"/>
         <line x1="300" y1="47" x2="300" y2="183" class="p2-axis p2-dash"/>
-        <rect x="340" y="100" width="38" height="30" rx="4" class="p2-fill-blue"/>
-        <rect x="438" y="100" width="38" height="30" rx="4" class="p2-fill-blue"/>
-        <line x1="340" y1="115" x2="438" y2="115" class="p2-green-s" stroke-width="2"/>
-        <text x="348" y="94" class="p2-text" font-size="11">A</text>
-        <text x="446" y="94" class="p2-text" font-size="11">B</text>
-        <text x="310" y="146" class="p2-muted" font-size="11">r_A = 0.1 m</text>
-        <text x="400" y="166" class="p2-muted" font-size="11">r_B = 0.2 m</text>
-        <text x="330" y="42" class="p2-amber" font-size="12">ω₁ = 5 rad/s，ω₂ = √30 rad/s</text>
+        <circle cx="300" cy="115" r="4" class="p2-dot"/>
+        <rect x="214" y="100" width="36" height="30" rx="4" class="p2-fill-blue"/>
+        <rect x="416" y="100" width="36" height="30" rx="4" class="p2-fill-blue"/>
+        <line x1="250" y1="115" x2="416" y2="115" class="p2-green-s" stroke-width="2"/>
+        <text x="226" y="94" class="p2-text" font-size="11">A</text>
+        <text x="428" y="94" class="p2-text" font-size="11">B</text>
+        <line x1="250" y1="115" x2="300" y2="115" class="p2-axis" stroke-width="1.5"/>
+        <line x1="300" y1="115" x2="416" y2="115" class="p2-axis" stroke-width="1.5"/>
+        <text x="226" y="150" class="p2-muted" font-size="11">r_A = 0.1 m</text>
+        <text x="370" y="150" class="p2-muted" font-size="11">r_B = 0.2 m</text>
+        <text x="160" y="40" class="p2-amber" font-size="12">ω₁ = 5 rad/s，ω₂ = √50 rad/s ≈ 7.07 rad/s</text>
       `)
     }
   },

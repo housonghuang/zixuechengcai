@@ -245,20 +245,21 @@ const tabs: TabItem[] = [
       diagramLabel: '平抛运动与动能定理',
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
-        <line x1="90" y1="40" x2="90" y2="190" class="p2-axis" stroke-width="2"/>
-        <line x1="90" y1="190" x2="560" y2="190" class="p2-axis" stroke-width="2"/>
+        <line x1="90" y1="30" x2="90" y2="190" class="p2-axis" stroke-width="2"/>
+        <line x1="90" y1="190" x2="580" y2="190" class="p2-axis" stroke-width="2"/>
         <circle cx="90" cy="40" r="7" class="p2-ball"/>
         <line x1="90" y1="40" x2="180" y2="40" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
-        <text x="130" y="30" class="p2-green" font-size="12">v₀ = 10 m/s</text>
-        <path d="M90,40 Q300,40 450,180" fill="none" class="p2-blue-s" stroke-width="3"/>
-        <circle cx="450" cy="180" r="7" class="p2-ball"/>
-        <line x1="450" y1="180" x2="540" y2="180" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
-        <line x1="450" y1="180" x2="450" y2="110" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
-        <text x="460" y="120" class="p2-amber" font-size="12">v_y = gt</text>
+        <text x="104" y="30" class="p2-green" font-size="12">v₀ = 10 m/s</text>
+        <path d="M90,40 Q260,42 380,140" fill="none" class="p2-blue-s" stroke-width="3"/>
+        <circle cx="380" cy="140" r="7" class="p2-ball"/>
+        <line x1="380" y1="140" x2="460" y2="140" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="404" y="132" class="p2-green" font-size="12">vₓ = v₀ = 10 m/s</text>
+        <line x1="380" y1="140" x2="380" y2="186" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="388" y="172" class="p2-amber" font-size="12">v_y = gt（向下）</text>
         <line x1="90" y1="40" x2="90" y2="190" class="p2-axis p2-dash"/>
-        <text x="42" y="120" class="p2-text" font-size="12">h = 5 m</text>
-        <text x="460" y="60" class="p2-text" font-size="13">mgh = ½mv² − ½mv₀²</text>
-        <text x="460" y="86" class="p2-green" font-size="13">v = 10√2 m/s</text>
+        <text x="34" y="120" class="p2-text" font-size="12">h = 5 m</text>
+        <text x="450" y="60" class="p2-text" font-size="13">mgh = ½mv² − ½mv₀²</text>
+        <text x="450" y="86" class="p2-green" font-size="13">v = 10√2 m/s</text>
       `)
     }
   },
@@ -350,10 +351,10 @@ const tabs: TabItem[] = [
         <text x="272" y="72" class="p2-muted" font-size="12">B</text>
         <text x="382" y="72" class="p2-muted" font-size="12">C</text>
         <text x="492" y="72" class="p2-muted" font-size="12">D</text>
+        <line x1="190" y1="98" x2="280" y2="98" class="p2-amber-s" stroke-width="2"/>
         <line x1="280" y1="98" x2="390" y2="98" class="p2-amber-s" stroke-width="2"/>
-        <line x1="390" y1="98" x2="500" y2="98" class="p2-amber-s" stroke-width="2"/>
-        <text x="310" y="130" class="p2-amber" font-size="12">x₁</text>
-        <text x="430" y="130" class="p2-amber" font-size="12">x₂</text>
+        <text x="212" y="130" class="p2-amber" font-size="12">x_AB</text>
+        <text x="312" y="130" class="p2-amber" font-size="12">x_BC</text>
         <text x="80" y="176" class="p2-text" font-size="13">v_B = (x_AB + x_BC)/(2T)（不能用 v = gt）</text>
         <text x="80" y="200" class="p2-green" font-size="13">gh = 2.45，½v² = 2.42 → 误差范围内守恒</text>
       `)
@@ -395,10 +396,10 @@ const tabs: TabItem[] = [
         <rect x="130" y="88" width="48" height="42" rx="5" class="p2-fill-blue"/>
         <line x1="178" y1="108" x2="260" y2="108" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
         <text x="200" y="80" class="p2-green" font-size="12">v = 3 m/s</text>
-        <line x1="130" y1="170" x2="250" y2="170" class="p2-amber-s" stroke-width="2" marker-end="url(#p2a-amber)"/>
-        <text x="160" y="192" class="p2-amber" font-size="12">x物 = 1.5 m</text>
-        <line x1="130" y1="206" x2="370" y2="206" class="p2-blue-s" stroke-width="2" marker-end="url(#p2a-blue)"/>
-        <text x="280" y="220" class="p2-blue" font-size="12">x带 = 3 m</text>
+        <line x1="130" y1="178" x2="250" y2="178" class="p2-amber-s" stroke-width="2" marker-end="url(#p2a-amber)"/>
+        <text x="156" y="194" class="p2-amber" font-size="12">x物 = 1.5 m</text>
+        <line x1="130" y1="208" x2="370" y2="208" class="p2-blue-s" stroke-width="2" marker-end="url(#p2a-blue)"/>
+        <text x="276" y="222" class="p2-blue" font-size="11">x带 = 3 m</text>
         <text x="400" y="70" class="p2-text" font-size="13">Δx = 1.5 m，Q = fΔx = 4.5 J</text>
         <text x="400" y="96" class="p2-green" font-size="13">ΔE电 = 4.5 + 4.5 = 9 J</text>
       `)
@@ -655,7 +656,8 @@ const tabs: TabItem[] = [
       diagramLabel: '光滑圆弧轨道下滑',
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
-        <path d="M130,40 Q130,150 240,150" fill="none" class="p2-blue-s" stroke-width="4"/>
+        <path d="M130,40 A110,110 0 0 1 240,150" fill="none" class="p2-blue-s" stroke-width="4"/>
+        <circle cx="130" cy="150" r="3" class="p2-muted"/>
         <line x1="130" y1="40" x2="130" y2="150" class="p2-axis p2-dash"/>
         <line x1="130" y1="150" x2="240" y2="150" class="p2-axis p2-dash"/>
         <text x="160" y="98" class="p2-blue" font-size="12">R</text>
@@ -701,20 +703,23 @@ const tabs: TabItem[] = [
       diagramLabel: '物块自由下落压缩弹簧',
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
-        <line x1="80" y1="190" x2="560" y2="190" class="p2-axis" stroke-width="3"/>
-        <rect x="210" y="28" width="56" height="40" rx="6" class="p2-fill-blue"/>
-        <text x="222" y="54" class="p2-text" font-size="12">m</text>
-        <line x1="238" y1="68" x2="238" y2="116" class="p2-axis p2-dash"/>
-        <text x="248" y="98" class="p2-muted" font-size="12">h</text>
-        <path d="M180,118 L200,104 L220,132 L240,104 L260,132 L280,104 L300,118" fill="none" class="p2-green-s" stroke-width="3"/>
-        <line x1="180" y1="118" x2="300" y2="118" class="p2-axis" stroke-width="3"/>
-        <line x1="180" y1="118" x2="180" y2="190" class="p2-axis" stroke-width="2"/>
-        <line x1="300" y1="118" x2="300" y2="190" class="p2-axis" stroke-width="2"/>
-        <line x1="238" y1="118" x2="238" y2="160" class="p2-amber-s" stroke-width="2" marker-end="url(#p2a-amber)"/>
-        <text x="246" y="150" class="p2-amber" font-size="12">x</text>
-        <text x="380" y="86" class="p2-text" font-size="12">只有重力、弹力做功</text>
-        <text x="380" y="112" class="p2-text" font-size="12">系统机械能守恒</text>
-        <text x="380" y="138" class="p2-green" font-size="12">mg(h + x) = ½kx²</text>
+        <line x1="70" y1="188" x2="580" y2="188" class="p2-axis" stroke-width="3"/>
+        <rect x="212" y="24" width="56" height="38" rx="6" class="p2-fill-blue"/>
+        <text x="234" y="48" class="p2-text" font-size="12">m</text>
+        <line x1="240" y1="62" x2="240" y2="108" class="p2-axis p2-dash"/>
+        <text x="248" y="90" class="p2-muted" font-size="12">h（自由下落）</text>
+        <line x1="200" y1="108" x2="280" y2="108" class="p2-axis p2-dash"/>
+        <text x="286" y="112" class="p2-muted" font-size="11">弹簧原长</text>
+        <path d="M240,108 L220,120 L260,132 L220,144 L260,156 L220,168 L240,180" fill="none" class="p2-green-s" stroke-width="3"/>
+        <line x1="240" y1="180" x2="240" y2="188" class="p2-axis" stroke-width="3"/>
+        <line x1="200" y1="180" x2="280" y2="180" class="p2-amber-s" stroke-width="2" marker-end="url(#p2a-amber)"/>
+        <text x="286" y="184" class="p2-amber" font-size="11">最大压缩（速度为零）</text>
+        <line x1="170" y1="108" x2="170" y2="180" class="p2-amber-s" stroke-width="2"/>
+        <text x="144" y="148" class="p2-amber" font-size="12">x</text>
+        <text x="340" y="70" class="p2-text" font-size="12">只有重力、弹力做功</text>
+        <text x="340" y="96" class="p2-text" font-size="12">系统机械能守恒</text>
+        <text x="340" y="122" class="p2-green" font-size="12">mg(h + x) = ½kx²</text>
+        <text x="340" y="150" class="p2-muted" font-size="11">下落到最低点：v = 0，弹性势能最大</text>
       `)
     }
   },
@@ -723,24 +728,24 @@ const tabs: TabItem[] = [
     label: '例 15 · 实验数据处理与误差',
     panel: {
       title: '例 15（实验题常考）',
-      quizTitle: '在“验证机械能守恒定律”实验中，打点周期为 0.02 s。纸带上某点 P 的相邻两点间距分别为 3.90 cm 和 4.30 cm，P 点距起始点 O 的高度差为 20.0 cm，g 取 9.8 m/s²，则 P 点速度和 gh 分别为（　）',
+      quizTitle: '在“验证机械能守恒定律”实验中，打点周期为 0.02 s。纸带上某点 P 的相邻两点间距分别为 3.80 cm 和 4.10 cm，P 点距起始点 O 的高度差为 20.0 cm，g 取 9.8 m/s²，则 P 点速度和 gh 分别为（　）',
       options: [
-        { key: 'A', text: '2.05 m/s，1.96 m²/s²' },
-        { key: 'B', text: '1.02 m/s，1.96 m²/s²' },
-        { key: 'C', text: '2.05 m/s，0.98 m²/s²' },
-        { key: 'D', text: '4.10 m/s，1.96 m²/s²' }
+        { key: 'A', text: '1.98 m/s，1.96 m²/s²' },
+        { key: 'B', text: '0.99 m/s，1.96 m²/s²' },
+        { key: 'C', text: '1.98 m/s，0.98 m²/s²' },
+        { key: 'D', text: '3.95 m/s，1.96 m²/s²' }
       ],
       answer: 'A',
       wrongTip: 'P 点速度等于相邻两点间的平均速度，即 v_P = (x₁ + x₂)/(2T)；gh 中 h 用米。',
-      rightTip: 'v_P = (0.0390+0.0430)/(0.04) = 2.05 m/s；gh = 9.8×0.200 = 1.96 m²/s²。',
+      rightTip: 'v_P = (0.0380+0.0410)/(0.04) ≈ 1.98 m/s；gh = 9.8×0.200 = 1.96 m²/s²。',
       answerText: 'A',
       analysis:
-        'v_P = (0.0390 + 0.0430)/(2×0.02) = 0.082/0.04 = 2.05 m/s，½v_P² ≈ 2.10 m²/s²；gh = 9.8×0.200 = 1.96 m²/s²；两者在误差范围内接近，A 正确。',
+        'v_P = (0.0380 + 0.0410)/(2×0.02) = 0.079/0.04 = 1.975 m/s ≈ 1.98 m/s，½v_P² ≈ 1.95 m²/s²；gh = 9.8×0.200 = 1.96 m²/s²；½v_P² 略小于 gh，是阻力做负功所致，在误差范围内验证了机械能守恒，A 正确。',
       steps: [
-        '① P 点速度用相邻两点间的平均速度代替：v_P = (x₁ + x₂)/(2T)。',
-        '② 代入：v_P = (0.0390 + 0.0430)/(2×0.02) = 2.05 m/s。',
+        '① P 点速度用相邻两点间的平均速度代替：v_P = (x_AP + x_PB)/(2T)。',
+        '② 代入：v_P = (0.0380 + 0.0410)/(2×0.02) = 1.975 m/s ≈ 1.98 m/s。',
         '③ 计算 gh = 9.8×0.200 = 1.96 m²/s²。',
-        '④ 比较：½v_P² = 2.10 m²/s² 与 gh = 1.96 m²/s² 相差约 7%，说明测量或纸带选取存在误差。',
+        '④ 比较：½v_P² ≈ 1.95 m²/s²，略小于 gh = 1.96 m²/s²，相差约 0.5%，在误差范围内相等。',
         '⑤ 误差主要来自空气阻力、纸带与限位孔摩擦，以及测量读数误差；应选密度大、体积小的重物。'
       ],
       method: '验证机械能守恒数据处理：vₙ = (xₙ₊₁ − xₙ₋₁)/(2T)；比较 gh 与 ½v²；阻力使 ½v² 略小于 gh；注意单位换算（cm → m）。',
@@ -759,10 +764,10 @@ const tabs: TabItem[] = [
         <text x="464" y="72" class="p2-muted" font-size="12">B</text>
         <line x1="200" y1="98" x2="330" y2="98" class="p2-amber-s" stroke-width="2"/>
         <line x1="330" y1="98" x2="470" y2="98" class="p2-amber-s" stroke-width="2"/>
-        <text x="240" y="130" class="p2-amber" font-size="12">3.90 cm</text>
-        <text x="380" y="130" class="p2-amber" font-size="12">4.30 cm</text>
-        <text x="80" y="170" class="p2-text" font-size="13">v_P = (0.0390 + 0.0430)/(2×0.02) = 2.05 m/s</text>
-        <text x="80" y="194" class="p2-green" font-size="13">gh = 9.8×0.200 = 1.96 m²/s²</text>
+        <text x="242" y="130" class="p2-amber" font-size="12">x_AP = 3.80 cm</text>
+        <text x="382" y="130" class="p2-amber" font-size="12">x_PB = 4.10 cm</text>
+        <text x="80" y="170" class="p2-text" font-size="13">v_P = (x_AP + x_PB)/(2T) = (0.0380 + 0.0410)/0.04 ≈ 1.98 m/s</text>
+        <text x="80" y="194" class="p2-green" font-size="13">½v_P² ≈ 1.95 m²/s² 略小于 gh = 1.96 m²/s²（阻力做负功）</text>
       `)
     }
   },
@@ -857,7 +862,7 @@ const tabs: TabItem[] = [
     label: '例 19 · 多过程能量守恒与弹簧',
     panel: {
       title: '例 19（高考常考）',
-      quizTitle: '质量 2 kg 的物块从高 0.8 m 的光滑斜面顶端由静止滑下，进入水平面后滑行 2 m 后压缩一轻弹簧，物块与水平面间动摩擦因数 0.2，弹簧劲度系数 400 N/m，g 取 10 m/s²，则弹簧最大弹性势能和最大压缩量分别为（　）',
+      quizTitle: '质量 2 kg 的物块从高 0.8 m 的光滑斜面顶端由静止滑下，进入水平面后滑行 2 m 后压缩一轻弹簧，物块与水平面间动摩擦因数 0.2（弹簧所在区域光滑，压缩过程不计摩擦），弹簧劲度系数 400 N/m，g 取 10 m/s²，则弹簧最大弹性势能和最大压缩量分别为（　）',
       options: [
         { key: 'A', text: '8 J，0.2 m' },
         { key: 'B', text: '16 J，0.2 m' },
@@ -865,36 +870,41 @@ const tabs: TabItem[] = [
         { key: 'D', text: '16 J，0.4 m' }
       ],
       answer: 'A',
-      wrongTip: '水平面有摩擦，机械能不守恒；用能量守恒：重力势能减少 = 摩擦生热 + 弹簧弹性势能。',
+      wrongTip: '水平粗糙段有摩擦，机械能不守恒；用能量守恒：重力势能减少 = 摩擦生热 + 弹簧弹性势能。',
       rightTip: 'mgh = 16 J，摩擦生热 μmgd = 8 J，E_p = 8 J；x = √(2E_p/k) = 0.2 m。',
       answerText: 'A',
       analysis:
-        'mgh = 2×10×0.8 = 16 J；水平面滑行 d = 2 m 克服摩擦做功 W_f = μmgd = 0.2×2×10×2 = 8 J；由能量守恒，弹簧最大弹性势能 E_p = mgh − W_f = 16 − 8 = 8 J；由 E_p = ½kx² 得 x = √(2×8/400) = 0.2 m，A 正确。',
+        'mgh = 2×10×0.8 = 16 J；水平面滑行 d = 2 m 克服摩擦做功 W_f = μmgd = 0.2×2×10×2 = 8 J；弹簧区域光滑，压缩过程无摩擦，由能量守恒，弹簧最大弹性势能 E_p = mgh − W_f = 16 − 8 = 8 J；由 E_p = ½kx² 得 x = √(2×8/400) = 0.2 m，A 正确。',
       steps: [
         '① 斜面光滑：下滑过程机械能守恒，到达水平面速度 v = √(2gh) = 4 m/s。',
-        '② 水平面滑行 d = 2 m，摩擦力做负功：W_f = μmgd = 0.2×2×10×2 = 8 J。',
-        '③ 弹簧压缩到最短时物块速度为零，由能量守恒：mgh = W_f + E_p。',
+        '② 水平面粗糙段滑行 d = 2 m，摩擦力做负功：W_f = μmgd = 0.2×2×10×2 = 8 J。',
+        '③ 弹簧所在区域光滑，压缩过程不计摩擦；弹簧压缩到最短时物块速度为零，由能量守恒：mgh = W_f + E_p。',
         '④ E_p = 16 − 8 = 8 J。',
         '⑤ 由 E_p = ½kx²：x = √(2E_p/k) = √(16/400) = 0.2 m。'
       ],
-      method: '多过程能量问题：分阶段找能量转化（斜面：势能→动能；水平面：动能→内能+弹性势能）；有摩擦时机械能不守恒，用能量守恒或功能关系列式。',
-      formula: 'mgh = μmgd + ½kx²',
+      method: '多过程能量问题：分阶段找能量转化（斜面：势能→动能；水平面：动能→内能+弹性势能）；有摩擦时机械能不守恒，用能量守恒或功能关系列式，并明确摩擦力在哪一段做功。',
+      formula: 'mgh = μmgd + ½kx²（压缩弹簧过程无摩擦）',
       diagramLabel: '斜面—水平面—弹簧多过程',
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
-        <polygon points="80,180 300,180 300,60" class="p2-fill-panel"/>
-        <line x1="80" y1="180" x2="300" y2="60" class="p2-axis" stroke-width="2.5"/>
-        <text x="96" y="170" class="p2-muted" font-size="12">h = 0.8 m</text>
-        <line x1="300" y1="180" x2="560" y2="180" class="p2-axis" stroke-width="2.5"/>
-        <path d="M470,140 L490,120 L510,160 L530,120 L550,160 L570,120 L590,140" fill="none" class="p2-green-s" stroke-width="3"/>
-        <line x1="470" y1="140" x2="600" y2="140" class="p2-axis" stroke-width="3"/>
-        <line x1="470" y1="140" x2="470" y2="180" class="p2-axis" stroke-width="2"/>
-        <line x1="600" y1="140" x2="600" y2="180" class="p2-axis" stroke-width="2"/>
-        <circle cx="320" cy="164" r="8" class="p2-ball"/>
-        <text x="310" y="204" class="p2-muted" font-size="12">d = 2 m（粗糙，μ = 0.2）</text>
-        <text x="400" y="56" class="p2-text" font-size="12">mgh = 16 J</text>
-        <text x="400" y="82" class="p2-text" font-size="12">W_f = μmgd = 8 J</text>
-        <text x="400" y="108" class="p2-green" font-size="12">E_p = 8 J，x = 0.2 m</text>
+        <polygon points="70,48 290,178 70,178" class="p2-fill-panel"/>
+        <line x1="70" y1="48" x2="290" y2="178" class="p2-axis" stroke-width="2.5"/>
+        <line x1="290" y1="178" x2="600" y2="178" class="p2-axis" stroke-width="2.5"/>
+        <line x1="70" y1="48" x2="70" y2="178" class="p2-axis p2-dash"/>
+        <text x="78" y="124" class="p2-muted" font-size="12">h = 0.8 m</text>
+        <text x="130" y="88" class="p2-green" font-size="11">光滑斜面</text>
+        <circle cx="86" cy="58" r="7" class="p2-ball"/>
+        <circle cx="322" cy="164" r="8" class="p2-ball"/>
+        <line x1="322" y1="164" x2="420" y2="164" class="p2-arrow p2-blue-s" marker-end="url(#p2a-blue)"/>
+        <line x1="290" y1="194" x2="446" y2="194" class="p2-amber-s" stroke-width="2"/>
+        <text x="300" y="202" class="p2-amber" font-size="11">d = 2 m（粗糙，μ = 0.2）</text>
+        <path d="M446,164 L462,150 L478,178 L494,150 L510,178 L526,150 L542,178 L558,150 L574,164" fill="none" class="p2-green-s" stroke-width="3"/>
+        <line x1="574" y1="144" x2="574" y2="178" class="p2-axis" stroke-width="4"/>
+        <line x1="586" y1="178" x2="586" y2="202" class="p2-axis" stroke-width="2"/>
+        <text x="450" y="136" class="p2-green" font-size="11">弹簧区光滑</text>
+        <text x="334" y="42" class="p2-text" font-size="12">mgh = 16 J</text>
+        <text x="334" y="66" class="p2-text" font-size="12">W_f = μmgd = 8 J</text>
+        <text x="334" y="90" class="p2-green" font-size="12">E_p = 8 J，x = 0.2 m</text>
       `)
     }
   }

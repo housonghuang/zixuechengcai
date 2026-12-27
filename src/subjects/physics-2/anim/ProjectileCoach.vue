@@ -160,22 +160,23 @@ const tabs: TabItem[] = [
       diagramLabel: '绳联物体速度分解',
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
-        <line x1="40" y1="180" x2="520" y2="180" class="p2-axis" stroke-width="2"/>
-        <rect x="100" y="152" width="46" height="28" rx="4" class="p2-fill-blue"/>
-        <text x="112" y="172" class="p2-text" font-size="12">A</text>
-        <line x1="146" y1="166" x2="470" y2="50" class="p2-green-s" stroke-width="2.5"/>
-        <line x1="470" y1="50" x2="470" y2="110" class="p2-green-s" stroke-width="2.5"/>
-        <circle cx="470" cy="50" r="9" class="p2-panel" stroke-width="2"/>
-        <rect x="452" y="110" width="36" height="30" rx="4" class="p2-fill-blue"/>
-        <text x="460" y="130" class="p2-text" font-size="12">B</text>
-        <line x1="146" y1="166" x2="236" y2="166" class="p2-arrow p2-blue-s" marker-end="url(#p2a-blue)"/>
-        <text x="188" y="196" class="p2-blue" font-size="12">v</text>
-        <line x1="470" y1="110" x2="470" y2="74" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
-        <text x="482" y="96" class="p2-amber" font-size="12">v_B</text>
-        <path d="M230,166 A86,86 0 0 0 222,142" fill="none" class="p2-muted" stroke-width="1.5"/>
-        <text x="240" y="150" class="p2-muted" font-size="12">θ = 60°</text>
-        <line x1="146" y1="166" x2="236" y2="119" class="p2-arrow p2-purple-s" stroke-dasharray="4 4" marker-end="url(#p2a-purple)"/>
-        <text x="236" y="106" class="p2-purple" font-size="12">v cosθ</text>
+        <line x1="40" y1="188" x2="560" y2="188" class="p2-axis" stroke-width="2"/>
+        <rect x="128" y="156" width="44" height="28" rx="4" class="p2-fill-blue"/>
+        <text x="140" y="175" class="p2-text" font-size="12">A</text>
+        <line x1="150" y1="170" x2="240" y2="14" class="p2-green-s" stroke-width="2.5"/>
+        <line x1="240" y1="22" x2="240" y2="92" class="p2-green-s" stroke-width="2.5"/>
+        <circle cx="240" cy="14" r="8" class="p2-panel" stroke-width="2"/>
+        <rect x="222" y="92" width="36" height="30" rx="4" class="p2-fill-blue"/>
+        <text x="234" y="112" class="p2-text" font-size="12">B</text>
+        <line x1="150" y1="170" x2="230" y2="170" class="p2-arrow p2-blue-s" marker-end="url(#p2a-blue)"/>
+        <text x="184" y="164" class="p2-blue" font-size="12">v</text>
+        <line x1="240" y1="92" x2="240" y2="64" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="250" y="74" class="p2-amber" font-size="12">v_B = v cos60°</text>
+        <path d="M196,170 A46,46 0 0 0 173,130.2" fill="none" class="p2-amber-s" stroke-width="2"/>
+        <text x="212" y="154" class="p2-amber" font-size="12">θ = 60°</text>
+        <line x1="150" y1="170" x2="170" y2="135.4" class="p2-arrow p2-purple-s" stroke-dasharray="4 4" marker-end="url(#p2a-purple)"/>
+        <text x="186" y="122" class="p2-purple" font-size="12">v cosθ = 0.5v</text>
+        <text x="350" y="54" class="p2-muted" font-size="12">绳不可伸长：A、B 沿绳方向速度分量相等</text>
       `)
     }
   },
@@ -304,19 +305,26 @@ const tabs: TabItem[] = [
       diagramLabel: '平抛落回斜面',
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
-        <line x1="80" y1="180" x2="520" y2="180" class="p2-axis" stroke-width="2"/>
-        <line x1="80" y1="180" x2="420" y2="60" class="p2-axis" stroke-width="2"/>
-        <text x="120" y="170" class="p2-muted" font-size="12">θ = 37°</text>
-        <circle cx="80" cy="180" r="6" class="p2-ball"/>
-        <line x1="80" y1="180" x2="170" y2="180" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
-        <text x="120" y="200" class="p2-green" font-size="12">v₀ = 8 m/s</text>
-        <path d="M80,180 Q200,180 290,120" fill="none" class="p2-blue-s" stroke-width="3"/>
-        <circle cx="290" cy="120" r="6" class="p2-dot"/>
-        <line x1="80" y1="180" x2="290" y2="120" class="p2-amber-s" stroke-width="2" stroke-dasharray="5 4"/>
-        <text x="180" y="140" class="p2-amber" font-size="12">L（位移沿斜面）</text>
-        <line x1="290" y1="120" x2="290" y2="180" class="p2-axis p2-dash"/>
-        <text x="298" y="156" class="p2-muted" font-size="12">y</text>
-        <text x="200" y="196" class="p2-muted" font-size="12">x</text>
+        <polygon points="80,32 300,197 80,197" class="p2-fill-panel"/>
+        <line x1="80" y1="197" x2="520" y2="197" class="p2-axis" stroke-width="2"/>
+        <line x1="80" y1="32" x2="300" y2="197" class="p2-axis" stroke-width="2.5"/>
+        <line x1="80" y1="32" x2="170" y2="32" class="p2-axis p2-dash"/>
+        <text x="175" y="36" class="p2-muted" font-size="12">水平</text>
+        <path d="M120,32 A40,40 0 0 1 112,56" fill="none" class="p2-amber-s" stroke-width="2"/>
+        <text x="128" y="54" class="p2-amber" font-size="12">位移偏角 α = 37°</text>
+        <circle cx="80" cy="32" r="6" class="p2-ball"/>
+        <line x1="80" y1="32" x2="170" y2="32" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="100" y="24" class="p2-green" font-size="12">v₀ = 8 m/s</text>
+        <path d="M80,32 Q170,32 260,167" fill="none" class="p2-blue-s" stroke-width="3"/>
+        <circle cx="260" cy="167" r="6" class="p2-dot"/>
+        <line x1="80" y1="32" x2="260" y2="167" class="p2-amber-s" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="130" y="108" class="p2-amber" font-size="12">L（位移沿斜面）</text>
+        <line x1="260" y1="167" x2="260" y2="197" class="p2-axis p2-dash"/>
+        <text x="266" y="190" class="p2-muted" font-size="11">y</text>
+        <line x1="80" y1="197" x2="260" y2="197" class="p2-axis p2-dash"/>
+        <text x="170" y="214" class="p2-muted" font-size="11">x</text>
+        <text x="312" y="180" class="p2-text" font-size="12">tan37° = y/x = gt/(2v₀)</text>
+        <text x="312" y="206" class="p2-green" font-size="12">t = 1.2 s，L = 12 m</text>
       `)
     }
   },
@@ -439,16 +447,17 @@ const tabs: TabItem[] = [
       diagramLabel: '恒力作用下曲线运动速率变化',
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
-        <path d="M70,60 Q260,200 560,120" fill="none" class="p2-blue-s" stroke-width="3"/>
-        <circle cx="190" cy="138" r="7" class="p2-dot"/>
-        <line x1="190" y1="138" x2="280" y2="118" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
-        <line x1="190" y1="138" x2="140" y2="168" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
-        <text x="286" y="114" class="p2-green" font-size="12">v</text>
-        <text x="104" y="176" class="p2-amber" font-size="12">F（钝角，减速）</text>
-        <circle cx="420" cy="132" r="7" class="p2-dot"/>
-        <line x1="420" y1="132" x2="510" y2="126" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
-        <line x1="420" y1="132" x2="470" y2="162" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
-        <text x="454" y="178" class="p2-amber" font-size="12">F（锐角，加速）</text>
+        <path d="M70,160 Q300,20 570,150" fill="none" class="p2-blue-s" stroke-width="3"/>
+        <circle cx="212" cy="100" r="7" class="p2-dot"/>
+        <line x1="212" y1="100" x2="280" y2="83" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <line x1="212" y1="100" x2="212" y2="155" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="286" y="80" class="p2-green" font-size="12">v</text>
+        <text x="150" y="174" class="p2-amber" font-size="12">F（钝角，减速）</text>
+        <circle cx="422" cy="98" r="7" class="p2-dot"/>
+        <line x1="422" y1="98" x2="490" y2="112" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <line x1="422" y1="98" x2="422" y2="153" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="436" y="176" class="p2-amber" font-size="12">F（锐角，加速）</text>
+        <text x="250" y="30" class="p2-muted" font-size="12">恒力 F 竖直向下，轨迹凹侧向下</text>
       `)
     }
   },
@@ -605,7 +614,7 @@ const tabs: TabItem[] = [
         { key: 'D', text: '15 m，40√3 m' }
       ],
       answer: 'A',
-      wrongTip: '把斜抛分解为水平匀速和竖直竖直上抛；射程用水平分速度乘总飞行时间。',
+      wrongTip: '把斜抛分解为水平匀速和竖直上抛；射程用水平分速度乘总飞行时间。',
       rightTip: 'v_y0 = 10 m/s，H = 5 m，t = 2 s，R = 10√3×2 = 20√3 m。',
       answerText: 'A',
       analysis:
@@ -617,7 +626,7 @@ const tabs: TabItem[] = [
         '④ 水平射程：R = vₓt = 10√3×2 = 20√3 m。',
         '⑤ 也可直接用 R = v₀²sin2θ/g = 400×sin60°/10 = 20√3 m。'
       ],
-      method: '斜抛运动分解为水平匀速与竖直竖直上抛：H = v₀²sin²θ/(2g)，t = 2v₀sinθ/g，R = v₀²sin2θ/g；θ = 45° 时射程最大。',
+      method: '斜抛运动分解为水平匀速与竖直上抛：H = v₀²sin²θ/(2g)，t = 2v₀sinθ/g，R = v₀²sin2θ/g；θ = 45° 时射程最大。',
       formula: 'H = v₀²sin²θ/(2g)，t = 2v₀sinθ/g，R = v₀²sin2θ/g',
       diagramLabel: '斜抛运动分解',
       diagram: wrap(`
@@ -628,10 +637,10 @@ const tabs: TabItem[] = [
         <line x1="110" y1="190" x2="190" y2="144" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
         <text x="160" y="132" class="p2-green" font-size="12">v₀ = 20 m/s</text>
         <line x1="110" y1="190" x2="170" y2="190" class="p2-amber-s" stroke-dasharray="4 4"/>
-        <line x1="110" y1="190" x2="110" y2="60" class="p2-axis p2-dash"/>
-        <text x="300" y="34" class="p2-text" font-size="12">最高点 v_y = 0，vₓ = 10√3 m/s</text>
+        <line x1="300" y1="100" x2="300" y2="190" class="p2-axis p2-dash"/>
+        <text x="250" y="34" class="p2-text" font-size="12">最高点 v_y = 0，vₓ = 10√3 m/s</text>
         <text x="210" y="212" class="p2-text" font-size="12">R = 20√3 m</text>
-        <text x="60" y="80" class="p2-muted" font-size="12">H = 5 m</text>
+        <text x="308" y="150" class="p2-blue" font-size="12">H = 5 m</text>
       `)
     }
   },
@@ -665,18 +674,25 @@ const tabs: TabItem[] = [
       diagramLabel: '平抛垂直撞击斜面',
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
-        <line x1="80" y1="190" x2="580" y2="190" class="p2-axis" stroke-width="2"/>
-        <line x1="360" y1="190" x2="560" y2="60" class="p2-axis" stroke-width="2.5"/>
-        <text x="380" y="176" class="p2-muted" font-size="12">θ = 37°</text>
-        <circle cx="110" cy="60" r="7" class="p2-ball"/>
-        <line x1="110" y1="60" x2="190" y2="60" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
-        <text x="140" y="50" class="p2-green" font-size="12">v₀ = 6 m/s</text>
-        <path d="M110,60 Q260,60 400,130" fill="none" class="p2-blue-s" stroke-width="3"/>
-        <circle cx="400" cy="130" r="7" class="p2-dot"/>
-        <line x1="400" y1="130" x2="450" y2="92" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
-        <text x="456" y="88" class="p2-red" font-size="12">v ⊥ 斜面</text>
-        <line x1="400" y1="130" x2="460" y2="130" class="p2-axis p2-dash"/>
-        <line x1="400" y1="130" x2="400" y2="190" class="p2-axis p2-dash"/>
+        <line x1="80" y1="208" x2="580" y2="208" class="p2-axis" stroke-width="2"/>
+        <line x1="205" y1="205" x2="465" y2="10" class="p2-axis" stroke-width="2.5"/>
+        <path d="M245,205 A40,40 0 0 0 237,181" fill="none" class="p2-amber-s" stroke-width="2"/>
+        <text x="248" y="199" class="p2-amber" font-size="12">θ = 37°</text>
+        <circle cx="100" cy="50" r="7" class="p2-ball"/>
+        <line x1="100" y1="50" x2="180" y2="50" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="110" y="42" class="p2-green" font-size="12">v₀ = 6 m/s</text>
+        <path d="M100,50 Q209,50 318,120" fill="none" class="p2-blue-s" stroke-width="3"/>
+        <circle cx="318" cy="120" r="7" class="p2-dot"/>
+        <line x1="318" y1="120" x2="366" y2="120" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="322" y="112" class="p2-green" font-size="11">vₓ = 6 m/s</text>
+        <line x1="318" y1="120" x2="318" y2="184" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="326" y="160" class="p2-amber" font-size="11">v_y = 8 m/s</text>
+        <line x1="366" y1="120" x2="366" y2="184" class="p2-axis p2-dash"/>
+        <line x1="318" y1="184" x2="366" y2="184" class="p2-axis p2-dash"/>
+        <line x1="318" y1="120" x2="366" y2="184" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
+        <text x="378" y="168" class="p2-red" font-size="12">v = 10 m/s（v ⊥ 斜面）</text>
+        <line x1="318" y1="120" x2="318" y2="208" class="p2-axis p2-dash"/>
+        <text x="110" y="192" class="p2-muted" font-size="11">落点在斜面上</text>
       `)
     }
   },
@@ -710,15 +726,22 @@ const tabs: TabItem[] = [
       diagramLabel: '光滑斜面上的类平抛运动',
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
-        <polygon points="110,180 560,180 560,40" class="p2-fill-panel"/>
-        <line x1="110" y1="180" x2="560" y2="40" class="p2-axis" stroke-width="2.5"/>
-        <text x="128" y="170" class="p2-muted" font-size="12">θ = 30°</text>
-        <circle cx="240" cy="132" r="7" class="p2-ball"/>
-        <line x1="240" y1="132" x2="320" y2="132" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
-        <text x="272" y="122" class="p2-green" font-size="12">v₀</text>
-        <path d="M240,132 Q330,132 400,160" fill="none" class="p2-blue-s" stroke-width="3" stroke-dasharray="5 4"/>
-        <line x1="240" y1="132" x2="300" y2="162" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
-        <text x="304" y="174" class="p2-amber" font-size="12">a = g sin30° = 5 m/s²</text>
+        <polygon points="180,48 500,48 580,186 260,186" class="p2-fill-panel"/>
+        <line x1="180" y1="48" x2="500" y2="48" class="p2-axis" stroke-width="2"/>
+        <line x1="260" y1="186" x2="580" y2="186" class="p2-axis" stroke-width="2"/>
+        <line x1="180" y1="48" x2="260" y2="186" class="p2-axis" stroke-width="2.5"/>
+        <line x1="500" y1="48" x2="580" y2="186" class="p2-axis" stroke-width="2.5"/>
+        <text x="204" y="82" class="p2-amber" font-size="11">斜面倾角 θ = 30°</text>
+        <circle cx="290" cy="92" r="7" class="p2-ball"/>
+        <line x1="290" y1="92" x2="374" y2="92" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="310" y="82" class="p2-green" font-size="11">v₀（斜面内水平）</text>
+        <path d="M290,92 Q360,92 402,172" fill="none" class="p2-blue-s" stroke-width="3" stroke-dasharray="5 4"/>
+        <circle cx="402" cy="172" r="5" class="p2-dot"/>
+        <text x="412" y="172" class="p2-blue" font-size="11">轨迹（向加速度方向弯曲）</text>
+        <line x1="290" y1="92" x2="334" y2="174" class="p2-arrow p2-amber-s" marker-end="url(#p2a-amber)"/>
+        <text x="300" y="132" class="p2-amber" font-size="11">a = g sin30° = 5 m/s²</text>
+        <text x="338" y="158" class="p2-muted" font-size="11">沿斜面向下</text>
+        <text x="420" y="60" class="p2-text" font-size="11">初速度与恒定加速度垂直 → 类平抛</text>
       `)
     }
   }

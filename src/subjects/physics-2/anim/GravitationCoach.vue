@@ -71,16 +71,15 @@ const tabs: TabItem[] = [
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
         <ellipse cx="300" cy="110" rx="180" ry="78" fill="none" class="p2-blue-s" stroke-width="2.5"/>
-        <circle cx="120" cy="110" r="18" class="p2-amber"/>
-        <text x="96" y="146" class="p2-amber" font-size="12">太阳（焦点）</text>
+        <circle cx="138" cy="110" r="16" class="p2-amber"/>
+        <text x="126" y="150" class="p2-amber" font-size="12">太阳（焦点）</text>
         <circle cx="480" cy="110" r="8" class="p2-ball"/>
         <text x="486" y="102" class="p2-blue" font-size="12">远日点（v 小）</text>
-        <circle cx="120" cy="32" r="8" class="p2-ball"/>
-        <text x="128" y="28" class="p2-blue" font-size="12">近日点（v 大）</text>
-        <line x1="120" y1="110" x2="120" y2="32" class="p2-axis p2-dash"/>
+        <circle cx="120" cy="110" r="8" class="p2-ball"/>
+        <text x="100" y="82" class="p2-blue" font-size="12">近日点（v 大）</text>
         <line x1="120" y1="110" x2="480" y2="110" class="p2-axis p2-dash"/>
-        <text x="280" y="102" class="p2-muted" font-size="12">2a = 长轴</text>
-        <text x="360" y="196" class="p2-text" font-size="12">相等时间扫过相等面积 → 近日点速率最大</text>
+        <text x="290" y="102" class="p2-muted" font-size="12">2a = 长轴</text>
+        <text x="350" y="196" class="p2-text" font-size="12">相等时间扫过相等面积 → 近日点速率最大</text>
       `)
     }
   },
@@ -191,7 +190,7 @@ const tabs: TabItem[] = [
         '② 解得中心天体质量 M = 4π²R³/(GT²)。',
         '③ 行星体积 V = (4/3)πR³。',
         '④ 密度 ρ = M/V = [4π²R³/(GT²)] / [(4/3)πR³] = 3π/(GT²)。',
-        '⑤ 结论：只要测出近地卫星周期，就能求中心天体密度，不需要知道 R 和 G。'
+        '⑤ 结论：只要测出近地卫星周期 T（G 为已知常量），就能求中心天体密度 ρ = 3π/(GT²)，不需要知道天体半径 R。'
       ],
       method: '天体质量密度：环绕法 M = 4π²r³/(GT²)；密度 ρ = 3πr³/(GT²R³)；近地卫星 r ≈ R 时 ρ = 3π/(GT²)。',
       formula: 'M = 4π²r³/(GT²)，ρ = 3πr³/(GT²R³)',
@@ -239,17 +238,17 @@ const tabs: TabItem[] = [
       diagramLabel: '高轨低速大周期',
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
-        <circle cx="270" cy="110" r="42" class="p2-fill-blue"/>
-        <text x="250" y="114" class="p2-text" font-size="12">地球</text>
-        <circle cx="270" cy="110" r="78" fill="none" class="p2-green-s" stroke-width="2" stroke-dasharray="5 4"/>
-        <circle cx="270" cy="110" r="130" fill="none" class="p2-amber-s" stroke-width="2" stroke-dasharray="5 4"/>
-        <circle cx="348" cy="110" r="7" class="p2-green"/>
-        <text x="352" y="94" class="p2-green" font-size="12">r₁（v 大、T 小）</text>
-        <circle cx="270" cy="240" r="0" class="p2-amber"/>
-        <circle cx="400" cy="110" r="7" class="p2-amber"/>
-        <text x="406" y="102" class="p2-amber" font-size="12">r₂ = 4r₁</text>
-        <text x="440" y="150" class="p2-text" font-size="13">v₁ : v₂ = 2 : 1</text>
-        <text x="440" y="176" class="p2-text" font-size="13">T₁ : T₂ = 1 : 8</text>
+        <circle cx="250" cy="110" r="14" class="p2-fill-blue"/>
+        <text x="232" y="88" class="p2-text" font-size="12">地球</text>
+        <circle cx="250" cy="110" r="26" fill="none" class="p2-green-s" stroke-width="2" stroke-dasharray="5 4"/>
+        <circle cx="250" cy="110" r="104" fill="none" class="p2-amber-s" stroke-width="2" stroke-dasharray="5 4"/>
+        <circle cx="276" cy="110" r="6" class="p2-green"/>
+        <text x="282" y="104" class="p2-green" font-size="12">r₁（v 大、T 小）</text>
+        <circle cx="354" cy="110" r="6" class="p2-amber"/>
+        <text x="360" y="104" class="p2-amber" font-size="12">r₂ = 4r₁（v 小、T 大）</text>
+        <text x="360" y="146" class="p2-text" font-size="13">v₁ : v₂ = 2 : 1</text>
+        <text x="360" y="172" class="p2-text" font-size="13">T₁ : T₂ = 1 : 8</text>
+        <text x="360" y="198" class="p2-muted" font-size="11">轨道半径按比例示意</text>
       `)
     }
   },
@@ -282,19 +281,18 @@ const tabs: TabItem[] = [
       diagramLabel: '同步卫星与赤道上物体',
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
-        <circle cx="280" cy="110" r="58" class="p2-fill-blue"/>
-        <ellipse cx="280" cy="110" rx="58" ry="16" fill="none" class="p2-axis" stroke-dasharray="4 4"/>
-        <text x="240" y="114" class="p2-text" font-size="12">地球</text>
-        <circle cx="338" cy="110" r="7" class="p2-dot"/>
-        <text x="330" y="138" class="p2-amber" font-size="12">赤道上物体</text>
-        <circle cx="280" cy="10" r="8" class="p2-ball"/>
-        <text x="294" y="16" class="p2-blue" font-size="12">同步卫星（T = 24 h）</text>
-        <line x1="280" y1="110" x2="280" y2="20" class="p2-axis p2-dash"/>
-        <text x="286" y="70" class="p2-muted" font-size="12">r ≈ 6.6R</text>
-        <line x1="338" y1="110" x2="400" y2="110" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
-        <text x="404" y="106" class="p2-green" font-size="12">ω 相同</text>
-        <text x="420" y="150" class="p2-text" font-size="13">v = ωr：同步卫星大</text>
-        <text x="420" y="176" class="p2-text" font-size="13">a = ω²r：同步卫星大</text>
+        <circle cx="250" cy="110" r="18" class="p2-fill-blue"/>
+        <ellipse cx="250" cy="110" rx="18" ry="6" fill="none" class="p2-axis" stroke-dasharray="4 4"/>
+        <circle cx="250" cy="110" r="96" fill="none" class="p2-blue-s" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="226" y="114" class="p2-text" font-size="12">地球</text>
+        <circle cx="268" cy="110" r="5" class="p2-dot"/>
+        <text x="272" y="132" class="p2-amber" font-size="12">赤道上物体（r = R）</text>
+        <circle cx="250" cy="14" r="7" class="p2-ball"/>
+        <text x="262" y="18" class="p2-blue" font-size="12">同步卫星（T = 24 h）</text>
+        <line x1="250" y1="110" x2="250" y2="22" class="p2-axis p2-dash"/>
+        <text x="256" y="70" class="p2-muted" font-size="12">r ≈ 6.6R（示意）</text>
+        <text x="330" y="150" class="p2-text" font-size="13">ω 相同：v = ωr、a = ω²r</text>
+        <text x="330" y="176" class="p2-green" font-size="13">同步卫星的 v、a 都更大</text>
       `)
     }
   },
@@ -328,19 +326,19 @@ const tabs: TabItem[] = [
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
         <line x1="90" y1="110" x2="550" y2="110" class="p2-axis" stroke-width="2"/>
-        <circle cx="240" cy="110" r="16" class="p2-amber"/>
-        <text x="214" y="88" class="p2-amber" font-size="12">m₁</text>
-        <circle cx="460" cy="110" r="12" class="p2-blue"/>
-        <text x="470" y="90" class="p2-blue" font-size="12">m₂</text>
+        <circle cx="240" cy="110" r="12" class="p2-amber"/>
+        <text x="236" y="88" class="p2-amber" font-size="12">m₁</text>
+        <circle cx="460" cy="110" r="16" class="p2-blue"/>
+        <text x="466" y="86" class="p2-blue" font-size="12">m₂</text>
         <circle cx="387" cy="110" r="6" class="p2-dot"/>
         <text x="378" y="138" class="p2-muted" font-size="12">O（共同圆心）</text>
-        <line x1="240" y1="140" x2="387" y2="140" class="p2-amber-s" stroke-width="2"/>
-        <text x="290" y="160" class="p2-amber" font-size="12">r₁</text>
-        <line x1="387" y1="140" x2="460" y2="140" class="p2-blue-s" stroke-width="2"/>
-        <text x="416" y="160" class="p2-blue" font-size="12">r₂</text>
+        <line x1="240" y1="146" x2="387" y2="146" class="p2-amber-s" stroke-width="2"/>
+        <text x="290" y="164" class="p2-amber" font-size="12">r₁（大）</text>
+        <line x1="387" y1="146" x2="460" y2="146" class="p2-blue-s" stroke-width="2"/>
+        <text x="404" y="164" class="p2-blue" font-size="12">r₂（小）</text>
         <line x1="240" y1="68" x2="460" y2="68" class="p2-axis p2-dash"/>
         <text x="330" y="60" class="p2-muted" font-size="12">L = r₁ + r₂</text>
-        <text x="120" y="196" class="p2-text" font-size="13">m₁r₁ = m₂r₂，ω 相同，T 相同</text>
+        <text x="120" y="196" class="p2-text" font-size="13">m₁r₁ = m₂r₂，ω 相同，T 相同；质量大半径小</text>
       `)
     }
   },
@@ -414,15 +412,16 @@ const tabs: TabItem[] = [
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
         <ellipse cx="300" cy="110" rx="180" ry="78" fill="none" class="p2-blue-s" stroke-width="2.5"/>
-        <circle cx="120" cy="110" r="18" class="p2-amber"/>
-        <text x="92" y="146" class="p2-amber" font-size="12">太阳</text>
-        <circle cx="120" cy="32" r="7" class="p2-ball"/>
-        <text x="130" y="28" class="p2-blue" font-size="12">近日点 v₁ 最大</text>
+        <circle cx="138" cy="110" r="14" class="p2-amber"/>
+        <text x="122" y="146" class="p2-amber" font-size="12">太阳</text>
+        <circle cx="120" cy="110" r="7" class="p2-ball"/>
+        <text x="100" y="82" class="p2-blue" font-size="12">近日点 v₁ 最大</text>
         <circle cx="480" cy="110" r="7" class="p2-ball"/>
         <text x="486" y="102" class="p2-blue" font-size="12">远日点 v₂ 最小</text>
-        <line x1="120" y1="110" x2="120" y2="32" class="p2-axis p2-dash"/>
-        <line x1="120" y1="110" x2="480" y2="110" class="p2-axis p2-dash"/>
-        <text x="330" y="196" class="p2-text" font-size="12">r₁、r₂ 为到太阳的距离，r₁ &lt; r₂，v₁ &gt; v₂</text>
+        <line x1="138" y1="110" x2="120" y2="110" class="p2-axis p2-dash"/>
+        <line x1="138" y1="110" x2="480" y2="110" class="p2-axis p2-dash"/>
+        <text x="270" y="70" class="p2-muted" font-size="12">r₁ 短、r₂ 长</text>
+        <text x="320" y="196" class="p2-text" font-size="12">v₁r₁ = v₂r₂，r₁ &lt; r₂，v₁ &gt; v₂</text>
       `)
     }
   },
@@ -504,12 +503,13 @@ const tabs: TabItem[] = [
         <line x1="260" y1="110" x2="332" y2="110" class="p2-amber-s" stroke-width="2"/>
         <text x="292" y="100" class="p2-amber" font-size="12">R</text>
         <circle cx="332" cy="110" r="7" class="p2-dot"/>
-        <line x1="332" y1="110" x2="262" y2="110" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
-        <text x="300" y="132" class="p2-green" font-size="12">F向</text>
-        <line x1="332" y1="110" x2="392" y2="110" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
-        <text x="366" y="102" class="p2-red" font-size="12">mg</text>
-        <text x="420" y="86" class="p2-text" font-size="12">GMm/R² = mg + m(4π²/T²)R</text>
-        <text x="420" y="112" class="p2-green" font-size="12">g = GM/R² − 4π²R/T²</text>
+        <line x1="332" y1="104" x2="270" y2="104" class="p2-arrow p2-red-s" marker-end="url(#p2a-red)"/>
+        <text x="272" y="94" class="p2-red" font-size="12">mg（指向地心）</text>
+        <line x1="332" y1="118" x2="292" y2="118" class="p2-arrow p2-green-s" marker-end="url(#p2a-green)"/>
+        <text x="280" y="136" class="p2-green" font-size="12">F向</text>
+        <text x="380" y="176" class="p2-muted" font-size="11">F万 = GMm/R² 指向地心</text>
+        <text x="400" y="86" class="p2-text" font-size="12">GMm/R² = mg + m(4π²/T²)R</text>
+        <text x="400" y="112" class="p2-green" font-size="12">g = GM/R² − 4π²R/T²</text>
       `)
     }
   },
@@ -627,16 +627,19 @@ const tabs: TabItem[] = [
       diagramLabel: '卫星变轨与椭圆转移轨道',
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
-        <circle cx="250" cy="110" r="36" class="p2-fill-blue"/>
-        <circle cx="250" cy="110" r="70" fill="none" class="p2-green-s" stroke-width="2" stroke-dasharray="5 4"/>
-        <circle cx="250" cy="110" r="120" fill="none" class="p2-amber-s" stroke-width="2" stroke-dasharray="5 4"/>
-        <ellipse cx="310" cy="110" rx="95" ry="80" fill="none" class="p2-blue-s" stroke-width="2.5"/>
-        <circle cx="320" cy="110" r="6" class="p2-dot"/>
-        <text x="300" y="136" class="p2-text" font-size="11">P（加速）</text>
-        <circle cx="405" cy="110" r="6" class="p2-dot"/>
-        <text x="380" y="86" class="p2-text" font-size="11">Q（再加速）</text>
-        <text x="430" y="70" class="p2-text" font-size="12">r 轨道 → 椭圆转移 → 3r 轨道</text>
-        <text x="430" y="96" class="p2-green" font-size="12">低轨加速，高轨再加速（圆化）</text>
+        <circle cx="250" cy="110" r="16" class="p2-fill-blue"/>
+        <text x="232" y="114" class="p2-text" font-size="10">地球</text>
+        <circle cx="250" cy="110" r="32" fill="none" class="p2-green-s" stroke-width="2" stroke-dasharray="5 4"/>
+        <circle cx="250" cy="110" r="96" fill="none" class="p2-amber-s" stroke-width="2" stroke-dasharray="5 4"/>
+        <ellipse cx="282" cy="110" rx="64" ry="55.4" fill="none" class="p2-blue-s" stroke-width="2.5"/>
+        <circle cx="218" cy="110" r="5" class="p2-dot"/>
+        <text x="164" y="140" class="p2-text" font-size="11">P（加速）</text>
+        <circle cx="346" cy="110" r="5" class="p2-dot"/>
+        <text x="352" y="132" class="p2-text" font-size="11">Q（再加速）</text>
+        <text x="300" y="40" class="p2-green" font-size="11">内圆 r</text>
+        <text x="360" y="40" class="p2-amber" font-size="11">外圆 3r</text>
+        <text x="300" y="188" class="p2-text" font-size="12">P、Q 分别是转移椭圆与内、外圆的切点</text>
+        <text x="400" y="160" class="p2-green" font-size="12">低轨加速 → 高轨再加速（圆化）</text>
       `)
     }
   },
@@ -713,17 +716,17 @@ const tabs: TabItem[] = [
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
         <line x1="90" y1="110" x2="550" y2="110" class="p2-axis" stroke-width="2"/>
-        <circle cx="230" cy="110" r="16" class="p2-amber"/>
-        <text x="208" y="86" class="p2-amber" font-size="12">m₁ = 3m</text>
-        <circle cx="450" cy="110" r="12" class="p2-blue"/>
-        <text x="456" y="86" class="p2-blue" font-size="12">m₂ = m</text>
-        <circle cx="395" cy="110" r="6" class="p2-dot"/>
-        <text x="382" y="136" class="p2-muted" font-size="12">O</text>
-        <line x1="230" y1="146" x2="395" y2="146" class="p2-amber-s" stroke-width="2"/>
-        <text x="300" y="164" class="p2-amber" font-size="12">r₁ = L/4</text>
-        <line x1="395" y1="146" x2="450" y2="146" class="p2-blue-s" stroke-width="2"/>
-        <text x="410" y="164" class="p2-blue" font-size="12">r₂ = 3L/4</text>
-        <text x="120" y="198" class="p2-green" font-size="12">T = π√(L³/(Gm))</text>
+        <circle cx="220" cy="110" r="16" class="p2-amber"/>
+        <text x="190" y="84" class="p2-amber" font-size="12">m₁ = 3m（离 O 近）</text>
+        <circle cx="460" cy="110" r="12" class="p2-blue"/>
+        <text x="438" y="84" class="p2-blue" font-size="12">m₂ = m（离 O 远）</text>
+        <circle cx="280" cy="110" r="6" class="p2-dot"/>
+        <text x="268" y="136" class="p2-muted" font-size="12">O</text>
+        <line x1="220" y1="146" x2="280" y2="146" class="p2-amber-s" stroke-width="2"/>
+        <text x="216" y="166" class="p2-amber" font-size="12">r₁ = L/4</text>
+        <line x1="280" y1="146" x2="460" y2="146" class="p2-blue-s" stroke-width="2"/>
+        <text x="330" y="166" class="p2-blue" font-size="12">r₂ = 3L/4</text>
+        <text x="120" y="198" class="p2-green" font-size="12">T = π√(L³/(Gm))，L = r₁ + r₂</text>
       `)
     }
   },
@@ -800,20 +803,21 @@ const tabs: TabItem[] = [
       diagramLabel: '近地卫星、同步卫星与赤道物体',
       diagram: wrap(`
         <rect class="p2-bg" x="0" y="0" width="640" height="220" rx="12"/>
-        <circle cx="250" cy="110" r="40" class="p2-fill-blue"/>
-        <text x="226" y="114" class="p2-text" font-size="12">地球</text>
-        <circle cx="250" cy="110" r="52" fill="none" class="p2-green-s" stroke-width="2" stroke-dasharray="4 4"/>
-        <circle cx="302" cy="110" r="6" class="p2-green"/>
-        <text x="306" y="100" class="p2-green" font-size="11">近地卫星</text>
-        <circle cx="250" cy="110" r="130" fill="none" class="p2-amber-s" stroke-width="2" stroke-dasharray="5 4"/>
-        <circle cx="250" cy="20" r="6" class="p2-amber"/>
-        <text x="260" y="16" class="p2-amber" font-size="11">同步卫星</text>
-        <circle cx="290" cy="110" r="5" class="p2-dot"/>
-        <text x="292" y="136" class="p2-text" font-size="11">赤道物体</text>
-        <text x="420" y="86" class="p2-text" font-size="12">v近 ≈ 7.9 km/s</text>
-        <text x="420" y="112" class="p2-text" font-size="12">v同 ≈ 3.1 km/s</text>
-        <text x="420" y="138" class="p2-green" font-size="12">v赤 ≈ 0.47 km/s</text>
-        <text x="420" y="164" class="p2-amber" font-size="12">v近 &gt; v同 &gt; v赤</text>
+        <circle cx="220" cy="110" r="20" class="p2-fill-blue"/>
+        <text x="200" y="114" class="p2-text" font-size="10">地球</text>
+        <circle cx="220" cy="110" r="30" fill="none" class="p2-green-s" stroke-width="2" stroke-dasharray="4 4"/>
+        <circle cx="250" cy="110" r="5" class="p2-green"/>
+        <text x="256" y="104" class="p2-green" font-size="11">近地卫星</text>
+        <circle cx="220" cy="110" r="96" fill="none" class="p2-amber-s" stroke-width="2" stroke-dasharray="5 4"/>
+        <circle cx="220" cy="14" r="5" class="p2-amber"/>
+        <text x="230" y="18" class="p2-amber" font-size="11">同步卫星</text>
+        <circle cx="240" cy="110" r="4" class="p2-dot"/>
+        <text x="244" y="132" class="p2-text" font-size="11">赤道物体</text>
+        <text x="360" y="86" class="p2-text" font-size="12">v近 ≈ 7.9 km/s</text>
+        <text x="360" y="112" class="p2-text" font-size="12">v同 ≈ 3.1 km/s</text>
+        <text x="360" y="138" class="p2-green" font-size="12">v赤 ≈ 0.47 km/s</text>
+        <text x="360" y="164" class="p2-amber" font-size="12">v近 &gt; v同 &gt; v赤</text>
+        <text x="360" y="190" class="p2-muted" font-size="11">同步轨道按示意画，非严格比例</text>
       `)
     }
   }

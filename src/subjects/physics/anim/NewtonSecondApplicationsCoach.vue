@@ -715,7 +715,7 @@ const wdNTip = computed(() => ({
 }))
 const wdFTip = computed(() => ({
   x: WD_BX + WD_COS * wdFriction.value * WD_SCALE,
-  y: WD_BY + WD_SIN * wdFriction.value * WD_SCALE
+  y: WD_BY - WD_SIN * wdFriction.value * WD_SCALE
 }))
 function stopWedge() {
   wdPlaying.value = false
@@ -1660,7 +1660,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="formula">{{ wdStatus }}</div>
-      <svg viewBox="0 0 640 356" role="img" aria-label="斜劈与木块水平推力范围受力分析">
+      <svg viewBox="0 0 760 356" role="img" aria-label="斜劈与木块水平推力范围受力分析">
         <defs>
           <marker id="nsa-arrow-wdg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M0,0 L10,5 L0,10 z" fill="#f87171" />
@@ -1679,7 +1679,7 @@ onBeforeUnmount(() => {
           </marker>
         </defs>
         <!-- 光滑水平面 -->
-        <line x1="36" y1="306" x2="610" y2="306" stroke="#475569" stroke-width="3" stroke-dasharray="6 4" />
+        <line x1="36" y1="306" x2="732" y2="306" stroke="#475569" stroke-width="3" stroke-dasharray="6 4" />
         <text x="42" y="330" font-size="11" fill="#94a3b8">光滑水平面</text>
         <!-- 斜劈 -->
         <polygon
@@ -1704,8 +1704,8 @@ onBeforeUnmount(() => {
           <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">m = 2 kg</text>
         </g>
         <!-- 水平推力 F（向左） -->
-        <line x1="486" y1="246" x2="416" y2="246" stroke="#f97316" stroke-width="4" marker-end="url(#nsa-arrow-wdF)" />
-        <text x="452" y="232" text-anchor="middle" font-size="12" font-weight="700" fill="#fb923c">
+        <line x1="490" y1="246" x2="410" y2="246" stroke="#f97316" stroke-width="4" marker-end="url(#nsa-arrow-wdF)" />
+        <text x="448" y="232" text-anchor="middle" font-size="12" font-weight="700" fill="#fb923c">
           F = {{ wdF.toFixed(0) }} N
         </text>
         <!-- 整体加速度方向 -->
@@ -1755,27 +1755,27 @@ onBeforeUnmount(() => {
             font-size="10"
             fill="#86efac"
           >
-            f = {{ Math.abs(wdFriction).toFixed(1) }} N
+            f = {{ Math.abs(wdFriction).toFixed(1) }} N（{{ wdFriction > 0 ? '向上' : '向下' }}）
           </text>
         </template>
         <text v-else :x="WD_BX + 10" :y="WD_BY + 24" font-size="10" fill="#86efac">f = 0</text>
 
         <!-- 右侧受力分析与计算面板 -->
-        <rect class="wedge-callout" x="404" y="20" width="226" height="284" rx="12" fill="#0f172a" stroke="#334155" />
-        <text x="416" y="44" font-size="11.5" font-weight="700" fill="#fbbf24">① 整体法：a = F/(M+m) = F/8</text>
-        <text x="416" y="66" font-size="11" fill="#fde68a">a = {{ wdA.toFixed(2) }} m/s²（水平向左）</text>
-        <text x="416" y="94" font-size="11.5" font-weight="700" fill="#93c5fd">② 隔离木块 m = 2 kg</text>
-        <text x="416" y="116" font-size="10.5" fill="#cbd5e1">N = mg cos37° + ma sin37°</text>
-        <text x="424" y="136" font-size="11" fill="#7dd3fc">= {{ wdN.toFixed(1) }} N</text>
-        <text x="416" y="160" font-size="10.5" fill="#cbd5e1">f需 = mg sin37° − ma cos37°</text>
-        <text x="424" y="180" font-size="11" fill="#86efac">= {{ wdNeedText }}</text>
-        <text x="416" y="204" font-size="10.5" fill="#cbd5e1">最大静摩擦 fmax = μN</text>
-        <text x="424" y="224" font-size="11" fill="#7dd3fc">= {{ wdFrictionMax.toFixed(1) }} N</text>
-        <text x="416" y="252" font-size="11.5" font-weight="700" :fill="wdOver ? '#f87171' : '#86efac'">
+        <rect class="wedge-callout" x="500" y="20" width="232" height="284" rx="12" fill="#0f172a" stroke="#334155" />
+        <text x="512" y="44" font-size="11.5" font-weight="700" fill="#fbbf24">① 整体法：a = F/(M+m) = F/8</text>
+        <text x="512" y="66" font-size="11" fill="#fde68a">a = {{ wdA.toFixed(2) }} m/s²（水平向左）</text>
+        <text x="512" y="94" font-size="11.5" font-weight="700" fill="#93c5fd">② 隔离木块 m = 2 kg</text>
+        <text x="512" y="116" font-size="10.5" fill="#cbd5e1">N = mg cos37° + ma sin37°</text>
+        <text x="520" y="136" font-size="11" fill="#7dd3fc">= {{ wdN.toFixed(1) }} N</text>
+        <text x="512" y="160" font-size="10.5" fill="#cbd5e1">f需 = mg sin37° − ma cos37°</text>
+        <text x="520" y="180" font-size="11" fill="#86efac">= {{ wdNeedText }}</text>
+        <text x="512" y="204" font-size="10.5" fill="#cbd5e1">最大静摩擦 fmax = μN</text>
+        <text x="520" y="224" font-size="11" fill="#7dd3fc">= {{ wdFrictionMax.toFixed(1) }} N</text>
+        <text x="512" y="252" font-size="11.5" font-weight="700" :fill="wdOver ? '#f87171' : '#86efac'">
           {{ wdOver ? '|f需| > fmax：会相对滑动' : '|f需| ≤ fmax：相对静止' }}
         </text>
-        <text x="416" y="274" font-size="10.5" fill="#94a3b8">临界上限：F = 310 N，a = 38.75 m/s²</text>
-        <text x="416" y="292" font-size="10.5" fill="#94a3b8">F = 60 N 时 f需 = 0</text>
+        <text x="512" y="274" font-size="10.5" fill="#94a3b8">临界上限：F = 310 N，a = 38.75 m/s²</text>
+        <text x="512" y="292" font-size="10.5" fill="#94a3b8">F = 60 N 时 f需 = 0</text>
       </svg>
 
       <div class="readout">

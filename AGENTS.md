@@ -451,7 +451,7 @@ src/
    - 每小时以及页面重新可见时检查一次更新（先对比 `version.json`，同一时间只保留一个 `registration.update()` 请求）。
    - 手动检查带超时：iPad 独立 PWA 上 `registration.update()` 偶尔会长时间不返回，不能无限等待；超时后提示“已转入后台检查”，不误报“已是最新版本”。新版本若仍在 `installing`，会持续显示“正在下载”，完成后自动刷新。
    - iPad 上若仍显示旧版：彻底关闭 App 再打开，或到「设置 → Safari → 高级 → 网站数据」清除本站数据。
-   - 图标目前只登记 SVG，iOS「添加到主屏幕」可能显示默认图标；如需完善，添加 `pwa-192x192.png`、`pwa-512x512.png` 和 `apple-touch-icon.png` 并更新 manifest。
+   - 图标已更新为“打开的书本 + 四色逐级上升学科柱”，体现跨年级、跨学科自学；源文件 `public/icon.svg`，另生成 `pwa-192x192.png`、`pwa-512x512.png`、`pwa-maskable-512x512.png` 与 `apple-touch-icon.png`（iOS 主屏幕图标），并在 `index.html` 登记 `apple-touch-icon`。
 
 5. **练习安全**
    - 当前判题在前端，答案随 JS 下发，不能防止查看源码。
@@ -502,7 +502,7 @@ src/
 - [ ] 可核实的年份/卷别真题。
 - [ ] 收藏。
 - [ ] 练习后端化（题库、判题、统计、账号）。
-- [ ] PWA 图标补 PNG，优化 iOS 安装体验。
+- [x] PWA 图标重设计（书本 + 四色学科柱），补齐 PNG 与 iOS `apple-touch-icon`。
 - [ ] 如需国内加速：迁移到 Gitee + EdgeOne Pages / 国内对象存储。
 - [ ] markmap 升级到 `@markmap/*` 1.x。
 

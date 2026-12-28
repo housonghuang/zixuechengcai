@@ -3,7 +3,7 @@
  *
  * files.json 采用轻量条目：
  * - Vite 产物本身带内容哈希文件名，直接以 URL 作为版本，条目为 [url, gzipSize]；
- * - 少数稳定文件名（index.html / manifest.webmanifest / icon.svg）附带 8 位校验码 rev，
+ * - 少数稳定文件名（index.html / manifest.webmanifest / icon.svg / 各 PNG 图标）附带 8 位校验码 rev，
  *   条目为 [url, gzipSize, rev]。
  * 更新比较只做 URL / rev 字符串比对，不在浏览器端计算任何哈希或读取时间戳。
  *

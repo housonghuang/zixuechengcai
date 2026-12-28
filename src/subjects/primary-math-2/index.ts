@@ -8,6 +8,7 @@ import { exercisesMore } from './exercisesMore'
 import { exercisesHard } from './exercisesHard'
 import { exercisesComprehensive } from './exercisesComprehensive'
 import { exercisesComprehensiveMore } from './exercisesComprehensiveMore'
+import { exercisesCoach } from './exercisesCoach'
 import { unitExercises } from './unitExercises'
 import { lessonTags, chapterTags } from './tags'
 
@@ -18,6 +19,41 @@ const CylinderCone = defineAsyncComponent(() => import('./anim/CylinderCone.vue'
 const ProportionLab = defineAsyncComponent(() => import('./anim/ProportionLab.vue'))
 const ScaleDrawing = defineAsyncComponent(() => import('./anim/ScaleDrawing.vue'))
 const GearMath = defineAsyncComponent(() => import('./anim/GearMath.vue'))
+const PrimaryCoach = defineAsyncComponent(() => import('./anim/PrimaryCoach.vue'))
+
+const COACH_LESSONS = [
+  'pm2-negative-meaning',
+  'pm2-negative-line',
+  'pm2-negative-apply',
+  'pm2-discount',
+  'pm2-chengshu',
+  'pm2-tax',
+  'pm2-interest',
+  'pm2-percent-life',
+  'pm2-cylinder-know',
+  'pm2-cylinder-surface',
+  'pm2-cylinder-volume',
+  'pm2-cone-know',
+  'pm2-cone-volume',
+  'pm2-cylinder-review',
+  'pm2-ratio-meaning',
+  'pm2-ratio-property',
+  'pm2-ratio-solve',
+  'pm2-direct',
+  'pm2-inverse',
+  'pm2-scale',
+  'pm2-zoom',
+  'pm2-proportion-apply',
+  'pm2-bike',
+  'pm2-pigeon-1',
+  'pm2-pigeon-2',
+  'pm2-review-number',
+  'pm2-review-geometry',
+  'pm2-review-stats',
+  'pm2-review-thinking',
+  'pm2-review-practice',
+  'pm2-review-apply'
+] as const
 
 const GRADE = 'g6s2'
 
@@ -71,7 +107,7 @@ const chaptersWithExtras = chapters.map((c) => ({
   lessons: c.lessons.map((l) => ({
     ...l,
     mindmap: lessonMindmaps[l.id],
-    anims: lessonAnims[l.id] ?? []
+    anims: [...(lessonAnims[l.id] ?? []), `${l.id}-coach`]
   }))
 }))
 
@@ -103,6 +139,12 @@ for (const [key, list] of Object.entries(exercisesComprehensiveMore)) {
     ...(allExercises[key] ?? [])
   ]
 }
+for (const [key, list] of Object.entries(exercisesCoach)) {
+  allExercises[key] = [
+    ...withMeta(list, 2, lessonTags[key] ?? []),
+    ...(allExercises[key] ?? [])
+  ]
+}
 
 export const primaryMath2: Subject = {
   id: 'primary-math-2',
@@ -127,7 +169,13 @@ export const primaryMath2: Subject = {
     scale: { component: ScaleDrawing, props: { initialTab: 'scale' } },
     zoom: { component: ScaleDrawing, props: { initialTab: 'zoom' } },
     gear: { component: GearMath },
-    pigeonhole: { component: Pigeonhole }
+    pigeonhole: { component: Pigeonhole },
+    ...Object.fromEntries(
+      COACH_LESSONS.map((lessonId) => [
+        `${lessonId}-coach`,
+        { component: PrimaryCoach, props: { lessonId, title: '例题精讲' } }
+      ])
+    )
   },
   exercises: allExercises
 }

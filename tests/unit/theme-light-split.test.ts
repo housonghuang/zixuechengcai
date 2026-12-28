@@ -72,7 +72,7 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
       ['src/subjects/chemistry-2/anim/chemistry2.css', ['.player.lab2 .stage', '.player.lab2 .lab-panel', '.player.lab2 .progress i']],
       ['src/subjects/biology/anim/biology.css', ['.player.bio-player svg', '.player.bio-coach .lc-diagram-body']],
       ['src/subjects/primary-math/anim/primary-math.css', ['.player .dirs button', '.player .dirs button.on']],
-      ['src/subjects/primary-math-2/anim/primary-math2.css', ['.player.primary-coach .lc-diagram-body', '.player.cylinder-net .cn-text', '.player.cylinder-net .progress i']],
+      ['src/subjects/primary-math-2/anim/primary-math2.css', ['.player.primary-coach .lc-diagram-body', '.player.cylinder-net .cn-text', '.player.cylinder-net .progress i', '.player.cylinder-surface .cys-text', '.player.cylinder-volume .cyv-text', '.player.cone-surface .cns-text', '.player.cone-volume .cnv-text']],
       ['src/subjects/junior-math/anim/junior-math.css', ['.player .step.active', '.player .picks button:disabled']]
     ]
     for (const [rel, selectors] of expectations) {

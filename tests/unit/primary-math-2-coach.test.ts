@@ -179,12 +179,12 @@ describe('小学六年级下册通用例题精讲数据', () => {
   it('题库总量与动画注册统计正确', () => {
     const practice = Object.values(primaryMath2.exercises ?? {}).flat()
     const unit = primaryMath2.chapters.flatMap((c) => c.exercises ?? [])
-    expect(practice).toHaveLength(440)
+    expect(practice).toHaveLength(459)
     expect(unit).toHaveLength(60)
-    expect(practice.length + unit.length).toBe(500)
-    expect(practice.filter((e) => e.tags?.includes('重点题型'))).toHaveLength(124)
+    expect(practice.length + unit.length).toBe(519)
+    expect(practice.filter((e) => e.tags?.includes('重点题型'))).toHaveLength(143)
 
-    expect(Object.keys(primaryMath2.anims ?? {})).toHaveLength(47)
+    expect(Object.keys(primaryMath2.anims ?? {})).toHaveLength(51)
     const referenced = new Set<string>()
     for (const c of primaryMath2.chapters) {
       for (const l of c.lessons) {

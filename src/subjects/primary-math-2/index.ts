@@ -9,6 +9,7 @@ import { exercisesHard } from './exercisesHard'
 import { exercisesComprehensive } from './exercisesComprehensive'
 import { exercisesComprehensiveMore } from './exercisesComprehensiveMore'
 import { exercisesCoach } from './exercisesCoach'
+import { exercisesCh3Extra } from './exercisesCh3Extra'
 import { unitExercises } from './unitExercises'
 import { lessonTags, chapterTags } from './tags'
 
@@ -17,6 +18,10 @@ const Pigeonhole = defineAsyncComponent(() => import('../primary-math/anim/Pigeo
 const PercentBusiness = defineAsyncComponent(() => import('./anim/PercentBusiness.vue'))
 const CylinderCone = defineAsyncComponent(() => import('./anim/CylinderCone.vue'))
 const CylinderNet = defineAsyncComponent(() => import('./anim/CylinderNet.vue'))
+const CylinderSurface = defineAsyncComponent(() => import('./anim/CylinderSurface.vue'))
+const CylinderVolume = defineAsyncComponent(() => import('./anim/CylinderVolume.vue'))
+const ConeSurface = defineAsyncComponent(() => import('./anim/ConeSurface.vue'))
+const ConeVolume = defineAsyncComponent(() => import('./anim/ConeVolume.vue'))
 const ProportionLab = defineAsyncComponent(() => import('./anim/ProportionLab.vue'))
 const ScaleDrawing = defineAsyncComponent(() => import('./anim/ScaleDrawing.vue'))
 const GearMath = defineAsyncComponent(() => import('./anim/GearMath.vue'))
@@ -68,10 +73,10 @@ const lessonAnims: Record<string, string[]> = {
   'pm2-interest': ['percent-interest'],
   'pm2-percent-life': ['percent-life'],
   'pm2-cylinder-know': ['cylinder', 'cylinder-net'],
-  'pm2-cylinder-surface': ['cylinder'],
-  'pm2-cylinder-volume': ['cylinder'],
-  'pm2-cone-know': ['cone'],
-  'pm2-cone-volume': ['cone'],
+  'pm2-cylinder-surface': ['cylinder', 'cylinder-surface'],
+  'pm2-cylinder-volume': ['cylinder', 'cylinder-volume'],
+  'pm2-cone-know': ['cone', 'cone-surface'],
+  'pm2-cone-volume': ['cone', 'cone-volume'],
   'pm2-cylinder-review': ['cylinder'],
   'pm2-ratio-meaning': ['proportion-meaning'],
   'pm2-ratio-property': ['proportion-meaning'],
@@ -146,6 +151,12 @@ for (const [key, list] of Object.entries(exercisesCoach)) {
     ...(allExercises[key] ?? [])
   ]
 }
+for (const [key, list] of Object.entries(exercisesCh3Extra)) {
+  allExercises[key] = [
+    ...withMeta(list, 2, lessonTags[key] ?? []),
+    ...(allExercises[key] ?? [])
+  ]
+}
 
 export const primaryMath2: Subject = {
   id: 'primary-math-2',
@@ -164,6 +175,10 @@ export const primaryMath2: Subject = {
     'percent-life': { component: PercentBusiness, props: { initialTab: 'discount' } },
     cylinder: { component: CylinderCone, props: { initialTab: 'cylinder' } },
     'cylinder-net': { component: CylinderNet },
+    'cylinder-surface': { component: CylinderSurface },
+    'cylinder-volume': { component: CylinderVolume },
+    'cone-surface': { component: ConeSurface },
+    'cone-volume': { component: ConeVolume },
     cone: { component: CylinderCone, props: { initialTab: 'cone' } },
     'proportion-meaning': { component: ProportionLab, props: { initialTab: 'meaning' } },
     'proportion-direct': { component: ProportionLab, props: { initialTab: 'direct' } },

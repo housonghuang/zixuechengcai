@@ -85,3 +85,109 @@
 .app-root.theme-light .player.cylinder-net .progress i {
   background: #2563eb !important;
 }
+
+/* 圆柱的表面积 · 展开推导（CylinderSurface） */
+.app-root.theme-light .player.cylinder-surface .stage,
+.app-root.theme-light .player.cylinder-volume .stage,
+.app-root.theme-light .player.cone-surface .stage,
+.app-root.theme-light .player.cone-volume .stage {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.cylinder-surface .stage svg,
+.app-root.theme-light .player.cylinder-volume .stage svg,
+.app-root.theme-light .player.cone-surface .stage svg,
+.app-root.theme-light .player.cone-volume .stage svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.cylinder-surface .mode-label,
+.app-root.theme-light .player.cylinder-volume .mode-label {
+  color: #64748b !important;
+}
+.app-root.theme-light .player.cylinder-surface .cys-text,
+.app-root.theme-light .player.cylinder-volume .cyv-text,
+.app-root.theme-light .player.cone-surface .cns-text,
+.app-root.theme-light .player.cone-volume .cnv-text {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.cylinder-surface .cys-muted,
+.app-root.theme-light .player.cylinder-volume .cyv-muted,
+.app-root.theme-light .player.cone-surface .cns-muted,
+.app-root.theme-light .player.cone-volume .cnv-muted {
+  fill: #64748b !important;
+}
+.app-root.theme-light .player.cylinder-surface .cys-accent,
+.app-root.theme-light .player.cylinder-volume .cyv-accent,
+.app-root.theme-light .player.cone-surface .cns-accent,
+.app-root.theme-light .player.cone-volume .cnv-accent {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.cylinder-surface .cys-cut,
+.app-root.theme-light .player.cone-surface .cns-cut {
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.cylinder-surface .cys-outline {
+  stroke: #1d4ed8 !important;
+}
+.app-root.theme-light .player.cylinder-surface .cys-dim,
+.app-root.theme-light .player.cylinder-volume .cyv-dim {
+  stroke: #475569 !important;
+}
+.app-root.theme-light .player.cylinder-surface .cys-base,
+.app-root.theme-light .player.cone-surface .cns-base {
+  fill: rgba(245, 158, 11, 0.22) !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.cylinder-surface .cys-base-top {
+  fill: rgba(245, 158, 11, 0.35) !important;
+}
+.app-root.theme-light .player.cylinder-surface .cys-base-off {
+  fill: rgba(148, 163, 184, 0.15) !important;
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.cylinder-surface .cys-base-label,
+.app-root.theme-light .player.cone-surface .cns-base-label {
+  fill: #92400e !important;
+}
+.app-root.theme-light .player.cylinder-surface .cys-rect-label,
+.app-root.theme-light .player.cone-surface .cns-sector-label {
+  fill: #1e3a8a !important;
+}
+.app-root.theme-light .player.cone-surface .cns-arc,
+.app-root.theme-light .player.cone-surface .cns-dash {
+  stroke: #b45309 !important;
+}
+.app-root.theme-light .player.cone-volume .cnv-guide,
+.app-root.theme-light .player.cone-volume .cnv-mark {
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.cone-volume .cnv-vessel {
+  fill: rgba(226, 232, 240, 0.55) !important;
+  stroke: #475569 !important;
+}
+.app-root.theme-light .player.cone-volume .cnv-vessel-rim {
+  stroke: #475569 !important;
+}
+.app-root.theme-light .player.cone-volume .cnv-vessel-top {
+  fill: rgba(241, 245, 249, 0.85) !important;
+}
+.app-root.theme-light .player.cone-volume .cnv-water {
+  fill: rgba(56, 189, 248, 0.42) !important;
+}
+.app-root.theme-light .player.cone-volume .cnv-water-surface {
+  fill: rgba(125, 211, 252, 0.65) !important;
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.cylinder-surface .progress,
+.app-root.theme-light .player.cylinder-volume .progress,
+.app-root.theme-light .player.cone-surface .progress,
+.app-root.theme-light .player.cone-volume .progress {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.cylinder-surface .progress i,
+.app-root.theme-light .player.cylinder-volume .progress i,
+.app-root.theme-light .player.cone-surface .progress i,
+.app-root.theme-light .player.cone-volume .progress i {
+  background: #2563eb !important;
+}

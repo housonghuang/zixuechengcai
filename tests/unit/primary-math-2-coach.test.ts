@@ -122,11 +122,16 @@ describe('小学六年级下册通用例题精讲数据', () => {
     expect(coachTabs['pm2-cylinder-review']).toHaveLength(7)
   })
 
-  it('31 个小节正文均已扩写，含典型例题、易错/常考标记和精讲指引', () => {
+  it('31 个小节正文均已扩写，题型与例题已合并去重，含易错/常考标记和精讲指引', () => {
     for (const id of allLessonIds) {
       const lesson = allLessons.find((l) => l.id === id)!
       expect(lesson.body.length, id).toBeGreaterThan(1200)
       expect(lesson.body, id).toContain('知识梳理')
+      expect(lesson.body, id).toContain('### 典型题型与典型例题')
+      expect(lesson.body, id).toContain('**典型例题**')
+      expect(lesson.body, id).not.toContain('### 典型题型与方法')
+      expect(lesson.body, id).not.toContain('### 典型例题\n')
+      expect(lesson.body, id).not.toMatch(/示例[：:]/)
       expect(lesson.body, id).toContain('典型例题')
       expect(lesson.body, id).toContain('📌')
       expect(lesson.body, id).toContain('> ⚠️')

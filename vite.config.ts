@@ -53,7 +53,7 @@ function collectFiles(dir: string, root = dir, out: string[] = []): string[] {
 /**
  * 构建结束后写出 files.json：
  * - 带哈希的产物直接以 URL 作为版本，条目为 [url, gzipSize]；
- * - 少数稳定文件名（index.html / manifest.webmanifest / icon.svg / 各 PNG 图标）附带 8 位内容校验码 [url, gzipSize, rev]；
+ * - 少数稳定文件名（index.html / manifest.webmanifest / favicon.svg / 各 PNG 图标）附带 8 位内容校验码 [url, gzipSize, rev]；
  * 客户端只做 URL + rev 字符串比对，不计算哈希、不依赖构建时间戳。
  */
 function writeFilesManifest(outDir: string) {
@@ -182,7 +182,7 @@ export default defineConfig({
       filename: 'sw.ts',
       registerType: 'prompt',
       injectRegister: null,
-      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
       manifest: {
         name: '自学成才',
         short_name: '自学',
@@ -192,7 +192,6 @@ export default defineConfig({
         display: 'standalone',
         start_url: './',
         icons: [
-          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: 'pwa-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }

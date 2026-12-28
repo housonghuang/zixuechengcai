@@ -46,7 +46,7 @@ function cacheKeyFor(entry: PrecacheEntry): string {
   return `${absolute}?__WB_REVISION__=${encodeURIComponent(entry.revision)}`
 }
 
-// 预缓存清单去重（构建插件可能把 icon.svg / manifest.webmanifest 同时通过 glob 和 includeAssets 注入）
+// 预缓存清单去重（构建插件可能把 favicon.svg / manifest.webmanifest 同时通过 glob 和 includeAssets 注入）
 const seenKeys = new Set<string>()
 const rawManifest: PrecacheEntry[] = self.__WB_MANIFEST ?? []
 const manifest = rawManifest.filter((entry) => {

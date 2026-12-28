@@ -441,7 +441,7 @@ src/
    - `vite.config.ts`：`strategies: 'injectManifest'`、`registerType: 'prompt'`、`injectRegister: null`；自定义 Service Worker 位于 `src/sw.ts`（激活时 `clients.claim()`，配合 `updateSW(true)` 触发刷新）。
    - 构建版本号取构建时的 UTC 时间（ISO 字符串，精确到毫秒），同时生成 `dist/version.json`（`{"version":"..."}`）并注入 `index.html` 的 `<meta name="app-version">`；前端通过 `src/core/version.ts` 的 `readAppVersion()` 从 meta 读取，不再把版本号打进 JS 包，避免每次构建时间变化导致主包与依赖它的懒加载 chunk 全部改名。`version.json` 用 `globIgnores` 排除在预缓存清单外，避免自引用。
    - 学科数据按“年级/学期 + 学科”拆成 9 个入口（`src/subject-entries/g1s1-math.ts`、`g1s2-math.ts`、`g1s2-physics.ts` 等，`build.rollupOptions.input` 多入口，`preserveEntrySignatures: 'strict'`）。构建在 `dist/subjects.json` 记录各学科模块的产物 URL、大小与 gzip 大小；`src/core/subjectLoader.ts` 在应用挂载前按清单动态 `import()` 这些模块（开发/测试环境直接导入源码）。主入口 `main-*.js` 不再包含任何学科正文与题库，修改高一上数学只会改变对应的 `subject-g1s1-math-*.js`。
-   - `dist/files.json` 为轻量更新清单：带内容哈希的 Vite 产物直接用 URL 作为版本，条目为 `[url, gzipSize]`；仅 `index.html`、`manifest.webmanifest`、`icon.svg` 等稳定文件名附带 8 位 `rev`（`[url, gzipSize, rev]`）；不再计算逐文件 SHA-256 或记录 `mtime`，`audio/**`、`version.json`、`subjects.json`、`files.json`、`sw.js` 不列入。
+   - `dist/files.json` 为轻量更新清单：带内容哈希的 Vite 产物直接用 URL 作为版本，条目为 `[url, gzipSize]`；仅 `index.html`、`manifest.webmanifest`、`favicon.svg` 等稳定文件名附带 8 位 `rev`（`[url, gzipSize, rev]`）；不再计算逐文件 SHA-256 或记录 `mtime`，`audio/**`、`version.json`、`subjects.json`、`files.json`、`sw.js` 不列入。
    - 构建通过 `manualChunks` 把 `vue`/`vue-router`、`katex`/`marked`、`markmap`/`d3` 拆成稳定的 vendor chunk，懒加载 chunk 从 vendor 而不是主入口导入公共运行时；`core/storage/theme.ts` 单独成块，避免主入口改名时连带懒加载 chunk 重命名。
    - 客户端对比逻辑在 `src/core/updateManifest.ts`：`parseManifest` 校验清单、`diffManifests` 只做 URL 与 `rev` 字符串比对（带哈希 URL 相同即视为未变，无需计算任何哈希），`loadSavedManifest`/`saveManifest` 把当前页面版本的清单缓存到 `localStorage` 的 `zixue:v1:files`；`parseSubjectManifest`/`loadSavedSubjectManifest`/`saveSubjectManifest` 管理 `zixue:v1:subjects`。
    - Service Worker（`src/sw.ts`）：安装时一次性 `cache.keys()` 读取已有缓存键集合，在内存中与 `self.__WB_MANIFEST`（`vite-plugin-pwa` 注入，`dontCacheBustURLsMatching: /-/` 让带哈希资源 `revision: null`）对比，只并行下载缺失/变更文件（并发 6），不再逐条 `cacheMatch`；沿用 `workbox-precache-v2-<scope>` 缓存名与 `__WB_REVISION__` 键格式，可直接复用旧 Workbox 缓存。激活时清理不在清单中的缓存条目并接管页面；导航请求返回缓存的 `index.html`，音频使用独立的 `narration-audio` 运行时缓存（最多 80 条、180 天）。
@@ -451,7 +451,7 @@ src/
    - 每小时以及页面重新可见时检查一次更新（先对比 `version.json`，同一时间只保留一个 `registration.update()` 请求）。
    - 手动检查带超时：iPad 独立 PWA 上 `registration.update()` 偶尔会长时间不返回，不能无限等待；超时后提示“已转入后台检查”，不误报“已是最新版本”。新版本若仍在 `installing`，会持续显示“正在下载”，完成后自动刷新。
    - iPad 上若仍显示旧版：彻底关闭 App 再打开，或到「设置 → Safari → 高级 → 网站数据」清除本站数据。
-   - 图标已更新为“打开的书本 + 四色逐级上升学科柱”，体现跨年级、跨学科自学；源文件 `public/icon.svg`，另生成 `pwa-192x192.png`、`pwa-512x512.png`、`pwa-maskable-512x512.png` 与 `apple-touch-icon.png`（iOS 主屏幕图标），并在 `index.html` 登记 `apple-touch-icon`。
+   - 图标已更新为“打开的书本 + 四色逐级上升学科柱”，体现跨年级、跨学科自学；浏览器 favicon 源文件为 `public/favicon.svg`（换名以绕过浏览器对旧 `icon.svg` 的 favicon 缓存），另有 `pwa-192x192.png`、`pwa-512x512.png`、`pwa-maskable-512x512.png` 与 `apple-touch-icon.png`（iOS 主屏幕图标）；manifest 只登记 PNG 图标，`index.html` 同时登记 `favicon.svg`、PNG 备用图标与 `apple-touch-icon`。
 
 5. **练习安全**
    - 当前判题在前端，答案随 JS 下发，不能防止查看源码。

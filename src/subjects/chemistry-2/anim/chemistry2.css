@@ -1,0 +1,87 @@
+/* 化学（高一下）：实验/原理动画浅色主题专属覆盖 */
+
+/* 化学（高一下）：专用实验/原理动画（SulfurLab / NitrogenValence / ReactionEnergy / RateLimit / OrganicLab） */
+.app-root.theme-light .player.lab2 .stage {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.lab2 .stage svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.lab2 .lab-bg {
+  fill: #f8fafc !important;
+}
+.app-root.theme-light .player.lab2 .lab-panel {
+  fill: #e2e8f0 !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.lab2 .lab-text {
+  fill: #1e293b !important;
+}
+.app-root.theme-light .player.lab2 .lab-muted {
+  fill: #64748b !important;
+}
+.app-root.theme-light .player.lab2 .lab-axis,
+.app-root.theme-light .player.lab2 .lab-guide {
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.lab2 .lab-line {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.lab2 .lab-arrow-head {
+  fill: #2563eb !important;
+}
+.app-root.theme-light .player.lab2 .lab-curve {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.lab2 .lab-vessel {
+  stroke: #94a3b8 !important;
+  fill: rgba(239, 246, 255, 0.85) !important;
+}
+.app-root.theme-light .player.lab2 .lab-tube {
+  stroke: #475569 !important;
+  fill: rgba(255, 255, 255, 0.72) !important;
+}
+.app-root.theme-light .player.lab2 .lab-tube-label {
+  fill: #0f172a !important;
+}
+.app-root.theme-light .player.lab2 .lab-white-dot {
+  fill: #ffffff !important;
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.lab2 .lab-note {
+  color: #334155 !important;
+}
+.app-root.theme-light .player.lab2 .lab-delta {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.lab2 .lab-delta-head {
+  fill: #d97706 !important;
+}
+.app-root.theme-light .player.lab2 .lab-delta-text {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.lab2 .lab-marker-core {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.lab2 .lab-marker {
+  fill: #d97706 !important;
+}
+.app-root.theme-light .player.lab2 .formula {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player.lab2 .readout {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.lab2 .progress {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.lab2 .progress i {
+  background: #2563eb !important;
+}
+.app-root.theme-light .player.lab2 .slider-row label {
+  color: #334155 !important;
+}

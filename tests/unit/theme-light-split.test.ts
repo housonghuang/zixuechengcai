@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+import fs from 'node:fs'
+import path from 'node:path'
+
+const root = process.cwd()
+const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8')
+
+describe('浅色主题公共样式与各学期学科样式拆分', () => {
+  const subjectCss = [
+    'src/subjects/math/anim/math.css',
+    'src/subjects/math-2/anim/math2.css',
+    'src/subjects/physics/anim/physics.css',
+    'src/subjects/physics-2/anim/physics2.css',
+    'src/subjects/chemistry/anim/chemistry.css',
+    'src/subjects/chemistry-2/anim/chemistry2.css',
+    'src/subjects/biology/anim/biology.css',
+    'src/subjects/primary-math/anim/primary-math.css',
+    'src/subjects/primary-math-2/anim/primary-math2.css',
+    'src/subjects/junior-math/anim/junior-math.css'
+  ]
+
+  it('main.ts 在公共浅色样式之后导入全部 10 个学期学科的 css', () => {
+    const main = read('src/main.ts')
+    const themeIndex = main.indexOf("import './theme-light.css'")
+    expect(themeIndex).toBeGreaterThan(-1)
+    for (const rel of subjectCss) {
+      const expected = `import './${rel.replace(/^src\//, '')}'`
+      expect(main, rel).toContain(expected)
+      expect(main.indexOf(expected), rel).toBeGreaterThan(themeIndex)
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+      expect(read(rel).length, rel).toBeGreaterThan(100)
+    }
+  })
+
+  it('公共样式只保留外壳、通用播放器与练习样式', () => {
+    const css = read('src/theme-light.css')
+    expect(css).toContain('.app-root.theme-light .sidebar')
+    expect(css).toContain('.app-root.theme-light .player .picks button')
+    expect(css).toContain('.app-root.theme-light .speed-control .speed-buttons button')
+    expect(css).toContain('.app-root.theme-light .player.lesson-coach .tabs button')
+    expect(css).toContain('.app-root.theme-light .player svg text')
+
+    const subjectOnly = [
+      '.player.bio-player',
+      '.player.bio-coach',
+      '.player.chem-coach',
+      '.player.mole-coach',
+      '.player.iron-coach',
+      '.player.iron-ab',
+      '.player.lab2',
+      '.player.primary-coach',
+      '.player.cylinder-net',
+      '.player.newton-laws',
+      '.player.cosdiff',
+      '.player.core-coach',
+      '.player .dirs button',
+      '.mono-band',
+      'valence-p3'
+    ]
+    for (const selector of subjectOnly) {
+      expect(css, `公共样式中不应再包含 ${selector}`).not.toContain(selector)
+    }
+  })
+
+  it('各学期学科专属选择器位于自己的 css 文件中', () => {
+    const expectations: Array<[string, string[]]> = [
+      ['src/subjects/math/anim/math.css', ['.player.core-coach', '.player.cosdiff', '.features button', '.mono-band', 'simplify-svg']],
+      ['src/subjects/math-2/anim/math2.css', ['.m2-anim', '.m2-tabs button', '.m2-svg']],
+      ['src/subjects/physics/anim/physics.css', ['.player.coach .crit-eq', '.player.coach .wedge-callout', '.player.newton-laws']],
+      ['src/subjects/physics-2/anim/physics2.css', ['.p2-player', '.p2-tabs button']],
+      ['src/subjects/chemistry/anim/chemistry.css', ['.player .eqbox', '.player.chem-coach', '.player.mole-coach', '.player.iron-coach', '.player.iron-ab', 'svg.beaker', '.player .grid tbody tr.valence-p3 th']],
+      ['src/subjects/chemistry-2/anim/chemistry2.css', ['.player.lab2 .stage', '.player.lab2 .lab-panel', '.player.lab2 .progress i']],
+      ['src/subjects/biology/anim/biology.css', ['.player.bio-player svg', '.player.bio-coach .lc-diagram-body']],
+      ['src/subjects/primary-math/anim/primary-math.css', ['.player .dirs button', '.player .dirs button.on']],
+      ['src/subjects/primary-math-2/anim/primary-math2.css', ['.player.primary-coach .lc-diagram-body', '.player.cylinder-net .cn-text', '.player.cylinder-net .progress i']],
+      ['src/subjects/junior-math/anim/junior-math.css', ['.player .step.active', '.player .picks button:disabled']]
+    ]
+    for (const [rel, selectors] of expectations) {
+      const css = read(rel)
+      for (const selector of selectors) {
+        expect(css, `${rel} 应包含 ${selector}`).toContain(selector)
+      }
+    }
+  })
+})

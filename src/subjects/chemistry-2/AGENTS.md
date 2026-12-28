@@ -74,7 +74,7 @@ src/subjects/chemistry-2/
 - 每章小整卷：有 2 道多问综合题，自动使用“单选 6 + 非选择 4”的 60 分 / 30 分钟章节小整卷；整卷训练沿用化学规格 15 题 / 75 分钟。
 - 所有重点题型（`exercisesCoach.ts` 与 `exercisesComprehensive.ts`）带 `重点题型` 标签；`<lessonId>-c4` 与各章 `chX-u8` 可自动判分，清单在 `chemistry-2/index.ts` 的 `AUTO_GRADABLE_SHORT` 中维护。
 - 动画注册：自定义 key 为 `sulfur-lab`、`nitrogen-valence`、`reaction-energy`、`rate-limit`、`methane-lab`、`ethylene-lab`、`ethanol-lab`、`nutrient-lab`；其余小节 `anims` 为空，仅挂载 coach，与高一上部分小节一致。
-- 浅色主题覆盖：复用 `.player.lesson-coach` 通用浅色规则；新增 SVG/舞台样式在 `src/theme-light.css` 末尾的 `.player.lab2` 段落。
+- 浅色主题覆盖：复用 `src/theme-light.css` 的 `.player.lesson-coach` 通用浅色规则；高一下化学专属 SVG/舞台样式在 `anim/chemistry2.css` 的 `.player.lab2` 段落。
 
 ---
 

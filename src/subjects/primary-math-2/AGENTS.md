@@ -28,6 +28,7 @@ src/subjects/primary-math-2/
 └─ anim/                        # 8 个专用动画组件 + 通用例题精讲 PrimaryCoach
    ├─ PrimaryCoach.vue          # 通用例题精讲（自测作答 / 分步解析 / 方法提炼 / 倍速播放）
    ├─ CylinderNet.vue           # 圆柱侧面展开图（沿高 / 斜着 / 不规则剪开，rAF + 倍速）
+   ├─ primary-math2.css         # 小学数学六下浅色主题/动画专属覆盖
    ├─ coachKit.ts               # 精讲数据类型与选项工具
    ├─ coachData.ts              # 精讲数据聚合（coachTabs / coachLessonIds）
    ├─ coachDataP1.ts ~ coachDataP6.ts # 6 个单元 31 个小节精讲数据（共 124 页）
@@ -52,8 +53,8 @@ src/subjects/primary-math-2/
 - 31 个小节正文均已扩写（`contentCh1.ts` ~ `contentCh6.ts`，后由 `content.ts` 汇总导出 `chapters`）：补充知识梳理、典型题型与方法、易错与名校统考常考、`### 典型例题` 与 `> 📌 例题精讲` 指引，正文均超过 1200 字。
 - 配套重点题型：`exercisesCoachP1.ts` ~ `exercisesCoachP6.ts` 为 31 个小节各新增 4 题（`<lessonId>-c1` 单选、`-c2` 多选、`-c3` 填空、`-c4` 开放解答，共 124 题，全部带 `重点题型` 标签；`-c4` 不设 `autoGradable`），由 `exercisesCoach.ts` 聚合并合并进学科题库。
 - 题目来源全部标注为改编类，主要包括 `深圳南山区期末检测改编`、`广州天河区期末检测改编`、`名校期末改编/名校期末检测改编`、`小升初常考/小升初统考改编`、`期末统考改编`（部分带年份，如 `广州天河区 2019 六下期末检测改编`、`深圳南山区 2025-2026 学年六下期末检测改编`）；已实际参考的真题情境包括：南山区 2025-2026 六下期末圆柱三视图与圆锥纸杯倒水、机器人半马缩短 1/6、摩天轮高度图像、立体图形补搭；天河区 2019 六下期末圆锥沙堆铺路、比例尺正方形面积、按比例分荔枝、照片页数反比例、成活率、方程解原价、旋转平移与阴影面积等。
-- 浅色主题专属覆盖：`theme-light.css` 末尾补充 `.player.primary-coach` 段落（`.lc-diagram-body`、`.lc-panel-on`、`.lc-progress`、`.lc-step-readout`、`.cc-case-detail` 等）。
-- 圆柱侧面展开图动画 `CylinderNet.vue`：挂在 `pm2-cylinder-know`（key `cylinder-net`），支持三种剪法标签（沿高 / 斜着 / 不规则剪开）与半径、高滑块，rAF 驱动展开过程，`PlaybackSpeedControl.vue` + `scalePlaybackDelta()` 提供 `0.2× / 0.5× / 1× / 2×` 倍速，含「一键展开」和「底面周长 = 高（正方形）」快捷按钮；不规则剪开展开后演示剪下凸出部分平移拼成长方形。浅色主题覆盖见 `theme-light.css` 末尾 `.player.cylinder-net` 段落；单元测试 `tests/unit/primary-math-2-anim.test.ts`。
+- 浅色主题专属覆盖：本科学期专属样式集中在 `anim/primary-math2.css`（`theme-light.css` 只保留公共外壳与通用播放器样式）；`anim/primary-math2.css` 中补充 `.player.primary-coach` 段落（`.lc-diagram-body`、`.lc-panel-on`、`.lc-progress`、`.lc-step-readout`、`.cc-case-detail` 等）。
+- 圆柱侧面展开图动画 `CylinderNet.vue`：挂在 `pm2-cylinder-know`（key `cylinder-net`），支持三种剪法标签（沿高 / 斜着 / 不规则剪开）与半径、高滑块，rAF 驱动展开过程，`PlaybackSpeedControl.vue` + `scalePlaybackDelta()` 提供 `0.2× / 0.5× / 1× / 2×` 倍速，含「一键展开」和「底面周长 = 高（正方形）」快捷按钮；不规则剪开展开后演示剪下凸出部分平移拼成长方形。浅色主题覆盖见 `anim/primary-math2.css` 的 `.player.cylinder-net` 段落；单元测试 `tests/unit/primary-math-2-anim.test.ts`。
 
 ---
 

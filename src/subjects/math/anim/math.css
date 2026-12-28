@@ -1,0 +1,241 @@
+/* 高中数学（高一上）：动画与例题精讲浅色主题专属覆盖 */
+
+/* ============ 函数浏览器：可选性质开关与性质面板 ============ */
+.app-root.theme-light .player .features-label,
+.app-root.theme-light .player .features-tip {
+  color: #64748b !important;
+}
+.app-root.theme-light .player .features button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player .features button:hover {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player .features button.on {
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+}
+.app-root.theme-light .player .props {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .player .prop-label {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player .prop-value {
+  color: #334155 !important;
+}
+.app-root.theme-light .player svg .mono-band.up {
+  fill: rgba(22, 163, 74, 0.14) !important;
+}
+.app-root.theme-light .player svg .mono-band.down {
+  fill: rgba(234, 88, 12, 0.13) !important;
+}
+.app-root.theme-light .player svg .period-mark line {
+  stroke: #7c3aed !important;
+}
+.app-root.theme-light .player svg .period-mark text {
+  fill: #6d28d9 !important;
+}
+
+/* 数学：第一至四章通用例题精讲 */
+.app-root.theme-light .player.core-coach .tabs button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.core-coach .tabs button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player.core-coach .result-box {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.core-coach .result-box b {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.core-coach .answer-line {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player.core-coach .method-line {
+  color: #334155 !important;
+}
+/* 三角恒等变换例 5「化简与证明」曲线图 */
+.app-root.theme-light .player.coach svg.simplify-svg .simp-grid {
+  stroke: #e2e8f0 !important;
+}
+.app-root.theme-light .player.coach svg.simplify-svg .simp-axis {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.coach svg.simplify-svg .simp-orig {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.coach svg.simplify-svg .simp-line {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.coach svg.simplify-svg .simp-dot {
+  fill: #b45309 !important;
+  stroke: #ffffff !important;
+}
+.app-root.theme-light .player.coach svg.simplify-svg .chain-box {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.coach svg.simplify-svg .chain-box.active {
+  fill: #fffbeb !important;
+  stroke: #d97706 !important;
+}
+
+/* 三角恒等变换：公式推导动画（C± 单位圆、和差角、二倍角、降幂、半角、辅助角） */
+.app-root.theme-light .player .step-head {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player .step-desc {
+  color: #334155 !important;
+}
+.app-root.theme-light .player .f-line.num {
+  color: #15803d !important;
+}
+
+.app-root.theme-light .player svg .arc-diff,
+.app-root.theme-light .player svg .chord-line {
+  stroke: #b45309 !important;
+}
+.app-root.theme-light .player svg .pt-a {
+  fill: #2563eb !important;
+}
+.app-root.theme-light .player svg .pt-b {
+  fill: #db2777 !important;
+}
+.app-root.theme-light .player svg .ray-a,
+.app-root.theme-light .player svg .arc-alpha {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player svg .ray-b,
+.app-root.theme-light .player svg .arc-beta {
+  stroke: #db2777 !important;
+}
+.app-root.theme-light .player.cosdiff svg text {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.cosdiff svg .lbl-alpha {
+  fill: #1d4ed8 !important;
+}
+.app-root.theme-light .player.cosdiff svg .lbl-beta {
+  fill: #be185d !important;
+}
+.app-root.theme-light .player.cosdiff svg .lbl-diff {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.cosdiff svg .lbl-p1 {
+  fill: #1d4ed8 !important;
+}
+.app-root.theme-light .player.cosdiff svg .lbl-p2 {
+  fill: #be185d !important;
+}
+.app-root.theme-light .player.cosdiff svg .pt-amber {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.cosdiff svg .half-quad {
+  fill: #fde68a !important;
+}
+.app-root.theme-light .player.cosdiff .tabs button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.cosdiff .tabs button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player.cosdiff .step.done {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.cosdiff .step.active {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player.cosdiff .presets button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.cosdiff .presets button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player.cosdiff .board {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .player.cosdiff .board-title {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.cosdiff .chain-node,
+.app-root.theme-light .player.cosdiff .b-card {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.cosdiff .chain-node b {
+  color: #0f172a !important;
+}
+.app-root.theme-light .player.cosdiff .chain-node span,
+.app-root.theme-light .player.cosdiff .b-v {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player.cosdiff .chain-node.on,
+.app-root.theme-light .player.cosdiff .b-card.on {
+  background: #eff6ff !important;
+  border-color: #3b82f6 !important;
+  box-shadow: none !important;
+}
+.app-root.theme-light .player.cosdiff .chain-node.on b {
+  color: #1e3a8a !important;
+}
+.app-root.theme-light .player.cosdiff .chain-arrow,
+.app-root.theme-light .player.cosdiff .board-foot,
+.app-root.theme-light .player.cosdiff .b-sub {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.cosdiff .b-check {
+  color: #15803d !important;
+}
+.app-root.theme-light .player.cosdiff .sign-board {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .player.cosdiff .sign-board b {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.cosdiff .sign-chip {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.cosdiff .sign-chip.pos {
+  border-color: #16a34a !important;
+  color: #166534 !important;
+}
+.app-root.theme-light .player.cosdiff .sign-chip.neg {
+  border-color: #dc2626 !important;
+  color: #b91c1c !important;
+}
+.app-root.theme-light .player.cosdiff .sign-chip.zero {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.cosdiff .readout span.ok-text {
+  background: #f0fdf4 !important;
+  border-color: #16a34a !important;
+  color: #166534 !important;
+}

@@ -583,8 +583,8 @@ describe('旧动画补齐统一播放倍速与 rAF 清理', () => {
 })
 
 describe('浅色主题覆盖', () => {
-  it('theme-light.css 已为 BioCoach 补充浅色覆盖', () => {
-    const css = fs.readFileSync(path.join(process.cwd(), 'src/theme-light.css'), 'utf8')
+  it('生物专属 css 已为 BioCoach 补充浅色覆盖', () => {
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/subjects/biology/anim/biology.css'), 'utf8')
     expect(css).toContain('.player.bio-coach .lc-diagram-body')
     expect(css).toContain('.player.bio-coach .lc-panel-on')
     expect(css).toContain('.player.bio-coach .lc-progress')

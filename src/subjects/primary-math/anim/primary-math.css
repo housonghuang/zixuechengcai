@@ -1,0 +1,12 @@
+/* 小学数学（六年级上）：动画浅色主题专属覆盖 */
+
+.app-root.theme-light .player .dirs button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player .dirs button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}

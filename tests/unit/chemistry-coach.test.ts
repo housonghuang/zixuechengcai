@@ -725,8 +725,8 @@ describe('旧动画补齐统一播放倍速与 rAF 清理', () => {
 })
 
 describe('浅色主题覆盖', () => {
-  it('theme-light.css 已为 ChemCoach 补充浅色覆盖', () => {
-    const css = fs.readFileSync(path.join(process.cwd(), 'src/theme-light.css'), 'utf8')
+  it('化学专属 css 已为 ChemCoach 补充浅色覆盖', () => {
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/subjects/chemistry/anim/chemistry.css'), 'utf8')
     expect(css).toContain('.player.chem-coach .lc-diagram-body')
     expect(css).toContain('.player.chem-coach .lc-panel-on')
     expect(css).toContain('.player.chem-coach .lc-progress')

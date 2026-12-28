@@ -1,0 +1,76 @@
+/* 物理（高一上）：动画与例题精讲浅色主题专属覆盖 */
+
+.app-root.theme-light .player.coach .crit-eq span {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.coach .crit-eq b {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.coach .crit-callout,
+.app-root.theme-light .player.coach .wedge-callout {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+
+/* 物理：牛顿运动定律综合应用例题精讲 */
+.app-root.theme-light .player.newton-laws svg path[stroke='#e2e8f0'] {
+  stroke: #475569 !important;
+}
+.app-root.theme-light .player.newton-laws svg rect[fill='#92400e'] {
+  fill: #fde68a !important;
+  stroke: #b45309 !important;
+}
+.app-root.theme-light .player.newton-laws svg rect[fill='#3b82f6'] {
+  fill: #2563eb !important;
+}
+.app-root.theme-light .player.newton-laws svg rect[fill='#d97706'] {
+  fill: #c2410c !important;
+}
+.app-root.theme-light .player.newton-laws svg line[stroke='#38bdf8'],
+.app-root.theme-light .player.newton-laws svg polyline[stroke='#38bdf8'] {
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.newton-laws svg circle[stroke='#fbbf24'] {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.newton-laws svg circle[fill='#fbbf24'] {
+  fill: #f59e0b !important;
+}
+.app-root.theme-light .player.newton-laws svg text[fill='#fbbf24'],
+.app-root.theme-light .player.newton-laws svg text[fill='#fde68a'],
+.app-root.theme-light .player.newton-laws svg text[fill='#fbd38d'] {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.newton-laws svg text[fill='#bfdbfe'],
+.app-root.theme-light .player.newton-laws svg text[fill='#93c5fd'] {
+  fill: #1d4ed8 !important;
+}
+.app-root.theme-light .player.newton-laws svg .nl-belt-mark,
+.app-root.theme-light .player.newton-laws svg .nl-dash {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.newton-laws svg .nl-axis,
+.app-root.theme-light .player.newton-laws svg .nl-spring {
+  stroke: #475569 !important;
+}
+.app-root.theme-light .player.newton-laws svg .nl-stack-panel {
+  fill: #ffffff !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.newton-laws svg .nl-stack-txt {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.newton-laws svg .nl-stack-accent {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.newton-laws svg .nl-stack-ok {
+  fill: #15803d !important;
+}
+.app-root.theme-light .player.newton-laws svg .nl-stack-ground-force {
+  stroke: #059669 !important;
+}
+.app-root.theme-light .player.newton-laws svg #nlc-arrow-stackg path {
+  fill: #059669 !important;
+}

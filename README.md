@@ -157,7 +157,7 @@ src/
 ├─ router/index.ts
 ├─ App.vue                      # 布局、侧栏、主题、更新提示
 ├─ style.css
-└─ theme-light.css
+└─ theme-light.css               # 浅色主题公共样式（各学期学科浅色/动画样式在 subjects/<学科>/anim/*.css）
 public/audio/                   # 精讲例题与推导预生成语音（157 段 MP3，随站点发布）
 tests/unit/                     # 单元测试
 scripts/check-changed-coverage.mjs

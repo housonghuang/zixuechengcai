@@ -331,8 +331,8 @@ describe('PrimaryCoach 通用例题精讲组件', () => {
 })
 
 describe('浅色主题覆盖', () => {
-  it('theme-light.css 已为 PrimaryCoach 补充浅色覆盖', () => {
-    const css = fs.readFileSync(path.join(process.cwd(), 'src/theme-light.css'), 'utf8')
+  it('小学数学六下专属 css 已为 PrimaryCoach 补充浅色覆盖', () => {
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/subjects/primary-math-2/anim/primary-math2.css'), 'utf8')
     expect(css).toContain('.player.primary-coach .lc-diagram-body')
     expect(css).toContain('.player.primary-coach .lc-panel-on')
     expect(css).toContain('.player.primary-coach .lc-progress')

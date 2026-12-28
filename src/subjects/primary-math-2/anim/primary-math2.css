@@ -1,0 +1,87 @@
+/* 小学数学（六年级下）：动画与例题精讲浅色主题专属覆盖 */
+
+/* 小学数学六下：通用例题精讲（PrimaryCoach） */
+.app-root.theme-light .player.primary-coach .lc-diagram-body {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.primary-coach .lc-diagram-body svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.primary-coach .lc-panel-on {
+  fill: #dbeafe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.primary-coach .lc-progress {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.primary-coach .lc-progress i {
+  background: #2563eb !important;
+}
+.app-root.theme-light .player.primary-coach .lc-step-readout {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.primary-coach .lc-white {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.primary-coach .cc-case-detail {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.primary-coach .cc-case-detail b {
+  color: #1d4ed8 !important;
+}
+
+/* 小学数学六下：圆柱侧面展开图动画 */
+.app-root.theme-light .player.cylinder-net .stage {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.cylinder-net .stage svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.cylinder-net .cn-text {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.cylinder-net .cn-muted {
+  fill: #64748b !important;
+}
+.app-root.theme-light .player.cylinder-net .cn-accent {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.cylinder-net .cn-top {
+  fill: #dbeafe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.cylinder-net .cn-bottom {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.cylinder-net .cn-cut {
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.cylinder-net .cn-outline {
+  stroke: #1d4ed8 !important;
+}
+.app-root.theme-light .player.cylinder-net .cn-dim {
+  stroke: #475569 !important;
+}
+.app-root.theme-light .player.cylinder-net .cn-dash {
+  stroke: #b45309 !important;
+}
+.app-root.theme-light .player.cylinder-net .cn-piece {
+  fill: rgba(59, 130, 246, 0.25) !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.cylinder-net .cn-piece-moving {
+  fill: rgba(245, 158, 11, 0.35) !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.cylinder-net .progress {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.cylinder-net .progress i {
+  background: #2563eb !important;
+}

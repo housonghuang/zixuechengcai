@@ -56,7 +56,7 @@ src/subjects/biology/
 - 生物事实以人教版（2019）必修第一册为准；光合作用暗反应产物按教材写 `(CH₂O)`，细胞呼吸、酶、有丝分裂等表述保持教材口径。
 - 多问综合题 `exercisesComprehensive.ts` 原每章 3 道（18 道），本次新增 6 道重点综合题（`b1-c4` ~ `b6-c4`，每章 1 道，均带 `重点题型`），共 24 道；全部 `type: 'short'`、`autoGradable: false`，题干含 `（1）` 小问、`answer`/`analysis` 分问给出，以触发章节小整卷。
 - 生物动画共 17 个组件（16 个原有动画组件 + 通用精讲 `BioCoach`）、38 个动画 key（19 个原有动画 key + 19 个通用例题精讲 `<lessonId>-coach`）；`MoleculeExplorer` 通过 `initialTab` 复用于水/糖类脂质，`MembraneTransport` 通过 `initialMode` 复用于被动/主动运输，`CellFate` 通过 `initialTab` 复用于分化/衰老。
-- 浅色主题专属覆盖：生物动画（`.bio-player`）的深色面板、SVG 深色底与深紫/深蓝/深橙节点改为浅色底 + 深色文字，彩色胶囊改为浅色胶囊，`.player.bio-player` 覆盖规则集中在 `theme-light.css` 末尾；通用精讲 `BioCoach` 复用 `.player.lesson-coach` 并在 `theme-light.css` 补充 `.player.bio-coach` 段落（`.lc-diagram-body`、`.lc-panel-on`、`.lc-progress`、`.lc-step-readout`、`.cc-case-detail` 等）。
+- 浅色主题专属覆盖：生物动画（`.bio-player`）的深色面板、SVG 深色底与深紫/深蓝/深橙节点改为浅色底 + 深色文字，彩色胶囊改为浅色胶囊，`.player.bio-player` 覆盖规则集中在 `anim/biology.css`；通用精讲 `BioCoach` 复用 `theme-light.css` 的 `.player.lesson-coach`，并在 `anim/biology.css` 补充 `.player.bio-coach` 段落（`.lc-diagram-body`、`.lc-panel-on`、`.lc-progress`、`.lc-step-readout`、`.cc-case-detail` 等）。
 
 ### 通用例题精讲与标准对齐
 

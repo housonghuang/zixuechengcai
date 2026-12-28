@@ -1,0 +1,332 @@
+/* 化学（高一上）：动画与例题精讲浅色主题专属覆盖 */
+
+/* 反应方程式与实验面板 */
+.app-root.theme-light .player .eqbox,
+.app-root.theme-light .player .eqs,
+.app-root.theme-light .player .eq {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player .eqbox .net {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player .box.hub {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+}
+.app-root.theme-light .player .flabel,
+.app-root.theme-light .player .d-meta,
+.app-root.theme-light .player .d-pos {
+  color: #64748b !important;
+}
+
+.app-root.theme-light .player .glass {
+  color: #334155 !important;
+}
+.app-root.theme-light .player .particles .dot {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player .particles .dot.on {
+  background: #38bdf8 !important;
+  border-color: #0ea5e9 !important;
+  box-shadow: none;
+}
+.app-root.theme-light .player .stage-label {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player .d-name {
+  color: #1f2937 !important;
+}
+.app-root.theme-light .player .fmarker {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #64748b !important;
+}
+
+/* 价类二维图：行首价态块加深底色，保证白字对比度；说明中的强调字改为深琥珀色 */
+.app-root.theme-light .player .grid tbody th {
+  color: #ffffff !important;
+}
+.app-root.theme-light .player .grid tbody tr.valence-p3 th {
+  background: #b45309 !important;
+}
+.app-root.theme-light .player .grid tbody tr.valence-p2 th {
+  background: #15803d !important;
+}
+.app-root.theme-light .player .grid tbody tr.valence-0 th {
+  background: #1d4ed8 !important;
+}
+
+/* Fe(OH)₂ 变色：浅色下给烧杯一层淡蓝底，白色沉淀和颗粒才有对比 */
+.app-root.theme-light .player svg.beaker {
+  background: #eef4fb !important;
+}
+.app-root.theme-light .player svg.beaker .glass-outline {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player svg.beaker .liquid {
+  stroke: #94a3b8 !important;
+  stroke-width: 1.5px !important;
+}
+.app-root.theme-light .player svg.beaker .particle {
+  stroke: #94a3b8 !important;
+  stroke-width: 1px !important;
+}
+
+/* 铁三角等关系图中的连线标签：深色字 + 白色描边，避免深色描边在浅色底上糊成一团 */
+.app-root.theme-light .player svg .edge text {
+  fill: #0f172a !important;
+  stroke: #ffffff !important;
+  stroke-width: 5px !important;
+}
+
+/* 元素周期律：浅色下周期单元格改为深色字，趋势提示改为深琥珀色 */
+.app-root.theme-light .player .cell {
+  color: #0f172a !important;
+}
+.app-root.theme-light .player .trend-row,
+.app-root.theme-light .player .trend-col {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player .corner,
+.app-root.theme-light .player .gh,
+.app-root.theme-light .player .rh {
+  color: #475569 !important;
+}
+
+/* 化学：物质的量高考常考例题精讲 */
+.app-root.theme-light .player.mole-coach svg {
+  background: #f8fafc !important;
+}
+.app-root.theme-light .player.mole-coach svg .mc-panel {
+  fill: #ffffff !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.mole-coach svg .mc-panel-on {
+  fill: #dbeafe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.mole-coach svg .mc-axis,
+.app-root.theme-light .player.mole-coach svg .mc-dash {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.mole-coach svg text.mc-label {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.mole-coach svg text.mc-blue {
+  fill: #1d4ed8 !important;
+}
+.app-root.theme-light .player.mole-coach svg text.mc-amber {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.mole-coach svg text.mc-white {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.mole-coach svg .mc-dot-blue {
+  fill: #2563eb !important;
+  stroke: #1e3a8a !important;
+}
+.app-root.theme-light .player.mole-coach svg .mc-dot-amber {
+  fill: #d97706 !important;
+  stroke: #92400e !important;
+}
+.app-root.theme-light .player.mole-coach svg .mc-dot-red {
+  fill: #dc2626 !important;
+  stroke: #7f1d1d !important;
+}
+.app-root.theme-light .player.mole-coach svg .mc-eye {
+  fill: #d97706 !important;
+}
+.app-root.theme-light .player.mole-coach .readout span.up {
+  border-color: #dc2626 !important;
+  color: #b91c1c !important;
+}
+.app-root.theme-light .player.mole-coach .readout span.down {
+  border-color: #0284c7 !important;
+  color: #075985 !important;
+}
+.app-root.theme-light .player.mole-coach .readout span.flat {
+  border-color: #16a34a !important;
+  color: #166534 !important;
+}
+
+/* 化学：铁三角高考常考例题精讲 */
+.app-root.theme-light .player.iron-coach svg {
+  background: #f8fafc !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-edge {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-edge-on {
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-label {
+  fill: #475569 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-beaker {
+  stroke: #475569 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-zone-fe3 {
+  fill: #dbeafe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-zone-both {
+  fill: #fef3c7 !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-zone-fe2 {
+  fill: #dcfce7 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-zone-text {
+  fill: #1f2937 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-marker {
+  fill: #f59e0b !important;
+  stroke: #92400e !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-marker-line {
+  stroke: #b45309 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-sol-yellow {
+  fill: #fde68a !important;
+  stroke: #b45309 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-sol-green {
+  fill: #bbf7d0 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-solution-text {
+  fill: #1f2937 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-kscn {
+  fill: #475569 !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-kscn-red {
+  fill: #b91c1c !important;
+}
+.app-root.theme-light .player.iron-coach svg .it-cu-solid {
+  fill: #f59e0b !important;
+  stroke: #92400e !important;
+}
+
+/* 化学：铁的化合物与酸碱盐例题精讲 */
+.app-root.theme-light .player.iron-ab .vgrid-head,
+.app-root.theme-light .player.iron-ab .vgrid-row,
+.app-root.theme-light .player.iron-ab .vgrid-corner,
+.app-root.theme-light .player.iron-ab .vgrid-empty {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.iron-ab .vgrid-cell {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1f2937 !important;
+}
+.app-root.theme-light .player.iron-ab .vgrid-cell.on {
+  background: #dbeafe !important;
+  border-color: #2563eb !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.iron-ab svg {
+  background: #f8fafc !important;
+}
+.app-root.theme-light .player.iron-ab svg .it-panel {
+  fill: #ffffff !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.iron-ab svg .oxide-black {
+  fill: #374151 !important;
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.iron-ab svg .oxide-red {
+  fill: #c2410c !important;
+  stroke: #9a3412 !important;
+}
+.app-root.theme-light .player.iron-ab svg .oxide-on {
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.iron-ab svg .oxide-cap,
+.app-root.theme-light .player.iron-ab svg .it-small-label {
+  fill: #475569 !important;
+}
+.app-root.theme-light .player.iron-ab svg .arrow-label {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.iron-ab svg .precip-white {
+  fill: #ffffff !important;
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.iron-ab svg .precip-grey-green {
+  fill: #6b7280 !important;
+  stroke: #4b5563 !important;
+}
+.app-root.theme-light .player.iron-ab svg .precip-brown {
+  fill: #c2410c !important;
+  stroke: #9a3412 !important;
+}
+.app-root.theme-light .player.iron-ab svg .it-beaker {
+  stroke: #475569 !important;
+}
+.app-root.theme-light .player.iron-ab svg .sol-amber {
+  fill: #fde68a !important;
+}
+.app-root.theme-light .player.iron-ab svg .sol-blue {
+  fill: #99f6e4 !important;
+}
+.app-root.theme-light .player.iron-ab svg .sol-text {
+  fill: #1f2937 !important;
+}
+.app-root.theme-light .player.iron-ab svg .cu-metal {
+  fill: #f59e0b !important;
+  stroke: #b45309 !important;
+}
+.app-root.theme-light .player.iron-ab svg .ion-amber {
+  fill: #d97706 !important;
+  stroke: #92400e !important;
+}
+.app-root.theme-light .player.iron-ab svg .ion-teal {
+  fill: #0d9488 !important;
+  stroke: #115e59 !important;
+}
+.app-root.theme-light .player.iron-ab svg .ion-blue {
+  fill: #2563eb !important;
+  stroke: #1e3a8a !important;
+}
+
+/* 化学：第一至四章通用例题精讲（ChemCoach） */
+.app-root.theme-light .player.chem-coach .lc-diagram-body {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.chem-coach .lc-diagram-body svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.chem-coach .lc-panel-on {
+  fill: #dbeafe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.chem-coach .lc-progress {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.chem-coach .lc-progress i {
+  background: #2563eb !important;
+}
+.app-root.theme-light .player.chem-coach .lc-step-readout {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.chem-coach .lc-white {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.chem-coach .cc-case-detail {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.chem-coach .cc-case-detail b {
+  color: #1d4ed8 !important;
+}

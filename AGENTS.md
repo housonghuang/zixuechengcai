@@ -197,7 +197,7 @@ src/
 ├─ App.vue                      # 侧边栏 + 主内容
 ├─ main.ts
 ├─ style.css
-└─ theme-light.css             # 浅色主题覆盖样式
+└─ theme-light.css             # 浅色主题公共覆盖（各学期学科专属覆盖在 subjects/<学科>/anim/*.css）
 ```
 
 **设计原则**：`core` 不知道任何具体学科；`subjects/*` 只提供数据与动画组件。新增学科不得修改 `core` 的路由/布局逻辑。
@@ -363,7 +363,7 @@ src/
   - 凡动画包含播放/暂停、重播、自动演示等播放控制，都必须接入统一倍速控件 `src/core/components/PlaybackSpeedControl.vue` 与纯逻辑模块 `src/core/playback.ts`，提供 `0.2× / 0.5× / 1× / 2×` 档位，默认 `1×` 且保持原播放速度。
   - 所有基于 `requestAnimationFrame` 推进的时间增量（包括一次性补间动画）必须通过 `scalePlaybackDelta()` 按当前倍速缩放，不能只改按钮不改时间步长；切换档位后正在播放的动画立即按新倍速运行，暂停/重播/重置/切换标签页或卸载组件时正确清理 rAF。
   - 若有“慢放 X×”等速度说明文字，必须随倍速动态显示真实倍率（如 `0.2×` 档下慢放 0.5× 显示 0.1×）；达到或超过实时速度时不能仍标成“慢放”。
-  - 倍速控件需复用 `.picks` 或现有控件样式，并在 `src/theme-light.css` 补浅色主题覆盖（`.speed-control`）。
+  - 倍速控件需复用 `.picks` 或现有控件样式；通用 `.speed-control` 浅色覆盖已在 `src/theme-light.css`，学科自定义类名的浅色覆盖写到该学期学科自己的 css 文件。
   - 仅含静态滑块/按钮、没有连续播放或补间动画的动画无需倍速。新增支持播放的动画若缺少倍速支持，视为未完成，不得提交。
   - 各学科已接入的动画清单见对应学科 `AGENTS.md`（当前物理第四章已接入 6 个，其他待补齐）。
 - 动画组件必须：
@@ -376,7 +376,9 @@ src/
   - 用 `requestAnimationFrame`，不要用 `setInterval` 驱动逐帧；
   - 避免同屏大量并发动画。
 - 可访问性：全局样式已包含 `prefers-reduced-motion` 处理，新增动画应尽量兼容。
-- **双主题是硬性要求**：所有新增或改动的动画、图像、说明文字都必须同时检查深色与浅色主题。深色主题使用组件内的深色硬编码，浅色主题必须在 `src/theme-light.css` 中为所有深色面板、公式列表、步骤条、读数、滑块标签、参数标签和 SVG 底色补充 `.app-root.theme-light` 覆盖（`!important`），确保浅色下不残留深色块、文字对比度足够；精讲/推导组件通用面板类（`.qbox`、`.qtitle`、`.formulas`、`.f-line`、`.step.active`、`.readout span`、`.sliders label`、`.picks button`、`.row` 等）的浅色覆盖已在 `theme-light.css` 末尾，新增组件复用这些类时无需重复编写，但自定义的新类名必须补覆盖。
+- **双主题是硬性要求**：所有新增或改动的动画、图像、说明文字都必须同时检查深色与浅色主题。深色主题使用组件内的深色硬编码，浅色主题必须补充 `.app-root.theme-light` 覆盖（`!important`），为所有深色面板、公式列表、步骤条、读数、滑块标签、参数标签和 SVG 底色兜底，确保浅色下不残留深色块、文字对比度足够。**样式按“公共 + 学期学科”拆分**：
+  - 公共外壳、通用 `.player` 面板、通用精讲/推导面板类（`.qbox`、`.qtitle`、`.formulas`、`.f-line`、`.step.active`、`.readout span`、`.sliders label`、`.picks button`、`.row` 等）、`.speed-control` 等放在 `src/theme-light.css`，新增组件复用这些类时无需重复编写；
+  - 学科专属的浅色/动画覆盖只写到该学期学科自己的 css：`src/subjects/<学科>/anim/<文件名>.css`（当前 10 个学期学科各一个，统一在 `src/main.ts` 中紧跟 `theme-light.css` 之后导入），**不要再往 `src/theme-light.css` 追加学科专属规则**；新增自定义类名必须补到对应学科 css。
 - 学科专属的动画/图像规范（数学函数图像、化学准确性、物理实验等）见对应学科 `AGENTS.md`。
 
 ---
@@ -391,10 +393,9 @@ src/
   - 强调文字 `#93c5fd`
 - 浅色主题：
   - 通过 `html.theme-light` + `.app-root.theme-light` 启用；
-  - 覆盖页面背景、侧栏、卡片、输入框、练习标签/选项、错题本、搜索、帮助页、思维导图；
-  - 覆盖各学科动画中的播放器、面板、物体、轨道、标签和 SVG 底色；
-  - 彩色节点内的白色文字、蓝色/橙色/绿色圆形内文字保留白色；
-  - 学科专属覆盖规则见对应学科 `AGENTS.md` 和 `theme-light.css`。
+  - 公共样式（页面背景、侧栏、卡片、输入框、练习标签/选项、错题本、搜索、帮助页、思维导图、通用播放器/精讲面板类）在 `src/theme-light.css`；
+  - 各学期学科动画/组件专属覆盖在各自目录的 css 文件：`math/anim/math.css`、`math-2/anim/math2.css`、`physics/anim/physics.css`、`physics-2/anim/physics2.css`、`chemistry/anim/chemistry.css`、`chemistry-2/anim/chemistry2.css`、`biology/anim/biology.css`、`primary-math/anim/primary-math.css`、`primary-math-2/anim/primary-math2.css`、`junior-math/anim/junior-math.css`，由 `src/main.ts` 在公共样式之后导入；
+  - 覆盖各学科动画中的播放器、面板、物体、轨道、标签和 SVG 底色；学科专属覆盖规则见对应学科 `AGENTS.md` 和该学科自己的 css 文件。
 - 主题选择：
   - 首页与侧栏均可选择深色 / 浅色 / 跟随系统；
   - 默认跟随系统；选择写入 `localStorage` 的 `zixue:v1:theme`；
@@ -481,7 +482,7 @@ src/
 - 知识点总览：按章节/小节列出知识点和题量；点击知识点搜题，点击错题数直达错题本筛选。
 - 使用说明：首页与侧边栏入口；说明本机存储、数据丢失场景、错题本导出、iPad/安卓/桌面安装到主屏幕、学习流程与常见问题。
 - 学习体验：搜索、本节目录、字号调节、最近学习、回到顶部；窄屏首页“最近学习”只显示最近 1 条，点“更多”展开，避免占用过多纵向空间。
-- 主题：首页与侧边栏均可选深色 / 浅色 / 跟随系统；**默认跟随系统**，选择写入 `zixue:v1:theme`，下次进入自动恢复；首屏在 `index.html` 内联脚本中提前应用主题，避免闪白/闪黑；浅色主题通过 `html.theme-light` + `theme-light.css` 覆盖页面、侧栏、练习、导图、使用说明及各学科动画。
+- 主题：首页与侧边栏均可选深色 / 浅色 / 跟随系统；**默认跟随系统**，选择写入 `zixue:v1:theme`，下次进入自动恢复；首屏在 `index.html` 内联脚本中提前应用主题，避免闪白/闪黑；浅色主题通过 `html.theme-light` + 公共 `theme-light.css` 覆盖页面、侧栏、练习、导图、使用说明，各学期学科动画专属覆盖分文件放在各自 `anim/*.css`。
 - 版本更新：构建时生成 `version.json`（内容为 UTC 构建时间）、`subjects.json`（10 个“年级/学期 + 学科”数据模块 URL）和轻量 `files.json`（带哈希资源以 URL 为版本，稳定文件附带 8 位 rev，不再计算逐文件 SHA-256 或记录时间戳），构建时间同时写入 `index.html` 的 `<meta name="app-version">`，不进入 JS 包；侧边栏“检查更新”下方与帮助页显示当前版本（本地时间 `YYYY-MM-DD HH:mm`）。更新时 Service Worker 一次读取缓存键集合做内存比对，只下载新增或变更的学科数据模块、动画 chunk 等，其余全部复用缓存；修改高一上数学通常只下载该学科数据模块与 `index.html`。点“检查更新”先请求很小的 `version.json` 对比版本：一致立即提示“已是最新版本”，不下载 `sw.js`；不同再对比本地与远端文件清单，提示需更新文件数与预计下载大小。音频仅在点击播放时下载并运行时缓存。Service Worker 下载中显示“正在下载”，完成后自动刷新；超时才转后台检查与顶部横幅提示。手动检查与“回到前台/每小时”自动检查复用同一个 update 请求，避免 iPad 上重复请求排队。顶部“发现新版本”横幅仍保留。
 - 学科顺序：高中数学 → 物理 → 化学 → 生物 → 小学六上数学 → 小学六下数学；高一下显示数学、物理、化学（`chemistry-2`）；六年级上册只显示小学数学上册，六年级下册只显示小学数学下册（学科名均为“数学”）。
 - 部署：GitHub Pages 自动部署正常。
@@ -531,6 +532,7 @@ src/
 - [ ] `examMode` 下单题提交被禁用，只有交卷后统一判分。
 - [ ] localStorage 新键带 `v1:` 前缀，并考虑迁移。
 - [ ] 深色主题与 iPad 布局正常。
+- [ ] 浅色主题：公共规则在 `src/theme-light.css`，学期学科专属规则写在对应 `src/subjects/<学科>/anim/*.css`，未往公共 css 追加学科规则。
 - [ ] 未提交 `node_modules` / `dist` / `coverage` / `*.zip`。
 - [ ] commit message 使用中文 + 前缀（`feat:` / `content:` / `fix:` / `ci:`）。
 - [ ] **只提交到本地；推送 GitHub 前已询问用户并得到明确同意。**

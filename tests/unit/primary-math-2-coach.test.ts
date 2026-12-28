@@ -184,7 +184,7 @@ describe('小学六年级下册通用例题精讲数据', () => {
     expect(practice.length + unit.length).toBe(500)
     expect(practice.filter((e) => e.tags?.includes('重点题型'))).toHaveLength(124)
 
-    expect(Object.keys(primaryMath2.anims ?? {})).toHaveLength(46)
+    expect(Object.keys(primaryMath2.anims ?? {})).toHaveLength(47)
     const referenced = new Set<string>()
     for (const c of primaryMath2.chapters) {
       for (const l of c.lessons) {

@@ -16,6 +16,7 @@ const NegativeNumbers = defineAsyncComponent(() => import('../primary-math/anim/
 const Pigeonhole = defineAsyncComponent(() => import('../primary-math/anim/Pigeonhole.vue'))
 const PercentBusiness = defineAsyncComponent(() => import('./anim/PercentBusiness.vue'))
 const CylinderCone = defineAsyncComponent(() => import('./anim/CylinderCone.vue'))
+const CylinderNet = defineAsyncComponent(() => import('./anim/CylinderNet.vue'))
 const ProportionLab = defineAsyncComponent(() => import('./anim/ProportionLab.vue'))
 const ScaleDrawing = defineAsyncComponent(() => import('./anim/ScaleDrawing.vue'))
 const GearMath = defineAsyncComponent(() => import('./anim/GearMath.vue'))
@@ -66,7 +67,7 @@ const lessonAnims: Record<string, string[]> = {
   'pm2-tax': ['percent-tax'],
   'pm2-interest': ['percent-interest'],
   'pm2-percent-life': ['percent-life'],
-  'pm2-cylinder-know': ['cylinder'],
+  'pm2-cylinder-know': ['cylinder', 'cylinder-net'],
   'pm2-cylinder-surface': ['cylinder'],
   'pm2-cylinder-volume': ['cylinder'],
   'pm2-cone-know': ['cone'],
@@ -162,6 +163,7 @@ export const primaryMath2: Subject = {
     'percent-interest': { component: PercentBusiness, props: { initialTab: 'interest' } },
     'percent-life': { component: PercentBusiness, props: { initialTab: 'discount' } },
     cylinder: { component: CylinderCone, props: { initialTab: 'cylinder' } },
+    'cylinder-net': { component: CylinderNet },
     cone: { component: CylinderCone, props: { initialTab: 'cone' } },
     'proportion-meaning': { component: ProportionLab, props: { initialTab: 'meaning' } },
     'proportion-direct': { component: ProportionLab, props: { initialTab: 'direct' } },

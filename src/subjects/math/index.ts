@@ -14,6 +14,8 @@ import { exercisesTrigBasics } from './exercisesTrigBasics'
 import { exercisesTrigIdentity } from './exercisesTrigIdentity'
 import { exercisesTrigTransform } from './exercisesTrigTransform'
 import { exercisesTrigComprehensive } from './exercisesTrigComprehensive'
+import { exercisesCore } from './exercisesCore'
+import { coreComprehensive } from './exercisesCoreComprehensive'
 import { lessonTags, chapterTags } from './tags'
 
 const ParabolaPlot = defineAsyncComponent(() => import('./anim/ParabolaPlot.vue'))
@@ -43,8 +45,38 @@ const TrigIdentityCoach = defineAsyncComponent(() => import('./anim/TrigIdentity
 const TrigTransformCoach = defineAsyncComponent(() => import('./anim/TrigTransformCoach.vue'))
 const TrigComprehensiveCoach = defineAsyncComponent(() => import('./anim/TrigComprehensiveCoach.vue'))
 const CosDiffDerivation = defineAsyncComponent(() => import('./anim/CosDiffDerivation.vue'))
+const CoreCoach = defineAsyncComponent(() => import('./anim/CoreCoach.vue'))
 
 const GRADE = 'g1s1'
+
+const coreLessonIds = [
+  'sets',
+  'set-relations',
+  'set-operations',
+  'logic',
+  'set-parameter',
+  'inequality',
+  'basic-inequality',
+  'inequality-application',
+  'quadratic-inequality',
+  'quadratic-function',
+  'function-concept',
+  'function-representation',
+  'monotonicity',
+  'parity',
+  'power-function',
+  'function-comprehensive',
+  'function-symmetry',
+  'exponential',
+  'logarithm',
+  'exp-log-compare',
+  'function-application',
+  'zero-parameter'
+]
+const coreCoachAnims: Record<string, { component: typeof CoreCoach; props: { lessonId: string } }> =
+  Object.fromEntries(
+    coreLessonIds.map((id) => [`core-coach-${id}`, { component: CoreCoach, props: { lessonId: id } }])
+  )
 
 const lessonAnims: Record<string, string[]> = {
   sets: ['set-venn'],
@@ -95,7 +127,7 @@ const chaptersWithExtras = chapters.map((c) => ({
   lessons: c.lessons.map((l) => ({
     ...l,
     mindmap: lessonMindmaps[l.id],
-    anims: lessonAnims[l.id] ?? []
+    anims: [...(lessonAnims[l.id] ?? []), ...(coreLessonIds.includes(l.id) ? [`core-coach-${l.id}`] : [])]
   }))
 }))
 
@@ -146,6 +178,20 @@ for (const [key, list] of Object.entries(exercisesTrigComprehensive)) {
   ]
 }
 for (const [key, list] of Object.entries(exercisesComprehensive)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withMeta(list, 3, lessonTags[key] ?? [])
+  ]
+}
+for (const [key, list] of Object.entries(exercisesCore)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withMeta(list, 2, lessonTags[key] ?? [])
+  ]
+}
+for (const key of Object.keys(lessonTags)) {
+  const list = coreComprehensive[key]
+  if (!list) continue
   allExercises[key] = [
     ...(allExercises[key] ?? []),
     ...withMeta(list, 3, lessonTags[key] ?? [])
@@ -228,7 +274,8 @@ export const math: Subject = {
     'trig-signs': { component: TrigSigns },
     'function-zero': { component: FunctionZero },
     'symmetry-translation': { component: SymmetryTranslation },
-    'induction-formula': { component: InductionFormula }
+    'induction-formula': { component: InductionFormula },
+    ...coreCoachAnims
   },
   exercises: allExercises
 }

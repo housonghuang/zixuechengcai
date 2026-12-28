@@ -1,6 +1,10 @@
 import type { Chapter } from '../../core/types'
+import { coreBodies1 } from './contentCore1'
+import { coreBodies2 } from './contentCore2'
 
-export const chapters: Chapter[] = [
+const coreBodies: Record<string, string> = { ...coreBodies1, ...coreBodies2 }
+
+const rawChapters: Chapter[] = [
   {
     id: 'm1',
     title: '第一章 集合与常用逻辑用语',
@@ -1155,3 +1159,10 @@ $$\\text{化简（降幂、二倍角、辅助角）}\\ \\longrightarrow\\ y=A\\s
     ]
   }
 ]
+
+export const chapters: Chapter[] = rawChapters.map((chapter) => ({
+  ...chapter,
+  lessons: chapter.lessons.map((lesson) =>
+    coreBodies[lesson.id] ? { ...lesson, body: coreBodies[lesson.id] } : lesson
+  )
+}))

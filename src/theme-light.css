@@ -1587,6 +1587,31 @@ html.theme-light body {
 .app-root.theme-light .player.coach svg polyline[stroke='#fbbf24'] {
   stroke: #d97706 !important;
 }
+/* 数学：第一至四章通用例题精讲 */
+.app-root.theme-light .player.core-coach .tabs button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.core-coach .tabs button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player.core-coach .result-box {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.core-coach .result-box b {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.core-coach .answer-line {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player.core-coach .method-line {
+  color: #334155 !important;
+}
 /* 三角恒等变换例 5「化简与证明」曲线图 */
 .app-root.theme-light .player.coach svg.simplify-svg .simp-grid {
   stroke: #e2e8f0 !important;

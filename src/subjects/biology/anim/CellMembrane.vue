@@ -1,9 +1,59 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 const tab = ref<'structure' | 'functions' | 'communication'>('structure')
 const showLabels = ref(true)
 const flowing = ref(false)
+const flowPhase = ref(0)
+const { speed: playbackSpeed } = usePlaybackSpeed()
+let raf = 0
+let last = 0
+
+function stopRaf() {
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
+}
+
+function tick(now: number) {
+  if (!flowing.value) return
+  if (!last) last = now
+  const dt = Math.min(100, now - last)
+  last = now
+  flowPhase.value += scalePlaybackDelta(dt / 1000, playbackSpeed.value)
+  raf = requestAnimationFrame(tick)
+}
+
+function toggleFlow() {
+  flowing.value = !flowing.value
+  if (flowing.value) {
+    last = 0
+    raf = requestAnimationFrame(tick)
+  } else {
+    stopRaf()
+    flowPhase.value = 0
+  }
+}
+
+function setTab(t: 'structure' | 'functions' | 'communication') {
+  tab.value = t
+  if (t !== 'structure' && flowing.value) toggleFlow()
+}
+
+function lipidStyle(i: number) {
+  if (!flowing.value) return undefined
+  return { transform: `translateX(${Math.sin(flowPhase.value * 2.1 + i * 0.6) * 5}px)` }
+}
+function proteinStyle(i: number) {
+  if (!flowing.value) return undefined
+  return { transform: `translateY(${Math.sin(flowPhase.value * 1.8 + i * 0.8) * 3}px)` }
+}
+
+onBeforeUnmount(() => {
+  stopRaf()
+})
 
 const functions = [
   { icon: '🛡️', name: '将细胞与外界环境分隔开', desc: '细胞膜保障了细胞内部环境的相对稳定，使细胞成为一个相对独立的系统。' },
@@ -26,9 +76,9 @@ const comms = [
     </div>
 
     <div class="tabs">
-      <button :class="{ on: tab === 'structure' }" @click="tab = 'structure'">流动镶嵌模型</button>
-      <button :class="{ on: tab === 'functions' }" @click="tab = 'functions'">三大功能</button>
-      <button :class="{ on: tab === 'communication' }" @click="tab = 'communication'">信息交流</button>
+      <button :class="{ on: tab === 'structure' }" @click="setTab('structure')">流动镶嵌模型</button>
+      <button :class="{ on: tab === 'functions' }" @click="setTab('functions')">三大功能</button>
+      <button :class="{ on: tab === 'communication' }" @click="setTab('communication')">信息交流</button>
     </div>
 
     <template v-if="tab === 'structure'">
@@ -36,9 +86,10 @@ const comms = [
         <button class="chip" :class="{ on: showLabels }" @click="showLabels = !showLabels">
           {{ showLabels ? '隐藏标注' : '显示标注' }}
         </button>
-        <button class="chip" :class="{ on: flowing }" @click="flowing = !flowing">
+        <button class="chip" :class="{ on: flowing }" @click="toggleFlow">
           {{ flowing ? '停止模拟' : '模拟膜流动' }}
         </button>
+        <PlaybackSpeedControl v-model="playbackSpeed" />
         <span class="hint">结构特点：具有一定的流动性</span>
       </div>
 
@@ -49,7 +100,7 @@ const comms = [
 
         <!-- 磷脂双分子层 -->
         <g class="lipids">
-          <g v-for="i in 11" :key="i" class="lipid" :style="{ animationDelay: (i % 4) * 0.25 + 's' }">
+          <g v-for="i in 11" :key="i" class="lipid" :style="lipidStyle(i)">
             <circle :cx="70 + (i - 1) * 52" cy="86" r="12" fill="#60a5fa" stroke="#bfdbfe" stroke-width="1.5" />
             <line :x1="70 + (i - 1) * 52 - 4" y1="98" :x2="70 + (i - 1) * 52 - 5" y2="124" stroke="#93c5fd" stroke-width="3" stroke-linecap="round" />
             <line :x1="70 + (i - 1) * 52 + 4" y1="98" :x2="70 + (i - 1) * 52 + 5" y2="124" stroke="#93c5fd" stroke-width="3" stroke-linecap="round" />
@@ -61,11 +112,11 @@ const comms = [
 
         <!-- 蛋白质 -->
         <g class="proteins">
-          <rect x="196" y="62" width="42" height="126" rx="20" fill="#f472b6" stroke="#fbcfe8" stroke-width="1.5" />
-          <rect x="296" y="96" width="58" height="58" rx="18" fill="#34d399" stroke="#a7f3d0" stroke-width="1.5" />
-          <rect x="420" y="112" width="40" height="46" rx="16" fill="#f472b6" stroke="#fbcfe8" stroke-width="1.5" />
-          <rect x="516" y="70" width="36" height="110" rx="16" fill="#a78bfa" stroke="#ddd6fe" stroke-width="1.5" />
-          <circle cx="394" cy="166" r="14" fill="#fbbf24" stroke="#fde68a" stroke-width="1.5" />
+          <rect x="196" y="62" width="42" height="126" rx="20" fill="#f472b6" stroke="#fbcfe8" stroke-width="1.5" :style="proteinStyle(0)" />
+          <rect x="296" y="96" width="58" height="58" rx="18" fill="#34d399" stroke="#a7f3d0" stroke-width="1.5" :style="proteinStyle(1)" />
+          <rect x="420" y="112" width="40" height="46" rx="16" fill="#f472b6" stroke="#fbcfe8" stroke-width="1.5" :style="proteinStyle(2)" />
+          <rect x="516" y="70" width="36" height="110" rx="16" fill="#a78bfa" stroke="#ddd6fe" stroke-width="1.5" :style="proteinStyle(3)" />
+          <circle cx="394" cy="166" r="14" fill="#fbbf24" stroke="#fde68a" stroke-width="1.5" :style="proteinStyle(4)" />
         </g>
 
         <!-- 糖链 / 糖蛋白 -->
@@ -175,19 +226,10 @@ svg {
   border-radius: 12px;
   display: block;
 }
-.flowing .lipid {
-  animation: drift 1.5s ease-in-out infinite alternate;
-}
-.flowing .proteins rect {
-  animation: bob 1.8s ease-in-out infinite alternate;
-}
-@keyframes drift {
-  from { transform: translateX(-5px); }
-  to { transform: translateX(5px); }
-}
-@keyframes bob {
-  from { transform: translateY(-3px); }
-  to { transform: translateY(3px); }
+.lipid,
+.proteins rect,
+.proteins circle {
+  transition: transform 0.08s linear;
 }
 .note {
   font-size: 12px;

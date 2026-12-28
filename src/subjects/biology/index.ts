@@ -8,6 +8,7 @@ import { exercisesExtra } from './exercisesExtra'
 import { exercisesMore } from './exercisesMore'
 import { exercisesHard } from './exercisesHard'
 import { exercisesComprehensive } from './exercisesComprehensive'
+import { exercisesCoach } from './exercisesCoach'
 import { unitExercises } from './unitExercises'
 import { lessonTags, chapterTags } from './tags'
 
@@ -27,6 +28,29 @@ const CellularRespiration = defineAsyncComponent(() => import('./anim/CellularRe
 const Photosynthesis = defineAsyncComponent(() => import('./anim/Photosynthesis.vue'))
 const Mitosis = defineAsyncComponent(() => import('./anim/Mitosis.vue'))
 const CellFate = defineAsyncComponent(() => import('./anim/CellFate.vue'))
+const BioCoach = defineAsyncComponent(() => import('./anim/BioCoach.vue'))
+
+const COACH_LESSONS = [
+  'cell-unit',
+  'cell-diversity',
+  'elements-compounds',
+  'water-inorganic',
+  'sugars-lipids',
+  'proteins',
+  'nucleic-acids',
+  'cell-membrane',
+  'organelles',
+  'nucleus',
+  'passive-transport',
+  'active-transport',
+  'enzymes',
+  'atp',
+  'respiration',
+  'photosynthesis',
+  'cell-proliferation',
+  'cell-differentiation',
+  'cell-aging'
+] as const
 
 const GRADE = 'g1s1'
 
@@ -47,7 +71,8 @@ const chaptersWithExtras = chapters.map((c) => ({
     : undefined,
   lessons: c.lessons.map((l) => ({
     ...l,
-    mindmap: lessonMindmaps[l.id]
+    mindmap: lessonMindmaps[l.id],
+    anims: [...(l.anims ?? []), `${l.id}-coach`]
   }))
 }))
 
@@ -71,6 +96,12 @@ for (const [key, list] of Object.entries(exercisesHard)) {
   allExercises[key] = [
     ...(allExercises[key] ?? []),
     ...withMeta(list, 3, lessonTags[key] ?? [])
+  ]
+}
+for (const [key, list] of Object.entries(exercisesCoach)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withMeta(list, 2, lessonTags[key] ?? [])
   ]
 }
 for (const [key, list] of Object.entries(exercisesComprehensive)) {
@@ -107,7 +138,13 @@ export const biology: Subject = {
     photosynthesis: { component: Photosynthesis },
     mitosis: { component: Mitosis },
     'cell-differentiation': { component: CellFate, props: { initialTab: 'differentiation' } },
-    'cell-aging': { component: CellFate, props: { initialTab: 'aging' } }
+    'cell-aging': { component: CellFate, props: { initialTab: 'aging' } },
+    ...Object.fromEntries(
+      COACH_LESSONS.map((lessonId) => [
+        `${lessonId}-coach`,
+        { component: BioCoach, props: { lessonId, title: '例题精讲' } }
+      ])
+    )
   },
   exercises: allExercises
 }

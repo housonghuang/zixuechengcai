@@ -1,12 +1,41 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 type Tab = 'aerobic' | 'anaerobic' | 'yeast'
 
 const tab = ref<Tab>('aerobic')
 const step = ref(0)
 const playing = ref(false)
-let timer: number | null = null
+const { speed: playbackSpeed } = usePlaybackSpeed()
+const INTERVAL_MS = 1800
+let raf = 0
+let last = 0
+let acc = 0
+
+function stopRaf() {
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
+}
+
+function nextAerobic() {
+  step.value = (step.value + 1) % aerobicSteps.length
+}
+
+function tick(now: number) {
+  if (!playing.value) return
+  if (!last) last = now
+  const dt = Math.min(100, now - last)
+  last = now
+  acc += scalePlaybackDelta(dt, playbackSpeed.value)
+  while (acc >= INTERVAL_MS) {
+    acc -= INTERVAL_MS
+    nextAerobic()
+  }
+  raf = requestAnimationFrame(tick)
+}
 
 const aerobicSteps = [
   {
@@ -53,39 +82,32 @@ const anaerobicType = ref<'alcohol' | 'lactate'>('alcohol')
 const anaerobicInfo = computed(() => anaerobicTypes[anaerobicType.value])
 
 function moveAerobic() {
-  step.value = (step.value + 1) % aerobicSteps.length
+  nextAerobic()
 }
 function toggleAerobic() {
-  playing.value = !playing.value
   if (playing.value) {
-    timer = window.setInterval(() => {
-      step.value = (step.value + 1) % aerobicSteps.length
-    }, 1800)
-  } else if (timer !== null) {
-    window.clearInterval(timer)
-    timer = null
+    playing.value = false
+    stopRaf()
+    return
   }
+  playing.value = true
+  last = 0
+  raf = requestAnimationFrame(tick)
 }
 function switchTab(t: Tab) {
   tab.value = t
   playing.value = false
-  if (timer !== null) {
-    window.clearInterval(timer)
-    timer = null
-  }
+  stopRaf()
+  acc = 0
 }
 function resetAerobic() {
   playing.value = false
-  if (timer !== null) {
-    window.clearInterval(timer)
-    timer = null
-  }
+  stopRaf()
+  acc = 0
   step.value = 0
 }
 
-onBeforeUnmount(() => {
-  if (timer !== null) window.clearInterval(timer)
-})
+onBeforeUnmount(resetAerobic)
 
 const current = computed(() => aerobicSteps[step.value])
 </script>
@@ -160,6 +182,7 @@ const current = computed(() => aerobicSteps[step.value])
         <button class="btn" @click="toggleAerobic">{{ playing ? '⏸ 暂停' : '▶ 自动播放' }}</button>
         <button class="chip" @click="moveAerobic">下一步</button>
         <button class="chip" @click="resetAerobic">重置</button>
+        <PlaybackSpeedControl v-model="playbackSpeed" />
         <span class="hint">当前：第 {{ step + 1 }} / 3 阶段</span>
       </div>
 

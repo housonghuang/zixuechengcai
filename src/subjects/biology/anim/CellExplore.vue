@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 const tab = ref<'cell' | 'secretory'>('cell')
 const cellType = ref<'plant' | 'animal'>('plant')
@@ -38,37 +40,69 @@ const steps = [
 ]
 const stepIndex = ref(0)
 const playing = ref(false)
+const { speed: playbackSpeed } = usePlaybackSpeed()
+const STEP_MS = 1000
 let rafId = 0
+let last = 0
+let elapsed = 0
+let startFrom = 0
 
-function nextStep() {
-  stepIndex.value = (stepIndex.value + 1) % steps.length
+function stopRaf() {
+  if (rafId) cancelAnimationFrame(rafId)
+  rafId = 0
+  last = 0
 }
-function prevStep() {
-  stepIndex.value = (stepIndex.value - 1 + steps.length) % steps.length
-}
-function play() {
-  if (playing.value) return
-  playing.value = true
-  const start = performance.now()
-  const from = stepIndex.value
-  const stepMs = 1000
-  const tick = (now: number) => {
-    const elapsed = now - start
-    const idx = (from + Math.floor(elapsed / stepMs)) % steps.length
-    stepIndex.value = idx
-    if (elapsed < stepMs * steps.length) {
-      rafId = requestAnimationFrame(tick)
-    } else {
-      playing.value = false
-    }
+
+function tick(now: number) {
+  if (!playing.value) return
+  if (!last) last = now
+  const dt = Math.min(100, now - last)
+  last = now
+  elapsed += scalePlaybackDelta(dt, playbackSpeed.value)
+  const offset = Math.floor(elapsed / STEP_MS)
+  const nextIndex = Math.min(steps.length - 1, startFrom + offset)
+  stepIndex.value = nextIndex
+  if (startFrom + offset >= steps.length - 1) {
+    playing.value = false
+    stopRaf()
+    return
   }
   rafId = requestAnimationFrame(tick)
 }
-function resetSteps() {
-  cancelAnimationFrame(rafId)
+
+function selectStep(i: number) {
+  stopRaf()
   playing.value = false
+  elapsed = 0
+  stepIndex.value = i
+}
+function nextStep() {
+  selectStep((stepIndex.value + 1) % steps.length)
+}
+function prevStep() {
+  selectStep((stepIndex.value - 1 + steps.length) % steps.length)
+}
+function togglePlay() {
+  if (playing.value) {
+    playing.value = false
+    stopRaf()
+    return
+  }
+  if (stepIndex.value >= steps.length - 1) stepIndex.value = 0
+  startFrom = stepIndex.value
+  elapsed = 0
+  playing.value = true
+  last = 0
+  rafId = requestAnimationFrame(tick)
+}
+function resetSteps() {
+  stopRaf()
+  playing.value = false
+  elapsed = 0
   stepIndex.value = 0
 }
+
+onBeforeUnmount(resetSteps)
 </script>
 
 <template>
@@ -172,7 +206,7 @@ function resetSteps() {
     <template v-else>
       <div class="flow">
         <template v-for="(s, i) in steps" :key="s.name">
-          <button class="flow-step" :class="{ on: i === stepIndex, done: i < stepIndex }" @click="stepIndex = i">
+          <button class="flow-step" :class="{ on: i === stepIndex, done: i < stepIndex }" @click="selectStep(i)">
             <span class="n">{{ i + 1 }}</span>
             <b>{{ s.name }}</b>
             <small>{{ s.desc }}</small>
@@ -189,9 +223,10 @@ function resetSteps() {
 
       <div class="controls">
         <button class="chip" @click="prevStep">← 上一步</button>
-        <button class="btn" :disabled="playing" @click="play">▶ 自动演示</button>
+        <button class="btn" @click="togglePlay">{{ playing ? '⏸ 暂停' : '▶ 自动演示' }}</button>
         <button class="chip" @click="nextStep">下一步 →</button>
         <button class="chip" @click="resetSteps">重置</button>
+        <PlaybackSpeedControl v-model="playbackSpeed" />
       </div>
     </template>
   </div>

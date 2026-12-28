@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 type StageKey = 'interphase' | 'prophase' | 'metaphase' | 'anaphase' | 'telophase'
 
@@ -14,7 +16,30 @@ const stages: { key: StageKey; name: string; short: string }[] = [
 const stage = ref<StageKey>('interphase')
 const cellType = ref<'plant' | 'animal'>('plant')
 const playing = ref(false)
-let timer: number | null = null
+const { speed: playbackSpeed } = usePlaybackSpeed()
+const INTERVAL_MS = 1800
+let raf = 0
+let last = 0
+let acc = 0
+
+function stopRaf() {
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
+}
+
+function tick(now: number) {
+  if (!playing.value) return
+  if (!last) last = now
+  const dt = Math.min(100, now - last)
+  last = now
+  acc += scalePlaybackDelta(dt, playbackSpeed.value)
+  while (acc >= INTERVAL_MS) {
+    acc -= INTERVAL_MS
+    next()
+  }
+  raf = requestAnimationFrame(tick)
+}
 
 const stageInfo: Record<
   StageKey,
@@ -70,26 +95,23 @@ function prev() {
   stage.value = stages[(index.value - 1 + stages.length) % stages.length].key
 }
 function togglePlay() {
-  playing.value = !playing.value
   if (playing.value) {
-    timer = window.setInterval(next, 1800)
-  } else if (timer !== null) {
-    window.clearInterval(timer)
-    timer = null
+    playing.value = false
+    stopRaf()
+    return
   }
+  playing.value = true
+  last = 0
+  raf = requestAnimationFrame(tick)
 }
 function reset() {
   playing.value = false
-  if (timer !== null) {
-    window.clearInterval(timer)
-    timer = null
-  }
+  stopRaf()
+  acc = 0
   stage.value = 'interphase'
 }
 
-onBeforeUnmount(() => {
-  if (timer !== null) window.clearInterval(timer)
-})
+onBeforeUnmount(reset)
 
 // 以 2N = 4 条染色体为例绘制
 const chromatinPaths = [
@@ -288,6 +310,7 @@ const anaphaseChromosomes = [
       <button class="btn" @click="togglePlay">{{ playing ? '⏸ 暂停' : '▶ 自动演示' }}</button>
       <button class="chip" @click="next">下一时期 →</button>
       <button class="chip" @click="reset">重置</button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
     </div>
 
     <div class="notes">

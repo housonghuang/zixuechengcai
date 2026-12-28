@@ -1,10 +1,40 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 const phase = ref<'atp' | 'adp'>('atp')
 const playing = ref(false)
 const cycleCount = ref(0)
-let timer: number | null = null
+const { speed: playbackSpeed } = usePlaybackSpeed()
+const INTERVAL_MS = 1700
+let raf = 0
+let last = 0
+let acc = 0
+
+function stopRaf() {
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
+}
+
+function stepPhase() {
+  phase.value = phase.value === 'atp' ? 'adp' : 'atp'
+  cycleCount.value += 1
+}
+
+function tick(now: number) {
+  if (!playing.value) return
+  if (!last) last = now
+  const dt = Math.min(100, now - last)
+  last = now
+  acc += scalePlaybackDelta(dt, playbackSpeed.value)
+  while (acc >= INTERVAL_MS) {
+    acc -= INTERVAL_MS
+    stepPhase()
+  }
+  raf = requestAnimationFrame(tick)
+}
 
 const uses = [
   { name: '主动运输', icon: '🚪' },
@@ -20,34 +50,27 @@ const sources = [
 ]
 
 function toggle() {
-  playing.value = !playing.value
   if (playing.value) {
-    timer = window.setInterval(() => {
-      phase.value = phase.value === 'atp' ? 'adp' : 'atp'
-      cycleCount.value += 1
-    }, 1700)
-  } else if (timer !== null) {
-    window.clearInterval(timer)
-    timer = null
+    playing.value = false
+    stopRaf()
+    return
   }
+  playing.value = true
+  last = 0
+  raf = requestAnimationFrame(tick)
 }
 function step() {
-  phase.value = phase.value === 'atp' ? 'adp' : 'atp'
-  cycleCount.value += 1
+  stepPhase()
 }
 function reset() {
   playing.value = false
-  if (timer !== null) {
-    window.clearInterval(timer)
-    timer = null
-  }
+  stopRaf()
+  acc = 0
   phase.value = 'atp'
   cycleCount.value = 0
 }
 
-onBeforeUnmount(() => {
-  if (timer !== null) window.clearInterval(timer)
-})
+onBeforeUnmount(reset)
 
 const isAtp = computed(() => phase.value === 'atp')
 </script>
@@ -137,6 +160,7 @@ const isAtp = computed(() => phase.value === 'atp')
       <button class="btn" @click="toggle">{{ playing ? '⏸ 暂停' : '▶ 自动播放' }}</button>
       <button class="chip" @click="step">单步切换</button>
       <button class="chip" @click="reset">重置</button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
       <span class="hint">已完成 {{ cycleCount }} 次转化</span>
     </div>
 

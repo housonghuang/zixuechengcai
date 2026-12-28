@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 type Mode = 'free' | 'facilitated' | 'active' | 'bulk'
 
@@ -7,6 +9,7 @@ const props = defineProps<{ initialMode?: 'passive' | 'active' }>()
 const mode = ref<Mode>(props.initialMode === 'active' ? 'active' : 'free')
 const playing = ref(true)
 const progress = ref(0)
+const { speed: playbackSpeed } = usePlaybackSpeed()
 let rafId = 0
 let last = 0
 
@@ -99,13 +102,15 @@ function stop() {
   rafId = 0
 }
 function loop(now: number) {
+  if (!playing.value) return
   if (!last) last = now
   const dt = Math.min(now - last, 60)
   last = now
+  const sd = scalePlaybackDelta(dt, playbackSpeed.value)
   if (mode.value === 'bulk') {
-    progress.value = (progress.value + dt / 3600) % 1
+    progress.value = (progress.value + sd / 3600) % 1
   } else {
-    progress.value = (progress.value + dt / 2600) % 1
+    progress.value = (progress.value + sd / 2600) % 1
   }
   rafId = requestAnimationFrame(loop)
 }
@@ -233,6 +238,7 @@ if (playing.value) rafId = requestAnimationFrame(loop)
 
     <div class="controls">
       <button class="btn" @click="togglePlay">{{ playing ? '⏸ 暂停' : '▶ 播放' }}</button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
       <span class="hint">
         {{ mode === 'free' || mode === 'facilitated' ? '被动运输：顺浓度梯度，不消耗能量' : '主动运输 / 胞吞胞吐：需要消耗能量' }}
       </span>

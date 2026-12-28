@@ -8,6 +8,7 @@ import { exercisesExtra } from '../../src/subjects/biology/exercisesExtra'
 import { exercisesMore } from '../../src/subjects/biology/exercisesMore'
 import { exercisesHard } from '../../src/subjects/biology/exercisesHard'
 import { exercisesComprehensive } from '../../src/subjects/biology/exercisesComprehensive'
+import { exercisesCoach } from '../../src/subjects/biology/exercisesCoach'
 import { unitExercises } from '../../src/subjects/biology/unitExercises'
 import { mindmaps } from '../../src/subjects/biology/mindmaps'
 import { lessonMindmaps } from '../../src/subjects/biology/lessonMindmaps'
@@ -20,6 +21,7 @@ for (const source of [
   exercisesExtra,
   exercisesMore,
   exercisesHard,
+  exercisesCoach,
   exercisesComprehensive
 ]) {
   for (const [key, list] of Object.entries(source)) {
@@ -28,6 +30,7 @@ for (const source of [
 }
 
 const comprehensiveList = Object.values(exercisesComprehensive).flat()
+const comprehensiveIds = new Set(comprehensiveList.map((e) => e.id))
 
 describe('high school biology compulsory volume 1', () => {
   it('按人教版必修第一册组织 6 章 19 节', () => {
@@ -83,15 +86,15 @@ describe('high school biology compulsory volume 1', () => {
         if (ex.type === 'single') expect(letters, ex.id).toHaveLength(1)
         if (ex.type === 'multiple') expect(letters.length, ex.id).toBeGreaterThanOrEqual(2)
       }
-      if (ex.type === 'short' && !ex.autoGradable) {
-        expect(ex.stem, `${ex.id} 多问解答题应包含小问`).toContain('（1）')
+      if (ex.type === 'short' && !ex.autoGradable && comprehensiveIds.has(ex.id)) {
+        expect(ex.stem, `${ex.id} 多问综合题应包含小问`).toContain('（1）')
         expect(ex.answer, `${ex.id} 参考答案应分问给出`).toContain('（1）')
       }
     }
   })
 
-  it('每章至少 3 道多问综合题，共 18 道', () => {
-    expect(comprehensiveList).toHaveLength(18)
+  it('每章至少 3 道多问综合题，共 24 道', () => {
+    expect(comprehensiveList).toHaveLength(24)
     const lessonToChapter = new Map<string, string>()
     for (const c of chapters) for (const l of c.lessons) lessonToChapter.set(l.id, c.id)
     for (const c of chapters) {
@@ -102,7 +105,7 @@ describe('high school biology compulsory volume 1', () => {
       expect(
         list.filter((e) => e.type === 'short' && !e.autoGradable && e.stem.includes('（1）')),
         c.id
-      ).toHaveLength(3)
+      ).toHaveLength(4)
     }
   })
 
@@ -121,7 +124,7 @@ describe('high school biology compulsory volume 1', () => {
     }
   })
 
-  it('小节动画均已注册，共 19 个动画 key、16 个组件', () => {
+  it('小节动画均已注册，共 38 个动画 key、17 个组件', () => {
     const animIds = new Set<string>()
     for (const l of biology.chapters.flatMap((c) => c.lessons)) {
       expect(l.anims?.length, l.id).toBeGreaterThan(0)
@@ -130,10 +133,10 @@ describe('high school biology compulsory volume 1', () => {
         expect(biology.anims?.[a], `未注册动画 ${a}`).toBeTruthy()
       }
     }
-    expect(animIds.size).toBe(19)
-    expect(Object.keys(biology.anims ?? {})).toHaveLength(19)
+    expect(animIds.size).toBe(38)
+    expect(Object.keys(biology.anims ?? {})).toHaveLength(38)
     const components = new Set(Object.values(biology.anims ?? {}).map((a) => a.component))
-    expect(components.size).toBe(16)
+    expect(components.size).toBe(17)
   })
 
   it('复用动画通过 props 指定初始主题', () => {

@@ -24,12 +24,18 @@ src/subjects/physics/
 ├─ exercisesMore6.ts            # 第六批力学综合多问大题
 ├─ exercisesApplications.ts     # 牛顿第二定律的应用专题配套题
 ├─ exercisesComprehensive.ts    # 牛顿运动定律综合应用专题配套题
+├─ exercisesCoach.ts            # 第一至四章 20 个非专题小节配套重点题型（60 题，均带重点题型标签）
 ├─ exercisesSupplement.ts       # 补充练习题（重点题型）
 ├─ unitExercises.ts             # 单元过关
 ├─ tags.ts                      # 知识点标签（按小节继承）
 ├─ mindmaps.ts                  # 章节导图
 ├─ lessonMindmaps.ts            # 小节导图
 └─ anim/                        # 物理动画
+   ├─ LessonCoach.vue           # 通用例题精讲组件（自测作答 / 分步解析 / 方法提炼 / 倍速播放）
+   ├─ coachKit.ts               # 精讲数据类型与 SVG 工具
+   ├─ coachData.ts              # 精讲数据聚合（coachTabs / coachLessonIds）
+   ├─ coachDataP1.ts ~ coachDataP4.ts  # 第一至四章 20 个小节的精讲数据（共 60 个标签页）
+   └─ ...                       # 各小节动画与第四章专题精讲组件
 ```
 
 ---
@@ -77,6 +83,9 @@ src/subjects/physics/
 - 专题「牛顿第二定律的应用」：`newton-second-applications` 小节紧接在 `newton-second` 之后（p4 章第 3 节），覆盖两类动力学问题、解题步骤、超重/失重/完全失重比较与解释、判断技巧、临界问题与图像多过程；交互例题 `NewtonSecondApplicationsCoach.vue`（`anims: ['newton-second-applications-coach']`）含 7 个标签页：例 1 电梯 a-t 图像（超重/失重动画与 v、视重实时读数）、例 2 台秤与斜面（烧线动画、θ 滑块、系统整体法）、例 3 拉篮与最省力（运动动画 + F-β 极值曲线）、例 4 物流滑轨（多过程动画 + l₂ 临界检验）、例 5 临界问题（斜劈与小球，F 滑块实时显示 N、T、轻线与水平方向夹角，临界 F = 160/3 N 时 N = 0，F = 60 N 时小球脱离斜面；主图直接绘制 B 的受力与矢量合成，计算用分数/根式表示）、例 6 斜面 v-t 多过程（加速度上滑—撤力减速上滑—下滑三段图线探针 + 物块运动动画，斜率与面积法求 μ、F、t₂）、例 7 斜劈与木块（粗糙斜面上木块与斜面体一起向左加速，F 滑块与自动演示扫描 0~380 N，实时显示 a、N、所需静摩擦 f与 μN、相对静止/临界/滑动状态，解析按「先隔离木块列符号方程 N − mg cosθ = ma sinθ、f − mg sinθ = −ma cosθ，得 N = m(g cosθ + a sinθ)、f = m(g sinθ − a cosθ)；再由 |f| ≤ μN 约去 m 得 |g sinθ − a cosθ| ≤ μ(g cosθ + a sinθ)，完整移项解出 a ≥ g(sinθ − μ cosθ)/(cosθ + μ sinθ) 与 a ≤ g(sinθ + μ cosθ)/(cosθ − μ sinθ)，最后代入数值得 0 ≤ a ≤ 38.75 m/s²（并用临界方程 f = −μN 验证）；再由整体 F = (M+m)a 求 F 范围」展开，主图右侧面板同步列出符号方程、移项公式、代入过程与 a = 38.75 m/s²，各力箭头按固定比例绘制（mg 及其分力长度不随 F 变化），图中另画出合力 ma（mg、N、f 的矢量和，并注明不是额外受力），「受力分析」按钮可切换显示重力与合力 ma 沿斜面/垂直斜面的虚线分力箭头，「隔离木块 m」按钮可展开单独的隔离木块受力分析图，答案 0 ≤ F ≤ 310 N；不配语音）。每页均有「答案解析 / 方法提炼」。配套题库在 `exercisesApplications.ts`（11 题，其中 4 题带 `重点题型` 标签：id `newton-second-applications-8` ~ `newton-second-applications-11`）与 `exercisesSupplement.ts`（`newton-second-applications-12` ~ `newton-second-applications-22`，11 道全部为 `重点题型`：临界斜劈小球、斜面 v-t 多过程、斜杆匀速与水平推力、斜杆 F-t/v-t 多过程、冰壶两段滑行、滑雪板上冲斜面、滑雪下滑、气囊斜面、推轮胎斜向下推力多过程、低空跳伞 f = kv²、斜劈与木块水平推力范围）。
 - 专题「牛顿运动定律综合应用」：`newton-laws-comprehensive` 位于 p4 章末尾（`weightlessness` 之后），覆盖动力学图像、传送带、滑块—木板、连接体、等时圆与叠放体临界模型；交互例题 `NewtonLawsComprehensiveCoach.vue`（`anims: ['newton-laws-comprehensive-coach']`，支持播放倍速，不配语音）含 7 个标签页：例 1 2024 安徽卷倾斜传送带 v-t 图像、例 2 水平传送带多过程（L = 4.5 m → 3 s，L = 20 m → 7 s）、例 3 2024 黑龙江卷滑块—木板 v-t 图像（ABD）、例 4 斜面弹簧连接体（BC）、例 5 2024 全国甲卷 a-m 图像（D）、例 6 2024 陕西渭南模拟等时圆（C）、例 7 叠放滑块 A、B 的临界问题（A 质量 2m 在 B 质量 m 上，A、B 间动摩擦因数 μ，B 与地面间 μ/2，水平拉力 F 作用在 A；F 滑块与运动动画分段显示静止 / 一起加速 / A 相对 B 滑动，实时显示 a_A、a_B、f_AB、f地；选项 BCD，其中 B 的加速度始终不超过 1/2 μg）。每页均有自测选项、答案解析与方法提炼。配套题库在 `exercisesComprehensive.ts`（21 题，其中 2024 安徽卷、2024 黑龙江卷、2024 全国甲卷、2024 陕西渭南模拟、2021 辽宁卷等素材题与补充题带 `重点题型` 标签；另含 2025 湖北仙桃模拟 F-m 图像、等时圆与多过程计算、叠放滑块临界问题 `newton-laws-comprehensive-21`）。精讲中只引用素材卷别或模拟来源，不含学校名称。
 - 补充练习题统一放在 `exercisesSupplement.ts`，由 `physics/index.ts` 合并进 `allExercises`；正文不再重复列典型例题文字题，例题的答案、逐项解析、分步演示与方法提炼统一放在各 Coach 组件标签页的“答案解析 / 方法提炼”区。
+- 通用例题精讲 `LessonCoach.vue`：`physics/index.ts` 为第一至四章 20 个非专题小节分别注册 `<lessonId>-coach`（均带 `props: { lessonId }`，`content.ts` 中对应小节 `anims` 已引用）。数据按章拆在 `coachDataP1.ts` ~ `coachDataP4.ts`，每节 3 个标签页共 60 页；每页含自测选项（单选或多选，含错误提示）、分步步骤（自动播放支持 0.2× / 0.5× / 1× / 2× 倍速，可点步骤/上一步/下一步/重置，切换标签或卸载清理 rAF）、SVG 示意图、答案解析、方法提炼；不配语音。`coachKit.ts` 统一 SVG viewBox 与箭头标记；浅色主题覆盖在 `src/theme-light.css` 的 `.player.lesson-coach` 段落。第一至四章其余 20 个小节正文均已扩写知识点、方法/实验（原理·步骤·注意事项·误差）、易错与高考考点，并用 `> 📌` 指向对应精讲例题。
+- 配套重点题型：`exercisesCoach.ts` 为上述 20 个小节各新增 3 题（id `<lessonId>-c1` ~ `<lessonId>-c3`，共 60 题，全部带 `重点题型` 标签）；`newton-third-c3` 为开放式解答题（不设 `autoGradable`）。`physics/index.ts` 将 `exercisesCoach` 合并进 `allExercises` 后统一 `withTags`。
+- 旧动画补齐播放倍速与 rAF 清理：`FreeFall.vue`、`MotionGraph.vue`、`Pursuit.vue` 重写为 rAF 驱动并接入 `PlaybackSpeedControl.vue` + `scalePlaybackDelta()`；`PaperTape.vue` 由 `setInterval` 改为 rAF 分步打点并支持倍速。
 
 ### 已接入语音的物理精讲
 
@@ -88,15 +97,17 @@ src/subjects/physics/
 ### 播放倍速已接入情况
 
 - 物理第四章（运动和力的关系）：`Inertia.vue`、`NewtonSecondExperiment.vue`、`NewtonSecondCoach.vue`、`NewtonSecondVariableCoach.vue`、`NewtonSecondApplicationsCoach.vue`、`NewtonLawsComprehensiveCoach.vue` 已接入 `PlaybackSpeedControl.vue` + `scalePlaybackDelta()`。
-- 其余章节待后续按同一强制规范补齐。
+- 通用精讲 `LessonCoach.vue` 已接入统一倍速（20 个小节 × 3 标签页）。
+- 第一至三章原带播放动画已全部补齐：`FreeFall.vue`、`MotionGraph.vue`、`Pursuit.vue`、`PaperTape.vue` 均改为 rAF 驱动并接入 `PlaybackSpeedControl.vue` + `scalePlaybackDelta()`，暂停/重置/切换/卸载均清理 rAF。
+- 当前物理学科所有带连续播放的动画均已支持 0.2× / 0.5× / 1× / 2× 倍速。
 
 ---
 
 ## 整卷 / 单元过关 / 思维导图
 
-- 物理必修第一册：**4 章 23 节**，353 道题（小节练习 313 题 + 单元过关 40 题），17 个动画。
-- 题库：其中 `exercisesSupplement.ts` 补充练习 15 题全部带 `重点题型` 标签，`exercisesComprehensive.ts` 牛顿运动定律综合应用专题 21 题中 12 题带 `重点题型` 标签。
-- 多问综合大题：物理 42 道（每题 2~4 问，含分步详解）。
+- 物理必修第一册：**4 章 23 节**，413 道题（小节练习 373 题 + 单元过关 40 题），37 个动画 key（其中 20 个为通用精讲 `<lessonId>-coach`）。
+- 题库：全学科带 `重点题型` 标签共 96 题，其中 `exercisesCoach.ts` 60 题（20 个小节 × 3 题）、`exercisesSupplement.ts` 15 题全部带标签、`exercisesComprehensive.ts` 21 题中 12 题带标签、`exercisesApplications.ts` 11 题中 4 题带标签，其余来自 `exercisesMore*.ts` 等历史题库。
+- 多问综合大题：物理 45 道（每题 2~4 问，含分步详解）。
 - 单元过关：有 2 道以上综合题的章节使用章节小整卷，物理 60 分/30 分钟；否则回退到 10 题短测；按 80% 通过。
 - 整卷限时训练：物理 **17 题 / 90 分钟**，满分 100，难度约 3:5:2：单选 8×4 + 多选 4×6 + 实验 2×10 + 计算 3×8；整卷按 60% 达标；多选漏选给一半分，综合大题交卷后自评并计入总分。
 - 思维导图：物理章节 4 张 + 小节 22 张。
@@ -106,14 +117,15 @@ src/subjects/physics/
 
 ## 当前状态
 
-- 物理必修第一册：**4 章 23 节**，353 道题，17 个动画。
-- 物理动画：**17 个**（v-t 图像、自由落体、力的合成、超重失重、纸带、胡克定律、牛二实验、牛顿第二定律例题精讲、牛顿第二定律变力分析精讲、牛顿第二定律应用专题精讲、牛顿运动定律综合应用专题精讲、摩擦力、惯性、共点力平衡、追及问题、运动图像浏览器、追及图像）。
-- 第四章“运动和力的关系”的 6 个带播放动画已支持统一播放倍速（0.2× / 0.5× / 1× / 2×，`src/core/playback.ts` + `PlaybackSpeedControl.vue`），其余章节暂未接入。
+- 物理必修第一册：**4 章 23 节**，413 道题，37 个动画 key。
+- 物理动画：17 个既有动画（v-t 图像、自由落体、力的合成、超重失重、纸带、胡克定律、牛二实验、牛顿第二定律例题精讲、牛顿第二定律变力分析精讲、牛顿第二定律应用专题精讲、牛顿运动定律综合应用专题精讲、摩擦力、惯性、共点力平衡、追及问题、运动图像浏览器、追及图像）+ 20 个通用例题精讲 `<lessonId>-coach`（第一至四章非专题小节）。
+- 第一至四章 20 个非专题小节已对齐第四章标准：正文扩写、3 标签页例题精讲（含分步播放/自测/答案解析/方法提炼）、3 道配套 `重点题型` 共 60 题；所有带播放动画已支持统一播放倍速（0.2× / 0.5× / 1× / 2×，`src/core/playback.ts` + `PlaybackSpeedControl.vue`）。
 
 ---
 
 ## Backlog（物理专属）
 
-- [x] 物理第四章「运动和力的关系」专题：牛顿第二定律应用、牛顿运动定律综合应用（4 章 23 节、353 题、17 个动画）。
+- [x] 物理第四章「运动和力的关系」专题：牛顿第二定律应用、牛顿运动定律综合应用。
+- [x] 第一至四章 20 个非专题小节对齐第四章标准（通用 `LessonCoach` 60 页精讲、60 道重点题型、正文扩写、旧动画倍速补齐；4 章 23 节、413 题、37 个动画 key）。
 - [x] 物理已按完整学科实现，可作为新增学科的主要参考：`physics/index.ts`、`content.ts`、`exercises.ts`、`exercisesMore.ts`、`exercisesMore2.ts`、`exercisesMore3.ts`、`exercisesMore4.ts`、`exercisesMore5.ts`、`exercisesMore6.ts`、`unitExercises.ts`、`mindmaps.ts`、`lessonMindmaps.ts`。
 - [ ] 物理继续补拔高题、实验题与更多动画。

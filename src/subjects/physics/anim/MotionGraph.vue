@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 const v0 = ref(5)
 const a = ref(2)
 const t = ref(0)
 const playing = ref(false)
+const { speed: playbackSpeed } = usePlaybackSpeed()
 
 const T_MAX = 5
 const V_MIN = -10
@@ -24,7 +27,6 @@ const curve = computed(() => {
 })
 
 const area = computed(() => {
-  const vEnd = v0.value + a.value * T_MAX
   return `M ${px(0)} ${py(0)} L ${px(0)} ${py(v0.value)} ${curve.value.replace(/^M/, 'L')} L ${px(T_MAX)} ${py(0)} Z`
 })
 
@@ -34,25 +36,57 @@ const currentX = computed(() => v0.value * t.value + 0.5 * a.value * t.value * t
 const pointX = computed(() => px(t.value))
 const pointY = computed(() => py(currentV.value))
 
-function play() {
-  if (playing.value) return
-  playing.value = true
-  t.value = 0
-  const start = performance.now()
-  const duration = 2400
-  const step = (now: number) => {
-    const k = Math.min(1, (now - start) / duration)
-    t.value = k * T_MAX
-    if (k < 1) requestAnimationFrame(step)
-    else playing.value = false
+let raf = 0
+let elapsed = 0
+let last = 0
+const DURATION = 2400
+
+function stop() {
+  playing.value = false
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
+}
+
+function tick(now: number) {
+  if (!playing.value) return
+  if (!last) last = now
+  elapsed += scalePlaybackDelta(Math.min(60, now - last), playbackSpeed.value)
+  last = now
+  const k = Math.min(1, elapsed / DURATION)
+  t.value = k * T_MAX
+  if (k < 1) raf = requestAnimationFrame(tick)
+  else {
+    raf = 0
+    playing.value = false
   }
-  requestAnimationFrame(step)
+}
+
+function toggle() {
+  if (playing.value) {
+    stop()
+    return
+  }
+  if (t.value >= T_MAX - 1e-6) {
+    t.value = 0
+    elapsed = 0
+  }
+  playing.value = true
+  last = 0
+  raf = requestAnimationFrame(tick)
 }
 
 function reset() {
-  playing.value = false
+  stop()
+  elapsed = 0
   t.value = 0
 }
+
+watch([v0, a], () => {
+  if (playing.value) reset()
+})
+
+onBeforeUnmount(stop)
 </script>
 
 <template>
@@ -98,8 +132,9 @@ function reset() {
     </div>
 
     <div class="controls">
-      <button class="btn" :disabled="playing" @click="play">▶ 播放</button>
+      <button class="btn" @click="toggle">{{ playing ? '⏸ 暂停' : '▶ 播放' }}</button>
       <button class="btn ghost" @click="reset">重置</button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
     </div>
 
     <p class="note">
@@ -160,6 +195,8 @@ input[type='range'] {
   margin-top: 10px;
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 .btn {
   border: 0;

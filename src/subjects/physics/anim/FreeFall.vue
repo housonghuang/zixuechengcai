@@ -1,41 +1,80 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 const vacuum = ref(true)
 const t = ref(0)
 const playing = ref(false)
+const { speed: playbackSpeed } = usePlaybackSpeed()
 
 const H = 20
 const G = 9.8
 const heavyFactor = computed(() => 1)
 const lightFactor = computed(() => (vacuum.value ? 1 : 0.55))
 
-const endTime = computed(() => Math.sqrt((2 * H) / (G * Math.min(heavyFactor.value, lightFactor.value))))
+const endTime = computed(
+  () => Math.sqrt((2 * H) / (G * Math.min(heavyFactor.value, lightFactor.value)))
+)
 
 const heavyY = computed(() => Math.max(0, H - 0.5 * G * heavyFactor.value * t.value * t.value))
 const lightY = computed(() => Math.max(0, H - 0.5 * G * lightFactor.value * t.value * t.value))
 
 const mapY = (h: number) => 250 - (h / H) * 200
 
-function play() {
-  if (playing.value) return
-  playing.value = true
-  t.value = 0
-  const start = performance.now()
-  const duration = 2800
-  const step = (now: number) => {
-    const k = Math.min(1, (now - start) / duration)
-    t.value = k * endTime.value
-    if (k < 1) requestAnimationFrame(step)
-    else playing.value = false
+let raf = 0
+let elapsed = 0
+let last = 0
+const DURATION = 2800
+
+function stop() {
+  playing.value = false
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
+}
+
+function tick(now: number) {
+  if (!playing.value) return
+  if (!last) last = now
+  elapsed += scalePlaybackDelta(Math.min(60, now - last), playbackSpeed.value)
+  last = now
+  const k = Math.min(1, elapsed / DURATION)
+  t.value = k * endTime.value
+  if (k < 1) raf = requestAnimationFrame(tick)
+  else {
+    raf = 0
+    playing.value = false
   }
-  requestAnimationFrame(step)
+}
+
+function toggle() {
+  if (playing.value) {
+    stop()
+    return
+  }
+  if (t.value >= endTime.value - 1e-6) {
+    t.value = 0
+    elapsed = 0
+  }
+  playing.value = true
+  last = 0
+  raf = requestAnimationFrame(tick)
 }
 
 function reset() {
-  playing.value = false
+  stop()
+  elapsed = 0
   t.value = 0
 }
+
+function setMode(next: boolean) {
+  if (vacuum.value === next) return
+  reset()
+  vacuum.value = next
+}
+
+onBeforeUnmount(stop)
 </script>
 
 <template>
@@ -63,10 +102,11 @@ function reset() {
     </svg>
 
     <div class="controls">
-      <button class="chip" :class="{ on: vacuum }" @click="vacuum = true">真空中</button>
-      <button class="chip" :class="{ on: !vacuum }" @click="vacuum = false">有空气阻力（示意）</button>
-      <button class="btn" :disabled="playing" @click="play">▶ 释放</button>
+      <button class="chip" :class="{ on: vacuum }" @click="setMode(true)">真空</button>
+      <button class="chip" :class="{ on: !vacuum }" @click="setMode(false)">有空气阻力（示意）</button>
+      <button class="btn" @click="toggle">{{ playing ? '⏸ 暂停' : '▶ 释放' }}</button>
       <button class="btn ghost" @click="reset">重置</button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
     </div>
 
     <p class="note">
@@ -110,6 +150,7 @@ svg {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
   margin-top: 10px;
 }
 .chip {

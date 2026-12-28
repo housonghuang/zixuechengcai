@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 const gap0 = ref(25)
 const t = ref(0)
 const playing = ref(false)
+const { speed: playbackSpeed } = usePlaybackSpeed()
 
 const REAR_V0 = 20
 const REAR_A = -2
@@ -22,41 +25,69 @@ const catchTime = computed(() => {
 
 const result = computed(() => {
   if (catchTime.value !== null && catchTime.value <= T_END) {
-    return `在 t = ${catchTime.value.toFixed(2)} s 追上`
+    return `经 t = ${catchTime.value.toFixed(2)} s 追上`
   }
-  return `追不上，最小距离 ${(gap0.value - 25).toFixed(1)} m`
+  return `追不上，最小距离 ${Math.max(0, gap0.value - 25).toFixed(1)} m`
 })
 
 const SCALE = 5
 const rearX = computed(() => 70 + sRear.value * SCALE)
 const frontX = computed(() => 70 + (gap0.value + sFront.value) * SCALE)
 
-function play() {
-  if (playing.value) return
-  playing.value = true
-  t.value = 0
-  const start = performance.now()
-  const duration = 2600
-  const step = (now: number) => {
-    const k = Math.min(1, (now - start) / duration)
-    t.value = k * T_END
-    if (k < 1) requestAnimationFrame(step)
-    else playing.value = false
+let raf = 0
+let elapsed = 0
+let last = 0
+const DURATION = 2600
+
+function stop() {
+  playing.value = false
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
+}
+
+function tick(now: number) {
+  if (!playing.value) return
+  if (!last) last = now
+  elapsed += scalePlaybackDelta(Math.min(60, now - last), playbackSpeed.value)
+  last = now
+  const k = Math.min(1, elapsed / DURATION)
+  t.value = k * T_END
+  if (k < 1) raf = requestAnimationFrame(tick)
+  else {
+    raf = 0
+    playing.value = false
   }
-  requestAnimationFrame(step)
+}
+
+function toggle() {
+  if (playing.value) {
+    stop()
+    return
+  }
+  if (t.value >= T_END - 1e-6) {
+    t.value = 0
+    elapsed = 0
+  }
+  playing.value = true
+  last = 0
+  raf = requestAnimationFrame(tick)
 }
 
 function reset() {
-  playing.value = false
+  stop()
+  elapsed = 0
   t.value = 0
 }
+
+onBeforeUnmount(stop)
 </script>
 
 <template>
   <div class="player">
     <div class="head">
       <span class="title">追及问题 · 临界条件</span>
-      <span class="sub">后车 v₀=20 m/s，a=−2 m/s²；前车 v=10 m/s</span>
+      <span class="sub">后车 v₀ = 20 m/s，a = −2 m/s²；前车 v = 10 m/s</span>
     </div>
 
     <svg viewBox="0 0 640 280" role="img" aria-label="追及问题">
@@ -78,7 +109,7 @@ function reset() {
         t = {{ t.toFixed(2) }} s　间距 = {{ gap.toFixed(1) }} m　{{ result }}
       </text>
       <text x="320" y="262" text-anchor="middle" font-size="11" fill="#64748b">
-        速度相等时（t=5 s）间距最小；若此时仍未追上，就永远追不上
+        速度相等时（t = 5 s）间距最小；若此时仍未追上，就永远追不上
       </text>
     </svg>
 
@@ -90,8 +121,9 @@ function reset() {
     </div>
 
     <div class="controls">
-      <button class="btn" :disabled="playing" @click="play">▶ 播放</button>
+      <button class="btn" @click="toggle">{{ playing ? '⏸ 暂停' : '▶ 播放' }}</button>
       <button class="btn ghost" @click="reset">重置</button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
     </div>
 
     <p class="note">
@@ -153,6 +185,8 @@ input[type='range'] {
   margin-top: 10px;
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 .btn {
   border: 0;

@@ -14,6 +14,7 @@ import { unitExercises } from './unitExercises'
 import { exercisesApplications } from './exercisesApplications'
 import { exercisesSupplement } from './exercisesSupplement'
 import { exercisesComprehensive } from './exercisesComprehensive'
+import { exercisesCoach } from './exercisesCoach'
 import { lessonTags, chapterTags } from './tags'
 
 const MotionGraph = defineAsyncComponent(() => import('./anim/MotionGraph.vue'))
@@ -39,6 +40,7 @@ const PursuitGraph = defineAsyncComponent(() => import('./anim/PursuitGraph.vue'
 const NewtonLawsComprehensiveCoach = defineAsyncComponent(
   () => import('./anim/NewtonLawsComprehensiveCoach.vue')
 )
+const LessonCoach = defineAsyncComponent(() => import('./anim/LessonCoach.vue'))
 
 const GRADE = 'g1s1'
 
@@ -85,6 +87,9 @@ for (const [key, list] of Object.entries(exercisesSupplement)) {
 for (const [key, list] of Object.entries(exercisesComprehensive)) {
   allExercises[key] = [...(allExercises[key] ?? []), ...list]
 }
+for (const [key, list] of Object.entries(exercisesCoach)) {
+  allExercises[key] = [...(allExercises[key] ?? []), ...list]
+}
 for (const [lessonId, list] of Object.entries(allExercises)) {
   allExercises[lessonId] = list.map((e) => withTags(e, lessonTags[lessonId] ?? []))
 }
@@ -114,7 +119,30 @@ export const physics: Subject = {
     pursuit: { component: Pursuit },
     'graph-explorer': { component: GraphExplorer },
     'pursuit-graph': { component: PursuitGraph },
-    'newton-laws-comprehensive-coach': { component: NewtonLawsComprehensiveCoach }
+    'newton-laws-comprehensive-coach': { component: NewtonLawsComprehensiveCoach },
+    'particle-coach': { component: LessonCoach, props: { lessonId: 'particle' } },
+    'time-displacement-coach': { component: LessonCoach, props: { lessonId: 'time-displacement' } },
+    'velocity-coach': { component: LessonCoach, props: { lessonId: 'velocity' } },
+    'acceleration-coach': { component: LessonCoach, props: { lessonId: 'acceleration' } },
+    'paper-tape-coach': { component: LessonCoach, props: { lessonId: 'paper-tape' } },
+    'velocity-time-coach': { component: LessonCoach, props: { lessonId: 'velocity-time' } },
+    'displacement-time-coach': { component: LessonCoach, props: { lessonId: 'displacement-time' } },
+    'motion-images-coach': { component: LessonCoach, props: { lessonId: 'motion-images' } },
+    'pursuit-coach': { component: LessonCoach, props: { lessonId: 'pursuit' } },
+    'free-fall-coach': { component: LessonCoach, props: { lessonId: 'free-fall' } },
+    'gravity-elastic-coach': { component: LessonCoach, props: { lessonId: 'gravity-elastic' } },
+    'hooke-law-coach': { component: LessonCoach, props: { lessonId: 'hooke-law' } },
+    'friction-coach': { component: LessonCoach, props: { lessonId: 'friction' } },
+    'force-composition-coach': { component: LessonCoach, props: { lessonId: 'force-composition' } },
+    'force-experiment-coach': { component: LessonCoach, props: { lessonId: 'force-experiment' } },
+    'equilibrium-coach': { component: LessonCoach, props: { lessonId: 'equilibrium' } },
+    'newton-first-coach': { component: LessonCoach, props: { lessonId: 'newton-first' } },
+    'acceleration-experiment-coach': {
+      component: LessonCoach,
+      props: { lessonId: 'acceleration-experiment' }
+    },
+    'newton-third-coach': { component: LessonCoach, props: { lessonId: 'newton-third' } },
+    'weightlessness-coach': { component: LessonCoach, props: { lessonId: 'weightlessness' } }
   },
   exercises: allExercises
 }

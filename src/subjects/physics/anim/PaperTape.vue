@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 const a = ref(1.2)
 const T = 0.1
 const visible = ref(7)
 const playing = ref(false)
+const { speed: playbackSpeed } = usePlaybackSpeed()
 
 const dots = computed(() =>
   Array.from({ length: 7 }, (_, i) => ({
@@ -23,20 +26,46 @@ const accel = computed(
   () => (dots.value[4].x - 2 * dots.value[3].x + dots.value[2].x) / (T * T)
 )
 
-function play() {
-  if (playing.value) return
-  playing.value = true
-  visible.value = 0
-  let i = 0
-  const timer = window.setInterval(() => {
-    i++
-    visible.value = i
-    if (i >= 7) {
-      window.clearInterval(timer)
-      playing.value = false
-    }
-  }, 180)
+let raf = 0
+let elapsed = 0
+let last = 0
+const STEP_MS = 180
+
+function stop() {
+  playing.value = false
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
 }
+
+function tick(now: number) {
+  if (!playing.value) return
+  if (!last) last = now
+  elapsed += scalePlaybackDelta(Math.min(60, now - last), playbackSpeed.value)
+  last = now
+  visible.value = Math.min(7, Math.floor(elapsed / STEP_MS) + 1)
+  if (visible.value >= 7) {
+    stop()
+  } else {
+    raf = requestAnimationFrame(tick)
+  }
+}
+
+function play() {
+  stop()
+  visible.value = 1
+  elapsed = 0
+  playing.value = true
+  last = 0
+  raf = requestAnimationFrame(tick)
+}
+
+function showAll() {
+  stop()
+  visible.value = 7
+}
+
+onBeforeUnmount(stop)
 </script>
 
 <template>
@@ -86,8 +115,9 @@ function play() {
     </div>
 
     <div class="controls">
-      <button class="btn" :disabled="playing" @click="play">▶ 打点</button>
-      <button class="btn ghost" @click="visible = 7">显示全部</button>
+      <button class="btn" :disabled="playing" @click="play">{{ playing ? '⏸ 打点中' : '▶ 打点' }}</button>
+      <button class="btn ghost" @click="showAll">显示全部</button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
     </div>
 
     <p class="note">
@@ -148,6 +178,8 @@ input[type='range'] {
   margin-top: 10px;
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 .btn {
   border: 0;

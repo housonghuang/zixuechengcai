@@ -137,7 +137,7 @@ describe('high school physics compulsory volume 1', () => {
     expect(lessonMindmaps['newton-second-applications']).toContain('g(sinθ + μ cosθ)/(cosθ − μ sinθ)')
   })
 
-  it('小节动画均已注册，共 17 个动画 key', () => {
+  it('小节动画均已注册，共 37 个动画 key', () => {
     const referenced = new Set<string>()
     for (const l of allLessons) {
       for (const a of l.anims ?? []) {
@@ -145,10 +145,58 @@ describe('high school physics compulsory volume 1', () => {
         expect(physics.anims?.[a], `未注册动画 ${a}`).toBeTruthy()
       }
     }
-    expect(referenced.size).toBe(17)
-    expect(Object.keys(physics.anims ?? {})).toHaveLength(17)
+    expect(referenced.size).toBe(37)
+    expect(Object.keys(physics.anims ?? {})).toHaveLength(37)
     expect(referenced.size).toBe(Object.keys(physics.anims ?? {}).length)
     expect(physics.anims?.['newton-laws-comprehensive-coach']?.component).toBeTruthy()
+  })
+
+  it('第一至四章 20 个非专题小节均有例题精讲动画且正文明显扩充', () => {
+    const reference = new Set([
+      'newton-second',
+      'newton-second-applications',
+      'newton-laws-comprehensive'
+    ])
+    const coachLessons = allLessons.filter((l) => !reference.has(l.id))
+    expect(coachLessons).toHaveLength(20)
+    for (const l of coachLessons) {
+      const key = `${l.id}-coach`
+      expect(physics.anims?.[key], `${l.id} 缺少精讲动画`).toBeTruthy()
+      expect(l.anims, l.id).toContain(key)
+      expect(l.body, l.id).toContain('典型例题')
+      expect(l.body, l.id).toContain('例题精讲')
+      expect(l.body.length, l.id).toBeGreaterThan(900)
+      expect(l.body, l.id).toContain('⚠️')
+      expect(l.body, l.id).toContain('🎯')
+    }
+  })
+
+  it('配套重点题型每题带「重点题型」标签且 id 不与旧题库冲突', () => {
+    const lessons = physics.exercises ?? {}
+    const reference = new Set([
+      'newton-second',
+      'newton-second-applications',
+      'newton-laws-comprehensive'
+    ])
+    let total = 0
+    for (const l of allLessons) {
+      const list = lessons[l.id] ?? []
+      const coachIds = list.filter((e) => new RegExp(`^${l.id}-c\\d+$`).test(e.id))
+      if (reference.has(l.id)) continue
+      expect(coachIds.length, l.id).toBeGreaterThanOrEqual(3)
+      for (const ex of coachIds) {
+        expect(ex.tags, ex.id).toContain('重点题型')
+        expect(ex.tags, ex.id).toContain(lessonTags[l.id]?.[0] ?? l.id)
+        expect(ex.analysis?.length, ex.id).toBeGreaterThan(0)
+      }
+      total += coachIds.length
+    }
+    expect(total).toBe(60)
+    const particle = lessons['particle'].find((e) => e.id === 'particle-c1')
+    expect(particle?.answer).toBe('B')
+    const newtonThird = lessons['newton-third'].find((e) => e.id === 'newton-third-c3')
+    expect(newtonThird?.type).toBe('short')
+    expect(newtonThird?.answer).toContain('不正确')
   })
 
   it('物理整卷与第四章单元小整卷可按规格生成', () => {

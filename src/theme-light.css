@@ -2116,3 +2116,164 @@ html.theme-light body {
   fill: #2563eb !important;
   stroke: #1e3a8a !important;
 }
+
+/* 物理：第一至四章通用例题精讲（LessonCoach） */
+.app-root.theme-light .player.lesson-coach .tabs button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.lesson-coach .tabs button.on {
+  background: #dbeafe !important;
+  border-color: #2563eb !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.lesson-coach .qbox,
+.app-root.theme-light .player.lesson-coach .row,
+.app-root.theme-light .player.lesson-coach .step,
+.app-root.theme-light .player.lesson-coach .lc-step-readout {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.lesson-coach .qtitle,
+.app-root.theme-light .player.lesson-coach .qtitle b {
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.lesson-coach .analysis-head {
+  color: #b45309 !important;
+  border-left-color: #d97706 !important;
+}
+.app-root.theme-light .player.lesson-coach .picks button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.lesson-coach .picks button:hover,
+.app-root.theme-light .player.lesson-coach .picks button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player.lesson-coach .picks.opts button b {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.lesson-coach .step.active {
+  background: #fffbeb !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+}
+.app-root.theme-light .player.lesson-coach .step.done {
+  color: #475569 !important;
+  border-color: #94a3b8 !important;
+}
+.app-root.theme-light .player.lesson-coach .row.ok,
+.app-root.theme-light .player.lesson-coach .verdict.ok {
+  background: #f0fdf4 !important;
+  border-color: #86efac !important;
+  color: #166534 !important;
+}
+.app-root.theme-light .player.lesson-coach .row.bad,
+.app-root.theme-light .player.lesson-coach .verdict.bad {
+  background: #fef2f2 !important;
+  border-color: #fca5a5 !important;
+  color: #991b1b !important;
+}
+.app-root.theme-light .player.lesson-coach .row.method {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.lesson-coach .lc-diagram-body svg {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-bg {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-panel {
+  fill: #f1f5f9 !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-grid {
+  stroke: #e2e8f0 !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-axis {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-text {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-muted {
+  fill: #64748b !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-blue {
+  fill: #2563eb !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-blue-s {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-amber {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-amber-s {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-green {
+  fill: #15803d !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-green-s {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-red {
+  fill: #b91c1c !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-red-s {
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-orange {
+  fill: #c2410c !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-orange-s {
+  stroke: #ea580c !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-purple {
+  fill: #7c3aed !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-purple-s {
+  stroke: #7c3aed !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-dot {
+  fill: #d97706 !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-ball {
+  fill: #2563eb !important;
+  stroke: #93c5fd !important;
+}
+.app-root.theme-light .player.lesson-coach svg .lc-arrow {
+  fill: none !important;
+}
+.app-root.theme-light .player.lesson-coach svg text[fill='#ffffff'] {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.lesson-coach svg marker path[fill='#60a5fa'] {
+  fill: #2563eb !important;
+}
+.app-root.theme-light .player.lesson-coach svg marker path[fill='#fbbf24'] {
+  fill: #d97706 !important;
+}
+.app-root.theme-light .player.lesson-coach svg marker path[fill='#34d399'] {
+  fill: #16a34a !important;
+}
+.app-root.theme-light .player.lesson-coach svg marker path[fill='#f87171'] {
+  fill: #dc2626 !important;
+}
+.app-root.theme-light .player.lesson-coach svg marker path[fill='#fb923c'] {
+  fill: #ea580c !important;
+}
+.app-root.theme-light .player.lesson-coach svg marker path[fill='#c084fc'] {
+  fill: #7c3aed !important;
+}
+.app-root.theme-light .player.lesson-coach svg marker path[fill='#94a3b8'] {
+  fill: #64748b !important;
+}

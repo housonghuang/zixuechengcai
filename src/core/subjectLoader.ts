@@ -8,7 +8,7 @@ import {
   type SubjectManifest
 } from './updateManifest'
 
-/** 9 个“年级/学期 + 学科”数据模块的固定加载顺序 */
+/** 10 个“年级/学期 + 学科”数据模块的固定加载顺序 */
 export const SUBJECT_UNIT_KEYS = [
   'g1s1/math',
   'g1s1/physics',
@@ -16,6 +16,7 @@ export const SUBJECT_UNIT_KEYS = [
   'g1s1/biology',
   'g1s2/math',
   'g1s2/physics',
+  'g1s2/chemistry',
   'g6s1/math',
   'g6s2/math',
   'g7s1/math'
@@ -98,13 +99,14 @@ export async function loadProductionSubjects(deps: ProductionLoaderDeps = {}): P
 
 /** 开发/测试环境直接从源码导入，避免依赖构建产物 subjects.json */
 async function loadDevSubjects(): Promise<Subject[]> {
-  const [math, math2, physics, physics2, chemistry, biology, primaryMath, primaryMath2, juniorMath] =
+  const [math, math2, physics, physics2, chemistry, chemistry2, biology, primaryMath, primaryMath2, juniorMath] =
     await Promise.all([
       import('../subjects/math'),
       import('../subjects/math-2'),
       import('../subjects/physics'),
       import('../subjects/physics-2'),
       import('../subjects/chemistry'),
+      import('../subjects/chemistry-2'),
       import('../subjects/biology'),
       import('../subjects/primary-math'),
       import('../subjects/primary-math-2'),
@@ -117,6 +119,7 @@ async function loadDevSubjects(): Promise<Subject[]> {
     biology.biology,
     math2.math2,
     physics2.physics2,
+    chemistry2.chemistry2,
     primaryMath.primaryMath,
     primaryMath2.primaryMath2,
     juniorMath.juniorMath

@@ -48,6 +48,7 @@ export const PAPER_SPECS: Record<string, PaperSpec> = {
   physics: { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 90 * 60 },
   'physics-2': { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 90 * 60 },
   chemistry: { total: 15, basic: 5, medium: 7, hard: 3, shorts: 3, durationSec: 75 * 60 },
+  'chemistry-2': { total: 15, basic: 5, medium: 7, hard: 3, shorts: 3, durationSec: 75 * 60 },
   biology: { total: 16, basic: 4, medium: 8, hard: 4, shorts: 4, durationSec: 75 * 60 },
   math: { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
   'math-2': { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
@@ -190,7 +191,7 @@ function buildPhysicsPaper(all: Tagged[], subjectId = 'physics'): FullPaper {
   return { sections, spec: getPaperSpec(subjectId), durationSec: getPaperSpec(subjectId).durationSec }
 }
 
-function buildChemistryPaper(all: Tagged[]): FullPaper {
+function buildChemistryPaper(all: Tagged[], subjectId = 'chemistry'): FullPaper {
   const used = new Set<string>()
 
   const singleBasic = pick(all, used, (t) => isSingle(t) && byDiff(t, 1), 5)
@@ -215,7 +216,7 @@ function buildChemistryPaper(all: Tagged[]): FullPaper {
     }
   ]
 
-  return { sections, spec: getPaperSpec('chemistry'), durationSec: getPaperSpec('chemistry').durationSec }
+  return { sections, spec: getPaperSpec(subjectId), durationSec: getPaperSpec(subjectId).durationSec }
 }
 
 function buildBiologyPaper(all: Tagged[]): FullPaper {
@@ -417,6 +418,7 @@ export function buildFullPaper(subject: Subject): FullPaper {
   if (subject.id === 'physics') return buildPhysicsPaper(all)
   if (subject.id === 'physics-2') return buildPhysicsPaper(all, 'physics-2')
   if (subject.id === 'chemistry') return buildChemistryPaper(all)
+  if (subject.id === 'chemistry-2') return buildChemistryPaper(all, 'chemistry-2')
   if (subject.id === 'biology') return buildBiologyPaper(all)
   if (subject.id === 'math') return buildMathPaper(all)
   if (subject.id === 'math-2') return buildMathPaper(all, 'math-2')
@@ -648,7 +650,7 @@ export function buildUnitPaper(subject: Subject, chapter: Chapter): Paper | null
     }
   ]
 
-  if (subject.id === 'chemistry' || subject.id === 'biology') {
+  if (subject.id === 'chemistry' || subject.id === 'chemistry-2' || subject.id === 'biology') {
     let fill = pick(all, used, (t) => isFill(t) && byDiff(t, 2), 2)
     if (fill.length < 2) fill = [...fill, ...pick(all, used, isFill, 2 - fill.length)]
     sections.push({

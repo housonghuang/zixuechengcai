@@ -67,6 +67,8 @@ describe('paper specs', () => {
   it('按学科返回整卷规格', () => {
     expect(getPaperSpec('physics')).toEqual(PAPER_SPECS.physics)
     expect(getPaperSpec('chemistry').durationSec).toBe(75 * 60)
+    expect(getPaperSpec('chemistry-2').durationSec).toBe(75 * 60)
+    expect(getPaperSpec('chemistry-2').total).toBe(15)
     expect(getPaperSpec('biology')).toEqual(PAPER_SPECS.biology)
     expect(getPaperSpec('biology').total).toBe(16)
     expect(getPaperSpec('biology').durationSec).toBe(75 * 60)

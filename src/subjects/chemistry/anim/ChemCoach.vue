@@ -3,10 +3,11 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
 import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 import { coachTabs } from './coachData'
+import type { CoachTab } from './coachKit'
 
-const props = defineProps<{ lessonId: string; title?: string }>()
+const props = defineProps<{ lessonId: string; title?: string; tabs?: CoachTab[] }>()
 
-const tabs = computed(() => coachTabs[props.lessonId] ?? [])
+const tabs = computed(() => (props.tabs?.length ? props.tabs : coachTabs[props.lessonId] ?? []))
 const activeKey = ref('')
 const active = computed(() => tabs.value.find((t) => t.key === activeKey.value) ?? tabs.value[0])
 

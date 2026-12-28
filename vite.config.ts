@@ -20,6 +20,7 @@ const SUBJECT_UNITS = [
   { key: 'g1s1/biology', entry: 'g1s1-biology' },
   { key: 'g1s2/math', entry: 'g1s2-math' },
   { key: 'g1s2/physics', entry: 'g1s2-physics' },
+  { key: 'g1s2/chemistry', entry: 'g1s2-chemistry' },
   { key: 'g6s1/math', entry: 'g6s1-math' },
   { key: 'g6s2/math', entry: 'g6s2-math' },
   { key: 'g7s1/math', entry: 'g7s1-math' }

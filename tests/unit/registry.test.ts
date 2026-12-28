@@ -20,7 +20,7 @@ describe('registry', () => {
     await loadAllSubjects()
   })
 
-  it('注册了高中数学（高一上、高一下）、物理（高一上、高一下）、化学、生物、小学六年级数学和初一上册数学', () => {
+  it('注册了高中数学（高一上、高一下）、物理（高一上、高一下）、化学（高一上、高一下）、生物、小学六年级数学和初一上册数学', () => {
     expect(subjects.map((s) => s.id)).toEqual([
       'math',
       'physics',
@@ -28,6 +28,7 @@ describe('registry', () => {
       'biology',
       'math-2',
       'physics-2',
+      'chemistry-2',
       'primary-math',
       'primary-math-2',
       'junior-math'
@@ -41,6 +42,9 @@ describe('registry', () => {
     expect(getSubject('physics-2')?.name).toBe('物理')
     expect(getSubject('physics-2')?.chapters.every((c) => c.gradeId === 'g1s2')).toBe(true)
     expect(getSubject('physics-2')?.chapters).toHaveLength(4)
+    expect(getSubject('chemistry-2')?.name).toBe('化学')
+    expect(getSubject('chemistry-2')?.chapters.every((c) => c.gradeId === 'g1s2')).toBe(true)
+    expect(getSubject('chemistry-2')?.chapters).toHaveLength(4)
     expect(getSubject('primary-math')?.name).toBe('数学')
     expect(getSubject('primary-math')?.chapters.every((c) => c.gradeId === 'g6s1')).toBe(true)
     expect(getSubject('primary-math-2')?.chapters.every((c) => c.gradeId === 'g6s2')).toBe(true)
@@ -76,6 +80,10 @@ describe('registry', () => {
     expect(chapters.length).toBeGreaterThan(0)
     expect(chapters.every((c) => (c.gradeId ?? DEFAULT_GRADE) === 'g1s1')).toBe(true)
     expect(getChaptersForGrade('math', 'g9s9')).toEqual([])
+    const chemistry2 = getChaptersForGrade('chemistry-2', 'g1s2')
+    expect(chemistry2).toHaveLength(4)
+    expect(chemistry2.map((c) => c.id)).toEqual(['ch5', 'ch6', 'ch7', 'ch8'])
+    expect(getSubjectsForGrade('g1s2').map((s) => s.id)).toEqual(['math-2', 'physics-2', 'chemistry-2'])
     const biologyChapters = getChaptersForGrade('biology', 'g1s1')
     expect(biologyChapters).toHaveLength(6)
     expect(biologyChapters.every((c) => (c.gradeId ?? DEFAULT_GRADE) === 'g1s1')).toBe(true)

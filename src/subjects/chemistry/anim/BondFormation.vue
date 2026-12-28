@@ -1,15 +1,66 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 type Mode = 'ionic' | 'polar' | 'nonpolar'
 
 const mode = ref<Mode>('ionic')
 const playing = ref(false)
+const progress = ref(0)
+const { speed: playbackSpeed } = usePlaybackSpeed()
+
+const DURATION_MS = 900
+let raf = 0
+let last = 0
+
+function stopRaf() {
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
+}
+
+function tick(now: number) {
+  if (!playing.value) return
+  if (!last) last = now
+  const dt = Math.min(100, now - last)
+  last = now
+  progress.value = Math.min(
+    1,
+    progress.value + scalePlaybackDelta(dt, playbackSpeed.value) / DURATION_MS
+  )
+  if (progress.value >= 1) {
+    playing.value = false
+    stopRaf()
+    return
+  }
+  raf = requestAnimationFrame(tick)
+}
+
+function toggle() {
+  if (playing.value) {
+    playing.value = false
+    stopRaf()
+    return
+  }
+  if (progress.value >= 1) progress.value = 0
+  playing.value = true
+  last = 0
+  raf = requestAnimationFrame(tick)
+}
+
+function reset() {
+  stopRaf()
+  playing.value = false
+  progress.value = 0
+}
 
 function pick(m: Mode) {
   mode.value = m
-  playing.value = false
+  reset()
 }
+
+onBeforeUnmount(reset)
 
 /** 环形排布价电子 */
 function ring(cx: number, cy: number, r: number, count: number) {
@@ -22,6 +73,12 @@ function ring(cx: number, cy: number, r: number, count: number) {
 }
 
 const clStatic = computed(() => ring(430, 190, 54, mode.value === 'polar' ? 6 : 7))
+const bonded = computed(() => progress.value >= 0.5)
+const ionX = computed(() => 224 + (378 - 224) * progress.value)
+const polarX1 = computed(() => 240 + (312 - 240) * progress.value)
+const polarX2 = computed(() => 378 + (338 - 378) * progress.value)
+const nonpolarX1 = computed(() => 250 + (298 - 250) * progress.value)
+const nonpolarX2 = computed(() => 370 + (322 - 370) * progress.value)
 </script>
 
 <template>
@@ -46,15 +103,12 @@ const clStatic = computed(() => ring(430, 190, 54, mode.value === 'polar' ? 6 : 
         <text x="430" y="190" text-anchor="middle" dominant-baseline="central" font-size="20" fill="#0f172a">Cl</text>
 
         <circle v-for="(d, i) in clStatic" :key="'c' + i" :cx="d.x" :cy="d.y" r="4" fill="#fbbf24" />
-        <g
-          :transform="playing ? 'translate(378,190)' : 'translate(224,190)'"
-          style="transition: transform 0.9s ease"
-        >
+        <g :transform="`translate(${ionX},190)`">
           <circle r="5" fill="#fbbf24" stroke="#f59e0b" stroke-width="1" />
         </g>
 
-        <text v-if="playing" x="170" y="122" text-anchor="middle" font-size="18" fill="#86efac">Na⁺</text>
-        <text v-if="playing" x="430" y="122" text-anchor="middle" font-size="18" fill="#fca5a5">Cl⁻</text>
+        <text v-if="bonded" x="170" y="122" text-anchor="middle" font-size="18" fill="#86efac">Na⁺</text>
+        <text v-if="bonded" x="430" y="122" text-anchor="middle" font-size="18" fill="#fca5a5">Cl⁻</text>
         <text x="300" y="300" text-anchor="middle" font-size="13" fill="#cbd5e1">
           Na 失去 1 个电子，Cl 得到 1 个电子 → 形成离子键
         </text>
@@ -68,21 +122,15 @@ const clStatic = computed(() => ring(430, 190, 54, mode.value === 'polar' ? 6 : 
         <text x="430" y="190" text-anchor="middle" dominant-baseline="central" font-size="20" fill="#0f172a">Cl</text>
 
         <circle v-for="(d, i) in clStatic" :key="'p' + i" :cx="d.x" :cy="d.y" r="4" fill="#fbbf24" />
-        <g
-          :transform="playing ? 'translate(312,190)' : 'translate(240,190)'"
-          style="transition: transform 0.9s ease"
-        >
+        <g :transform="`translate(${polarX1},190)`">
           <circle r="5" fill="#fbbf24" stroke="#f59e0b" stroke-width="1" />
         </g>
-        <g
-          :transform="playing ? 'translate(338,190)' : 'translate(378,190)'"
-          style="transition: transform 0.9s ease"
-        >
+        <g :transform="`translate(${polarX2},190)`">
           <circle r="5" fill="#fbbf24" stroke="#f59e0b" stroke-width="1" />
         </g>
 
-        <text v-if="playing" x="190" y="122" text-anchor="middle" font-size="15" fill="#fca5a5">δ+</text>
-        <text v-if="playing" x="430" y="122" text-anchor="middle" font-size="15" fill="#86efac">δ−</text>
+        <text v-if="bonded" x="190" y="122" text-anchor="middle" font-size="15" fill="#fca5a5">δ+</text>
+        <text v-if="bonded" x="430" y="122" text-anchor="middle" font-size="15" fill="#86efac">δ−</text>
         <text x="300" y="300" text-anchor="middle" font-size="13" fill="#cbd5e1">
           共用电子对偏向 Cl → 极性共价键
         </text>
@@ -95,16 +143,10 @@ const clStatic = computed(() => ring(430, 190, 54, mode.value === 'polar' ? 6 : 
         <circle cx="420" cy="190" r="46" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" />
         <text x="420" y="190" text-anchor="middle" dominant-baseline="central" font-size="19" fill="#0f172a">H</text>
 
-        <g
-          :transform="playing ? 'translate(298,190)' : 'translate(250,190)'"
-          style="transition: transform 0.9s ease"
-        >
+        <g :transform="`translate(${nonpolarX1},190)`">
           <circle r="5" fill="#fbbf24" stroke="#f59e0b" stroke-width="1" />
         </g>
-        <g
-          :transform="playing ? 'translate(322,190)' : 'translate(370,190)'"
-          style="transition: transform 0.9s ease"
-        >
+        <g :transform="`translate(${nonpolarX2},190)`">
           <circle r="5" fill="#fbbf24" stroke="#f59e0b" stroke-width="1" />
         </g>
 
@@ -119,7 +161,9 @@ const clStatic = computed(() => ring(430, 190, 54, mode.value === 'polar' ? 6 : 
     </svg>
 
     <div class="controls">
-      <button class="btn" @click="playing = !playing">{{ playing ? '重置' : '▶ 演示成键' }}</button>
+      <button class="btn" @click="toggle">{{ playing ? '⏸ 暂停' : '▶ 演示成键' }}</button>
+      <button class="btn ghost" @click="reset">重置</button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
     </div>
 
     <p class="note">
@@ -185,6 +229,10 @@ svg {
 }
 .controls {
   margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 .btn {
   appearance: none;
@@ -200,6 +248,13 @@ svg {
 }
 .btn:hover {
   background: #2563eb;
+}
+.btn.ghost {
+  background: #334155;
+  color: #cbd5e1;
+}
+.btn.ghost:hover {
+  background: #475569;
 }
 .note {
   font-size: 12px;

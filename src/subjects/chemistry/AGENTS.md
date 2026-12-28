@@ -24,6 +24,7 @@ src/subjects/chemistry/
 ├─ exercisesMole.ts             # 物质的量高考常考配套题（重点题型）
 ├─ exercisesIron.ts             # 铁三角高考常考配套题（重点题型）
 ├─ exercisesIronAcidBase.ts     # 铁的化合物与酸碱盐高考常考配套题（重点题型）
+├─ exercisesCoach.ts            # 第一至四章 15 个非参考小节配套重点题型（60 题，均带重点题型标签）
 ├─ exercisesComprehensive.ts    # 高考题型多问综合题
 ├─ chapterExercises.ts          # 按 chapterId 组织的单元过关练习
 ├─ tags.ts                      # 知识点标签（按小节继承）
@@ -31,6 +32,11 @@ src/subjects/chemistry/
 ├─ lessonMindmaps.ts            # 按 lessonId 组织的小节导图
 ├─ types.ts                     # 化学专用类型（Species / Transfer / Reaction）
 └─ anim/                        # 化学动画组件
+   ├─ ChemCoach.vue             # 通用例题精讲组件（自测作答 / 分步解析 / 方法提炼 / 倍速播放）
+   ├─ coachKit.ts               # 精讲数据类型与选项工具
+   ├─ coachData.ts              # 精讲数据聚合（coachTabs / coachLessonIds）
+   ├─ coachDataCh1.ts ~ coachDataCh4.ts  # 第一至四章 15 个小节的精讲数据（共 60 个标签页）
+   └─ ...                       # 各小节动画与专题精讲组件
 ```
 
 ---
@@ -132,6 +138,7 @@ anims: { 'my-anim': { component: MyAnim } }
 - `subjects/chemistry/exercisesMole.ts`：物质的量高考常考配套题（默认 2，全部带 `重点题型` 标签）
 - `subjects/chemistry/exercisesIron.ts`：铁三角高考常考配套题（默认 2，全部带 `重点题型` 标签）
 - `subjects/chemistry/exercisesIronAcidBase.ts`：铁的化合物与酸碱盐高考常考配套题（默认 2，全部带 `重点题型` 标签）
+- `subjects/chemistry/exercisesCoach.ts`：第一至四章 15 个非参考小节配套重点题型（每节 4 题，共 60 题，全部带 `重点题型` 标签）
 
 题目字段和练习通用展示规则见根目录 `AGENTS.md` 的「题库通用字段与展示规则」。
 
@@ -149,9 +156,14 @@ anims: { 'my-anim': { component: MyAnim } }
 
 ---
 
-## 化学动画清单（21 个）
+## 化学动画清单（37 个）
 
-丁达尔效应、离子方程式拆与不拆、电子转移、双线桥、钠与水、实验室制氯气、氯水成分与漂白、焰色试验、物质的量换算、物质的量例题精讲（MoleCoach）、配制溶液、铁三角、铁与稀硝酸的“量”、铁三角例题精讲（IronTriangleCoach）、铁价类二维图、铁的化合物与酸碱盐例题精讲（IronAcidBaseCoach）、Fe(OH)₂ 变色、铝热反应、核外电子排布、元素周期律、化学键形成。
+丁达尔效应、离子方程式拆与不拆、电子转移、双线桥、钠与水、实验室制氯气、氯水成分与漂白、焰色试验、元素周期表（PeriodicTable）、物质的量换算、物质的量例题精讲（MoleCoach）、配制溶液、铁三角、铁与稀硝酸的“量”、铁三角例题精讲（IronTriangleCoach）、铁价类二维图、铁的化合物与酸碱盐例题精讲（IronAcidBaseCoach）、Fe(OH)₂ 变色、铝热反应、核外电子排布、元素周期律、化学键形成，以及第一至四章 15 个非参考小节的通用例题精讲 `<lessonId>-coach`（`ChemCoach`）。
+
+- 通用例题精讲 `ChemCoach.vue`：`chemistry/index.ts` 为 `classification`、`ions`、`redox`、`sodium`、`sodium-amount`、`chlorine`、`chlorine-water`、`flame-test`、`solution-prep`、`feoh2`、`iron-experiment`、`metals`、`atom`、`periodic-law`、`bond` 共 15 个小节分别注册 `<lessonId>-coach`（均带 `props: { lessonId, title: '例题精讲' }`，不配语音）。数据按章拆在 `coachDataCh1.ts` ~ `coachDataCh4.ts`，每节 4 个标签页共 60 页；每页含单选自测（错误提示）、4 步以上分步解析、SVG 示意图、答案解析与方法提炼；自动分步播放支持 `0.2× / 0.5× / 1× / 2×` 倍速（`PlaybackSpeedControl.vue` + `scalePlaybackDelta()`），可点步骤/上一步/下一步/重置，暂停/切换标签/切换小节/卸载清理 rAF；浅色覆盖在 `src/theme-light.css` 的 `.player.chem-coach` 段落（组件根类同时复用 `.player.lesson-coach` 通用覆盖）。
+- 15 个小节正文均已对齐铁三角标准：扩写知识点、方法总结、对比表格、`> ⚠️` 易错、`> 🎯` 高考常考、`### 典型例题` 与 `> 📌 例题精讲` 指引；`equations.ts` 补充了 `redox`（歧化反应）、`chlorine`（漂白粉失效）、`metals`（Al₂O₃ 与酸/碱）、`iron-experiment` 等离子/普通方程式对照，正文分子方程式与 `equations.ts` 完全一致。
+- 配套重点题型：`exercisesCoach.ts` 为上述 15 个小节各新增 4 题（id `<lessonId>-c1` ~ `<lessonId>-c4`，共 60 题，全部带 `重点题型` 标签）；其中 11 道可自动判分 short 题（`classification-c4`、`ions-c4`、`redox-c4`、`sodium-c4`、`sodium-amount-c4`、`chlorine-c4`、`chlorine-water-c4`、`solution-prep-c4`、`feoh2-c4`、`iron-experiment-c4`、`metals-c4`）已加入 `AUTO_GRADABLE_SHORT`。`exercisesComprehensive.ts` 新增 5 道多问综合题（`chlorine-water-3`、`flame-test-4`、`iron-experiment-7`、`atom-10`、`bond-10`，均带 `重点题型`），综合题总数 23 道。
+- 旧动画补齐播放倍速与 rAF 清理：`SodiumWater.vue`、`SolutionPrep.vue`、`ColorChange.vue`、`ReactionPlayer.vue`、`Thermite.vue`、`IronNitric.vue`、`BondFormation.vue`、`ChlorinePrep.vue` 全部由 `setTimeout/setInterval` 或 CSS 动画改为 rAF 推进，接入 `PlaybackSpeedControl.vue` + `scalePlaybackDelta()`，支持四档倍速，暂停/重置/切换/卸载清理 rAF；CSS 动画时长（钠与水游动气泡、Fe(OH)₂ 变色、铝热火花与铁水、铁与稀硝酸气泡等）随倍速按比例缩放。
 
 - 铁的化合物与酸碱盐例题精讲：`IronAcidBaseCoach.vue`（`iron-acid-base` 小节的 `anims: ['valence-grid', 'iron-ab-coach']`），不配语音；7 个标签页分别对应“例 1 价类二维图（可点击网格 + 类别判断）”“例 2 铁的氧化物（FeO/Fe₂O₃/Fe₃O₄ 样品切换）”“例 3 铁的氢氧化物（Fe(OH)₂/Fe(OH)₃ 对比 + 氧化变色示意）”“例 4 Fe³⁺ 氧化性与 Fe²⁺ 还原性（8 个反应切换 + Cu + FeCl₃ 溶液变蓝绿动画，接入播放倍速）”“例 5 除杂试剂（5 种方案切换）”“例 6 配制与保存（6 种操作/蒸干产物切换）”“例 7 铁盐计算（n(Cu) 滑块 + 守恒法解析）”；每页均有“答案解析 / 方法提炼”，浅色覆盖在 `theme-light.css` 的 `.player.iron-ab`。
 - 铁的化合物配套练习：`exercisesIronAcidBase.ts` 16 题（`iron-acid-base-12` ~ `iron-acid-base-27`，全部带 `重点题型` 标签）+ `exercisesComprehensive.ts` 2 道多问综合题（`iron-acid-base-28` 废液回收流程、`iron-acid-base-29` Fe³⁺/Cu²⁺ 混合液加铁粉计算，`重点题型`）。`iron-acid-base` 的正文方程式已接入 `equations.ts`（默认展示离子方程式，可切换普通方程式）。
@@ -168,16 +180,18 @@ anims: { 'my-anim': { component: MyAnim } }
 
 - 化学离子方程式的 `.eq-pair` 使用浅蓝底 + 深蓝字；符号键盘 `.pad` 使用浅灰面板 + 白色按键；铁三角连线文字用深色字 + 白色描边。
 - 价类二维图行首价态块使用更深的底色 + 白字；Fe(OH)₂ 变色烧杯使用淡蓝底、烧杯轮廓和颗粒描边，白色沉淀不再融进背景。
+- 通用例题精讲 `ChemCoach` 在 `theme-light.css` 的 `.player.chem-coach` 段落补充了 `.lc-diagram-body`、`.lc-panel-on`、`.lc-progress`、`.lc-step-readout`、`.cc-case-detail` 等浅色覆盖。
 
 ---
 
 ## 整卷 / 单元过关 / 题库状态
 
-- 化学必修第一册 + 附录：**4 章 + 附录，共 21 节**，269 道题（练习 226 + 单元过关 43）。
-- 化学练习题：**226 道**（含 **23 道多选**），单元过关 **43 道**。
-- 化学难度分布：基础 72、中档 159、拔高 38。
-- 化学动画：**21 个**。
-- 多问综合大题：化学 18 道（每题 2~4 问，含分步详解）。
+- 化学必修第一册 + 附录：**4 章 + 附录，共 21 节**，334 道题（练习 291 + 单元过关 43）。
+- 化学练习题：**291 道**（含 **32 道多选**），单元过关 **43 道**。
+- 化学难度分布：基础 108、中档 183、拔高 43。
+- 化学动画：**37 个**（22 个既有/专题动画 + 15 个通用例题精讲 `<lessonId>-coach`）。
+- 化学重点题型：全学科带 `重点题型` 标签共 **119 题**（练习部分：`exercisesMole.ts` 18 题、`exercisesIron.ts` 18 题、`exercisesIronAcidBase.ts` 18 题、`exercisesCoach.ts` 60 题、`exercisesComprehensive.ts` 5 题）。
+- 多问综合大题：化学 **23 道**（每题 2~4 问，含分步详解）。
 - 附录 3 节为纯查阅资料（无练习）。
 - 单元过关：有 2 道以上综合题的章节使用章节小整卷，化学 60 分/30 分钟；否则回退到 10 题短测；按 80% 通过。
 - 整卷限时训练：化学 **15 题 / 75 分钟**，满分 100，难度约 3:5:2：单选 10×3 + 非选择 5×14；整卷按 60% 达标；多选漏选给一半分，综合大题交卷后自评并计入总分。

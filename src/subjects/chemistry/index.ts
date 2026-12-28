@@ -9,6 +9,7 @@ import { exercisesComprehensive } from './exercisesComprehensive'
 import { exercisesMole } from './exercisesMole'
 import { exercisesIron } from './exercisesIron'
 import { exercisesIronAcidBase } from './exercisesIronAcidBase'
+import { exercisesCoach } from './exercisesCoach'
 import { exercisesMore } from './exercisesMore'
 import { mindmaps } from './mindmaps'
 import { lessonMindmaps } from './lessonMindmaps'
@@ -38,22 +39,46 @@ const Thermite = defineAsyncComponent(() => import('./anim/Thermite.vue'))
 const PeriodicTableWidget = defineAsyncComponent(() => import('./anim/PeriodicTable.vue'))
 const FlameTestWidget = defineAsyncComponent(() => import('./anim/FlameTest.vue'))
 const ChlorineWaterWidget = defineAsyncComponent(() => import('./anim/ChlorineWater.vue'))
+const ChemCoach = defineAsyncComponent(() => import('./anim/ChemCoach.vue'))
+
+const COACH_LESSONS = [
+  'classification',
+  'ions',
+  'redox',
+  'sodium',
+  'sodium-amount',
+  'chlorine',
+  'chlorine-water',
+  'flame-test',
+  'solution-prep',
+  'feoh2',
+  'iron-experiment',
+  'metals',
+  'atom',
+  'periodic-law',
+  'bond'
+] as const
 
 /** 不写在 content.ts 里的附加动画，按 lessonId 挂载 */
 const extraAnims: Record<string, string[]> = {
-  classification: ['tyndall'],
-  ions: ['ion-split'],
-  redox: ['redox-bridge'],
-  sodium: ['sodium-water'],
-  chlorine: ['chlorine-prep'],
+  classification: ['tyndall', 'classification-coach'],
+  ions: ['ion-split', 'ions-coach'],
+  redox: ['redox-bridge', 'redox-coach'],
+  sodium: ['sodium-water', 'sodium-coach'],
+  'sodium-amount': ['sodium-amount-coach'],
+  chlorine: ['chlorine-prep', 'chlorine-coach'],
+  'chlorine-water': ['chlorine-water-coach'],
+  'flame-test': ['flame-test-coach'],
   mol: ['mole-concept', 'mole-coach'],
-  'solution-prep': ['solution-prep'],
+  'solution-prep': ['solution-prep', 'solution-prep-coach'],
   'iron-triangle': ['iron-nitric', 'iron-triangle-coach'],
   'iron-acid-base': ['valence-grid', 'iron-ab-coach'],
-  'periodic-law': ['periodic-trend'],
-  atom: ['atomic-shells'],
-  bond: ['bond-formation'],
-  metals: ['thermite']
+  feoh2: ['feoh2-coach'],
+  'iron-experiment': ['iron-experiment-coach'],
+  metals: ['thermite', 'metals-coach'],
+  atom: ['atomic-shells', 'atom-coach'],
+  'periodic-law': ['periodic-trend', 'periodic-law-coach'],
+  bond: ['bond-formation', 'bond-coach']
 }
 
 const AUTO_GRADABLE_SHORT = new Set([
@@ -65,7 +90,18 @@ const AUTO_GRADABLE_SHORT = new Set([
   'iron-acid-base-6',
   'feoh2-6',
   'metals-6',
-  'ch3-u7'
+  'ch3-u7',
+  'classification-c4',
+  'ions-c4',
+  'redox-c4',
+  'sodium-c4',
+  'sodium-amount-c4',
+  'chlorine-c4',
+  'chlorine-water-c4',
+  'solution-prep-c4',
+  'feoh2-c4',
+  'iron-experiment-c4',
+  'metals-c4'
 ])
 
 function withDifficulty(list: Exercise[], fallback: 1 | 2 | 3, tags: string[] = []): Exercise[] {
@@ -127,6 +163,12 @@ for (const [key, list] of Object.entries(exercisesIron)) {
   ]
 }
 for (const [key, list] of Object.entries(exercisesIronAcidBase)) {
+  allExercises[key] = [
+    ...(allExercises[key] ?? []),
+    ...withDifficulty(list, 2, lessonTags[key] ?? [])
+  ]
+}
+for (const [key, list] of Object.entries(exercisesCoach)) {
   allExercises[key] = [
     ...(allExercises[key] ?? []),
     ...withDifficulty(list, 2, lessonTags[key] ?? [])
@@ -214,7 +256,13 @@ export const chemistry: Subject = {
     },
     'chlorine-water': {
       component: ChlorineWaterWidget
-    }
+    },
+    ...Object.fromEntries(
+      COACH_LESSONS.map((lessonId) => [
+        `${lessonId}-coach`,
+        { component: ChemCoach, props: { lessonId, title: '例题精讲' } }
+      ])
+    )
   },
   exercises: allExercises
 }

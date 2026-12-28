@@ -1,35 +1,82 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 const playing = ref(false)
 const stage = ref(-1)
-let timers: number[] = []
+const { speed: playbackSpeed } = usePlaybackSpeed()
 
 const stages = ['① 浮在水面', '② 熔成小球', '③ 四处游动', '④ 发出嘶响', '⑤ 溶液变红']
+const bubbles = [
+  { cx: 285, cy: 235, r: 4, delay: 0 },
+  { cx: 305, cy: 245, r: 3, delay: 200 },
+  { cx: 330, cy: 238, r: 5, delay: 400 },
+  { cx: 355, cy: 248, r: 3, delay: 150 },
+  { cx: 375, cy: 232, r: 4, delay: 550 }
+]
+const STAGE_TIMES = [0, 650, 1300, 1950, 2600]
+const TOTAL_MS = 3400
 
-function play() {
-  if (playing.value) return
+let raf = 0
+let last = 0
+let elapsed = 0
+
+function stopRaf() {
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
+}
+
+function tick(now: number) {
+  if (!playing.value) return
+  if (!last) last = now
+  const dt = Math.min(100, now - last)
+  last = now
+  elapsed += scalePlaybackDelta(dt, playbackSpeed.value)
+  let next = 0
+  for (let i = STAGE_TIMES.length - 1; i >= 0; i--) {
+    if (elapsed >= STAGE_TIMES[i]) {
+      next = i
+      break
+    }
+  }
+  stage.value = next
+  if (elapsed >= TOTAL_MS) {
+    stage.value = stages.length - 1
+    playing.value = false
+    stopRaf()
+    return
+  }
+  raf = requestAnimationFrame(tick)
+}
+
+function toggle() {
+  if (playing.value) {
+    playing.value = false
+    stopRaf()
+    return
+  }
+  if (elapsed >= TOTAL_MS) reset()
+  if (stage.value < 0) stage.value = 0
   playing.value = true
-  stage.value = 0
-  timers = [
-    window.setTimeout(() => (stage.value = 1), 650),
-    window.setTimeout(() => (stage.value = 2), 1300),
-    window.setTimeout(() => (stage.value = 3), 1950),
-    window.setTimeout(() => (stage.value = 4), 2600),
-    window.setTimeout(() => (playing.value = false), 3400)
-  ]
+  last = 0
+  raf = requestAnimationFrame(tick)
 }
 
 function reset() {
-  timers.forEach((t) => clearTimeout(t))
-  timers = []
+  stopRaf()
   playing.value = false
   stage.value = -1
+  elapsed = 0
 }
 
-onUnmounted(reset)
+onBeforeUnmount(reset)
 
 const waterColor = computed(() => (stage.value >= 4 ? '#f9a8d4' : '#bfdbfe'))
+const swimDuration = computed(() => `${3.2 / playbackSpeed.value}s`)
+const riseDuration = computed(() => `${1.3 / playbackSpeed.value}s`)
+const fillDuration = computed(() => `${1.4 / playbackSpeed.value}s`)
 </script>
 
 <template>
@@ -47,7 +94,15 @@ const waterColor = computed(() => (stage.value >= 4 ? '#f9a8d4' : '#bfdbfe'))
         stroke-width="4"
         stroke-linecap="round"
       />
-      <rect x="230" y="140" width="180" height="124" rx="4" :fill="waterColor" style="transition: fill 1.4s" />
+      <rect
+        x="230"
+        y="140"
+        width="180"
+        height="124"
+        rx="4"
+        :fill="waterColor"
+        :style="{ transitionProperty: 'fill', transitionDuration: fillDuration }"
+      />
       <line x1="230" y1="140" x2="410" y2="140" stroke="#e2e8f0" stroke-width="2" opacity="0.7" />
 
       <text x="320" y="108" text-anchor="middle" font-size="12" fill="#94a3b8">
@@ -55,15 +110,29 @@ const waterColor = computed(() => (stage.value >= 4 ? '#f9a8d4' : '#bfdbfe'))
       </text>
 
       <!-- 钠 -->
-      <circle class="na" cx="320" cy="132" r="12" fill="#cbd5e1" stroke="#64748b" stroke-width="2" />
+      <circle
+        class="na"
+        cx="320"
+        cy="132"
+        r="12"
+        fill="#cbd5e1"
+        stroke="#64748b"
+        stroke-width="2"
+        :style="{ animationDuration: swimDuration }"
+      />
 
       <!-- 气泡 -->
       <g v-if="playing">
-        <circle class="bubble" cx="285" cy="235" r="4" fill="#e2e8f0" style="animation-delay: 0s" />
-        <circle class="bubble" cx="305" cy="245" r="3" fill="#e2e8f0" style="animation-delay: 0.2s" />
-        <circle class="bubble" cx="330" cy="238" r="5" fill="#e2e8f0" style="animation-delay: 0.4s" />
-        <circle class="bubble" cx="355" cy="248" r="3" fill="#e2e8f0" style="animation-delay: 0.15s" />
-        <circle class="bubble" cx="375" cy="232" r="4" fill="#e2e8f0" style="animation-delay: 0.55s" />
+        <circle
+          v-for="b in bubbles"
+          :key="b.cx"
+          class="bubble"
+          :cx="b.cx"
+          :cy="b.cy"
+          :r="b.r"
+          fill="#e2e8f0"
+          :style="{ animationDelay: `${b.delay / 1000 / playbackSpeed}s`, animationDuration: riseDuration }"
+        />
       </g>
 
       <text x="320" y="304" text-anchor="middle" font-size="14" font-weight="700" fill="#fbbf24">
@@ -72,8 +141,9 @@ const waterColor = computed(() => (stage.value >= 4 ? '#f9a8d4' : '#bfdbfe'))
     </svg>
 
     <div class="controls">
-      <button class="btn" :disabled="playing" @click="play">▶ 播放</button>
+      <button class="btn" @click="toggle">{{ playing ? '⏸ 暂停' : '▶ 播放' }}</button>
       <button class="btn ghost" @click="reset">重置</button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
     </div>
     <p class="note">现象记忆：<b>浮、熔、游、响、红</b>。钠密度比水小、熔点低、反应放热、生成 NaOH 使酚酞变红。</p>
   </div>
@@ -157,6 +227,10 @@ svg.playing .bubble {
 }
 .controls {
   margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 .btn {
   appearance: none;
@@ -180,7 +254,6 @@ svg.playing .bubble {
 .btn.ghost {
   background: #334155;
   color: #cbd5e1;
-  margin-left: 8px;
 }
 .btn.ghost:hover {
   background: #475569;

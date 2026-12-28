@@ -1,15 +1,31 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 const stages = [
   { color: '#f8fafc', pcolor: '#e2e8f0', label: '① 白色沉淀  Fe(OH)₂', eq: 'FeCl₂ + 2NaOH = Fe(OH)₂↓ + 2NaCl' },
   { color: '#7f9a8e', pcolor: '#8aa79a', label: '② 部分氧化 → 灰绿色', eq: '4Fe(OH)₂ + O₂ + 2H₂O = 4Fe(OH)₃（部分）' },
   { color: '#a0522d', pcolor: '#b45309', label: '③ 完全氧化 → 红褐色 Fe(OH)₃', eq: '4Fe(OH)₂ + O₂ + 2H₂O = 4Fe(OH)₃' }
 ]
+const STAGE_TIMES = [0, 1400, 3000]
+const TOTAL_MS = 3000
+const particles = [
+  { cx: 280, cy: 220, r: 5 },
+  { cx: 320, cy: 235, r: 6 },
+  { cx: 360, cy: 215, r: 5 },
+  { cx: 300, cy: 200, r: 4 },
+  { cx: 345, cy: 195, r: 4 },
+  { cx: 255, cy: 240, r: 4 },
+  { cx: 390, cy: 240, r: 4 }
+]
 
 const idx = ref(-1)
 const running = ref(false)
-let timers: number[] = []
+const { speed: playbackSpeed } = usePlaybackSpeed()
+let raf = 0
+let last = 0
+let elapsed = 0
 
 const liquidColor = computed(() => (idx.value >= 0 ? stages[idx.value].color : '#f8fafc'))
 const particleColor = computed(() => (idx.value >= 0 ? stages[idx.value].pcolor : '#e2e8f0'))
@@ -19,28 +35,58 @@ const label = computed(() =>
 const eqText = computed(() =>
   idx.value >= 0 ? stages[idx.value].eq : 'FeCl₂ + 2NaOH = Fe(OH)₂↓ + 2NaCl'
 )
+const fillDuration = computed(() => `${1.2 / playbackSpeed.value}s`)
 
-function play() {
-  if (running.value) return
+function stopRaf() {
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
+}
+
+function tick(now: number) {
+  if (!running.value) return
+  if (!last) last = now
+  const dt = Math.min(100, now - last)
+  last = now
+  elapsed += scalePlaybackDelta(dt, playbackSpeed.value)
+  let next = 0
+  for (let i = STAGE_TIMES.length - 1; i >= 0; i--) {
+    if (elapsed >= STAGE_TIMES[i]) {
+      next = i
+      break
+    }
+  }
+  idx.value = next
+  if (elapsed >= TOTAL_MS) {
+    idx.value = stages.length - 1
+    running.value = false
+    stopRaf()
+    return
+  }
+  raf = requestAnimationFrame(tick)
+}
+
+function toggle() {
+  if (running.value) {
+    running.value = false
+    stopRaf()
+    return
+  }
+  if (elapsed >= TOTAL_MS) reset()
+  if (idx.value < 0) idx.value = 0
   running.value = true
-  idx.value = 0
-  timers.push(window.setTimeout(() => (idx.value = 1), 1400))
-  timers.push(
-    window.setTimeout(() => {
-      idx.value = 2
-      running.value = false
-    }, 3000)
-  )
+  last = 0
+  raf = requestAnimationFrame(tick)
 }
 
 function reset() {
-  timers.forEach((t) => clearTimeout(t))
-  timers = []
+  stopRaf()
   running.value = false
   idx.value = -1
+  elapsed = 0
 }
 
-onUnmounted(reset)
+onBeforeUnmount(reset)
 </script>
 
 <template>
@@ -67,17 +113,24 @@ onUnmounted(reset)
         height="110"
         rx="6"
         :fill="liquidColor"
-        style="transition: fill 1.2s ease"
+        :style="{
+          transitionProperty: 'fill',
+          transitionTimingFunction: 'ease',
+          transitionDuration: fillDuration
+        }"
       />
       <line x1="230" y1="150" x2="410" y2="150" stroke="#cbd5e1" stroke-width="2" />
       <g opacity="0.85">
-        <circle class="particle" cx="280" cy="220" r="5" :fill="particleColor" style="transition: fill 1.2s" />
-        <circle class="particle" cx="320" cy="235" r="6" :fill="particleColor" style="transition: fill 1.2s" />
-        <circle class="particle" cx="360" cy="215" r="5" :fill="particleColor" style="transition: fill 1.2s" />
-        <circle class="particle" cx="300" cy="200" r="4" :fill="particleColor" style="transition: fill 1.2s" />
-        <circle class="particle" cx="345" cy="195" r="4" :fill="particleColor" style="transition: fill 1.2s" />
-        <circle class="particle" cx="255" cy="240" r="4" :fill="particleColor" style="transition: fill 1.2s" />
-        <circle class="particle" cx="390" cy="240" r="4" :fill="particleColor" style="transition: fill 1.2s" />
+        <circle
+          v-for="p in particles"
+          :key="p.cx"
+          class="particle"
+          :cx="p.cx"
+          :cy="p.cy"
+          :r="p.r"
+          :fill="particleColor"
+          :style="{ transitionProperty: 'fill', transitionDuration: fillDuration }"
+        />
       </g>
       <text x="320" y="105" text-anchor="middle" font-size="14" fill="#94a3b8">
         FeCl₂ 溶液 + NaOH
@@ -87,8 +140,9 @@ onUnmounted(reset)
     <div class="stage-label">{{ label }}</div>
 
     <div class="controls">
-      <button class="btn" :disabled="running" @click="play">▶ 播放</button>
+      <button class="btn" @click="toggle">{{ running ? '⏸ 暂停' : '▶ 播放' }}</button>
       <button class="btn ghost" @click="reset">重置</button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
     </div>
 
     <div class="eq">{{ eqText }}</div>
@@ -140,6 +194,10 @@ svg {
 }
 .controls {
   margin-top: 6px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 .btn {
   appearance: none;
@@ -163,7 +221,6 @@ svg {
 .btn.ghost {
   background: #334155;
   color: #cbd5e1;
-  margin-left: 8px;
 }
 .btn.ghost:hover {
   background: #475569;

@@ -2277,3 +2277,37 @@ html.theme-light body {
 .app-root.theme-light .player.lesson-coach svg marker path[fill='#94a3b8'] {
   fill: #64748b !important;
 }
+
+/* 化学：第一至四章通用例题精讲（ChemCoach） */
+.app-root.theme-light .player.chem-coach .lc-diagram-body {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.chem-coach .lc-diagram-body svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.chem-coach .lc-panel-on {
+  fill: #dbeafe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.chem-coach .lc-progress {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.chem-coach .lc-progress i {
+  background: #2563eb !important;
+}
+.app-root.theme-light .player.chem-coach .lc-step-readout {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.chem-coach .lc-white {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.chem-coach .cc-case-detail {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.chem-coach .cc-case-detail b {
+  color: #1d4ed8 !important;
+}

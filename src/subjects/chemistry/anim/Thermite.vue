@@ -1,12 +1,89 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 const playing = ref(false)
+const finished = ref(false)
+const { speed: playbackSpeed } = usePlaybackSpeed()
+
+const TOTAL_MS = 4200
+const sparks = [
+  [320, 140, 250, 70],
+  [320, 140, 390, 66],
+  [320, 140, 220, 140],
+  [320, 140, 420, 140],
+  [320, 140, 260, 200],
+  [320, 140, 380, 200]
+]
+const smoke = [
+  { cx: 280, cy: 40, r: 10 },
+  { cx: 350, cy: 30, r: 12 },
+  { cx: 310, cy: 16, r: 8 }
+]
+
+let raf = 0
+let last = 0
+let elapsed = 0
+
+function stopRaf() {
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
+}
+
+function tick(now: number) {
+  if (!playing.value) return
+  if (!last) last = now
+  const dt = Math.min(100, now - last)
+  last = now
+  elapsed += scalePlaybackDelta(dt, playbackSpeed.value)
+  if (elapsed >= TOTAL_MS) {
+    playing.value = false
+    finished.value = true
+    stopRaf()
+    return
+  }
+  raf = requestAnimationFrame(tick)
+}
 
 function play() {
-  playing.value = false
-  window.setTimeout(() => (playing.value = true), 30)
+  if (playing.value) return
+  stopRaf()
+  finished.value = false
+  elapsed = 0
+  playing.value = true
+  last = 0
+  raf = requestAnimationFrame(tick)
 }
+
+function reset() {
+  stopRaf()
+  playing.value = false
+  finished.value = false
+  elapsed = 0
+}
+
+onBeforeUnmount(reset)
+
+const sparkDuration = computed(() => `${1.2 / playbackSpeed.value}s`)
+const flashDuration = computed(() => `${1.6 / playbackSpeed.value}s`)
+const ironDuration = computed(() => `${1.6 / playbackSpeed.value}s`)
+const smokeDuration = computed(() => `${2.4 / playbackSpeed.value}s`)
+const flashTransition = computed(() => `${0.4 / playbackSpeed.value}s`)
+const ironTransition = computed(() => `${0.6 / playbackSpeed.value}s`)
+
+function sparkDelay(i: number) {
+  return `${(0.1 * i) / playbackSpeed.value}s`
+}
+
+const caption = computed(() =>
+  playing.value
+    ? '剧烈反应，放出大量热，生成铁水'
+    : finished.value
+      ? '反应完成：生成铁水和 Al₂O₃'
+      : '点击播放，观察铝热反应'
+)
 </script>
 
 <template>
@@ -16,7 +93,7 @@ function play() {
       <span class="sub">2Al + Fe₂O₃ =高温= 2Fe + Al₂O₃</span>
     </div>
 
-    <svg viewBox="0 0 640 340" :class="{ playing }" role="img" aria-label="铝热反应">
+    <svg viewBox="0 0 640 340" :class="{ playing, finished }" role="img" aria-label="铝热反应">
       <!-- 坩埚 -->
       <path d="M230 90 L250 240 Q252 258 270 258 L370 258 Q388 258 390 240 L410 90 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="4" />
       <path d="M242 120 L256 232 Q258 246 272 246 L368 246 Q382 246 384 232 L398 120 Z" fill="#78350f" opacity="0.6" />
@@ -25,35 +102,60 @@ function play() {
       <circle cx="320" cy="40" r="5" fill="#fbbf24" />
 
       <!-- 强光 -->
-      <circle class="flash" cx="320" cy="150" r="90" fill="#fde68a" opacity="0" />
+      <circle
+        class="flash"
+        cx="320"
+        cy="150"
+        r="90"
+        fill="#fde68a"
+        opacity="0"
+        :style="{ animationDuration: flashDuration, transitionDuration: flashTransition }"
+      />
 
       <!-- 火花 -->
       <g class="sparks" stroke="#fbbf24" stroke-width="2" stroke-linecap="round">
-        <line x1="320" y1="140" x2="250" y2="70" />
-        <line x1="320" y1="140" x2="390" y2="66" />
-        <line x1="320" y1="140" x2="220" y2="140" />
-        <line x1="320" y1="140" x2="420" y2="140" />
-        <line x1="320" y1="140" x2="260" y2="200" />
-        <line x1="320" y1="140" x2="380" y2="200" />
+        <line
+          v-for="(s, i) in sparks"
+          :key="i"
+          :x1="s[0]"
+          :y1="s[1]"
+          :x2="s[2]"
+          :y2="s[3]"
+          :style="{ animationDuration: sparkDuration, animationDelay: sparkDelay(i) }"
+        />
       </g>
 
       <!-- 铁水 -->
-      <path class="iron" d="M300 250 L340 250 L332 320 Q320 332 308 320 Z" fill="#f97316" opacity="0" />
+      <path
+        class="iron"
+        d="M300 250 L340 250 L332 320 Q320 332 308 320 Z"
+        fill="#f97316"
+        opacity="0"
+        :style="{ animationDuration: ironDuration, transitionDuration: ironTransition }"
+      />
 
       <!-- 烟 -->
       <g class="smoke" fill="#94a3b8">
-        <circle cx="280" cy="40" r="10" opacity="0.25" />
-        <circle cx="350" cy="30" r="12" opacity="0.2" />
-        <circle cx="310" cy="16" r="8" opacity="0.2" />
+        <circle
+          v-for="s in smoke"
+          :key="s.cx"
+          :cx="s.cx"
+          :cy="s.cy"
+          :r="s.r"
+          opacity="0.2"
+          :style="{ animationDuration: smokeDuration }"
+        />
       </g>
 
       <text x="320" y="320" text-anchor="middle" font-size="12.5" fill="#fbbf24" class="cap">
-        {{ playing ? '剧烈反应，放出大量热，生成铁水' : '点击播放，观察铝热反应' }}
+        {{ caption }}
       </text>
     </svg>
 
     <div class="controls">
-      <button class="btn" @click="play">▶ 点燃镁条（引燃）</button>
+      <button class="btn" :disabled="playing" @click="play">▶ 点燃镁条（引燃）</button>
+      <button class="btn ghost" @click="reset">重置</button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
     </div>
 
     <p class="note">
@@ -147,8 +249,11 @@ svg {
 .iron {
   transition: opacity 0.6s;
 }
-.playing .iron {
+.playing .iron,
+.finished .iron {
   opacity: 1;
+}
+.playing .iron {
   animation: pour 1.6s ease-in-out infinite;
 }
 @keyframes pour {
@@ -177,6 +282,10 @@ svg {
 }
 .controls {
   margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 .btn {
   appearance: none;
@@ -190,8 +299,19 @@ svg {
   color: #1f2937;
   transition: 0.2s;
 }
-.btn:hover {
+.btn:hover:not(:disabled) {
   background: #ea580c;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.btn.ghost {
+  background: #334155;
+  color: #cbd5e1;
+}
+.btn.ghost:hover:not(:disabled) {
+  background: #475569;
 }
 .note {
   font-size: 12px;

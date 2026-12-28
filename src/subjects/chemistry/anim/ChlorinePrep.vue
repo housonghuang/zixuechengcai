@@ -1,7 +1,51 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 const on = ref(false)
+const flowOffset = ref(0)
+const { speed: playbackSpeed } = usePlaybackSpeed()
+let raf = 0
+let last = 0
+let offset = 0
+
+function stopRaf() {
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
+}
+
+function tick(now: number) {
+  if (!on.value) return
+  if (!last) last = now
+  const dt = Math.min(100, now - last)
+  last = now
+  offset = (offset + scalePlaybackDelta((dt / 1000) * 18, playbackSpeed.value)) % 18
+  flowOffset.value = -offset
+  raf = requestAnimationFrame(tick)
+}
+
+function toggle() {
+  on.value = !on.value
+  if (on.value) {
+    last = 0
+    raf = requestAnimationFrame(tick)
+  } else {
+    stopRaf()
+    offset = 0
+    flowOffset.value = 0
+  }
+}
+
+function reset() {
+  stopRaf()
+  on.value = false
+  offset = 0
+  flowOffset.value = 0
+}
+
+onBeforeUnmount(reset)
 </script>
 
 <template>
@@ -26,6 +70,7 @@ const on = ref(false)
         fill="none"
         stroke="#34d399"
         stroke-width="3"
+        :stroke-dashoffset="flowOffset"
       />
       <line x1="222" y1="140" x2="222" y2="64" stroke="#64748b" stroke-width="3" />
       <line x1="352" y1="140" x2="352" y2="64" stroke="#64748b" stroke-width="3" />
@@ -72,7 +117,8 @@ const on = ref(false)
     </svg>
 
     <div class="controls">
-      <button class="btn" @click="on = !on">{{ on ? '停止气流' : '▶ 演示气流' }}</button>
+      <button class="btn" @click="toggle">{{ on ? '停止气流' : '▶ 演示气流' }}</button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
     </div>
     <p class="note">
       顺序不能乱：先除 HCl（饱和食盐水），再干燥（浓硫酸）；尾气必须用 NaOH 吸收，防止污染。
@@ -113,15 +159,13 @@ svg {
 }
 .flowline {
   stroke-dasharray: 9 9;
-  animation: flow 1s linear infinite;
-}
-@keyframes flow {
-  to {
-    stroke-dashoffset: -18;
-  }
 }
 .controls {
   margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 .btn {
   appearance: none;

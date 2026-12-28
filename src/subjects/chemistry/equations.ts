@@ -26,7 +26,12 @@ export const equations: Record<string, EquationPair[]> = {
   redox: [
     { molecular: 'Fe + CuSO₄ = FeSO₄ + Cu', ionic: 'Fe + Cu²⁺ = Fe²⁺ + Cu' },
     { molecular: '2FeCl₃ + Fe = 3FeCl₂', ionic: '2Fe³⁺ + Fe = 3Fe²⁺' },
-    { molecular: 'Zn + CuSO₄ = ZnSO₄ + Cu', ionic: 'Zn + Cu²⁺ = Zn²⁺ + Cu' }
+    { molecular: 'Zn + CuSO₄ = ZnSO₄ + Cu', ionic: 'Zn + Cu²⁺ = Zn²⁺ + Cu' },
+    {
+      molecular: 'Cl₂ + 2NaOH = NaCl + NaClO + H₂O',
+      ionic: 'Cl₂ + 2OH⁻ = Cl⁻ + ClO⁻ + H₂O',
+      note: '歧化反应，Cl₂ 既是氧化剂又是还原剂'
+    }
   ],
   sodium: [
     {
@@ -84,6 +89,10 @@ export const equations: Record<string, EquationPair[]> = {
     {
       molecular: 'Cl₂ + 2NaOH = NaCl + NaClO + H₂O',
       ionic: 'Cl₂ + 2OH⁻ = Cl⁻ + ClO⁻ + H₂O'
+    },
+    {
+      molecular: 'Ca(ClO)₂ + CO₂ + H₂O = CaCO₃↓ + 2HClO',
+      ionic: 'Ca²⁺ + 2ClO⁻ + CO₂ + H₂O = CaCO₃↓ + 2HClO'
     }
   ],
   'iron-acid-base': [
@@ -123,6 +132,19 @@ export const equations: Record<string, EquationPair[]> = {
     {
       molecular: '2Al + 2NaOH + 2H₂O = 2NaAlO₂ + 3H₂↑',
       ionic: '2Al + 2OH⁻ + 2H₂O = 2AlO₂⁻ + 3H₂↑'
+    },
+    { molecular: 'Al₂O₃ + 6HCl = 2AlCl₃ + 3H₂O', ionic: 'Al₂O₃ + 6H⁺ = 2Al³⁺ + 3H₂O' },
+    {
+      molecular: 'Al₂O₃ + 2NaOH = 2NaAlO₂ + H₂O',
+      ionic: 'Al₂O₃ + 2OH⁻ = 2AlO₂⁻ + H₂O'
+    }
+  ],
+  'iron-experiment': [
+    { molecular: 'Fe + 2HCl = FeCl₂ + H₂↑', ionic: 'Fe + 2H⁺ = Fe²⁺ + H₂↑' },
+    { molecular: 'Fe + CuSO₄ = FeSO₄ + Cu', ionic: 'Fe + Cu²⁺ = Fe²⁺ + Cu' },
+    {
+      molecular: 'FeCl₂ + 2NaOH = Fe(OH)₂↓ + 2NaCl',
+      ionic: 'Fe²⁺ + 2OH⁻ = Fe(OH)₂↓'
     }
   ]
 }

@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 import type { Reaction, Species } from '../types'
 
 const props = defineProps<{ reaction: Reaction }>()
 
 const W = 640
 const H = 320
+const DURATION = 1500
 
 interface ElectronDef {
   id: string
@@ -65,7 +68,11 @@ const setDot = (el: unknown, i: number) => {
 const playing = ref(false)
 const done = ref(false)
 const showMolecular = ref(false)
+const { speed: playbackSpeed } = usePlaybackSpeed()
 let runId = 0
+let raf = 0
+let last = 0
+let elapsed = 0
 
 const displayedEquation = computed(() =>
   showMolecular.value && props.reaction.molecularEquation
@@ -73,12 +80,27 @@ const displayedEquation = computed(() =>
     : props.reaction.equation
 )
 
+function stopRaf() {
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
+}
+
+function pathLength(p: SVGPathElement): number {
+  return typeof p.getTotalLength === 'function' ? p.getTotalLength() : 100
+}
+
+function pathPoint(p: SVGPathElement, at: number) {
+  if (typeof p.getPointAtLength === 'function') return p.getPointAtLength(at)
+  return { x: 0, y: 0 } as DOMPoint
+}
+
 function resetDots() {
   electronDefs.value.forEach((_, i) => {
     const p = pathEls[i]
     const d = dotEls[i]
     if (!p || !d) return
-    const pt = p.getPointAtLength(0)
+    const pt = pathPoint(p, 0)
     d.setAttribute('cx', String(pt.x))
     d.setAttribute('cy', String(pt.y))
     d.style.opacity = '1'
@@ -87,31 +109,34 @@ function resetDots() {
 
 function reset() {
   runId++
+  stopRaf()
   playing.value = false
   done.value = false
+  elapsed = 0
   nextTick(resetDots)
 }
 
-async function play() {
+function play() {
   if (playing.value) return
+  if (done.value) reset()
   const my = ++runId
-  done.value = false
-  await nextTick()
-  resetDots()
+  if (elapsed === 0) resetDots()
   playing.value = true
-
-  const duration = 1500
-  const t0 = performance.now()
+  last = 0
 
   const step = (now: number) => {
-    if (my !== runId) return
+    if (my !== runId || !playing.value) return
+    if (!last) last = now
+    const dt = Math.min(100, now - last)
+    last = now
+    elapsed += scalePlaybackDelta(dt, playbackSpeed.value)
     let allDone = true
     electronDefs.value.forEach((e, i) => {
       const p = pathEls[i]
       const d = dotEls[i]
       if (!p || !d) return
-      const L = p.getTotalLength()
-      let t = (now - t0 - e.delay) / duration
+      const L = pathLength(p)
+      let t = (elapsed - e.delay) / DURATION
       if (t < 0) {
         t = 0
         d.style.opacity = '0'
@@ -124,22 +149,43 @@ async function play() {
         allDone = false
       }
       const k = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
-      const pt = p.getPointAtLength(k * L)
+      const pt = pathPoint(p, k * L)
       d.setAttribute('cx', String(pt.x))
       d.setAttribute('cy', String(pt.y))
     })
     if (!allDone) {
-      requestAnimationFrame(step)
+      raf = requestAnimationFrame(step)
     } else {
+      stopRaf()
       done.value = true
       playing.value = false
     }
   }
-  requestAnimationFrame(step)
+  raf = requestAnimationFrame(step)
+}
+
+function pause() {
+  playing.value = false
+  stopRaf()
+}
+
+function toggle() {
+  if (playing.value) pause()
+  else play()
 }
 
 onMounted(() => {
   nextTick(resetDots)
+})
+
+watch(
+  () => props.reaction,
+  () => reset()
+)
+
+onBeforeUnmount(() => {
+  runId++
+  stopRaf()
 })
 </script>
 
@@ -228,7 +274,7 @@ onMounted(() => {
     </svg>
 
     <div class="controls">
-      <button class="btn" :disabled="playing" @click="play">▶ 播放</button>
+      <button class="btn" @click="toggle">{{ playing ? '⏸ 暂停' : '▶ 播放' }}</button>
       <button class="btn ghost" @click="reset">重置</button>
       <button
         v-if="reaction.molecularEquation"
@@ -237,6 +283,7 @@ onMounted(() => {
       >
         {{ showMolecular ? '显示离子方程式' : '显示普通方程式' }}
       </button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
     </div>
 
     <div class="eq" :class="{ show: done }">
@@ -284,6 +331,10 @@ svg {
 }
 .controls {
   margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 .btn {
   appearance: none;
@@ -307,7 +358,6 @@ svg {
 .btn.ghost {
   background: #334155;
   color: #cbd5e1;
-  margin-left: 8px;
 }
 .btn.ghost:hover {
   background: #475569;

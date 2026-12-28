@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
 const steps = [
   { t: '计算', d: 'm = c·V·M' },
@@ -13,42 +15,81 @@ const steps = [
 ]
 
 const levels = [0, 0, 40, 40, 72, 92, 120, 120]
+const STEP_MS = 1100
 
 const step = ref(0)
 const playing = ref(false)
-let timer: number | undefined
+const { speed: playbackSpeed } = usePlaybackSpeed()
+let raf = 0
+let last = 0
+let acc = 0
 
 const liquidHeight = computed(() => levels[step.value])
+const liquidDuration = computed(() => `${0.6 / playbackSpeed.value}s`)
 
-function play() {
-  if (playing.value) return
-  playing.value = true
-  step.value = 0
-  timer = window.setInterval(() => {
+function stopRaf() {
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
+}
+
+function tick(now: number) {
+  if (!playing.value) return
+  if (!last) last = now
+  const dt = Math.min(100, now - last)
+  last = now
+  acc += scalePlaybackDelta(dt, playbackSpeed.value)
+  while (acc >= STEP_MS) {
+    acc -= STEP_MS
     if (step.value >= steps.length - 1) {
+      acc = 0
       playing.value = false
-      window.clearInterval(timer)
+      stopRaf()
       return
     }
     step.value++
-  }, 1100)
+  }
+  raf = requestAnimationFrame(tick)
+}
+
+function togglePlay() {
+  if (playing.value) {
+    playing.value = false
+    stopRaf()
+    return
+  }
+  if (step.value >= steps.length - 1) {
+    step.value = 0
+    acc = 0
+  }
+  playing.value = true
+  last = 0
+  raf = requestAnimationFrame(tick)
+}
+
+function goto(i: number) {
+  stopRaf()
+  playing.value = false
+  acc = 0
+  step.value = Math.max(0, Math.min(steps.length - 1, i))
 }
 
 function next() {
-  if (step.value < steps.length - 1) step.value++
+  goto(step.value + 1)
 }
 
 function prev() {
-  if (step.value > 0) step.value--
+  goto(step.value - 1)
 }
 
 function reset() {
-  window.clearInterval(timer)
+  stopRaf()
   playing.value = false
   step.value = 0
+  acc = 0
 }
 
-onUnmounted(reset)
+onBeforeUnmount(reset)
 </script>
 
 <template>
@@ -74,7 +115,11 @@ onUnmounted(reset)
         fill="#60a5fa"
         opacity="0.5"
         clip-path="url(#flaskClip)"
-        style="transition: y 0.6s ease, height 0.6s ease"
+        :style="{
+          transitionProperty: 'y, height',
+          transitionTimingFunction: 'ease',
+          transitionDuration: liquidDuration
+        }"
       />
 
       <!-- 容量瓶 -->
@@ -97,7 +142,7 @@ onUnmounted(reset)
         :key="s.t"
         class="step"
         :class="{ on: i === step }"
-        @click="step = i"
+        @click="goto(i)"
       >
         <span class="n">{{ i + 1 }}</span>
         <span>{{ s.t }}</span>
@@ -111,9 +156,10 @@ onUnmounted(reset)
 
     <div class="controls">
       <button class="btn ghost" @click="prev">上一步</button>
-      <button class="btn" :disabled="playing" @click="play">▶ 自动播放</button>
+      <button class="btn" @click="togglePlay">{{ playing ? '⏸ 暂停' : '▶ 自动播放' }}</button>
       <button class="btn ghost" @click="next">下一步</button>
       <button class="btn ghost" @click="reset">重置</button>
+      <PlaybackSpeedControl v-model="playbackSpeed" />
     </div>
 
     <p class="note">
@@ -214,6 +260,7 @@ svg {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
 }
 .btn {
   appearance: none;

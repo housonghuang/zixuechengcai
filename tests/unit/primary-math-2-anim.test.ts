@@ -71,8 +71,8 @@ describe('小学数学六下：圆柱侧面展开图动画', () => {
   it('已注册到「圆柱的认识」小节', () => {
     const lessons = primaryMath2.chapters.flatMap((c) => c.lessons)
     const lesson = lessons.find((l) => l.id === 'pm2-cylinder-know')
-    expect(lesson?.anims).toContain('cylinder-net')
-    expect(primaryMath2.anims?.['cylinder-net']).toBeTruthy()
+    expect(lesson?.anims).toContain('cylinder-know')
+    expect(primaryMath2.anims?.['cylinder-know']).toBeTruthy()
   })
 
   it('三种剪法都有播放、暂停、重置与四档倍速', async () => {

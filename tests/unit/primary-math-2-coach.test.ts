@@ -79,21 +79,22 @@ afterEach(() => {
 })
 
 describe('小学六年级下册通用例题精讲数据', () => {
-  it('31 个小节各有 4 个标签页，题干、选项、答案与方法完整', () => {
+  it('31 个小节各有 4~7 个例题精讲标签页，题干、选项、答案与方法完整', () => {
     expect([...coachLessonIds].sort()).toEqual([...allLessonIds].sort())
     expect(coachLessonIds).toHaveLength(31)
     const keys = new Set<string>()
     let pages = 0
     for (const lessonId of coachLessonIds) {
       const tabs = coachTabs[lessonId]
-      expect(tabs, lessonId).toHaveLength(4)
+      expect(tabs.length, lessonId).toBeGreaterThanOrEqual(4)
+      expect(tabs.length, lessonId).toBeLessThanOrEqual(7)
       const local = new Set(tabs.map((t) => t.key))
-      expect(local.size, lessonId).toBe(4)
+      expect(local.size, lessonId).toBe(tabs.length)
       for (const tab of tabs) {
         pages += 1
         expect(keys.has(tab.key), `重复标签 key: ${tab.key}`).toBe(false)
         keys.add(tab.key)
-        expect(tab.key, lessonId).toMatch(new RegExp(`^${lessonId}-t[1-4]$`))
+        expect(tab.key, lessonId).toMatch(new RegExp(`^${lessonId}-t\\d+$`))
         expect(tab.label.length, tab.key).toBeGreaterThan(0)
         expect(tab.title.length, tab.key).toBeGreaterThan(0)
         expect(tab.quizTitle.length, tab.key).toBeGreaterThan(10)
@@ -111,8 +112,14 @@ describe('小学六年级下册通用例题精讲数据', () => {
         expect(tab.wrongTip?.length ?? 0, tab.key).toBeGreaterThan(0)
       }
     }
-    expect(pages).toBe(124)
-    expect(keys.size).toBe(124)
+    expect(pages).toBe(138)
+    expect(keys.size).toBe(138)
+    expect(coachTabs['pm2-cylinder-know']).toHaveLength(5)
+    expect(coachTabs['pm2-cylinder-surface']).toHaveLength(7)
+    expect(coachTabs['pm2-cylinder-volume']).toHaveLength(7)
+    expect(coachTabs['pm2-cone-know']).toHaveLength(6)
+    expect(coachTabs['pm2-cone-volume']).toHaveLength(6)
+    expect(coachTabs['pm2-cylinder-review']).toHaveLength(7)
   })
 
   it('31 个小节正文均已扩写，含典型例题、易错/常考标记和精讲指引', () => {
@@ -184,7 +191,7 @@ describe('小学六年级下册通用例题精讲数据', () => {
     expect(practice.length + unit.length).toBe(519)
     expect(practice.filter((e) => e.tags?.includes('重点题型'))).toHaveLength(143)
 
-    expect(Object.keys(primaryMath2.anims ?? {})).toHaveLength(51)
+    expect(Object.keys(primaryMath2.anims ?? {})).toHaveLength(49)
     const referenced = new Set<string>()
     for (const c of primaryMath2.chapters) {
       for (const l of c.lessons) {

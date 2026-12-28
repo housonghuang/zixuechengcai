@@ -191,3 +191,22 @@
 .app-root.theme-light .player.cone-volume .progress i {
   background: #2563eb !important;
 }
+
+/* 圆柱与圆锥统一动态演示外壳（CylinderConeLab） */
+.app-root.theme-light .player.cylinder-cone-lab .lab-body .player {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.app-root.theme-light .player.cylinder-cone-lab .lab-tabs button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.cylinder-cone-lab .lab-tabs button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1e40af !important;
+}

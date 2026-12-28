@@ -4,6 +4,7 @@ import CylinderSurface from '../../src/subjects/primary-math-2/anim/CylinderSurf
 import CylinderVolume from '../../src/subjects/primary-math-2/anim/CylinderVolume.vue'
 import ConeSurface from '../../src/subjects/primary-math-2/anim/ConeSurface.vue'
 import ConeVolume from '../../src/subjects/primary-math-2/anim/ConeVolume.vue'
+import CylinderConeLab from '../../src/subjects/primary-math-2/anim/CylinderConeLab.vue'
 import { primaryMath2 } from '../../src/subjects/primary-math-2'
 
 let frames: Map<number, FrameRequestCallback>
@@ -72,16 +73,68 @@ afterEach(() => {
 })
 
 describe('六下圆柱与圆锥：公式推导动画', () => {
-  it('4 个推导动画注册到对应小节', () => {
+  it('认识与推导动画注册为同一个统一组件，并按小节传入默认标签', () => {
     const lessons = primaryMath2.chapters.flatMap((c) => c.lessons)
     const animsOf = (id: string) => lessons.find((l) => l.id === id)?.anims ?? []
-    expect(animsOf('pm2-cylinder-surface')).toContain('cylinder-surface')
-    expect(animsOf('pm2-cylinder-volume')).toContain('cylinder-volume')
-    expect(animsOf('pm2-cone-know')).toContain('cone-surface')
-    expect(animsOf('pm2-cone-volume')).toContain('cone-volume')
-    for (const key of ['cylinder-surface', 'cylinder-volume', 'cone-surface', 'cone-volume']) {
-      expect(primaryMath2.anims?.[key], key).toBeTruthy()
+    const lessonAnimKeys = (id: string) => animsOf(id).filter((a) => !a.endsWith('-coach'))
+    expect(lessonAnimKeys('pm2-cylinder-know')).toEqual(['cylinder-know'])
+    expect(lessonAnimKeys('pm2-cylinder-surface')).toEqual(['cylinder-surface'])
+    expect(lessonAnimKeys('pm2-cylinder-volume')).toEqual(['cylinder-volume'])
+    expect(lessonAnimKeys('pm2-cone-know')).toEqual(['cone-know'])
+    expect(lessonAnimKeys('pm2-cone-volume')).toEqual(['cone-volume'])
+    const expectedTabs: Record<string, string> = {
+      'cylinder-know': 'cylinder-know',
+      'cylinder-surface': 'cylinder-surface',
+      'cylinder-volume': 'cylinder-volume',
+      'cone-know': 'cone-know',
+      'cone-volume': 'cone-volume'
     }
+    for (const [key, tab] of Object.entries(expectedTabs)) {
+      const def = primaryMath2.anims?.[key]
+      expect(def, key).toBeTruthy()
+      expect(def?.component).toBe(primaryMath2.anims?.['cylinder-know']?.component)
+      expect(def?.props?.initialTab, key).toBe(tab)
+    }
+  })
+
+  it('统一组件有 7 个标签页，并默认选中当前小节对应的标签', async () => {
+    const labels = ['圆柱的认识', '圆柱侧面展开图', '圆柱的表面积', '圆柱的体积', '圆锥的认识', '圆锥的表面积', '圆锥的体积']
+    for (const [initialTab, expected] of [
+      ['cylinder-know', '圆柱的认识'],
+      ['cylinder-surface', '圆柱的表面积'],
+      ['cylinder-volume', '圆柱的体积'],
+      ['cone-know', '圆锥的认识'],
+      ['cone-volume', '圆锥的体积']
+    ] as const) {
+      const el = document.createElement('div')
+      document.body.appendChild(el)
+      const app = createApp(CylinderConeLab, { initialTab })
+      app.mount(el)
+      await nextTick()
+      const tabs = [...el.querySelectorAll('.lab-tabs button')] as HTMLButtonElement[]
+      expect(tabs.map((b) => b.textContent?.trim())).toEqual(labels)
+      const active = tabs.find((b) => b.classList.contains('on'))
+      expect(active?.textContent?.trim(), initialTab).toBe(expected)
+      expect(el.querySelector('.lab-body svg[role="img"]')).toBeTruthy()
+      app.unmount()
+      el.remove()
+    }
+  })
+
+  it('切换统一组件标签会显示对应演示', async () => {
+    const { el, unmount } = await mount(CylinderConeLab)
+    expect(el.querySelector('.lab-body')!.textContent).toContain('圆柱的认识')
+    const tabs = [...el.querySelectorAll('.lab-tabs button')] as HTMLButtonElement[]
+    tabs.find((b) => b.textContent?.trim() === '圆柱的表面积')!.click()
+    await nextTick()
+    expect(el.querySelector('.lab-body')!.textContent).toContain('圆柱的表面积 · 展开推导')
+    tabs.find((b) => b.textContent?.trim() === '圆锥的表面积')!.click()
+    await nextTick()
+    expect(el.querySelector('.lab-body')!.textContent).toContain('圆锥的表面积 · 展开推导')
+    tabs.find((b) => b.textContent?.trim() === '圆柱侧面展开图')!.click()
+    await nextTick()
+    expect(el.querySelector('.lab-body')!.textContent).toContain('圆柱侧面展开图')
+    await unmount()
   })
 
   const components: Array<[string, Component, string]> = [

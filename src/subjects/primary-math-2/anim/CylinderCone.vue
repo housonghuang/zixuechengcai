@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-const props = defineProps<{ initialTab?: 'cylinder' | 'cone' }>()
+const props = defineProps<{ initialTab?: 'cylinder' | 'cone'; hideTabs?: boolean }>()
 const tab = ref<'cylinder' | 'cone'>(props.initialTab ?? 'cylinder')
 const r = ref(3)
 const h = ref(5)
 const pi = 3.14
+const headTitle = computed(() => {
+  if (!props.hideTabs) return '圆柱与圆锥'
+  return tab.value === 'cylinder' ? '圆柱的认识' : '圆锥的认识'
+})
 
 const R = computed(() => 25 + r.value * 12)
 const H = computed(() => 50 + h.value * 12)
@@ -22,11 +26,11 @@ const coneVolume = computed(() => cylinderVolume.value / 3)
 <template>
   <div class="player">
     <div class="head">
-      <span class="title">圆柱与圆锥</span>
+      <span class="title">{{ headTitle }}</span>
       <span class="sub">认清底面、侧面和高，再选择正确的公式</span>
     </div>
 
-    <div class="tabs">
+    <div v-if="!hideTabs" class="tabs">
       <button :class="{ on: tab === 'cylinder' }" @click="tab = 'cylinder'">圆柱</button>
       <button :class="{ on: tab === 'cone' }" @click="tab = 'cone'">圆锥</button>
     </div>

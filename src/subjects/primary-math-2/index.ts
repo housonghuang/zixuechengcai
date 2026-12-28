@@ -16,12 +16,7 @@ import { lessonTags, chapterTags } from './tags'
 const NegativeNumbers = defineAsyncComponent(() => import('../primary-math/anim/NegativeNumbers.vue'))
 const Pigeonhole = defineAsyncComponent(() => import('../primary-math/anim/Pigeonhole.vue'))
 const PercentBusiness = defineAsyncComponent(() => import('./anim/PercentBusiness.vue'))
-const CylinderCone = defineAsyncComponent(() => import('./anim/CylinderCone.vue'))
-const CylinderNet = defineAsyncComponent(() => import('./anim/CylinderNet.vue'))
-const CylinderSurface = defineAsyncComponent(() => import('./anim/CylinderSurface.vue'))
-const CylinderVolume = defineAsyncComponent(() => import('./anim/CylinderVolume.vue'))
-const ConeSurface = defineAsyncComponent(() => import('./anim/ConeSurface.vue'))
-const ConeVolume = defineAsyncComponent(() => import('./anim/ConeVolume.vue'))
+const CylinderConeLab = defineAsyncComponent(() => import('./anim/CylinderConeLab.vue'))
 const ProportionLab = defineAsyncComponent(() => import('./anim/ProportionLab.vue'))
 const ScaleDrawing = defineAsyncComponent(() => import('./anim/ScaleDrawing.vue'))
 const GearMath = defineAsyncComponent(() => import('./anim/GearMath.vue'))
@@ -72,12 +67,12 @@ const lessonAnims: Record<string, string[]> = {
   'pm2-tax': ['percent-tax'],
   'pm2-interest': ['percent-interest'],
   'pm2-percent-life': ['percent-life'],
-  'pm2-cylinder-know': ['cylinder', 'cylinder-net'],
-  'pm2-cylinder-surface': ['cylinder', 'cylinder-surface'],
-  'pm2-cylinder-volume': ['cylinder', 'cylinder-volume'],
-  'pm2-cone-know': ['cone', 'cone-surface'],
-  'pm2-cone-volume': ['cone', 'cone-volume'],
-  'pm2-cylinder-review': ['cylinder'],
+  'pm2-cylinder-know': ['cylinder-know'],
+  'pm2-cylinder-surface': ['cylinder-surface'],
+  'pm2-cylinder-volume': ['cylinder-volume'],
+  'pm2-cone-know': ['cone-know'],
+  'pm2-cone-volume': ['cone-volume'],
+  'pm2-cylinder-review': ['cylinder-know'],
   'pm2-ratio-meaning': ['proportion-meaning'],
   'pm2-ratio-property': ['proportion-meaning'],
   'pm2-ratio-solve': ['proportion-meaning'],
@@ -90,7 +85,7 @@ const lessonAnims: Record<string, string[]> = {
   'pm2-pigeon-1': ['pigeonhole'],
   'pm2-pigeon-2': ['pigeonhole'],
   'pm2-review-number': ['proportion-meaning'],
-  'pm2-review-geometry': ['cylinder'],
+  'pm2-review-geometry': ['cylinder-know'],
   'pm2-review-stats': [],
   'pm2-review-thinking': [],
   'pm2-review-practice': [],
@@ -173,13 +168,11 @@ export const primaryMath2: Subject = {
     'percent-tax': { component: PercentBusiness, props: { initialTab: 'tax' } },
     'percent-interest': { component: PercentBusiness, props: { initialTab: 'interest' } },
     'percent-life': { component: PercentBusiness, props: { initialTab: 'discount' } },
-    cylinder: { component: CylinderCone, props: { initialTab: 'cylinder' } },
-    'cylinder-net': { component: CylinderNet },
-    'cylinder-surface': { component: CylinderSurface },
-    'cylinder-volume': { component: CylinderVolume },
-    'cone-surface': { component: ConeSurface },
-    'cone-volume': { component: ConeVolume },
-    cone: { component: CylinderCone, props: { initialTab: 'cone' } },
+    'cylinder-know': { component: CylinderConeLab, props: { initialTab: 'cylinder-know' } },
+    'cylinder-surface': { component: CylinderConeLab, props: { initialTab: 'cylinder-surface' } },
+    'cylinder-volume': { component: CylinderConeLab, props: { initialTab: 'cylinder-volume' } },
+    'cone-know': { component: CylinderConeLab, props: { initialTab: 'cone-know' } },
+    'cone-volume': { component: CylinderConeLab, props: { initialTab: 'cone-volume' } },
     'proportion-meaning': { component: ProportionLab, props: { initialTab: 'meaning' } },
     'proportion-direct': { component: ProportionLab, props: { initialTab: 'direct' } },
     'proportion-inverse': { component: ProportionLab, props: { initialTab: 'inverse' } },

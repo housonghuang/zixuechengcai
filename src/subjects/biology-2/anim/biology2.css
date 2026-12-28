@@ -1,0 +1,1266 @@
+/* 生物（高一下）：动画与例题精讲浅色主题专属覆盖 */
+
+/* ============ 生物高一下动画（.bio2-player）浅色覆盖 ============ */
+.app-root.theme-light .player.bio2-player {
+  color: #334155 !important;
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .player.bio2-player .head .title,
+.app-root.theme-light .player.bio2-player .title {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio2-player .sub,
+.app-root.theme-light .player.bio2-player .hint,
+.app-root.theme-light .player.bio2-player .note,
+.app-root.theme-light .player.bio2-player .pick-label,
+.app-root.theme-light .player.bio2-player .step-read,
+.app-root.theme-light .player.bio2-player .row-label,
+.app-root.theme-light .player.bio2-player label,
+.app-root.theme-light .player.bio2-player small,
+.app-root.theme-light .player.bio2-player .legend,
+.app-root.theme-light .player.bio2-player .legend span,
+.app-root.theme-light .player.bio2-player .readout,
+.app-root.theme-light .player.bio2-player .role {
+  color: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player p,
+.app-root.theme-light .player.bio2-player li,
+.app-root.theme-light .player.bio2-player ul,
+.app-root.theme-light .player.bio2-player .feature,
+.app-root.theme-light .player.bio2-player .features,
+.app-root.theme-light .player.bio2-player .hypo,
+.app-root.theme-light .player.bio2-player .gen-info,
+.app-root.theme-light .player.bio2-player .bar-row,
+.app-root.theme-light .player.bio2-player .formula {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.bio2-player b,
+.app-root.theme-light .player.bio2-player strong {
+  color: #b45309 !important;
+}
+
+/* 强调文字与彩色语义文字 */
+.app-root.theme-light .player.bio2-player .info b,
+.app-root.theme-light .player.bio2-player .notes b,
+.app-root.theme-light .player.bio2-player .feature b,
+.app-root.theme-light .player.bio2-player .gen-info b,
+.app-root.theme-light .player.bio2-player .side-title,
+.app-root.theme-light .player.bio2-player .ratio-label,
+.app-root.theme-light .player.bio2-player .bar-val,
+.app-root.theme-light .player.bio2-player .stat-row strong,
+.app-root.theme-light .player.bio2-player .stat b,
+.app-root.theme-light .player.bio2-player .sliders b {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio2-player .info > b,
+.app-root.theme-light .player.bio2-player .info .warn,
+.app-root.theme-light .player.bio2-player .info .tip,
+.app-root.theme-light .player.bio2-player .info .note,
+.app-root.theme-light .player.bio2-player .info p em,
+.app-root.theme-light .player.bio2-player .outcome b,
+.app-root.theme-light .player.bio2-player .outcome .note,
+.app-root.theme-light .player.bio2-player .tips b,
+.app-root.theme-light .player.bio2-player .tip b,
+.app-root.theme-light .player.bio2-player .calc-result b,
+.app-root.theme-light .player.bio2-player .formula .n,
+.app-root.theme-light .player.bio2-player .name-row b,
+.app-root.theme-light .player.bio2-player .info-head b,
+.app-root.theme-light .player.bio2-player .example,
+.app-root.theme-light .player.bio2-player p.example,
+.app-root.theme-light .player.bio2-player .divider,
+.app-root.theme-light .player.bio2-player .ratio-value,
+.app-root.theme-light .player.bio2-player .phase-desc b,
+.app-root.theme-light .player.bio2-player .block h4 {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player.bio2-player .green,
+.app-root.theme-light .player.bio2-player .outcome.unchanged b,
+.app-root.theme-light .player.bio2-player .info.good > b,
+.app-root.theme-light .player.bio2-player .formula .count {
+  color: #15803d !important;
+}
+.app-root.theme-light .player.bio2-player .red,
+.app-root.theme-light .player.bio2-player .off-table td.bad,
+.app-root.theme-light .player.bio2-player .calc-result .warn {
+  color: #b91c1c !important;
+}
+.app-root.theme-light .player.bio2-player .blue {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio2-player .amber {
+  color: #b45309 !important;
+}
+
+/* 面板与信息块 */
+.app-root.theme-light .player.bio2-player :is(
+  .notes,
+  .notes-box,
+  .compare,
+  .outcome,
+  .side,
+  .phase-desc,
+  .calculator,
+  .diversity,
+  .tips,
+  .info,
+  .detail
+) {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.bio2-player .detail.gene {
+  border-color: #86efac !important;
+}
+.app-root.theme-light .player.bio2-player .detail.non-gene {
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.bio2-player .info.good {
+  border-color: #86efac !important;
+}
+.app-root.theme-light .player.bio2-player .info.bad {
+  border-color: #fcd34d !important;
+}
+.app-root.theme-light .player.bio2-player .outcome {
+  background: #fffbeb !important;
+  border-color: #fcd34d !important;
+}
+.app-root.theme-light .player.bio2-player .outcome.unchanged {
+  background: #f0fdf4 !important;
+  border-color: #86efac !important;
+}
+.app-root.theme-light .player.bio2-player .notes-box .compare {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+.app-root.theme-light .player.bio2-player .notes-box .info {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.bio2-player .info .warn,
+.app-root.theme-light .player.bio2-player .info .tip,
+.app-root.theme-light .player.bio2-player .tip {
+  background: #fffbeb !important;
+  border-color: #fcd34d !important;
+  color: #92400e !important;
+}
+.app-root.theme-light .player.bio2-player .notes p,
+.app-root.theme-light .player.bio2-player .notes-box p,
+.app-root.theme-light .player.bio2-player .info p,
+.app-root.theme-light .player.bio2-player .outcome p,
+.app-root.theme-light .player.bio2-player .detail p,
+.app-root.theme-light .player.bio2-player .tips p,
+.app-root.theme-light .player.bio2-player .feature,
+.app-root.theme-light .player.bio2-player .hypo,
+.app-root.theme-light .player.bio2-player .features,
+.app-root.theme-light .player.bio2-player .gen-info,
+.app-root.theme-light .player.bio2-player .phase-desc {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.bio2-player .stat-row span,
+.app-root.theme-light .player.bio2-player .stat {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.bio2-player .stat-row small,
+.app-root.theme-light .player.bio2-player .stat small {
+  color: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player :is(.ratio-box) {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+}
+.app-root.theme-light .player.bio2-player .bar-track {
+  background: #e2e8f0 !important;
+}
+
+/* 标签、胶囊、按钮与表格 */
+.app-root.theme-light .player.bio2-player .tag {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio2-player .tabs button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.bio2-player .tabs button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio2-player :is(.picks, .step-picks) button {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.bio2-player :is(.picks, .step-picks) button:hover,
+.app-root.theme-light .player.bio2-player :is(.picks, .step-picks) button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio2-player :is(.picks, .step-picks) button:disabled {
+  opacity: 0.45 !important;
+}
+.app-root.theme-light .player.bio2-player .picks button.ghost {
+  color: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .btn {
+  background: #3b82f6 !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+}
+.app-root.theme-light .player.bio2-player .btn:hover {
+  background: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .btn.on,
+.app-root.theme-light .player.bio2-player .btn.primary.on {
+  background: #1d4ed8 !important;
+  border-color: #1e40af !important;
+  color: #ffffff !important;
+}
+.app-root.theme-light .player.bio2-player .chip {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.bio2-player .chip:hover {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+}
+.app-root.theme-light .player.bio2-player .sep {
+  background: #cbd5e1 !important;
+}
+.app-root.theme-light .player.bio2-player .speed-control .speed-label {
+  color: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .speed-control .speed-buttons button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.bio2-player .speed-control .speed-buttons button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio2-player .calc-table th,
+.app-root.theme-light .player.bio2-player .count-table th,
+.app-root.theme-light .player.bio2-player .off-table th {
+  background: #eff6ff !important;
+  border-color: #cbd5e1 !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio2-player .calc-table td,
+.app-root.theme-light .player.bio2-player .count-table td {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio2-player .off-table td {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.bio2-player .off-table td.bad {
+  color: #b91c1c !important;
+}
+.app-root.theme-light .player.bio2-player .codon-table {
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.bio2-player .codon-row {
+  border-top-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.bio2-player .codon-row.head-row {
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.bio2-player .codon-row.active {
+  background: #eff6ff !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player.bio2-player .calculator .sliders label {
+  color: #334155 !important;
+}
+.app-root.theme-light .player.bio2-player .calc-result {
+  color: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .seq-row .pair {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio2-player .formula {
+  color: #334155 !important;
+}
+
+/* 基因突变对比与密码子卡片 */
+.app-root.theme-light .player.bio2-player .codon,
+.app-root.theme-light .player.bio2-player .aa {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.bio2-player .codon.changed {
+  background: #fffbeb !important;
+  border-color: #f59e0b !important;
+  color: #b45309 !important;
+}
+.app-root.theme-light .player.bio2-player .codon.ellipsis {
+  background: transparent !important;
+  border-color: #e2e8f0 !important;
+  color: #94a3b8 !important;
+}
+.app-root.theme-light .player.bio2-player .aa.changed,
+.app-root.theme-light .player.bio2-player .aa.diff {
+  background: #fef2f2 !important;
+  border-color: #fca5a5 !important;
+  color: #b91c1c !important;
+}
+.app-root.theme-light .player.bio2-player .aa.same {
+  background: #f0fdf4 !important;
+  border-color: #86efac !important;
+  color: #15803d !important;
+}
+
+/* ============ SVG 基础与文字颜色 ============ */
+.app-root.theme-light .player.bio2-player svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.bio2-player svg text {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.bio2-player svg text[fill='#ffffff'] {
+  fill: #1e293b !important;
+}
+.app-root.theme-light .player.bio2-player .b2-bg {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.on {
+  fill: #eff6ff !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .b2-text {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.bio2-player .b2-text.dim {
+  fill: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .b2-dark {
+  fill: #1e293b !important;
+}
+.app-root.theme-light .player.bio2-player .b2-accent {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.bio2-player svg .green {
+  fill: #15803d !important;
+}
+.app-root.theme-light .player.bio2-player svg .red {
+  fill: #b91c1c !important;
+}
+.app-root.theme-light .player.bio2-player svg .blue {
+  fill: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio2-player svg .amber {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.bio2-player svg .lilac {
+  fill: #6d28d9 !important;
+}
+.app-root.theme-light .player.bio2-player svg .pink {
+  fill: #be185d !important;
+}
+.app-root.theme-light .player.bio2-player svg .muted {
+  fill: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player svg .old-blue {
+  fill: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio2-player svg .old-pink {
+  fill: #be185d !important;
+}
+.app-root.theme-light .player.bio2-player svg .new-green {
+  fill: #15803d !important;
+}
+.app-root.theme-light .player.bio2-player svg .accent-txt {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.bio2-player svg .stop-text,
+.app-root.theme-light .player.bio2-player svg .red-text,
+.app-root.theme-light .player.bio2-player svg .aff-text {
+  fill: #b91c1c !important;
+}
+.app-root.theme-light .player.bio2-player svg .sex-sym-text {
+  fill: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio2-player svg .sex-sym.aff + .sex-sym-text {
+  fill: #b91c1c !important;
+}
+
+/* ============ 染色体变异与基因突变 ============ */
+.app-root.theme-light .player.bio2-player .b2-panel.seg {
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.seg.chr1 {
+  fill: #eff6ff !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.seg.chr2 {
+  fill: #fdf2f8 !important;
+  stroke: #db2777 !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.seg.removed {
+  fill: #fef2f2 !important;
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.seg.changed {
+  fill: #fffbeb !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.breed-box.good {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .base {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.bio2-player .base.changed {
+  fill: #ffedd5 !important;
+  stroke: #d97706 !important;
+}
+
+/* ============ 共同进化 ============ */
+.app-root.theme-light .player.bio2-player .dark {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.bio2-player .spot {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.bio2-player .era-points li,
+.app-root.theme-light .player.bio2-player .facts {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.bio2-player .leaf {
+  fill: #dcfce7 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .petal {
+  fill: #fce7f3 !important;
+  stroke: #db2777 !important;
+}
+.app-root.theme-light .player.bio2-player .spur {
+  stroke: #db2777 !important;
+}
+.app-root.theme-light .player.bio2-player .proboscis {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .moth {
+  fill: #f1f5f9 !important;
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .moth-wing {
+  fill: #fef3c7 !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .moth-line {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .animal-cheetah {
+  fill: #fef3c7 !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .animal-antelope {
+  fill: #f1f5f9 !important;
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .animal-line {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .parent-cell {
+  fill: #eff6ff !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .c-blue {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .c-orange {
+  stroke: #ea580c !important;
+}
+.app-root.theme-light .player.bio2-player .c-purple {
+  stroke: #7c3aed !important;
+}
+.app-root.theme-light .player.bio2-player .org-1 {
+  fill: #dbeafe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .org-2 {
+  fill: #ffedd5 !important;
+  stroke: #ea580c !important;
+}
+.app-root.theme-light .player.bio2-player .org-3 {
+  fill: #ede9fe !important;
+  stroke: #7c3aed !important;
+}
+.app-root.theme-light .player.bio2-player .org-4 {
+  fill: #dcfce7 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .funnel {
+  fill: #f0fdf4 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.level-box.on,
+.app-root.theme-light .player.bio2-player .b2-panel.era-card.on {
+  fill: #f0fdf4 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player circle.node {
+  fill: #f8fafc !important;
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player circle.node.on {
+  fill: #dcfce7 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .era-fill {
+  fill: #dcfce7 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .era-line {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.theory-box {
+  fill: #eff6ff !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.protect {
+  fill: #f0fdf4 !important;
+  stroke: #0f766e !important;
+}
+.app-root.theme-light .player.bio2-player .icon-green {
+  fill: #dcfce7 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .icon-line {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .icon-doc {
+  fill: #f8fafc !important;
+  stroke: #64748b !important;
+}
+
+/* ============ DNA 是主要遗传物质的实验 ============ */
+.app-root.theme-light .player.bio2-player .tube {
+  fill: #f8fafc !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .liquid {
+  fill: #bfdbfe !important;
+}
+.app-root.theme-light .player.bio2-player .enzyme-chip {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .flow-arrow {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .r-coccus {
+  fill: #93c5fd !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .s-capsule {
+  fill: #ffedd5 !important;
+  stroke: #ea580c !important;
+}
+.app-root.theme-light .player.bio2-player .s-capsule.dead {
+  fill: none !important;
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.bio2-player .s-coccus {
+  fill: #fdba74 !important;
+}
+.app-root.theme-light .player.bio2-player .s-coccus.dead {
+  fill: #94a3b8 !important;
+}
+.app-root.theme-light .player.bio2-player .mouse-body {
+  fill: #f8fafc !important;
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .mouse-ear {
+  fill: #f1f5f9 !important;
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .mouse-tail {
+  fill: none !important;
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .mouse-leg {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .mouse-eye {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.bio2-player .mouse-x {
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.bio2-player .mouse.dead .mouse-body,
+.app-root.theme-light .player.bio2-player .mouse.dead .mouse-tail,
+.app-root.theme-light .player.bio2-player .mouse.dead .mouse-leg {
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.bio2-player .plate {
+  fill: #f8fafc !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .plate-inner {
+  fill: #ffffff !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.bio2-player .phage-head {
+  fill: #f8fafc !important;
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .phage-head.on {
+  fill: #ffedd5 !important;
+  stroke: #ea580c !important;
+}
+.app-root.theme-light .player.bio2-player .phage-head.ghost {
+  fill: none !important;
+}
+.app-root.theme-light .player.bio2-player .dna-in {
+  fill: none !important;
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .dna-in.on {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .phage-tail {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .bacterium {
+  fill: #f8fafc !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .bacterium-pellet {
+  fill: #86efac !important;
+}
+.app-root.theme-light .player.bio2-player .stir {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .supernatant {
+  fill: #dbeafe !important;
+}
+.app-root.theme-light .player.bio2-player .precipitate {
+  fill: #dcfce7 !important;
+}
+.app-root.theme-light .player.bio2-player .dot-s {
+  fill: #fdba74 !important;
+  stroke: #ea580c !important;
+}
+.app-root.theme-light .player.bio2-player .dot-p {
+  fill: #86efac !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .leader {
+  stroke: #94a3b8 !important;
+}
+
+/* ============ DNA 的结构 ============ */
+.app-root.theme-light .player.bio2-player .backbone {
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.bio2-player .strand-arrow {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .phos {
+  fill: #fffbeb !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .sugar {
+  fill: #eff6ff !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .link {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .pair.on .pair-hl {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .base-A {
+  fill: #dcfce7 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .base-T {
+  fill: #ffedd5 !important;
+  stroke: #ea580c !important;
+}
+.app-root.theme-light .player.bio2-player .base-G {
+  fill: #ede9fe !important;
+  stroke: #7c3aed !important;
+}
+.app-root.theme-light .player.bio2-player .base-C {
+  fill: #e0f2fe !important;
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.bio2-player .hbond {
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.bio2-player .hbond.strong {
+  stroke: #d97706 !important;
+}
+
+/* ============ 进化证据 ============ */
+.app-root.theme-light .player.bio2-player .b2-panel.layer.new {
+  fill: #fffbeb !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.layer.mid {
+  fill: #f0fdf4 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.layer.old {
+  fill: #eff6ff !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.organ-box.on {
+  fill: #f0fdf4 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .fossil {
+  fill: #f1f5f9 !important;
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .fossil-line {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .silhouette {
+  fill: #f1f5f9 !important;
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .bone-humerus {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .bone-forearm {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .bone-carpal {
+  fill: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .bone-digit {
+  stroke: #db2777 !important;
+}
+.app-root.theme-light .player.bio2-player .embryo-body {
+  fill: #ecfdf5 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .embryo-line {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .embryo-bud {
+  fill: #fef3c7 !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .diff-bar {
+  fill: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .diff-bar.same {
+  fill: #16a34a !important;
+}
+
+/* ============ 基因表达 ============ */
+.app-root.theme-light .player.bio2-player .codon-box {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.bio2-player .codon-box.active {
+  fill: #fffbeb !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .codon-box.stop {
+  fill: #fef2f2 !important;
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.bio2-player .codon-box.stop.active {
+  fill: #fee2e2 !important;
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.bio2-player .trna-box {
+  fill: #fffbeb !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .stop-box {
+  fill: #fef2f2 !important;
+  stroke: #dc2626 !important;
+}
+
+/* ============ 基因片段与多样性 ============ */
+.app-root.theme-light .player.bio2-player .node.on .b2-panel {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .node.on .node-label {
+  fill: #15803d !important;
+}
+.app-root.theme-light .player.bio2-player .seg-block.gene {
+  fill: #dcfce7 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .seg-block.non-gene {
+  fill: #f1f5f9 !important;
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .seg-group.active .seg-block {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .seg-group.active .b2-text {
+  stroke: #ffffff !important;
+}
+
+/* ============ 基因频率、自然选择与性连锁 ============ */
+.app-root.theme-light .player.bio2-player .b2-panel.track {
+  fill: #e2e8f0 !important;
+  stroke: none !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.sea {
+  fill: #ecfeff !important;
+  stroke: #0891b2 !important;
+}
+.app-root.theme-light .player.bio2-player .island-left {
+  fill: #dcfce7 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .island-right {
+  fill: #ffedd5 !important;
+  stroke: #ea580c !important;
+}
+.app-root.theme-light .player.bio2-player .bar-A,
+.app-root.theme-light .player.bio2-player .bar-AA {
+  fill: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .bar-a,
+.app-root.theme-light .player.bio2-player .bar-aa {
+  fill: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .bar-Aa {
+  fill: #7c3aed !important;
+}
+.app-root.theme-light .player.bio2-player .legend-dot.bar-A,
+.app-root.theme-light .player.bio2-player .legend-dot.bar-a {
+  stroke: none !important;
+}
+.app-root.theme-light .player.bio2-player .dot-AA {
+  fill: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .dot-Aa {
+  fill: #7c3aed !important;
+}
+.app-root.theme-light .player.bio2-player .dot-aa {
+  fill: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .pop-l0 {
+  fill: #93c5fd !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .pop-l1 {
+  fill: #bfdbfe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .pop-same {
+  fill: #bfdbfe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .pop-div {
+  fill: #fde68a !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .barrier {
+  fill: #fee2e2 !important;
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.grass {
+  fill: #f0fdf4 !important;
+  stroke: #86efac !important;
+}
+.app-root.theme-light .player.bio2-player .grass-lines path {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.stat {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.bio2-player .bug-res {
+  fill: #fb923c !important;
+  stroke: #9a3412 !important;
+}
+.app-root.theme-light .player.bio2-player .bug-sus {
+  fill: #4ade80 !important;
+  stroke: #166534 !important;
+}
+.app-root.theme-light .player.bio2-player .bug-leg {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player .bar-rr {
+  fill: #ef4444 !important;
+}
+.app-root.theme-light .player.bio2-player .bar-rr2 {
+  fill: #f97316 !important;
+}
+.app-root.theme-light .player.bio2-player .bar-sus {
+  fill: #22c55e !important;
+}
+.app-root.theme-light .player.bio2-player .ped {
+  fill: #f8fafc !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .ped.aff {
+  fill: #fee2e2 !important;
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.bio2-player .ped-sex {
+  fill: #1d4ed8 !important;
+}
+.app-root.theme-light .player.bio2-player .ped.aff + .ped-sex {
+  fill: #b91c1c !important;
+}
+.app-root.theme-light .player.bio2-player .ped-line {
+  stroke: #64748b !important;
+}
+
+/* ============ 基因在染色体上、伴性遗传与遗传病 ============ */
+.app-root.theme-light .player.bio2-player .sutton-chr {
+  fill: #f1f5f9 !important;
+}
+.app-root.theme-light .player.bio2-player .s-a {
+  stroke: #db2777 !important;
+}
+.app-root.theme-light .player.bio2-player .s-b {
+  stroke: #7c3aed !important;
+}
+.app-root.theme-light .player.bio2-player .band {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .chr-W {
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.bio2-player .chr-w {
+  stroke: #334155 !important;
+}
+.app-root.theme-light .player.bio2-player .chr-Y {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .sex-sym {
+  fill: #eff6ff !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .sex-sym.aff {
+  fill: #fee2e2 !important;
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.chr.chr1 {
+  fill: #eff6ff !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.chr.chr2,
+.app-root.theme-light .player.bio2-player .b2-panel.chr.chrX {
+  fill: #fdf2f8 !important;
+  stroke: #db2777 !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.chr.chrY {
+  fill: #ecfdf5 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.flow {
+  fill: #ecfeff !important;
+  stroke: #0891b2 !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.sym {
+  fill: #eff6ff !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.sym.affected {
+  fill: #fee2e2 !important;
+  stroke: #dc2626 !important;
+}
+
+/* ============ 基因表达与性状 ============ */
+.app-root.theme-light .player.bio2-player .path-box.good {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .path-box.bad {
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.bio2-player .cell-card.active {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.promoter-box {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.promoter-box.methylated {
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.gene-box,
+.app-root.theme-light .player.bio2-player .b2-panel.rna-box {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.protein-box {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .b2-panel.blocked-box {
+  stroke: #dc2626 !important;
+}
+
+/* ============ 减数分裂与受精作用 ============ */
+.app-root.theme-light .player.bio2-player .cell {
+  fill: #f8fafc !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .nucleus {
+  fill: #ede9fe !important;
+  stroke: #4f46e5 !important;
+}
+.app-root.theme-light .player.bio2-player .nucleolus {
+  fill: #ffedd5 !important;
+  stroke: #ea580c !important;
+}
+.app-root.theme-light .player.bio2-player .chromatin {
+  stroke: #7c3aed !important;
+}
+.app-root.theme-light .player.bio2-player .chr-a {
+  stroke: #db2777 !important;
+}
+.app-root.theme-light .player.bio2-player .chr-b {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .chr-c {
+  stroke: #7c3aed !important;
+}
+.app-root.theme-light .player.bio2-player .chr-d {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .centromere {
+  fill: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .tetrad {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .equator {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player .divide-line {
+  stroke: #e11d48 !important;
+}
+.app-root.theme-light .player.bio2-player .spindle line {
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.bio2-player .polar {
+  fill: #f1f5f9 !important;
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.bio2-player .sperm-head {
+  fill: #dbeafe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .sperm-tail {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player .egg-cell {
+  fill: #fdf2f8 !important;
+  stroke: #db2777 !important;
+}
+.app-root.theme-light .player.bio2-player .arrow-h {
+  stroke: #d97706 !important;
+}
+
+/* ============ 孟德尔实验 ============ */
+.app-root.theme-light .player.bio2-player .ph-0 {
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.bio2-player .ph-1 {
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.bio2-player .ph-2 {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player .ph-3 {
+  stroke: #7c3aed !important;
+}
+.app-root.theme-light .player.bio2-player rect.on {
+  fill: #eff6ff !important;
+  stroke: #2563eb !important;
+}
+
+/* ============ SVG 内联颜色兜底（深色填充改浅、浅色描边加深） ============ */
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#0b1220'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#111c33'] {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#0f172a'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#111827'] {
+  fill: #f8fafc !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#1e293b'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#1f2937'] {
+  fill: #f1f5f9 !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#172554'] {
+  fill: #dbeafe !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#334155'] {
+  fill: #e2e8f0 !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#64748b'] {
+  fill: #cbd5e1 !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#164e63'] {
+  fill: #cffafe !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#3b0764'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#312e81'] {
+  fill: #ede9fe !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#7c2d12'] {
+  fill: #ffedd5 !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#4d7c0f'] {
+  fill: #d9f99d !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#b45309'] {
+  fill: #fde68a !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#b91c1c'] {
+  fill: #fee2e2 !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#7f1d1d'] {
+  fill: #fca5a5 !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#bef264'] {
+  fill: #f7fee7 !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[fill='#1d4ed8'] {
+  fill: #dbeafe !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#334155'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#475569'] {
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#64748b'] {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#e2e8f0'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#cbd5e1'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fef3c7'] {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fff7ed'] {
+  stroke: #c2410c !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#3b82f6'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#60a5fa'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#93c5fd'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#bfdbfe'] {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#6366f1'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#818cf8'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#e0e7ff'] {
+  stroke: #4f46e5 !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#a78bfa'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#c084fc'] {
+  stroke: #7c3aed !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#22c55e'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#34d399'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#4ade80'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#86efac'] {
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#f59e0b'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fbbf24'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fcd34d'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fde68a'] {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#f472b6'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#f9a8d4'] {
+  stroke: #db2777 !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fb923c'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fdba74'] {
+  stroke: #ea580c !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#f87171'],
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#fca5a5'] {
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#a3e635'] {
+  stroke: #4d7c0f !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(rect, circle, ellipse, path, polygon)[stroke='#22d3ee'] {
+  stroke: #0891b2 !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(line, polyline)[stroke='#334155'],
+.app-root.theme-light .player.bio2-player svg :is(line, polyline)[stroke='#475569'],
+.app-root.theme-light .player.bio2-player svg :is(line, polyline)[stroke='#64748b'],
+.app-root.theme-light .player.bio2-player svg :is(line, polyline)[stroke='#94a3b8'] {
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.bio2-player svg :is(line, polyline)[stroke='#fbbf24'],
+.app-root.theme-light .player.bio2-player svg :is(line, polyline)[stroke='#fcd34d'] {
+  stroke: #d97706 !important;
+}
+
+/* ============ 生物高一下通用例题精讲（BioCoach） ============ */
+.app-root.theme-light .player.bio2-coach .lc-diagram-body {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.bio2-coach .lc-diagram-body svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.bio2-coach .lc-bg {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.bio2-coach .lc-panel {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.bio2-coach .lc-panel-on {
+  fill: #dbeafe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-coach .lc-text {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.bio2-coach .lc-progress {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.bio2-coach .lc-progress i {
+  background: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-coach .lc-step-readout {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.bio2-coach .lc-white {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.bio2-coach .lc-blue {
+  fill: #2563eb !important;
+}
+.app-root.theme-light .player.bio2-coach .cc-case-detail {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.bio2-coach .cc-case-detail b {
+  color: #1d4ed8 !important;
+}

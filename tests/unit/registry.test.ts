@@ -20,7 +20,7 @@ describe('registry', () => {
     await loadAllSubjects()
   })
 
-  it('注册了高中数学（高一上、高一下）、物理（高一上、高一下）、化学（高一上、高一下）、生物、小学六年级数学和初一上册数学', () => {
+  it('注册了高中数学（高一上、高一下）、物理（高一上、高一下）、化学（高一上、高一下）、生物（高一上、高一下）、小学六年级数学和初一上册数学', () => {
     expect(subjects.map((s) => s.id)).toEqual([
       'math',
       'physics',
@@ -29,6 +29,7 @@ describe('registry', () => {
       'math-2',
       'physics-2',
       'chemistry-2',
+      'biology-2',
       'primary-math',
       'primary-math-2',
       'junior-math'
@@ -45,6 +46,9 @@ describe('registry', () => {
     expect(getSubject('chemistry-2')?.name).toBe('化学')
     expect(getSubject('chemistry-2')?.chapters.every((c) => c.gradeId === 'g1s2')).toBe(true)
     expect(getSubject('chemistry-2')?.chapters).toHaveLength(4)
+    expect(getSubject('biology-2')?.name).toBe('生物')
+    expect(getSubject('biology-2')?.chapters.every((c) => c.gradeId === 'g1s2')).toBe(true)
+    expect(getSubject('biology-2')?.chapters).toHaveLength(6)
     expect(getSubject('primary-math')?.name).toBe('数学')
     expect(getSubject('primary-math')?.chapters.every((c) => c.gradeId === 'g6s1')).toBe(true)
     expect(getSubject('primary-math-2')?.chapters.every((c) => c.gradeId === 'g6s2')).toBe(true)
@@ -83,10 +87,13 @@ describe('registry', () => {
     const chemistry2 = getChaptersForGrade('chemistry-2', 'g1s2')
     expect(chemistry2).toHaveLength(4)
     expect(chemistry2.map((c) => c.id)).toEqual(['ch5', 'ch6', 'ch7', 'ch8'])
-    expect(getSubjectsForGrade('g1s2').map((s) => s.id)).toEqual(['math-2', 'physics-2', 'chemistry-2'])
+    expect(getSubjectsForGrade('g1s2').map((s) => s.id)).toEqual(['math-2', 'physics-2', 'chemistry-2', 'biology-2'])
     const biologyChapters = getChaptersForGrade('biology', 'g1s1')
     expect(biologyChapters).toHaveLength(6)
     expect(biologyChapters.every((c) => (c.gradeId ?? DEFAULT_GRADE) === 'g1s1')).toBe(true)
+    const biology2Chapters = getChaptersForGrade('biology-2', 'g1s2')
+    expect(biology2Chapters).toHaveLength(6)
+    expect(biology2Chapters.map((c) => c.id)).toEqual(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
     expect(getChaptersForGrade('history', 'g1s1')).toEqual([])
   })
 
@@ -99,6 +106,8 @@ describe('registry', () => {
     expect(getChaptersForGrade('junior-math', 'g7s1')).toHaveLength(6)
     expect(getLesson('math', 'm1', 'sets')?.title).toBe('集合的概念与表示')
     expect(getLesson('biology', 'b1', 'cell-unit')?.title).toBe('细胞是生命活动的基本单位')
+    expect(getChapter('biology-2', 'h1')?.title).toContain('遗传因子的发现')
+    expect(getLesson('biology-2', 'h1', 'mendel-one')?.title).toContain('孟德尔的豌豆杂交实验')
     expect(getLesson('junior-math', 'jm5', 'jm-solve-merge')?.title).toContain('移项')
     expect(getLesson('math', 'm1', 'missing')).toBeUndefined()
     expect(getLesson('math', 'missing', 'sets')).toBeUndefined()

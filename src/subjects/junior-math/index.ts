@@ -17,6 +17,8 @@ const AlgebraLab = defineAsyncComponent(() => import('./anim/AlgebraLab.vue'))
 const PolyLab = defineAsyncComponent(() => import('./anim/PolyLab.vue'))
 const EquationLab = defineAsyncComponent(() => import('./anim/EquationLab.vue'))
 const GeometryLab = defineAsyncComponent(() => import('./anim/GeometryLab.vue'))
+const RationalBasicsLab = defineAsyncComponent(() => import('./anim/RationalBasicsLab.vue'))
+const SolidMotionLab = defineAsyncComponent(() => import('./anim/SolidMotionLab.vue'))
 const JuniorCoach = defineAsyncComponent(() => import('./anim/JuniorCoach.vue'))
 
 const COACH_LESSONS = [
@@ -59,8 +61,8 @@ const COACH_LESSONS = [
 const GRADE = 'g7s1'
 
 const lessonAnims: Record<string, string[]> = {
-  'jm-positive-negative': [],
-  'jm-rational': [],
+  'jm-positive-negative': ['positive-negative'],
+  'jm-rational': ['rational-classify'],
   'jm-number-line': ['number-line'],
   'jm-opposite-absolute': ['opposite-absolute'],
   'jm-compare': ['compare-number'],
@@ -86,8 +88,8 @@ const lessonAnims: Record<string, string[]> = {
   'jm-word-basic': ['word-equation'],
   'jm-word-sales': ['word-equation'],
   'jm-topic-equation': ['word-equation', 'solve-equation'],
-  'jm-solid-plane': ['solid-plane'],
-  'jm-point-line-body': ['solid-plane'],
+  'jm-solid-plane': ['solid-net', 'solid-plane'],
+  'jm-point-line-body': ['point-line-body'],
   'jm-line-segment': ['line-segment'],
   'jm-angle': ['angle-bisector'],
   'jm-angle-compare': ['angle-bisector'],
@@ -189,7 +191,23 @@ export const juniorMath: Subject = {
     'equation-property': { component: EquationLab, props: { initialTab: 'property' } },
     'solve-equation': { component: EquationLab, props: { initialTab: 'solve' } },
     'word-equation': { component: EquationLab, props: { initialTab: 'word' } },
-    'solid-plane': { component: GeometryLab, props: { initialTab: 'solid' } },
+    'positive-negative': {
+      component: RationalBasicsLab,
+      props: { initialTab: 'sign', only: ['sign'], title: '正负数与相反意义的量' }
+    },
+    'rational-classify': {
+      component: RationalBasicsLab,
+      props: { initialTab: 'classify', only: ['classify'], title: '有理数的分类' }
+    },
+    'point-line-body': {
+      component: SolidMotionLab,
+      props: { initialTab: 'motion', only: ['motion'], title: '点动成线、线动成面、面动成体' }
+    },
+    'solid-net': {
+      component: SolidMotionLab,
+      props: { initialTab: 'net', only: ['net', 'views'], title: '立体图形展开图与三视图' }
+    },
+    'solid-plane': { component: GeometryLab, props: { initialTab: 'solid', title: '常见立体图形认识' } },
     'line-segment': { component: GeometryLab, props: { initialTab: 'line' } },
     'angle-bisector': { component: GeometryLab, props: { initialTab: 'angle' } },
     'complement-angle': { component: GeometryLab, props: { initialTab: 'complement' } },

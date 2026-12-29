@@ -484,7 +484,7 @@ src/
 - 各学科章节/题量/动画/导图/题库/整卷细节见对应学科 `AGENTS.md` 的「当前状态」。
 - 化学（高一下，必修第二册）：4 章 12 节（硫和氮、无机非金属材料、化学反应与能量、有机化合物、可持续发展），208 题（练习 176 + 单元过关 32，含 8 道多问综合题、56 道重点题型），5 个专用动画组件（8 个动画 key）+ 12 个通用例题精讲（48 页），4 张章节导图 + 12 张小节导图；内部 id `chemistry-2`，入口 `src/subject-entries/g1s2-chemistry.ts`。
 - 生物（高一下，必修第二册《遗传与进化》）：6 章 18 节，366 题（练习 306 + 单元过关 60，含 18 道多问综合题、78 道重点题型），17 个专用动画组件（18 个动画 key）+ 18 个通用例题精讲（72 页），6 张章节导图 + 18 张小节导图；内部 id `biology-2`，入口 `src/subject-entries/g1s2-biology.ts`。
-- 初中数学（七年级上，人教版 2024）：6 章 34 节，452 题，6 个专属交互动画组件（25 个动画 key）+ 34 个通用例题精讲（每页内嵌 CoachFigure 动态示意图，共 136 页），合计 59 个动画入口；内部 id `junior-math`，入口 `src/subject-entries/g7s1-math.ts`。
+- 初中数学（七年级上，人教版 2024）：6 章 34 节，452 题，8 个专属交互动画组件（`NumberLineLab`、`RationalBasicsLab`、`RationalOpsLab`、`AlgebraLab`、`PolyLab`、`EquationLab`、`GeometryLab`、`SolidMotionLab`，共 29 个动画 key，原有 4 个实验台已补齐 SVG 动态图解）+ 34 个通用例题精讲（每页内嵌 CoachFigure 动态示意图，共 136 页），合计 63 个动画入口；每个小节至少 1 个专属交互动画；内部 id `junior-math`，入口 `src/subject-entries/g7s1-math.ts`。
 - 初中数学（七年级下，人教版 2024）：6 章 32 节，437 题（练习 377 + 单元过关 60，含 25 道多问综合题、128 道重点题型），6 个专属交互动画实验台（LinesLab / RealLab / CoordinateLab / SystemLab / InequalityLab / DataLab，共 32 个专题动画 key）+ 32 个通用例题精讲（每页内嵌 CoachFigure 动态示意图，共 128 页），合计 64 个动画入口；6 张章节导图 + 32 张小节导图；内部 id `junior-math-2`，入口 `src/subject-entries/g7s2-math.ts`。
 - 年级：支持 **六年级上册（g6s1）、六年级下册（g6s2）、七年级上册（g7s1）、七年级下册（g7s2）** 和高中各学期；默认 **高一上（g1s1）**，界面只显示有内容的年级；自动记住上次年级与科目。
 - 小节结构：思维导图 + 正文（含易错/高考考点）+ 练习；多数小节配动画；化学附录 3 节为纯查阅资料。

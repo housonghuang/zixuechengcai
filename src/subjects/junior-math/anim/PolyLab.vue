@@ -41,7 +41,7 @@ const wholeResult = computed(() => m.value * k.value - n.value)
 </script>
 
 <template>
-  <div class="player">
+  <div class="player jm1-lab">
     <div class="head">
       <span class="title">整式加减实验室</span>
       <span class="sub">认识单项式与多项式，合并同类项，去括号与化简求值</span>
@@ -56,6 +56,15 @@ const wholeResult = computed(() => m.value * k.value - n.value)
 
     <template v-if="tab === 'monomial'">
       <div class="formula">单项式：{{ termText }}</div>
+      <svg class="lab-svg" viewBox="0 0 640 190" role="img" aria-label="单项式系数与次数动态演示">
+        <text x="40" y="34" font-size="12" fill="var(--j1-blue)">系数：数字因数（带符号）；次数：所有字母的指数之和 = {{ ex }} + {{ ey }} = {{ termDegree }}</text>
+        <g v-for="i in Math.abs(coef)" :key="'mt' + i">
+          <rect :x="50 + (i - 1) * 84" y="62" width="68" height="46" rx="9" :class="coef < 0 ? 'lab-area-red' : 'lab-area'" :stroke="coef < 0 ? 'var(--j1-red)' : 'var(--j1-blue)'" stroke-width="2" />
+          <text :x="84 + (i - 1) * 84" y="90" text-anchor="middle" font-size="13" :fill="coef < 0 ? 'var(--j1-red)' : 'var(--j1-blue)'">{{ ex === 0 && ey === 0 ? '1' : (ex > 0 ? 'x' + (ex > 1 ? '^' + ex : '') : '') + (ey > 0 ? 'y' + (ey > 1 ? '^' + ey : '') : '') }}</text>
+        </g>
+        <text x="40" y="146" font-size="12" class="lab-muted">系数为 {{ coef }} 时，写出 {{ termText }}；π 是常数，不是字母。</text>
+        <text x="40" y="174" font-size="12" class="lab-muted">单项式与多项式统称整式；分母含字母的式子不是整式。</text>
+      </svg>
       <div class="readout">
         <span>系数 = {{ coef }}</span>
         <span>次数 = {{ termDegree }}</span>
@@ -75,6 +84,16 @@ const wholeResult = computed(() => m.value * k.value - n.value)
 
     <template v-else-if="tab === 'like'">
       <div class="formula">({{ c1 }})x² + ({{ c2 }})x² + ({{ c3 }})x² = {{ likeSum }}x²</div>
+      <svg class="lab-svg" viewBox="0 0 640 190" role="img" aria-label="合并同类项动态演示">
+        <text x="40" y="34" font-size="12" fill="var(--j1-blue)">同类项：字母相同且相同字母的指数也相同，系数相加减</text>
+        <g v-for="(c, i) in [c1, c2, c3]" :key="'lk' + i">
+          <text :x="44" :y="70 + i * 34" font-size="12">({{ c }})x²</text>
+          <rect :x="150" :y="54 + i * 34" :width="Math.max(6, Math.abs(c) * 36)" height="22" rx="6" :class="c < 0 ? 'lab-area-red' : 'lab-area'" :stroke="c < 0 ? 'var(--j1-red)' : 'var(--j1-blue)'" stroke-width="2" />
+        </g>
+        <line x1="150" y1="150" x2="560" y2="150" class="lab-axis" />
+        <text x="40" y="172" font-size="12" fill="var(--j1-amber)">合并结果 = {{ likeSum }}x²（系数相加：{{ c1 }} + ({{ c2 }}) + ({{ c3 }}) = {{ likeSum }}）</text>
+        <circle :cx="150 + Math.max(0, Math.min(400, Math.abs(likeSum) * 30))" cy="150" :r="6" class="lab-dot-amber" />
+      </svg>
       <div class="row">
         <b>合并同类项</b>
         <span>同类项的系数相加：{{ c1 }} + ({{ c2 }}) + ({{ c3 }}) = {{ likeSum }}，字母和字母的指数保持不变。</span>
@@ -93,6 +112,16 @@ const wholeResult = computed(() => m.value * k.value - n.value)
 
     <template v-else-if="tab === 'bracket'">
       <div class="formula">{{ a }}(x + ({{ b }})) − {{ c }}(x − ({{ d }}))</div>
+      <svg class="lab-svg" viewBox="0 0 640 200" role="img" aria-label="去括号与整式加减动画演示">
+        <text x="40" y="34" font-size="12" fill="var(--j1-blue)">去括号：括号前是负号，括号内每一项都要变号；数字因数要乘遍每一项</text>
+        <rect x="60" y="56" :width="Math.max(10, Math.abs(a) * 26)" height="32" rx="8" class="lab-area" stroke="var(--j1-blue)" stroke-width="2" />
+        <text x="70" y="78" font-size="12" fill="var(--j1-blue)">{{ a }}x + ({{ a * b }})</text>
+        <rect x="60" y="102" :width="Math.max(10, Math.abs(c) * 26)" height="32" rx="8" class="lab-area-amber" stroke="var(--j1-amber)" stroke-width="2" />
+        <text x="70" y="124" font-size="12" fill="var(--j1-amber)">−[{{ c }}x − ({{ c * d }})]</text>
+        <rect x="330" y="78" :width="Math.max(10, Math.abs(brA) * 24)" height="34" rx="8" class="lab-area-green" stroke="var(--j1-green)" stroke-width="2" />
+        <text x="340" y="102" font-size="12" fill="var(--j1-green)">合并：{{ brA }}x + ({{ brB }})</text>
+        <text x="40" y="174" font-size="12" class="lab-muted">先判断括号前符号，再乘遍每一项；最后合并同类项，得到最简结果。</text>
+      </svg>
       <div class="row">
         <b>第一步 去括号</b>
         <span>数字因数要乘遍括号内每一项：{{ a }}x + ({{ a * b }}) − {{ c }}x + ({{ c * d }})</span>
@@ -116,6 +145,16 @@ const wholeResult = computed(() => m.value * k.value - n.value)
 
     <template v-else>
       <div class="formula">已知 x² + 2x = {{ k }}，求 {{ m }}(x² + 2x) − {{ n }} 的值</div>
+      <svg class="lab-svg" viewBox="0 0 640 190" role="img" aria-label="整式化简求值与整体代入动态演示">
+        <text x="40" y="34" font-size="12" fill="var(--j1-blue)">整体代入：把 x² + 2x 看成一个整体，值等于 {{ k }}</text>
+        <g v-for="i in m" :key="'gr' + i">
+          <rect :x="60 + (i - 1) * 64" y="58" width="54" height="34" rx="8" class="lab-area" stroke="var(--j1-blue)" stroke-width="2" />
+          <text :x="87 + (i - 1) * 64" y="80" text-anchor="middle" font-size="11" fill="var(--j1-blue)">{{ k }}</text>
+        </g>
+        <line x1="60" y1="122" x2="560" y2="122" class="lab-axis" />
+        <text x="40" y="152" font-size="12" fill="var(--j1-amber)">{{ m }} × {{ k }} − ({{ n }}) = {{ wholeResult }}</text>
+        <text x="40" y="178" font-size="12" class="lab-muted">化简求值三步：一化 → 二代 → 三算；整体代入可避免求出每个字母。</text>
+      </svg>
       <div class="row">
         <b>整体代入</b>
         <span>{{ m }}(x² + 2x) − {{ n }} = {{ m }} × {{ k }} − {{ n }} = {{ wholeResult }}</span>

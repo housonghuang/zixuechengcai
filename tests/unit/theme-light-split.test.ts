@@ -76,7 +76,7 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
       ['src/subjects/biology-2/anim/biology2.css', ['.player.bio2-player svg', '.player.bio2-coach .lc-diagram-body']],
       ['src/subjects/primary-math/anim/primary-math.css', ['.player .dirs button', '.player .dirs button.on']],
       ['src/subjects/primary-math-2/anim/primary-math2.css', ['.player.primary-coach .lc-diagram-body', '.player.cylinder-net .cn-text', '.player.cylinder-net .progress i', '.player.cylinder-surface .cys-text', '.player.cylinder-volume .cyv-text', '.player.cone-surface .cns-text', '.player.cone-volume .cnv-text', '.player.cylinder-cone-lab .lab-tabs button']],
-      ['src/subjects/junior-math/anim/junior-math.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress', '.player.junior-coach .coach-figure']],
+      ['src/subjects/junior-math/anim/junior-math.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress', '.player.junior-coach .coach-figure', '.player.jm1-lab', '.jm1-lab svg.lab-svg']],
       ['src/subjects/junior-math-2/anim/junior-math2.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress', '.player.junior-coach .coach-figure', '.player.jm2-lab', '.jm2-lab svg.lab-svg']]
     ]
     for (const [rel, selectors] of expectations) {

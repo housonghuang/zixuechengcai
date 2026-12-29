@@ -25,14 +25,17 @@ src/subjects/junior-math/
 ├─ exercisesCoachJ1.ts ~ exercisesCoachJ6.ts # 按章拆分的重点题型（每节 4 题）
 ├─ unitExercises.ts             # 6 章各 10 题单元过关
 ├─ tags.ts / mindmaps.ts / lessonMindmaps.ts
-└─ anim/                        # 6 个交互组件 + 通用例题精讲 JuniorCoach + 数据/精讲文件
+└─ anim/                        # 8 个交互组件 + 通用例题精讲 JuniorCoach + 内嵌动态示意图
    ├─ JuniorCoach.vue           # 通用例题精讲（自测作答 / 动态示意图 / 分步解析 / 方法提炼 / 倍速播放）
    ├─ CoachFigure.vue           # 例题精讲内嵌动态 SVG 示意图（34 小节分类映射，随步骤/播放变化，支持参数滑块）
+   ├─ useLabLoop.ts             # 七上动画统一 rAF 循环（倍速缩放、暂停/重置/卸载清理）
    ├─ coachKit.ts               # 精讲数据类型与选项工具
    ├─ coachData.ts              # 精讲数据聚合（coachTabs / coachLessonIds）
    ├─ coachDataJ1.ts ~ coachDataJ6.ts # 6 章 34 小节精讲数据（每节 4 页，共 136 页）
    ├─ NumberLineLab / RationalOpsLab / AlgebraLab / PolyLab / EquationLab / GeometryLab
-   └─ junior-math.css           # 初中数学七上动画与 JuniorCoach 浅色主题专属覆盖
+   ├─ RationalBasicsLab.vue     # 正负数与相反意义的量（温度计/海拔/收支）、有理数分类树与数轴
+   ├─ SolidMotionLab.vue        # 点动成线/线动成面/面动成体、立体图形展开图动画、三视图
+   └─ junior-math.css           # 初中数学七上动画（jm1-lab / CoachFigure）浅色主题专属覆盖
 ```
 
 ---
@@ -65,7 +68,8 @@ src/subjects/junior-math/
 ## 通用例题精讲与标准对齐
 
 - 通用例题精讲 `JuniorCoach.vue`：`junior-math/index.ts` 为 34 个小节分别注册 `<lessonId>-coach`（`props: { lessonId, title: '例题精讲' }`，不配语音）。数据按章拆在 `coachDataJ1.ts` ~ `coachDataJ6.ts`，每节 4 个标签页，共 136 页；每页含单选自测（错误提示）、**内嵌 `CoachFigure.vue` 动态 SVG 示意图**（按小节映射到数轴/运算/代数式/方程天平/几何图形等动态图解，随步骤/播放进度更新并支持滑块调节）、4 步分步解析、4 行 SVG 步骤卡、答案解析与方法提炼；自动分步播放支持 `0.2× / 0.5× / 1× / 2×` 倍速（`PlaybackSpeedControl.vue` + `scalePlaybackDelta()`），可点步骤/上一步/下一步/重置，暂停/切换标签/切换小节/卸载清理 rAF。
-- 动画对齐要求：七上已有 6 个专属交互动画实验台（25 个动画 key）覆盖各章，例题精讲每页均内嵌 `CoachFigure.vue` 动态示意图；后续修改七上内容时不得退回为只有静态步骤卡的精讲。
+- 动画对齐要求：七上已有 8 个专属交互动画实验台（29 个动画 key）覆盖所有小节，例题精讲每页均内嵌 `CoachFigure.vue` 动态示意图；后续修改七上内容时不得退回为只有静态步骤卡的精讲。
+- 动画覆盖与交互：`RationalBasicsLab`（`positive-negative`、`rational-classify`）提供温度计/海拔/收支场景与有理数分类树，含播放/暂停/倍速；`SolidMotionLab`（`point-line-body`、`solid-net`）提供点线面体动画、圆柱/圆锥/正方体展开进度与三视图切换，含播放/暂停/倍速。原有 `RationalOpsLab`、`AlgebraLab`、`PolyLab`、`EquationLab` 均已补齐 SVG 动态图解（数轴跳转、面积模型、乘方链、混合运算流程、代数式/整式条块、方程天平与解方程步骤、实际应用进度），`GeometryLab` 与 `NumberLineLab` 原有的 SVG 交互保留。后续新增或修改七上动画必须继续同步深浅主题与单元测试。
 - 34 个小节正文均已扩写（`contentCh1.ts` ~ `contentCh6.ts`，由 `content.ts` 汇总导出 `chapters`）：补充知识梳理、合并去重后的 `### 典型题型与典型例题`、易错提醒、广东中考与名校常考及 `> 📌 例题精讲` 指引，正文均超过 1200 字。
 - 配套重点题型：`exercisesCoachJ1.ts` ~ `exercisesCoachJ6.ts` 为 34 个小节各新增 4 题（`<lessonId>-c1` 单选、`-c2` 多选、`-c3` 填空、`-c4` 开放解答，共 136 题，全部带 `重点题型` 标签；`-c4` 不设 `autoGradable`），由 `exercisesCoach.ts` 聚合并合并进学科题库。
 - 题目来源全部标注为改编类，主要包括 `广东中考改编`、`广州中考改编`、`深圳中考改编`、`广州模拟改编`、`深圳模拟改编`、`名校期中改编`、`名校期末改编`、`期末统考改编` 等；不出现具体学校名称，不编造具体年份真题。
@@ -78,7 +82,7 @@ src/subjects/junior-math/
 - 题库：`exercises.ts`（基础，每节 3 题）、`exercisesMore.ts`（中档，每节 3 题，含多选）、`exercisesHard.ts`（拔高，每节 1 题）、`exercisesComprehensive.ts`（多问综合 18 道）、`exercisesCoach.ts`（重点题型 136 题）、`unitExercises.ts`（每章 10 题），共 **452 题**（练习 392 + 单元过关 60，含 136 道重点题型），题目 id 全局唯一。
 - 整卷：单选 10 题×3 分 + 填空 6 题×3 分 + 解答 6 题（8+8+8+8+10+10），共 22 题 / 100 分 / 120 分钟（`PAPER_SPECS['junior-math']`）。
 - 章节小整卷：单选 6 题×4 分 + 填空 4 题×4 分 + 解答 2 题×10 分，共 60 分 / 45 分钟；填空或综合题不足时用同类型题目补足，总题量不足 8 题回退到普通单元过关。
-- 动画：`anim/` 下 6 个交互组件（`NumberLineLab`、`RationalOpsLab`、`AlgebraLab`、`PolyLab`、`EquationLab`、`GeometryLab`）通过 `initialTab` 注册为 25 个动画 key，加上 `JuniorCoach` 的 34 个 `<lessonId>-coach` 入口，共 59 个动画入口，并按小节挂到 `lessonAnims`。
+- 动画：`anim/` 下 8 个交互组件（`NumberLineLab`、`RationalBasicsLab`、`RationalOpsLab`、`AlgebraLab`、`PolyLab`、`EquationLab`、`GeometryLab`、`SolidMotionLab`）通过 `initialTab` / `only` 注册为 29 个动画 key，加上 `JuniorCoach` 的 34 个 `<lessonId>-coach` 入口，共 63 个动画入口（每个小节至少 1 个专属实验台 + 1 个含内嵌动态示意图的精讲）；`tests/unit/junior-math-anim.test.ts` 验证注册表、标题唯一性、新实验台播放/倍速/rAF 清理、原有实验台全部标签页 SVG 与交互，以及深浅主题 CSS。
 - `PaperView.vue` 的 `isJunior` 分支、`SubjectView.vue` 的整卷说明、`SymbolPad.vue` 与 `ExerciseList.vue` 的数学判断均已包含 `junior-math`。
 - 单元过关：初中数学按章节小整卷 60 分 / 45 分钟（有 2 道以上综合题时）；否则回退到 10 题短测；按 80% 通过。
 - 多问综合题：18 道（每章 3 道）。

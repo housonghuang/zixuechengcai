@@ -115,10 +115,19 @@ function pickWord(i: number) {
   wordIdx.value = i
   wordStep.value = 0
 }
+
+const propPans = [
+  { l: '3x − 5', r: '7' },
+  { l: '3x', r: '12' },
+  { l: 'x', r: '4' },
+  { l: 'x = 4', r: '检验相等' }
+]
+const solvePipeline = ['去分母', '去括号', '移项', '合并同类项', '系数化为 1']
+const wordPipeline = ['审题', '设未知数', '找等量关系', '列方程', '解方程并检验']
 </script>
 
 <template>
-  <div class="player">
+  <div class="player jm1-lab">
     <div class="head">
       <span class="title">一元一次方程实验室</span>
       <span class="sub">等式性质、解方程五步法、实际问题建模</span>
@@ -138,6 +147,19 @@ function pickWord(i: number) {
         </button>
       </div>
       <div class="formula">{{ concept.text }} —— {{ concept.isEquation ? '是方程' : '不是方程' }}</div>
+      <svg class="lab-svg" viewBox="0 0 640 180" role="img" aria-label="方程与等式天平动态演示">
+        <line x1="320" y1="34" x2="320" y2="118" class="lab-axis" stroke-width="2.5" />
+        <line x1="150" y1="62" x2="490" y2="62" class="lab-amber" stroke-width="3.5" />
+        <line x1="150" y1="62" x2="150" y2="110" class="lab-axis" />
+        <line x1="490" y1="62" x2="490" y2="110" class="lab-axis" />
+        <rect x="92" y="110" width="116" height="42" rx="9" class="lab-area" stroke="var(--j1-blue)" stroke-width="2" />
+        <rect x="432" y="110" width="116" height="42" rx="9" class="lab-area-amber" stroke="var(--j1-amber)" stroke-width="2" />
+        <text x="150" y="136" text-anchor="middle" font-size="13" fill="var(--j1-blue)">{{ concept.text.split('=')[0]?.trim() ?? '' }}</text>
+        <text x="490" y="136" text-anchor="middle" font-size="13" fill="var(--j1-amber)">{{ concept.text.split('=')[1]?.trim() ?? '' }}</text>
+        <circle cx="320" cy="142" r="20" :fill="concept.isEquation ? 'var(--j1-green)' : 'var(--j1-red)'" fill-opacity="0.22" :stroke="concept.isEquation ? 'var(--j1-green)' : 'var(--j1-red)'" stroke-width="2.5" />
+        <text x="320" y="151" text-anchor="middle" font-size="22" :fill="concept.isEquation ? 'var(--j1-green)' : 'var(--j1-red)'">{{ concept.isEquation ? '✓' : '✗' }}</text>
+        <text x="40" y="36" font-size="12" fill="var(--j1-blue)">天平平衡表示左右相等；含未知数且是等式的式子才可能是方程</text>
+      </svg>
       <div class="row"><b>判断理由</b><span>{{ concept.reason }}</span></div>
       <div class="row"><b>一元一次方程</b><span>只含一个未知数，未知数的次数都是 1，等号两边都是整式；一般形式 ax + b = 0（a ≠ 0）。</span></div>
       <div class="row"><b>检验</b><span>把未知数的值代入方程，若左边 = 右边，则这个值就是方程的解。</span></div>
@@ -145,6 +167,18 @@ function pickWord(i: number) {
 
     <template v-else-if="tab === 'property'">
       <div class="formula">用等式的性质解方程 3x − 5 = 7</div>
+      <svg class="lab-svg" viewBox="0 0 640 190" role="img" aria-label="等式性质天平动态演示">
+        <line x1="320" y1="36" x2="320" y2="120" class="lab-axis" stroke-width="2.5" />
+        <line x1="150" y1="64" x2="490" y2="64" class="lab-amber" stroke-width="3.5" />
+        <line x1="150" y1="64" x2="150" y2="112" class="lab-axis" />
+        <line x1="490" y1="64" x2="490" y2="112" class="lab-axis" />
+        <rect x="82" y="112" width="136" height="44" rx="9" class="lab-area" stroke="var(--j1-blue)" stroke-width="2" />
+        <rect x="422" y="112" width="136" height="44" rx="9" class="lab-area-amber" stroke="var(--j1-amber)" stroke-width="2" />
+        <text x="150" y="139" text-anchor="middle" font-size="13" fill="var(--j1-blue)">{{ propPans[propStep]?.l }}</text>
+        <text x="490" y="139" text-anchor="middle" font-size="13" fill="var(--j1-amber)">{{ propPans[propStep]?.r }}</text>
+        <text x="320" y="56" text-anchor="middle" font-size="12" fill="var(--j1-green)">两边同时进行相同变形，天平仍然平衡</text>
+        <text x="40" y="186" font-size="12" class="lab-muted">等式性质 1：两边同加（减）同一个数或式子；性质 2：两边同乘同一个数或除以同一个不为 0 的数。</text>
+      </svg>
       <div class="steps">
         <div v-for="(s, i) in propSteps" :key="s" class="step" :class="{ active: i === propStep }">{{ s }}</div>
       </div>
@@ -163,6 +197,15 @@ function pickWord(i: number) {
         </button>
       </div>
       <div class="formula">解方程：{{ solve.label }}</div>
+      <svg class="lab-svg" viewBox="0 0 640 170" role="img" aria-label="解一元一次方程步骤动态演示">
+        <g v-for="(s, i) in solvePipeline" :key="'sp' + i">
+          <circle :cx="70 + i * 125" cy="72" :r="20" :class="i === Math.min(solveStep, solvePipeline.length - 1) ? 'lab-dot-amber' : 'lab-dot-blue'" opacity="0.9" />
+          <text :x="70 + i * 125" y="77" text-anchor="middle" font-size="11" fill="#0b1220">{{ i + 1 }}</text>
+          <text :x="70 + i * 125" y="116" text-anchor="middle" font-size="11" :fill="i === Math.min(solveStep, solvePipeline.length - 1) ? 'var(--j1-amber)' : 'var(--j1-muted)'">{{ s }}</text>
+          <line v-if="i < 4" :x1="92 + i * 125" y1="72" :x2="168 + i * 125" y2="72" class="lab-axis" :class="{ 'lab-amber': i < solveStep }" />
+        </g>
+        <text x="320" y="150" text-anchor="middle" font-size="12" fill="var(--j1-amber)">{{ solve.steps[solveStep] }}</text>
+      </svg>
       <div class="steps">
         <div v-for="(s, i) in solve.steps" :key="s" class="step" :class="{ active: i === solveStep }">{{ s }}</div>
       </div>
@@ -180,6 +223,16 @@ function pickWord(i: number) {
         </button>
       </div>
       <div class="formula">{{ word.label }}</div>
+      <svg class="lab-svg" viewBox="0 0 640 170" role="img" aria-label="一元一次方程应用步骤动态演示">
+        <rect x="60" y="38" width="520" height="34" rx="10" class="lab-panel" />
+        <rect x="60" y="38" :width="Math.max(30, (520 * (wordStep + 1)) / word.steps.length)" height="34" rx="10" class="lab-area" />
+        <text x="320" y="61" text-anchor="middle" font-size="12" fill="var(--j1-text)">建模进度 {{ wordStep + 1 }} / {{ word.steps.length }}</text>
+        <g v-for="(s, i) in wordPipeline" :key="'wp' + i">
+          <circle :cx="80 + i * 120" cy="112" :r="15" :class="i <= wordStep ? 'lab-dot-amber' : 'lab-dot-blue'" />
+          <text :x="80 + i * 120" y="117" text-anchor="middle" font-size="10" fill="#0b1220">{{ i + 1 }}</text>
+          <text :x="80 + i * 120" y="144" text-anchor="middle" font-size="10" class="lab-muted">{{ s }}</text>
+        </g>
+      </svg>
       <div class="steps">
         <div v-for="(s, i) in word.steps" :key="s" class="step" :class="{ active: i === wordStep }">{{ s }}</div>
       </div>

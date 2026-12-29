@@ -187,12 +187,13 @@ describe('初中数学七年级上册通用例题精讲数据', () => {
     expect(unit).toHaveLength(60)
     expect(practice.length + unit.length).toBe(452)
 
-    expect(Object.keys(juniorMath.anims ?? {})).toHaveLength(59)
+    expect(Object.keys(juniorMath.anims ?? {})).toHaveLength(63)
     const referenced = new Set<string>()
     for (const c of juniorMath.chapters) {
       for (const l of c.lessons) {
         const anims = l.anims ?? []
         expect(new Set(anims).size, l.id).toBe(anims.length)
+        expect(anims.some((a) => !a.endsWith('-coach')), `${l.id} 应有专属交互动画`).toBe(true)
         for (const a of anims) referenced.add(a)
       }
     }

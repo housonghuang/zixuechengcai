@@ -56,7 +56,7 @@ const nthTerm = computed(() => rule.value.term(n.value))
 </script>
 
 <template>
-  <div class="player">
+  <div class="player jm1-lab">
     <div class="head">
       <span class="title">代数式实验室</span>
       <span class="sub">用字母表示数，代入求值，在规律中体会整体思想</span>
@@ -75,6 +75,15 @@ const nthTerm = computed(() => rule.value.term(n.value))
         </button>
       </div>
       <div class="formula">{{ sc.label }} 可表示为：{{ sc.formula }}</div>
+      <svg class="lab-svg" viewBox="0 0 640 180" role="img" aria-label="列代数式与代入求值动态演示">
+        <text x="40" y="34" font-size="12" fill="var(--j1-blue)">用字母表示数：当 x = {{ x }} 时，字母的取值决定代数式的值</text>
+        <text x="40" y="74" font-size="12" class="lab-muted">x 的长度</text>
+        <rect x="150" y="58" :width="Math.max(14, x * 22)" height="26" rx="7" class="lab-area" stroke="var(--j1-blue)" stroke-width="2" />
+        <text x="40" y="120" font-size="12" class="lab-muted">{{ sc.formula }}</text>
+        <rect x="150" y="104" :width="Math.max(14, Math.min(430, Math.abs(Number(scValue)) * 8))" height="26" rx="7" class="lab-area-amber" stroke="var(--j1-amber)" stroke-width="2" />
+        <text :x="158 + Math.max(14, Math.min(430, Math.abs(Number(scValue)) * 8))" y="123" font-size="12" fill="var(--j1-amber)">{{ scValue }}</text>
+        <text x="40" y="160" font-size="12" class="lab-muted">书写规范：数字写在字母前面、省略乘号；带分数化假分数；和差带单位要加括号。</text>
+      </svg>
       <div class="row"><b>书写规范</b><span>数字写在字母前面、省略乘号；带分数化假分数；除法写成分数；和差带单位要加括号。</span></div>
       <div class="readout">
         <span>当 x = {{ x }} 时</span>
@@ -87,6 +96,15 @@ const nthTerm = computed(() => rule.value.term(n.value))
 
     <template v-else-if="tab === 'value'">
       <div class="formula">a² − 2ab + b²，当 a = {{ a }}，b = {{ b }}</div>
+      <svg class="lab-svg" viewBox="0 0 640 190" role="img" aria-label="代数式求值与整体代入动态演示">
+        <text x="40" y="34" font-size="12" fill="var(--j1-blue)">比较 a² − 2ab + b² 与 (a − b)²：两式恒相等</text>
+        <text x="40" y="76" font-size="12">a² − 2ab + b² = {{ valA }}</text>
+        <rect x="190" y="58" :width="Math.max(8, Math.min(260, Math.abs(valA) * 6))" height="24" rx="6" class="lab-area" stroke="var(--j1-blue)" stroke-width="2" />
+        <text x="40" y="120" font-size="12">(a − b)² = {{ valB }}</text>
+        <rect x="190" y="102" :width="Math.max(8, Math.min(260, Math.abs(valB) * 6))" height="24" rx="6" class="lab-area-green" stroke="var(--j1-green)" stroke-width="2" />
+        <text x="40" y="160" font-size="12" class="lab-muted">整体代入：x² + 2x = {{ k }} ⇒ {{ m }}(x² + 2x) − {{ c }} = {{ wholeValue }}</text>
+        <circle cx="560" cy="122" :r="5 + 3 * Math.abs(Math.sin((k + m + c) * 1.3))" class="lab-dot-amber" opacity="0.7" />
+      </svg>
       <div class="row">
         <b>代入计算</b>
         <span>({{ a }})² − 2×({{ a }})×({{ b }}) + ({{ b }})² = {{ a * a }} − ({{ 2 * a * b }}) + {{ b * b }} = {{ valA }}</span>
@@ -116,6 +134,21 @@ const nthTerm = computed(() => rule.value.term(n.value))
         </button>
       </div>
       <div class="formula">第 n 个数（或根数）：{{ rule.formula }}</div>
+      <svg class="lab-svg" viewBox="0 0 640 190" role="img" aria-label="找规律动态演示">
+        <text x="40" y="34" font-size="12" fill="var(--j1-blue)">观察相邻两项的差，再检验第 n 项公式</text>
+        <g v-for="i in 6" :key="'pat' + i">
+          <circle
+            :cx="70 + (i - 1) * 98"
+            cy="92"
+            :r="i === n ? 22 : 16"
+            :class="i === n ? 'lab-dot-amber' : 'lab-dot-blue'"
+            opacity="0.85"
+          />
+          <text :x="70 + (i - 1) * 98" y="97" text-anchor="middle" font-size="11" fill="#0b1220">{{ i }}</text>
+          <text :x="70 + (i - 1) * 98" y="140" text-anchor="middle" font-size="11" class="lab-muted">{{ rule.term(i) }}</text>
+        </g>
+        <text x="320" y="172" text-anchor="middle" font-size="12" fill="var(--j1-amber)">当 n = {{ n }} 时，第 n 项为 {{ nthTerm }}</text>
+      </svg>
       <div class="row">
         <b>前 5 项</b>
         <span>{{ firstTerms.join('，') }}</span>

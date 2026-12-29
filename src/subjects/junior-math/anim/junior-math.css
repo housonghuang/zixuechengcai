@@ -195,3 +195,126 @@
     gap: 4px;
   }
 }
+
+/* ============ 七上专属交互动画实验台（RationalBasicsLab / SolidMotionLab 及原有 Lab 内嵌 SVG） ============ */
+.player.jm1-lab {
+  --j1-bg: #0b1220;
+  --j1-panel: #1e293b;
+  --j1-panel2: #0f172a;
+  --j1-border: #334155;
+  --j1-text: #e2e8f0;
+  --j1-muted: #94a3b8;
+  --j1-blue: #60a5fa;
+  --j1-amber: #fbbf24;
+  --j1-green: #34d399;
+  --j1-red: #f87171;
+  --j1-purple: #c084fc;
+  background: var(--j1-panel);
+  border: 1px solid var(--j1-border);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 20px 0;
+  color: var(--j1-text);
+}
+.jm1-lab .head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
+.jm1-lab .title { font-weight: 700; color: var(--j1-blue); font-size: 15px; }
+.jm1-lab .sub { font-size: 12px; color: var(--j1-muted); }
+.jm1-lab .tabs, .jm1-lab .picks { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.jm1-lab .tabs button, .jm1-lab .picks button {
+  background: var(--j1-bg); border: 1px solid var(--j1-border); color: var(--j1-muted);
+  border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer;
+}
+.jm1-lab .tabs button.on, .jm1-lab .picks button.on, .jm1-lab .picks button:hover {
+  background: #172554; border-color: var(--j1-blue); color: #bfdbfe; font-weight: 700;
+}
+.jm1-lab .picks button:disabled { opacity: 0.45; cursor: not-allowed; }
+.jm1-lab .formula {
+  margin-top: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px;
+  color: var(--j1-amber); line-height: 1.65; white-space: pre-line;
+}
+.jm1-lab .row {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; margin-top: 8px;
+  padding: 8px 10px; background: var(--j1-panel2); border: 1px solid var(--j1-border);
+  border-radius: 10px; font-size: 12.5px; color: var(--j1-text); line-height: 1.65;
+}
+.jm1-lab .row b { color: var(--j1-blue); flex-shrink: 0; }
+.jm1-lab .readout { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.jm1-lab .readout span {
+  background: var(--j1-panel2); border: 1px solid var(--j1-border); border-radius: 8px;
+  padding: 5px 10px; font-size: 12px; color: var(--j1-text); font-family: Consolas, 'Courier New', monospace;
+}
+.jm1-lab .sliders { display: grid; gap: 8px; margin-top: 10px; }
+.jm1-lab .sliders label {
+  display: grid; grid-template-columns: 170px 1fr; gap: 10px; align-items: center;
+  font-size: 12.5px; color: var(--j1-text); font-family: Consolas, 'Courier New', monospace;
+}
+.jm1-lab .sliders input[type='range'] { accent-color: var(--j1-blue); width: 100%; }
+.jm1-lab .note { margin-top: 10px; font-size: 12.5px; color: var(--j1-muted); line-height: 1.7; }
+.jm1-lab svg.lab-svg {
+  display: block; width: 100%; height: auto; margin-top: 10px;
+  background: var(--j1-bg); border: 1px solid var(--j1-border); border-radius: 12px;
+}
+.jm1-lab .lab-svg text { font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif; fill: var(--j1-text); }
+.jm1-lab .lab-svg .lab-axis { stroke: var(--j1-muted); stroke-width: 1.5; }
+.jm1-lab .lab-svg .lab-grid { stroke: var(--j1-border); stroke-width: 1; opacity: 0.6; }
+.jm1-lab .lab-svg .lab-muted { fill: var(--j1-muted); }
+.jm1-lab .lab-svg .lab-blue { stroke: var(--j1-blue); fill: none; stroke-width: 2.5; }
+.jm1-lab .lab-svg .lab-amber { stroke: var(--j1-amber); fill: none; stroke-width: 2.5; }
+.jm1-lab .lab-svg .lab-green { stroke: var(--j1-green); fill: none; stroke-width: 2.5; }
+.jm1-lab .lab-svg .lab-red { stroke: var(--j1-red); fill: none; stroke-width: 2.5; }
+.jm1-lab .lab-svg .lab-purple { stroke: var(--j1-purple); fill: none; stroke-width: 2.5; }
+.jm1-lab .lab-svg .lab-dash { stroke-dasharray: 5 4; }
+.jm1-lab .lab-svg .lab-panel { fill: var(--j1-panel); stroke: var(--j1-border); }
+.jm1-lab .lab-svg .lab-dot-blue { fill: var(--j1-blue); }
+.jm1-lab .lab-svg .lab-dot-amber { fill: var(--j1-amber); }
+.jm1-lab .lab-svg .lab-dot-green { fill: var(--j1-green); }
+.jm1-lab .lab-svg .lab-dot-red { fill: var(--j1-red); }
+.jm1-lab .lab-svg .lab-area { fill: var(--j1-blue); opacity: 0.18; }
+.jm1-lab .lab-svg .lab-area-amber { fill: var(--j1-amber); opacity: 0.2; }
+.jm1-lab .lab-svg .lab-area-green { fill: var(--j1-green); opacity: 0.16; }
+.jm1-lab .lab-svg .lab-area-red { fill: var(--j1-red); opacity: 0.16; }
+.jm1-lab .speed-control .speed-label { color: var(--j1-muted); }
+.jm1-lab .speed-control .speed-buttons button {
+  background: var(--j1-bg); border-color: var(--j1-border); color: var(--j1-muted);
+}
+.jm1-lab .speed-control .speed-buttons button.on {
+  background: #172554; border-color: var(--j1-blue); color: #bfdbfe;
+}
+.app-root.theme-light .player.jm1-lab {
+  --j1-bg: #ffffff;
+  --j1-panel: #ffffff;
+  --j1-panel2: #f8fafc;
+  --j1-border: #cbd5e1;
+  --j1-text: #1e293b;
+  --j1-muted: #475569;
+  --j1-blue: #2563eb;
+  --j1-amber: #b45309;
+  --j1-green: #047857;
+  --j1-red: #b91c1c;
+  --j1-purple: #7e22ce;
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.jm1-lab .tabs button,
+.app-root.theme-light .player.jm1-lab .picks button {
+  background: #f8fafc !important; border-color: #cbd5e1 !important; color: #475569 !important;
+}
+.app-root.theme-light .player.jm1-lab .tabs button.on,
+.app-root.theme-light .player.jm1-lab .picks button.on {
+  background: #dbeafe !important; border-color: #2563eb !important; color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.jm1-lab .row,
+.app-root.theme-light .player.jm1-lab .readout span {
+  background: #f8fafc !important; border-color: #cbd5e1 !important; color: #1e293b !important;
+}
+.app-root.theme-light .player.jm1-lab svg.lab-svg { background: #ffffff !important; border-color: #cbd5e1 !important; }
+.app-root.theme-light .player.jm1-lab .lab-svg .lab-panel { fill: #f8fafc !important; stroke: #cbd5e1 !important; }
+.app-root.theme-light .player.jm1-lab .lab-svg .lab-area { fill: #3b82f6 !important; opacity: 0.16 !important; }
+.app-root.theme-light .player.jm1-lab .lab-svg .lab-area-amber { fill: #f59e0b !important; opacity: 0.22 !important; }
+.app-root.theme-light .player.jm1-lab .lab-svg .lab-area-green { fill: #10b981 !important; opacity: 0.18 !important; }
+.app-root.theme-light .player.jm1-lab .sliders label { color: #1e293b !important; }
+.app-root.theme-light .player.jm1-lab .note { color: #475569 !important; }
+@media (max-width: 560px) {
+  .jm1-lab .sliders label { grid-template-columns: 1fr; gap: 4px; }
+}

@@ -121,7 +121,7 @@ const opsValue = computed(() => {
   if (m === 'mul') return { expr: `${p} × 2`, value: p * 2, target: p * 2 }
   if (m === 'power') return { expr: `(${p})²`, value: p * p, target: p * p }
   if (m === 'mixed') return { expr: `${p} × 2 − 3`, value: p * 2 - 3, target: p * 2 - 3 }
-  if (m === 'scale') return { expr: `${p} × 10^3`, value: p * 1000, target: p * 10 }
+  if (m === 'scale') return { expr: `${p} × 10^3`, value: p * 1000, target: p * 1000 }
   return { expr: `2n + 1（n = ${p}）`, value: 2 * p + 1, target: 2 * p + 1 }
 })
 const opsMin = computed(() => Math.min(0, opsValue.value.target) - 2)

@@ -7,6 +7,7 @@ import { exercises } from './exercises'
 import { exercisesMore } from './exercisesMore'
 import { exercisesHard } from './exercisesHard'
 import { exercisesComprehensive } from './exercisesComprehensive'
+import { exercisesCoach } from './exercisesCoach'
 import { unitExercises } from './unitExercises'
 import { lessonTags, chapterTags } from './tags'
 
@@ -16,6 +17,44 @@ const AlgebraLab = defineAsyncComponent(() => import('./anim/AlgebraLab.vue'))
 const PolyLab = defineAsyncComponent(() => import('./anim/PolyLab.vue'))
 const EquationLab = defineAsyncComponent(() => import('./anim/EquationLab.vue'))
 const GeometryLab = defineAsyncComponent(() => import('./anim/GeometryLab.vue'))
+const JuniorCoach = defineAsyncComponent(() => import('./anim/JuniorCoach.vue'))
+
+const COACH_LESSONS = [
+  'jm-positive-negative',
+  'jm-rational',
+  'jm-number-line',
+  'jm-opposite-absolute',
+  'jm-compare',
+  'jm-topic-number-line',
+  'jm-add-sub',
+  'jm-mul-div',
+  'jm-power',
+  'jm-mixed-ops',
+  'jm-scientific',
+  'jm-topic-ops',
+  'jm-algebraic-expr',
+  'jm-algebraic-value',
+  'jm-topic-algebra',
+  'jm-monomial',
+  'jm-like-terms',
+  'jm-bracket',
+  'jm-topic-poly',
+  'jm-equation-concept',
+  'jm-equation-property',
+  'jm-solve-merge',
+  'jm-solve-bracket',
+  'jm-solve-denominator',
+  'jm-word-basic',
+  'jm-word-sales',
+  'jm-topic-equation',
+  'jm-solid-plane',
+  'jm-point-line-body',
+  'jm-line-segment',
+  'jm-angle',
+  'jm-angle-compare',
+  'jm-complement',
+  'jm-topic-geometry'
+] as const
 
 const GRADE = 'g7s1'
 
@@ -72,7 +111,7 @@ const chaptersWithExtras = chapters.map((c) => ({
   lessons: c.lessons.map((l) => ({
     ...l,
     mindmap: lessonMindmaps[l.id],
-    anims: lessonAnims[l.id] ?? []
+    anims: [...(lessonAnims[l.id] ?? []), `${l.id}-coach`]
   }))
 }))
 
@@ -95,6 +134,12 @@ for (const [key, list] of Object.entries(exercisesHard)) {
 for (const [key, list] of Object.entries(exercisesComprehensive)) {
   allExercises[key] = [
     ...withMeta(list, 3, lessonTags[key] ?? []),
+    ...(allExercises[key] ?? [])
+  ]
+}
+for (const [key, list] of Object.entries(exercisesCoach)) {
+  allExercises[key] = [
+    ...withMeta(list, 2, lessonTags[key] ?? []),
     ...(allExercises[key] ?? [])
   ]
 }
@@ -132,7 +177,13 @@ export const juniorMath: Subject = {
     'solid-plane': { component: GeometryLab, props: { initialTab: 'solid' } },
     'line-segment': { component: GeometryLab, props: { initialTab: 'line' } },
     'angle-bisector': { component: GeometryLab, props: { initialTab: 'angle' } },
-    'complement-angle': { component: GeometryLab, props: { initialTab: 'complement' } }
+    'complement-angle': { component: GeometryLab, props: { initialTab: 'complement' } },
+    ...Object.fromEntries(
+      COACH_LESSONS.map((lessonId) => [
+        `${lessonId}-coach`,
+        { component: JuniorCoach, props: { lessonId, title: '例题精讲' } }
+      ])
+    )
   },
   exercises: allExercises
 }

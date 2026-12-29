@@ -6,6 +6,7 @@ import { exercises } from '../../src/subjects/junior-math/exercises'
 import { exercisesMore } from '../../src/subjects/junior-math/exercisesMore'
 import { exercisesHard } from '../../src/subjects/junior-math/exercisesHard'
 import { exercisesComprehensive } from '../../src/subjects/junior-math/exercisesComprehensive'
+import { exercisesCoach } from '../../src/subjects/junior-math/exercisesCoach'
 import { unitExercises } from '../../src/subjects/junior-math/unitExercises'
 import { mindmaps } from '../../src/subjects/junior-math/mindmaps'
 import { lessonMindmaps } from '../../src/subjects/junior-math/lessonMindmaps'
@@ -14,7 +15,7 @@ import { buildFullPaper, buildUnitPaper } from '../../src/core/paper'
 
 const allLessons = chapters.flatMap((c) => c.lessons)
 const allPractice: Record<string, Exercise[]> = {}
-for (const source of [exercises, exercisesMore, exercisesHard, exercisesComprehensive]) {
+for (const source of [exercises, exercisesMore, exercisesHard, exercisesComprehensive, exercisesCoach]) {
   for (const [key, list] of Object.entries(source)) {
     allPractice[key] = [...(allPractice[key] ?? []), ...list]
   }

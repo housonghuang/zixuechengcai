@@ -142,6 +142,25 @@ describe('七年级上生物动画组件', () => {
     }
   })
 
+  it('20 个动画组件中深色/高亮配色在浅色主题均有覆盖', () => {
+    const lightCss = fs.readFileSync(path.join(ANIM_DIR, 'junior-biology.css'), 'utf8')
+    const unsafe = /#(?:0b1220|0f172a|1e293b|172554|422006|14532d|164e63|1e3a8a|312e81|0e2a3a|78350f|7c2d12|67e8f9|93c5fd|fbbf24|4ade80|fb923c|a78bfa|fb7185|f472b6)\b/i
+    const files = fs.readdirSync(ANIM_DIR).filter((f) => f.endsWith('.vue') && f !== 'JuniorBioCoach.vue')
+    expect(files).toHaveLength(20)
+    for (const file of files) {
+      const src = fs.readFileSync(path.join(ANIM_DIR, file), 'utf8')
+      const style = src.split('<style scoped>')[1]?.split('</style>')[0] ?? ''
+      for (const m of style.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const sel = m[1].trim()
+        if (sel.startsWith('@') || !unsafe.test(m[2])) continue
+        for (const part of sel.split(',')) {
+          const s = part.trim()
+          expect(lightCss, `${file} 缺少浅色覆盖：${s}`).toContain(s)
+        }
+      }
+    }
+  })
+
   it('所有动画组件符合根元素、SVG、无定时器规范，播放动画接入统一倍速', () => {
     const files = fs.readdirSync(ANIM_DIR).filter((f) => f.endsWith('.vue'))
     expect(files).toHaveLength(21)

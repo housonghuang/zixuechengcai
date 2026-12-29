@@ -1,4 +1,301 @@
 /* 人教版（2024）七年级上册生物：动画与例题精讲浅色主题专属覆盖 */
+/* ============ 各组件专属配色浅色覆盖（自动生成，位于手工微调之前） ============ */
+.theme-light .player.jb-player .player { background: #f1f5f9 !important; color: #94a3b8 !important; }
+.theme-light .player.jb-player .title { color: #1d4ed8 !important; }
+.theme-light .player.jb-player .picks button { background: #f8fafc !important; color: #94a3b8 !important; }
+.theme-light .player.jb-player .picks button.on { background: #dbeafe !important; border-color: #1d4ed8 !important; color: #2563eb !important; }
+.theme-light .player.jb-player .jb-bg { fill: #f8fafc !important; }
+.theme-light .player.jb-player .jb-panel { fill: #f8fafc !important; }
+.theme-light .player.jb-player .jb-panel.sel { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-accent { fill: #fcd34d !important; }
+.theme-light .player.jb-player .jb-line.water { stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-line.stem { stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-line.root { stroke: #b45309 !important; }
+.theme-light .player.jb-player .org-green { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .org-green.hi { stroke: #b45309 !important; }
+.theme-light .player.jb-player .cup { stroke: #15803d !important; }
+.theme-light .player.jb-player .filament { stroke: #15803d !important; }
+.theme-light .player.jb-player .org-brown { fill: #fef3c7 !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .leaf { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .leaf.on { fill: #dcfce7 !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .rhizoid { stroke: #71717a !important; }
+.theme-light .player.jb-player .capsule { fill: #fffbeb !important; stroke: #c2410c !important; }
+.theme-light .player.jb-player .capsule.hi { stroke: #d97706 !important; }
+.theme-light .player.jb-player .fern-leaf { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .sorus { fill: #fcd34d !important; }
+.theme-light .player.jb-player .leaf-cell { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .chloroplast { fill: #bbf7d0 !important; }
+.theme-light .player.jb-player .pollute { stroke: #be123c !important; }
+.theme-light .player.jb-player .jb-info { background: #f8fafc !important; }
+.theme-light .player.jb-player .name-row b { color: #b45309 !important; }
+.theme-light .player.jb-player .jb-chip { color: #94a3b8 !important; background: #f8fafc !important; border: 1px solid #0891b2 !important; }
+.theme-light .player.jb-player .feature { color: #94a3b8 !important; }
+.theme-light .player.jb-player .cmp th { background: #dbeafe !important; color: #1d4ed8 !important; }
+.theme-light .player.jb-player .cmp td { color: #94a3b8 !important; }
+.theme-light .player.jb-player .cmp tr.on td { background: #fffbeb !important; color: #d97706 !important; }
+.theme-light .player.jb-player .jb-note { color: #d97706 !important; background: #fffbeb !important; border: 1px solid #b45309 !important; }
+.theme-light .player.jb-player .jb-note b { color: #b45309 !important; }
+.theme-light .player.jb-player .jb-membrane { fill: #f1f5f9 !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-cyto { fill: #f1f5f9 !important; }
+.theme-light .player.jb-player .jb-nucleus { fill: #ede9fe !important; stroke: #7c3aed !important; }
+.theme-light .player.jb-player .jb-nucleolus { fill: #fcd34d !important; }
+.theme-light .player.jb-player .jb-mito { fill: #fffbeb !important; stroke: #c2410c !important; }
+.theme-light .player.jb-player .jb-cristae { stroke: #c2410c !important; }
+.theme-light .player.jb-player .jb-wall { fill: #f1f5f9 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-vacuole { fill: #ecfeff !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-chloroplast { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-part.on .jb-membrane, .theme-light .player.jb-player .jb-part.on .jb-nucleus, .theme-light .player.jb-player .jb-part.on .jb-mito { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-quote { fill: #f1f5f9 !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-slide-glass { fill: #f8fafc !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .jb-saline { fill: #ecfeff !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-dropper { stroke: #94a3b8 !important; }
+.theme-light .player.jb-player .jb-drop { fill: #ecfeff !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-drop.iodine { fill: #fcd34d !important; }
+.theme-light .player.jb-player .jb-toothpick { stroke: #d97706 !important; }
+.theme-light .player.jb-player .jb-cell-dot { fill: #f8fafc !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-paper { stroke: #94a3b8 !important; }
+.theme-light .player.jb-player .jb-arrow { stroke: #b45309 !important; }
+.theme-light .player.jb-player .lc-progress { background: #f8fafc !important; }
+.theme-light .player.jb-player .jb-chip.static { color: #0891b2 !important; border-color: #0891b2 !important; background: #ecfeff !important; }
+.theme-light .player.jb-player .jb-info p { color: #94a3b8 !important; }
+.theme-light .player.jb-player .jb-level { fill: #f1f5f9 !important; }
+.theme-light .player.jb-player .jb-level.on { fill: #dbeafe !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .jb-tissue.on .jb-quote { fill: #dbeafe !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .jb-cell-block { fill: #ede9fe !important; stroke: #7c3aed !important; }
+.theme-light .player.jb-player .jb-muscle { fill: #fffbeb !important; stroke: #c2410c !important; }
+.theme-light .player.jb-player .jb-nerve { fill: #ede9fe !important; stroke: #7c3aed !important; }
+.theme-light .player.jb-player .jb-nerve-line { stroke: #7c3aed !important; }
+.theme-light .player.jb-player .jb-fiber { stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-organ { fill: #fdf2f8 !important; stroke: #be123c !important; }
+.theme-light .player.jb-player .jb-organ-line { stroke: #db2777 !important; }
+.theme-light .player.jb-player .jb-body { fill: #eff6ff !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .jb-body-line { stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .jb-note-svg { fill: #fef3c7 !important; }
+.theme-light .player.jb-player .capsule.on { stroke: #d97706 !important; }
+.theme-light .player.jb-player .cell-wall { fill: #fef3c7 !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .cell-wall.on { stroke: #d97706 !important; }
+.theme-light .player.jb-player .cell-membrane { fill: #dbeafe !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .cell-membrane.on { stroke: #2563eb !important; }
+.theme-light .player.jb-player .cytoplasm { fill: #cffafe !important; }
+.theme-light .player.jb-player .cytoplasm.on { stroke: #0891b2 !important; }
+.theme-light .player.jb-player .dna { stroke: #be123c !important; }
+.theme-light .player.jb-player .dna.on { stroke: #d97706 !important; }
+.theme-light .player.jb-player .flagellum { stroke: #15803d !important; }
+.theme-light .player.jb-player .flagellum.on { stroke: #d97706 !important; }
+.theme-light .player.jb-player .split-line { stroke: #be123c !important; }
+.theme-light .player.jb-player .spore { fill: #86efac !important; stroke: #16a34a !important; }
+.theme-light .player.jb-player .chip-bg { fill: #f8fafc !important; }
+.theme-light .player.jb-player .chip-bg.on { fill: #dbeafe !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-info .jb-chip { color: #0891b2 !important; background: #ecfeff !important; border: 1px solid #0891b2 !important; }
+.theme-light .player.jb-player .jb-cellbody { fill: #f1f5f9 !important; }
+.theme-light .player.jb-player .jb-cellmembrane { stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-nucleus-big { fill: #ede9fe !important; stroke: #7c3aed !important; }
+.theme-light .player.jb-player .jb-nucleus-big.on { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-good { fill: #86efac !important; stroke: #16a34a !important; }
+.theme-light .player.jb-player .jb-waste { fill: #fdba74 !important; stroke: #ea580c !important; }
+.theme-light .player.jb-player .jb-bad { stroke: #dc2626 !important; }
+.theme-light .player.jb-player .jb-dark { fill: #f1f5f9 !important; }
+.theme-light .player.jb-player .jb-block { stroke: #dc2626 !important; }
+.theme-light .player.jb-player .jb-sun { fill: #fcd34d !important; }
+.theme-light .player.jb-player .jb-grana { stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-organelle.on .jb-chloroplast, .theme-light .player.jb-player .jb-organelle.on .jb-mito { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-dna { stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-dna.alt { stroke: #7c3aed !important; }
+.theme-light .player.jb-player .jb-quote.on { fill: #fffbeb !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .tree-link.lit { stroke: #b45309 !important; }
+.theme-light .player.jb-player .node-bg { fill: #f8fafc !important; }
+.theme-light .player.jb-player .node-bg.onpath { stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .node-bg.sel { fill: #dbeafe !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .feature b { color: #1d4ed8 !important; }
+.theme-light .player.jb-player .jb-cell-in { fill: #f1f5f9 !important; }
+.theme-light .player.jb-player .jb-cell { fill: #eff6ff !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .jb-chr.blue { stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-chr.pink { stroke: #be123c !important; }
+.theme-light .player.jb-player .jb-centro { fill: #fcd34d !important; }
+.theme-light .player.jb-player .jb-divider { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-plate { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-card { fill: #f1f5f9 !important; }
+.theme-light .player.jb-player .jb-card.on { fill: #dbeafe !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .picks button.lit:not(.on) { border-color: #15803d !important; color: #15803d !important; }
+.theme-light .player.jb-player .jb-link.on { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-hub { fill: #dbeafe !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .jb-node-bg { fill: #f1f5f9 !important; }
+.theme-light .player.jb-player .jb-node.on .jb-node-bg { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-node.sel .jb-node-bg { fill: #dbeafe !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-stem { stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-leaf { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-org { fill: #f8fafc !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .jb-accent-fill { fill: #fcd34d !important; }
+.theme-light .player.jb-player .jb-verdict { fill: #f1f5f9 !important; }
+.theme-light .player.jb-player .jb-verdict.yes { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-verdict.no { fill: #fffbeb !important; stroke: #c2410c !important; }
+.theme-light .player.jb-player .jb-chip.on { background: #dbeafe !important; border-color: #1d4ed8 !important; color: #2563eb !important; }
+.theme-light .player.jb-player .nucleus { fill: #ffedd5 !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .vacuole { fill: #dbeafe !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .bud { stroke: #d97706 !important; }
+.theme-light .player.jb-player .hypha { stroke: #94a3b8 !important; }
+.theme-light .player.jb-player .hypha.tall { stroke: #15803d !important; }
+.theme-light .player.jb-player .spore.pen { fill: #86efac !important; }
+.theme-light .player.jb-player .spore-dot { fill: #f8fafc !important; }
+.theme-light .player.jb-player .cap { stroke: #be123c !important; }
+.theme-light .player.jb-player .stem { fill: #fef3c7 !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .gills { stroke: #d97706 !important; }
+.theme-light .player.jb-player .gill-line { stroke: #b45309 !important; }
+.theme-light .player.jb-player .wind { stroke: #0891b2 !important; }
+.theme-light .player.jb-player .animal { fill: #cffafe !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .animal.flat { fill: #dbeafe !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .animal.round { fill: #fffbeb !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .animal.star { fill: #ffedd5 !important; stroke: #c2410c !important; }
+.theme-light .player.jb-player .detail-line { stroke: #b45309 !important; }
+.theme-light .player.jb-player .tentacle, .theme-light .player.jb-player .leg { stroke: #0891b2 !important; }
+.theme-light .player.jb-player .sting, .theme-light .player.jb-player .eye, .theme-light .player.jb-player .spine { fill: #fcd34d !important; }
+.theme-light .player.jb-player .eye { fill: #fcd34d !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .pharynx, .theme-light .player.jb-player .foot { fill: #cffafe !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .cuticle { stroke: #b45309 !important; }
+.theme-light .player.jb-player .mouth { fill: #fda4af !important; }
+.theme-light .player.jb-player .worm { stroke: #c2410c !important; }
+.theme-light .player.jb-player .seg { stroke: #b45309 !important; }
+.theme-light .player.jb-player .clitellum { stroke: #d97706 !important; }
+.theme-light .player.jb-player .shell { fill: #dbeafe !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .shell-line { stroke: #b45309 !important; }
+.theme-light .player.jb-player .mantle { stroke: #15803d !important; }
+.theme-light .player.jb-player .siphon { stroke: #0891b2 !important; }
+.theme-light .player.jb-player .wing { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .row-bg { fill: #f8fafc !important; }
+.theme-light .player.jb-player .row-bg.on { fill: #dbeafe !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .dish { fill: #f1f5f9 !important; }
+.theme-light .player.jb-player .agar { fill: #f4f4f5 !important; stroke: #64748b !important; }
+.theme-light .player.jb-player .b-colony { stroke: #94a3b8 !important; }
+.theme-light .player.jb-player .f-core { fill: #f8fafc !important; }
+.theme-light .player.jb-player .step-bg { fill: #f8fafc !important; }
+.theme-light .player.jb-player .step-bg.on { fill: #dbeafe !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .arrow { stroke: #b45309 !important; }
+.theme-light .player.jb-player .step-detail { fill: #f8fafc !important; }
+.theme-light .player.jb-player .flask { stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .broth { stroke: #b45309 !important; }
+.theme-light .player.jb-player .autoclave, .theme-light .player.jb-player .incubator { fill: #dbeafe !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .steam { stroke: #b45309 !important; }
+.theme-light .player.jb-player .dish-small { fill: #f4f4f5 !important; }
+.theme-light .player.jb-player .dish-small.control { fill: #f1f5f9 !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .swab { stroke: #94a3b8 !important; }
+.theme-light .player.jb-player .swab-tip { fill: #fcd34d !important; }
+.theme-light .player.jb-player .jb-beam path { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-metal { fill: #f1f5f9 !important; }
+.theme-light .player.jb-player .jb-lens { fill: #ecfeff !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-knob { fill: #f8fafc !important; }
+.theme-light .player.jb-player .jb-knob.on { stroke: #b45309 !important; fill: #fffbeb !important; }
+.theme-light .player.jb-player .jb-slide { fill: #bae6fd !important; }
+.theme-light .player.jb-player .jb-diaphragm { fill: #f8fafc !important; }
+.theme-light .player.jb-player .jb-mirror { fill: #ecfeff !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-mirror.on { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-field { fill: #f1f5f9 !important; }
+.theme-light .player.jb-player .jb-field.dark { fill: #f8fafc !important; }
+.theme-light .player.jb-player .jb-field.high { fill: #f8fafc !important; }
+.theme-light .player.jb-player .jb-cell-nuc { fill: #c4b5fd !important; }
+.theme-light .player.jb-player .jb-letter { fill: #fcd34d !important; }
+.theme-light .player.jb-player .jb-target { stroke: #be123c !important; }
+.theme-light .player.jb-player .jb-readout { fill: #f1f5f9 !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-slider { color: #94a3b8 !important; }
+.theme-light .player.jb-player .jb-slider b { color: #1d4ed8 !important; }
+.theme-light .player.jb-player .jb-ground { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-grass path { stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-petal { stroke: #be123c !important; fill: #fce7f3 !important; }
+.theme-light .player.jb-player .jb-moss { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-moss-line { stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-ant { fill: #fef3c7 !important; stroke: #c2410c !important; }
+.theme-light .player.jb-player .jb-ant-leg { stroke: #c2410c !important; }
+.theme-light .player.jb-player .jb-focus { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-lens-rim { fill: #f1f5f9 !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-lens-inner { stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .jb-lens-bg { fill: #f1f5f9 !important; }
+.theme-light .player.jb-player .jb-handle { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-moss-leaf { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-step.on .jb-panel { fill: #dbeafe !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .jb-step-num { fill: #f8fafc !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-step.on .jb-step-num { fill: #fcd34d !important; }
+.theme-light .player.jb-player .jb-step-txt { fill: #fcd34d !important; }
+.theme-light .player.jb-player .jb-table th { background: #dbeafe !important; color: #1d4ed8 !important; }
+.theme-light .player.jb-player .jb-table td { color: #94a3b8 !important; }
+.theme-light .player.jb-player .jb-table tr.on td { background: #dbeafe !important; color: #2563eb !important; }
+.theme-light .player.jb-player .jb-part.on .jb-wall, .theme-light .player.jb-player .jb-part.on .jb-membrane, .theme-light .player.jb-player .jb-part.on .jb-cyto, .theme-light .player.jb-player .jb-part.on .jb-vacuole, .theme-light .player.jb-player .jb-part.on .jb-chloroplast, .theme-light .player.jb-player .jb-part.on .jb-mito, .theme-light .player.jb-player .jb-part.on .jb-nucleus { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-water { fill: #bae6fd !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-epidermis { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-step-text { color: #94a3b8 !important; }
+.theme-light .player.jb-player .jb-badge { fill: #fffbeb !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-protect { stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-vessel { stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-root { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-root.on, .theme-light .player.jb-player .jb-stem.on, .theme-light .player.jb-player .jb-leaf.on { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-fruit { fill: #ffedd5 !important; stroke: #c2410c !important; }
+.theme-light .player.jb-player .jb-fruit.on, .theme-light .player.jb-player .jb-seed.on { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-seed { fill: #fffbeb !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-info p b { color: #1d4ed8 !important; }
+.theme-light .player.jb-player .seed-coat { fill: #fef3c7 !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .cotyledon { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .cotyledon.back { fill: #dcfce7 !important; }
+.theme-light .player.jb-player .cotyledon.on, .theme-light .player.jb-player .endosperm.on, .theme-light .player.jb-player .scutellum.on, .theme-light .player.jb-player .embryo.on { fill: #fcd34d !important; stroke: #d97706 !important; }
+.theme-light .player.jb-player .endosperm { fill: #dbeafe !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .scutellum { fill: #cffafe !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .embryo { fill: #86efac !important; stroke: #16a34a !important; }
+.theme-light .player.jb-player .embryo.thick { stroke: #15803d !important; }
+.theme-light .player.jb-player .scale { fill: #fef3c7 !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .cone-outline { stroke: #b45309 !important; }
+.theme-light .player.jb-player .naked-seed { fill: #fcd34d !important; stroke: #d97706 !important; }
+.theme-light .player.jb-player .naked-seed.big { fill: #fcd34d !important; stroke: #d97706 !important; }
+.theme-light .player.jb-player .fruit-flesh { stroke: #be123c !important; }
+.theme-light .player.jb-player .fruit-pit { fill: #fef3c7 !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .bar-bg { fill: #f1f5f9 !important; }
+.theme-light .player.jb-player .bar-species { fill: #bae6fd !important; }
+.theme-light .player.jb-player .bar-common { fill: #86efac !important; }
+.theme-light .player.jb-player .binomial { fill: #bae6fd !important; }
+.theme-light .player.jb-player .jb-cilia { stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-pellicle { fill: #f1f5f9 !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-groove { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-foodvac { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-contractile { fill: #ecfeff !important; stroke: #7c3aed !important; }
+.theme-light .player.jb-player .jb-collect { stroke: #7c3aed !important; }
+.theme-light .player.jb-player .jb-small-nuc { fill: #fcd34d !important; }
+.theme-light .player.jb-player .jb-anal { stroke: #c2410c !important; }
+.theme-light .player.jb-player .jb-waste-dot { fill: #fdba74 !important; }
+.theme-light .player.jb-player .jb-bacteria { fill: #86efac !important; stroke: #16a34a !important; }
+.theme-light .player.jb-player .jb-part.on .jb-pellicle, .theme-light .player.jb-player .jb-part.on .jb-groove, .theme-light .player.jb-player .jb-part.on .jb-foodvac, .theme-light .player.jb-player .jb-part.on .jb-contractile, .theme-light .player.jb-player .jb-part.on .jb-nucleus, .theme-light .player.jb-player .jb-part.on .jb-anal { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-part.on .jb-cilia { stroke: #b45309 !important; }
+.theme-light .player.jb-player .jb-bridge { fill: #f1f5f9 !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .jb-salt { stroke: #dc2626 !important; }
+.theme-light .player.jb-player .jb-juice { fill: #fcd34d !important; }
+.theme-light .player.jb-player .jb-paramecium { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .jb-paramecium.on { stroke: #b45309 !important; }
+.theme-light .player.jb-player .animal.amphibian { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .animal.reptile { fill: #fef3c7 !important; stroke: #b45309 !important; }
+.theme-light .player.jb-player .animal.bird { fill: #dbeafe !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .animal.mammal { fill: #ffedd5 !important; stroke: #c2410c !important; }
+.theme-light .player.jb-player .fin, .theme-light .player.jb-player .wing, .theme-light .player.jb-player .ear { fill: #cffafe !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .leg { stroke: #0891b2 !important; }
+.theme-light .player.jb-player .pupil { fill: #f8fafc !important; }
+.theme-light .player.jb-player .scale-tick { stroke: #d97706 !important; }
+.theme-light .player.jb-player .egg { stroke: #b45309 !important; }
+.theme-light .player.jb-player .beak { fill: #fcd34d !important; }
+.theme-light .player.jb-player .lung { stroke: #be123c !important; }
+.theme-light .player.jb-player .lung.big { stroke: #be123c !important; }
+.theme-light .player.jb-player .sac { fill: #dbeafe !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .sac.big { fill: #dbeafe !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .fish-head { fill: #cffafe !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .gill-filament { stroke: #be123c !important; }
+.theme-light .player.jb-player .flow { stroke: #0891b2 !important; }
+.theme-light .player.jb-player .gas-o2 { stroke: #15803d !important; }
+.theme-light .player.jb-player .gas-co2 { stroke: #be123c !important; }
+.theme-light .player.jb-player .coat { fill: #cffafe !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .spike { stroke: #0891b2 !important; }
+.theme-light .player.jb-player .spike-tip, .theme-light .player.jb-player .coat-piece { fill: #fcd34d !important; }
+.theme-light .player.jb-player .subunit { fill: #dbeafe !important; stroke: #1d4ed8 !important; }
+.theme-light .player.jb-player .genetic { stroke: #be123c !important; }
+.theme-light .player.jb-player .tail { fill: #cffafe !important; stroke: #0891b2 !important; }
+.theme-light .player.jb-player .tail-ring { stroke: #b45309 !important; }
+.theme-light .player.jb-player .tail-fiber { stroke: #15803d !important; }
+.theme-light .player.jb-player .host-cell { fill: #f1f5f9 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .host-nucleus { fill: #dcfce7 !important; stroke: #15803d !important; }
+.theme-light .player.jb-player .inject { stroke: #b45309 !important; }
+
 
 /* ============ 课程动画（.player.jb-player）浅色覆盖 ============ */
 .app-root.theme-light .player.jb-player {
@@ -394,4 +691,25 @@
 }
 .app-root.theme-light .player.jb-coach .cc-case-detail b {
   color: #1d4ed8 !important;
+}
+
+/* 语义微调：小面积标记与深色器官在浅色下保持高对比度 */
+.app-root.theme-light .player.jb-player .eye {
+  fill: #fcd34d !important;
+  stroke: #b45309 !important;
+}
+.app-root.theme-light .player.jb-player .pupil,
+.app-root.theme-light .player.jb-player .spine,
+.app-root.theme-light .player.jb-player .sting {
+  fill: #1e293b !important;
+}
+.app-root.theme-light .player.jb-player .mouth {
+  fill: #be123c !important;
+}
+.app-root.theme-light .player.jb-player .lung,
+.app-root.theme-light .player.jb-player .lung.big,
+.app-root.theme-light .player.jb-player .fruit-flesh,
+.app-root.theme-light .player.jb-player .cap {
+  fill: #fecdd3 !important;
+  stroke: #be123c !important;
 }

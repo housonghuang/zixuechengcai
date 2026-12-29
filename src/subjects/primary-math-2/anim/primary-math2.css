@@ -280,6 +280,11 @@
 .pm2-lab .lab-svg .lab-dot-green { fill: var(--pm2-green); }
 .pm2-lab .lab-svg .lab-area { fill: var(--pm2-blue); opacity: 0.18; }
 .pm2-lab .lab-svg .lab-area-amber { fill: var(--pm2-amber); opacity: 0.2; }
+.pm2-lab .lab-svg .pm2-text-blue { fill: var(--pm2-blue); }
+.pm2-lab .lab-svg .pm2-text-amber { fill: var(--pm2-amber); }
+.pm2-lab .lab-svg .pm2-text-green { fill: var(--pm2-green); }
+.pm2-lab .lab-svg .pm2-text-red { fill: var(--pm2-red); }
+.pm2-lab .lab-svg .pm2-text-muted { fill: var(--pm2-muted); }
 .pm2-lab .speed-control .speed-label { color: var(--pm2-muted); }
 .pm2-lab .speed-control .speed-buttons button {
   background: var(--pm2-bg); border-color: var(--pm2-border); color: var(--pm2-muted);
@@ -320,6 +325,11 @@
 .app-root.theme-light .player.pm2-lab .lab-svg .lab-panel {
   fill: #f8fafc !important; stroke: #cbd5e1 !important;
 }
+.app-root.theme-light .player.pm2-lab .lab-svg .pm2-text-blue { fill: #1d4ed8 !important; }
+.app-root.theme-light .player.pm2-lab .lab-svg .pm2-text-amber { fill: #b45309 !important; }
+.app-root.theme-light .player.pm2-lab .lab-svg .pm2-text-green { fill: #047857 !important; }
+.app-root.theme-light .player.pm2-lab .lab-svg .pm2-text-red { fill: #b91c1c !important; }
+.app-root.theme-light .player.pm2-lab .lab-svg .pm2-text-muted { fill: #475569 !important; }
 .app-root.theme-light .player.pm2-lab .sliders label { color: #1e293b !important; }
 .app-root.theme-light .player.pm2-lab .note { color: #475569 !important; }
 
@@ -353,6 +363,7 @@
   font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif; fill: var(--cf-text);
 }
 .player.primary-coach .coach-figure .cf-muted { fill: var(--cf-muted); }
+.player.primary-coach .coach-figure .cf-panel { fill: var(--cf-panel); stroke: var(--cf-border); }
 .player.primary-coach .coach-figure .cf-axis { stroke: var(--cf-muted); stroke-width: 1.4; }
 .player.primary-coach .coach-figure .cf-blue { stroke: var(--cf-blue); fill: none; stroke-width: 2.6; }
 .player.primary-coach .coach-figure .cf-amber { stroke: var(--cf-amber); fill: none; stroke-width: 2.6; }
@@ -388,6 +399,12 @@
   border-color: #cbd5e1 !important;
 }
 .app-root.theme-light .player.primary-coach .coach-figure svg { background: #ffffff !important; }
+.app-root.theme-light .player.primary-coach .coach-figure .cf-panel {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.primary-coach .coach-figure .cf-area { fill: #3b82f6 !important; opacity: 0.16 !important; }
+.app-root.theme-light .player.primary-coach .coach-figure .cf-area-amber { fill: #f59e0b !important; opacity: 0.22 !important; }
 .app-root.theme-light .player.primary-coach .coach-figure .cf-readout span {
   background: #f8fafc !important; border-color: #cbd5e1 !important; color: #1e293b !important;
 }

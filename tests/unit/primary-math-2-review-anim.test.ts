@@ -204,6 +204,9 @@ describe('ProportionLab 比例新标签', () => {
     tabs[2].click()
     await nextTick()
     expect(el.querySelector('.formula')?.textContent).toContain('3 : 4 = 9 : x')
+    const solveSvg = el.querySelector('svg.lab-svg')!
+    expect(solveSvg.querySelector('rect.lab-panel')).toBeTruthy()
+    expect(solveSvg.querySelector('rect[fill="#0f172a"]')).toBeFalsy()
     await setRange(el, 'a =', 6)
     expect(el.querySelector('.formula')?.textContent).toContain('6x = 36')
     await unmount()
@@ -280,9 +283,15 @@ describe('六下例题精讲内嵌动态示意图 CoachFigure', () => {
     for (const selector of [
       '.player.pm2-lab',
       '.pm2-lab svg.lab-svg',
+      '.pm2-lab .lab-svg .lab-panel',
+      '.pm2-lab .lab-svg .pm2-text-blue',
+      '.app-root.theme-light .player.pm2-lab .lab-svg .lab-panel',
+      '.app-root.theme-light .player.pm2-lab .lab-svg .pm2-text-amber',
       '.player.primary-coach .coach-figure',
+      '.player.primary-coach .coach-figure .cf-panel',
       '.app-root.theme-light .player.pm2-lab',
-      '.app-root.theme-light .player.primary-coach .coach-figure'
+      '.app-root.theme-light .player.primary-coach .coach-figure',
+      '.app-root.theme-light .player.primary-coach .coach-figure .cf-panel'
     ]) {
       expect(css, selector).toContain(selector)
     }

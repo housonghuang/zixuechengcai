@@ -65,10 +65,23 @@ const store = useWrongBook()
 
 const subjectId = computed(() => props.context?.subjectId ?? '')
 const isMath = computed(
-  () => subjectId.value === 'math' || subjectId.value === 'math-2' || subjectId.value === 'junior-math'
+  () =>
+    subjectId.value === 'math' ||
+    subjectId.value === 'math-2' ||
+    subjectId.value === 'junior-math' ||
+    subjectId.value === 'junior-math-2'
 )
 const hasSymbolPad = computed(() =>
-  ['chemistry', 'chemistry-2', 'physics', 'physics-2', 'math', 'math-2', 'junior-math'].includes(subjectId.value)
+  [
+    'chemistry',
+    'chemistry-2',
+    'physics',
+    'physics-2',
+    'math',
+    'math-2',
+    'junior-math',
+    'junior-math-2'
+  ].includes(subjectId.value)
 )
 const fillPlaceholder = computed(() => {
   if (subjectId.value === 'chemistry' || subjectId.value === 'chemistry-2') return '输入答案（可用简写）'

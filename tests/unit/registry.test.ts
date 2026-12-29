@@ -20,7 +20,7 @@ describe('registry', () => {
     await loadAllSubjects()
   })
 
-  it('注册了高中数学（高一上、高一下）、物理（高一上、高一下）、化学（高一上、高一下）、生物（高一上、高一下）、小学六年级数学和初一上册数学', () => {
+  it('注册了高中数学（高一上、高一下）、物理（高一上、高一下）、化学（高一上、高一下）、生物（高一上、高一下）、小学六年级数学和初一上下册数学', () => {
     expect(subjects.map((s) => s.id)).toEqual([
       'math',
       'physics',
@@ -32,7 +32,8 @@ describe('registry', () => {
       'biology-2',
       'primary-math',
       'primary-math-2',
-      'junior-math'
+      'junior-math',
+      'junior-math-2'
     ])
     expect(getSubject('math')?.name).toBe('数学')
     expect(getSubject('biology')?.name).toBe('生物')
@@ -55,6 +56,9 @@ describe('registry', () => {
     expect(getSubject('junior-math')?.name).toBe('数学')
     expect(getSubject('junior-math')?.chapters.every((c) => c.gradeId === 'g7s1')).toBe(true)
     expect(getSubject('junior-math')?.chapters).toHaveLength(6)
+    expect(getSubject('junior-math-2')?.name).toBe('数学')
+    expect(getSubject('junior-math-2')?.chapters.every((c) => c.gradeId === 'g7s2')).toBe(true)
+    expect(getSubject('junior-math-2')?.chapters).toHaveLength(6)
   })
 
   it('gradeOf 缺省使用默认年级', () => {
@@ -71,12 +75,13 @@ describe('registry', () => {
     )
     expect(getSubjectsForGrade('g9s9')).toEqual([])
     expect(getSubjectsForGrade('g7s1').map((s) => s.id)).toEqual(['junior-math'])
+    expect(getSubjectsForGrade('g7s2').map((s) => s.id)).toEqual(['junior-math-2'])
   })
 
   it('只返回有内容的年级', () => {
     const available = getAvailableGrades()
     expect(available.length).toBeGreaterThan(0)
-    expect(available.map((g) => g.id)).toEqual(expect.arrayContaining(['g1s1', 'g1s2', 'g6s1', 'g7s1']))
+    expect(available.map((g) => g.id)).toEqual(expect.arrayContaining(['g1s1', 'g1s2', 'g6s1', 'g7s1', 'g7s2']))
   })
 
   it('按学科和年级取章节', () => {
@@ -104,6 +109,9 @@ describe('registry', () => {
     expect(getChapter('biology', 'm1')).toBeUndefined()
     expect(getChapter('junior-math', 'jm1')?.title).toBe('第一章 有理数')
     expect(getChaptersForGrade('junior-math', 'g7s1')).toHaveLength(6)
+    expect(getChapter('junior-math-2', 'jm7')?.title).toBe('第七章 相交线与平行线')
+    expect(getChaptersForGrade('junior-math-2', 'g7s2')).toHaveLength(6)
+    expect(getLesson('junior-math-2', 'jm10', 'j2-system-substitution')?.title).toBe('代入消元法')
     expect(getLesson('math', 'm1', 'sets')?.title).toBe('集合的概念与表示')
     expect(getLesson('biology', 'b1', 'cell-unit')?.title).toBe('细胞是生命活动的基本单位')
     expect(getChapter('biology-2', 'h1')?.title).toContain('遗传因子的发现')

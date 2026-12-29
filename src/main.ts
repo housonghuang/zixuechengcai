@@ -16,6 +16,7 @@ import './subjects/biology-2/anim/biology2.css'
 import './subjects/primary-math/anim/primary-math.css'
 import './subjects/primary-math-2/anim/primary-math2.css'
 import './subjects/junior-math/anim/junior-math.css'
+import './subjects/junior-math-2/anim/junior-math2.css'
 import { applyThemeToDocument } from './core/storage/theme'
 import { loadAllSubjects } from './core/subjectLoader'
 

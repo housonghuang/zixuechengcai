@@ -17,10 +17,11 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
     'src/subjects/biology-2/anim/biology2.css',
     'src/subjects/primary-math/anim/primary-math.css',
     'src/subjects/primary-math-2/anim/primary-math2.css',
-    'src/subjects/junior-math/anim/junior-math.css'
+    'src/subjects/junior-math/anim/junior-math.css',
+    'src/subjects/junior-math-2/anim/junior-math2.css'
   ]
 
-  it('main.ts 在公共浅色样式之后导入全部 11 个学期学科的 css', () => {
+  it('main.ts 在公共浅色样式之后导入全部 12 个学期学科的 css', () => {
     const main = read('src/main.ts')
     const themeIndex = main.indexOf("import './theme-light.css'")
     expect(themeIndex).toBeGreaterThan(-1)
@@ -75,7 +76,8 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
       ['src/subjects/biology-2/anim/biology2.css', ['.player.bio2-player svg', '.player.bio2-coach .lc-diagram-body']],
       ['src/subjects/primary-math/anim/primary-math.css', ['.player .dirs button', '.player .dirs button.on']],
       ['src/subjects/primary-math-2/anim/primary-math2.css', ['.player.primary-coach .lc-diagram-body', '.player.cylinder-net .cn-text', '.player.cylinder-net .progress i', '.player.cylinder-surface .cys-text', '.player.cylinder-volume .cyv-text', '.player.cone-surface .cns-text', '.player.cone-volume .cnv-text', '.player.cylinder-cone-lab .lab-tabs button']],
-      ['src/subjects/junior-math/anim/junior-math.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress']]
+      ['src/subjects/junior-math/anim/junior-math.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress']],
+      ['src/subjects/junior-math-2/anim/junior-math2.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress']]
     ]
     for (const [rel, selectors] of expectations) {
       const css = read(rel)

@@ -55,7 +55,8 @@ export const PAPER_SPECS: Record<string, PaperSpec> = {
   'math-2': { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
   'primary-math': { total: 24, basic: 12, medium: 8, hard: 4, shorts: 4, durationSec: 60 * 60 },
   'primary-math-2': { total: 24, basic: 12, medium: 8, hard: 4, shorts: 4, durationSec: 60 * 60 },
-  'junior-math': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 }
+  'junior-math': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 },
+  'junior-math-2': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 }
 }
 
 export const DEFAULT_PAPER_SPEC: PaperSpec = {
@@ -295,7 +296,7 @@ function buildMathPaper(all: Tagged[], subjectId = 'math'): FullPaper {
 }
 
 /** 初中数学（初一上册）：单选 → 填空 → 多问解答题，满分 100 分 / 120 分钟 */
-function buildJuniorMathPaper(all: Tagged[]): FullPaper {
+function buildJuniorMathPaper(all: Tagged[], subjectId = 'junior-math'): FullPaper {
   const used = new Set<string>()
 
   const singleBasic = pick(all, used, (t) => isSingle(t) && byDiff(t, 1), 6)
@@ -332,8 +333,8 @@ function buildJuniorMathPaper(all: Tagged[]): FullPaper {
 
   return {
     sections,
-    spec: getPaperSpec('junior-math'),
-    durationSec: getPaperSpec('junior-math').durationSec
+    spec: getPaperSpec(subjectId),
+    durationSec: getPaperSpec(subjectId).durationSec
   }
 }
 
@@ -425,6 +426,7 @@ export function buildFullPaper(subject: Subject): FullPaper {
   if (subject.id === 'math') return buildMathPaper(all)
   if (subject.id === 'math-2') return buildMathPaper(all, 'math-2')
   if (subject.id === 'junior-math') return buildJuniorMathPaper(all)
+  if (subject.id === 'junior-math-2') return buildJuniorMathPaper(all, 'junior-math-2')
   if (subject.id === 'primary-math') return buildPrimaryPaper(all, 'primary-math')
   if (subject.id === 'primary-math-2') return buildPrimaryPaper(all, 'primary-math-2')
   return buildGenericPaper(all, subject.id)
@@ -540,7 +542,7 @@ export function buildUnitPaper(subject: Subject, chapter: Chapter): Paper | null
     if (paper) return paper
   }
 
-  if (subject.id === 'junior-math') {
+  if (subject.id === 'junior-math' || subject.id === 'junior-math-2') {
     const used = new Set<string>()
     const single = [
       ...pick(all, used, (t) => isSingle(t) && byDiff(t, 1), 3),

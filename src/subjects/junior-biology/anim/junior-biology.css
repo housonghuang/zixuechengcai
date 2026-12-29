@@ -1,0 +1,397 @@
+/* 人教版（2024）七年级上册生物：动画与例题精讲浅色主题专属覆盖 */
+
+/* ============ 课程动画（.player.jb-player）浅色覆盖 ============ */
+.app-root.theme-light .player.jb-player {
+  --jb-bg: #ffffff !important;
+  --jb-panel: #f8fafc !important;
+  --jb-text: #334155 !important;
+  --jb-accent: #b45309 !important;
+  --jb-line: #cbd5e1 !important;
+  color: #334155 !important;
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+.app-root.theme-light .player.jb-player .head .title,
+.app-root.theme-light .player.jb-player .title {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.jb-player .sub,
+.app-root.theme-light .player.jb-player .jb-readout,
+.app-root.theme-light .player.jb-player .jb-label,
+.app-root.theme-light .player.jb-player .jb-slider,
+.app-root.theme-light .player.jb-player .jb-step-text {
+  color: #64748b !important;
+}
+.app-root.theme-light .player.jb-player b,
+.app-root.theme-light .player.jb-player strong,
+.app-root.theme-light .player.jb-player .name-row b,
+.app-root.theme-light .player.jb-player .jb-slider b {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player.jb-player .jb-info p,
+.app-root.theme-light .player.jb-player .jb-info .jb-text {
+  color: #475569 !important;
+}
+
+/* 统一类名核心覆盖 */
+.app-root.theme-light .player.jb-player .jb-bg {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.jb-player .jb-panel {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jb-player .jb-text {
+  fill: #334155 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.jb-player .jb-accent {
+  fill: #b45309 !important;
+  color: #b45309 !important;
+}
+.app-root.theme-light .player.jb-player .jb-line {
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.jb-player .jb-info {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.jb-player .jb-note,
+.app-root.theme-light .player.jb-player .jb-note-svg {
+  background: #fffbeb !important;
+  border-color: #fcd34d !important;
+  color: #92400e !important;
+}
+.app-root.theme-light .player.jb-player .jb-note-svg {
+  fill: #b45309 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.app-root.theme-light .player.jb-player .jb-chip {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.jb-player .jb-chip.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1d4ed8 !important;
+  font-weight: 700 !important;
+}
+.app-root.theme-light .player.jb-player .jb-chip.static {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.jb-player .grid2 {
+  gap: 12px !important;
+}
+.app-root.theme-light .player.jb-player .picks button {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.jb-player .picks button:hover,
+.app-root.theme-light .player.jb-player .picks button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.jb-player .jb-btn {
+  background: #3b82f6 !important;
+  color: #ffffff !important;
+}
+.app-root.theme-light .player.jb-player .jb-sep {
+  background: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jb-player .jb-quote,
+.app-root.theme-light .player.jb-player .jb-readout,
+.app-root.theme-light .player.jb-player .jb-card,
+.app-root.theme-light .player.jb-player .jb-level,
+.app-root.theme-light .player.jb-player .jb-table th {
+  fill: #f1f5f9 !important;
+  background: #f1f5f9 !important;
+  stroke: #cbd5e1 !important;
+  border-color: #cbd5e1 !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.jb-player .jb-level.on,
+.app-root.theme-light .player.jb-player .jb-card.on,
+.app-root.theme-light .player.jb-player .jb-quote.on,
+.app-root.theme-light .player.jb-player .jb-tissue.on .jb-quote {
+  fill: #dbeafe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.jb-player .jb-table td {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+.app-root.theme-light .player.jb-player .jb-table tr.on td {
+  background: #dbeafe !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.jb-player .jb-slider input {
+  accent-color: #2563eb !important;
+}
+
+/* 播放进度条与倍速控件 */
+.app-root.theme-light .player.jb-player .lc-progress {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jb-player .lc-progress i {
+  background: #2563eb !important;
+}
+.app-root.theme-light .player.jb-player .speed-control .speed-label {
+  color: #64748b !important;
+}
+.app-root.theme-light .player.jb-player .speed-control .speed-buttons button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.jb-player .speed-control .speed-buttons button.on {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+  color: #1d4ed8 !important;
+}
+
+/* ============ SVG 基础与文字 ============ */
+.app-root.theme-light .player.jb-player svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.jb-player svg text {
+  fill: #334155 !important;
+}
+.app-root.theme-light .player.jb-player svg .jb-accent,
+.app-root.theme-light .player.jb-player svg .jb-accent-fill,
+.app-root.theme-light .player.jb-player svg .jb-note-svg,
+.app-root.theme-light .player.jb-player svg .jb-step-txt {
+  fill: #b45309 !important;
+}
+.app-root.theme-light .player.jb-player svg .jb-dark {
+  fill: #1e293b !important;
+}
+.app-root.theme-light .player.jb-player .jb-leader,
+.app-root.theme-light .player.jb-player .jb-cross {
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.jb-player .jb-arrow,
+.app-root.theme-light .player.jb-player .jb-beam path,
+.app-root.theme-light .player.jb-player .jb-plate,
+.app-root.theme-light .player.jb-player .jb-divider,
+.app-root.theme-light .player.jb-player .jb-petal,
+.app-root.theme-light .player.jb-player .jb-focus,
+.app-root.theme-light .player.jb-player .jb-block,
+.app-root.theme-light .player.jb-player .jb-target,
+.app-root.theme-light .player.jb-player .jb-groove {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.jb-player .jb-focus,
+.app-root.theme-light .player.jb-player .jb-target,
+.app-root.theme-light .player.jb-player .jb-divider {
+  fill: none !important;
+}
+
+/* 细胞、组织与生物结构配色 */
+.app-root.theme-light .player.jb-player .jb-wall {
+  fill: #f0fdf4 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.jb-player .jb-membrane,
+.app-root.theme-light .player.jb-player .jb-pellicle {
+  fill: #eff6ff !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.jb-player .jb-cyto,
+.app-root.theme-light .player.jb-player .jb-cellbody,
+.app-root.theme-light .player.jb-player .jb-cell,
+.app-root.theme-light .player.jb-player .jb-cell-in,
+.app-root.theme-light .player.jb-player .jb-drop,
+.app-root.theme-light .player.jb-player .jb-bridge {
+  fill: #f8fafc !important;
+  stroke: #60a5fa !important;
+}
+.app-root.theme-light .player.jb-player .jb-nucleus,
+.app-root.theme-light .player.jb-player .jb-nucleus-big,
+.app-root.theme-light .player.jb-player .jb-nerve,
+.app-root.theme-light .player.jb-player .jb-cell-block {
+  fill: #ede9fe !important;
+  stroke: #7c3aed !important;
+}
+.app-root.theme-light .player.jb-player .jb-nucleolus,
+.app-root.theme-light .player.jb-player .jb-small-nuc,
+.app-root.theme-light .player.jb-player .jb-centro {
+  fill: #d97706 !important;
+}
+.app-root.theme-light .player.jb-player .jb-vacuole {
+  fill: #e0f2fe !important;
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.jb-player .jb-chloroplast,
+.app-root.theme-light .player.jb-player .jb-foodvac,
+.app-root.theme-light .player.jb-player .jb-leaf,
+.app-root.theme-light .player.jb-player .jb-moss,
+.app-root.theme-light .player.jb-player .jb-ground,
+.app-root.theme-light .player.jb-player .jb-paramecium {
+  fill: #dcfce7 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.jb-player .jb-mito,
+.app-root.theme-light .player.jb-player .jb-muscle,
+.app-root.theme-light .player.jb-player .jb-ant,
+.app-root.theme-light .player.jb-player .jb-fruit {
+  fill: #ffedd5 !important;
+  stroke: #ea580c !important;
+}
+.app-root.theme-light .player.jb-player .jb-organ,
+.app-root.theme-light .player.jb-player .jb-petal,
+.app-root.theme-light .player.jb-player .jb-body {
+  fill: #fce7f3 !important;
+  stroke: #db2777 !important;
+}
+.app-root.theme-light .player.jb-player .jb-good,
+.app-root.theme-light .player.jb-player .jb-bacteria,
+.app-root.theme-light .player.jb-player .jb-grass path,
+.app-root.theme-light .player.jb-player .jb-stem,
+.app-root.theme-light .player.jb-player .jb-grana,
+.app-root.theme-light .player.jb-player .jb-protect,
+.app-root.theme-light .player.jb-player .jb-moss-line,
+.app-root.theme-light .player.jb-player .jb-cilia {
+  stroke: #15803d !important;
+}
+.app-root.theme-light .player.jb-player .jb-good,
+.app-root.theme-light .player.jb-player .jb-bacteria {
+  fill: #86efac !important;
+}
+.app-root.theme-light .player.jb-player .jb-waste,
+.app-root.theme-light .player.jb-player .jb-waste-dot,
+.app-root.theme-light .player.jb-player .jb-juice {
+  fill: #fb923c !important;
+  stroke: #ea580c !important;
+}
+.app-root.theme-light .player.jb-player .jb-bad,
+.app-root.theme-light .player.jb-player .jb-salt {
+  fill: #fee2e2 !important;
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.jb-player .jb-drop {
+  fill: #e0f2fe !important;
+}
+.app-root.theme-light .player.jb-player .jb-drop.iodine,
+.app-root.theme-light .player.jb-player .jb-sun,
+.app-root.theme-light .player.jb-player .jb-badge {
+  fill: #fef3c7 !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.jb-player .jb-org,
+.app-root.theme-light .player.jb-player .jb-hub,
+.app-root.theme-light .player.jb-player .jb-lens-rim,
+.app-root.theme-light .player.jb-player .jb-metal,
+.app-root.theme-light .player.jb-player .jb-knob,
+.app-root.theme-light .player.jb-player .jb-stage,
+.app-root.theme-light .player.jb-player .jb-diaphragm,
+.app-root.theme-light .player.jb-player .jb-fiber-block {
+  fill: #f1f5f9 !important;
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.jb-player .jb-arm,
+.app-root.theme-light .player.jb-player .jb-metal-line {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.jb-player .jb-lens,
+.app-root.theme-light .player.jb-player .jb-mirror,
+.app-root.theme-light .player.jb-player .jb-slide-glass,
+.app-root.theme-light .player.jb-player .jb-coverslip,
+.app-root.theme-light .player.jb-player .jb-vessel,
+.app-root.theme-light .player.jb-player .jb-dna {
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.jb-player .jb-chr.blue,
+.app-root.theme-light .player.jb-player .jb-cristae,
+.app-root.theme-light .player.jb-player .jb-collect,
+.app-root.theme-light .player.jb-player .jb-nerve-line {
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.jb-player .jb-chr.pink,
+.app-root.theme-light .player.jb-player .jb-organ-line {
+  stroke: #db2777 !important;
+}
+.app-root.theme-light .player.jb-player .jb-part.on :is(.jb-wall, .jb-membrane, .jb-pellicle, .jb-cyto, .jb-vacuole, .jb-chloroplast, .jb-mito, .jb-nucleus, .jb-foodvac, .jb-contractile, .jb-anal, .jb-groove, .jb-leaf, .jb-root, .jb-stem, .jb-fruit, .jb-seed),
+.app-root.theme-light .player.jb-player .jb-organelle.on :is(.jb-chloroplast, .jb-mito),
+.app-root.theme-light .player.jb-player .jb-nucleus-big.on {
+  stroke: #d97706 !important;
+  stroke-width: 3.5 !important;
+}
+.app-root.theme-light .player.jb-player .jb-part.on .jb-cilia {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.jb-player .jb-step.on .jb-panel,
+.app-root.theme-light .player.jb-player .jb-node.on .jb-node-bg,
+.app-root.theme-light .player.jb-player .jb-step-num,
+.app-root.theme-light .player.jb-player .jb-verdict.yes {
+  fill: #dcfce7 !important;
+  stroke: #16a34a !important;
+}
+.app-root.theme-light .player.jb-player .jb-verdict.no {
+  fill: #fffbeb !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.jb-player .jb-beam,
+.app-root.theme-light .player.jb-player .jb-field,
+.app-root.theme-light .player.jb-player .jb-lens-bg {
+  fill: #f8fafc !important;
+}
+.app-root.theme-light .player.jb-player .jb-field.dark,
+.app-root.theme-light .player.jb-player .jb-field.high {
+  fill: #fffbeb !important;
+}
+.app-root.theme-light .player.jb-player .jb-cell {
+  stroke: #2563eb !important;
+}
+
+/* ============ 通用例题精讲（.player.jb-coach）浅色覆盖 ============ */
+.app-root.theme-light .player.jb-coach .lc-diagram-body {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jb-coach .lc-diagram-body svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.jb-coach .lc-progress {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jb-coach .lc-progress i {
+  background: #2563eb !important;
+}
+.app-root.theme-light .player.jb-coach .lc-bg,
+.app-root.theme-light .player.jb-coach .lc-white {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.jb-coach .lc-panel {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jb-coach .lc-panel-on {
+  fill: #dbeafe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.jb-coach .lc-text,
+.app-root.theme-light .player.jb-coach .lc-step-readout {
+  fill: #334155 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.jb-coach .lc-blue {
+  fill: #2563eb !important;
+}
+.app-root.theme-light .player.jb-coach .cc-case-detail {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.jb-coach .cc-case-detail b {
+  color: #1d4ed8 !important;
+}

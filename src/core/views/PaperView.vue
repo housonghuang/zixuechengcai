@@ -89,7 +89,7 @@ const patternNote = computed(() => {
   if (subjectId.value === 'junior-math' || subjectId.value === 'junior-math-2') return '初中数学为“单选 → 填空 → 解答”'
   if (subjectId.value === 'physics') return '物理为“单选 → 多选 → 实验 → 计算”'
   if (subjectId.value === 'chemistry' || subjectId.value === 'chemistry-2') return '化学为“选择 → 非选择”'
-  if (subjectId.value === 'biology' || subjectId.value === 'biology-2') return '生物为“单选 → 非选择”'
+  if (subjectId.value === 'biology' || subjectId.value === 'biology-2' || subjectId.value === 'junior-biology') return '生物为“单选 → 非选择”'
   if (isPrimary.value) return '小学为“填空 → 选择 → 计算 → 解决问题”'
   return '按“选择 → 非选择”组卷'
 })

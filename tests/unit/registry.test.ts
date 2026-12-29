@@ -20,7 +20,7 @@ describe('registry', () => {
     await loadAllSubjects()
   })
 
-  it('注册了高中数学（高一上、高一下）、物理（高一上、高一下）、化学（高一上、高一下）、生物（高一上、高一下）、小学六年级数学和初一上下册数学', () => {
+  it('注册了高中数学（高一上、高一下）、物理（高一上、高一下）、化学（高一上、高一下）、生物（高一上、高一下）、小学六年级数学、初一上下册数学和初一上册生物', () => {
     expect(subjects.map((s) => s.id)).toEqual([
       'math',
       'physics',
@@ -33,6 +33,7 @@ describe('registry', () => {
       'primary-math',
       'primary-math-2',
       'junior-math',
+      'junior-biology',
       'junior-math-2'
     ])
     expect(getSubject('math')?.name).toBe('数学')
@@ -56,6 +57,9 @@ describe('registry', () => {
     expect(getSubject('junior-math')?.name).toBe('数学')
     expect(getSubject('junior-math')?.chapters.every((c) => c.gradeId === 'g7s1')).toBe(true)
     expect(getSubject('junior-math')?.chapters).toHaveLength(6)
+    expect(getSubject('junior-biology')?.name).toBe('生物')
+    expect(getSubject('junior-biology')?.chapters.every((c) => c.gradeId === 'g7s1')).toBe(true)
+    expect(getSubject('junior-biology')?.chapters).toHaveLength(7)
     expect(getSubject('junior-math-2')?.name).toBe('数学')
     expect(getSubject('junior-math-2')?.chapters.every((c) => c.gradeId === 'g7s2')).toBe(true)
     expect(getSubject('junior-math-2')?.chapters).toHaveLength(6)
@@ -74,7 +78,7 @@ describe('registry', () => {
       expect.arrayContaining(['math', 'physics', 'chemistry', 'biology'])
     )
     expect(getSubjectsForGrade('g9s9')).toEqual([])
-    expect(getSubjectsForGrade('g7s1').map((s) => s.id)).toEqual(['junior-math'])
+    expect(getSubjectsForGrade('g7s1').map((s) => s.id)).toEqual(['junior-math', 'junior-biology'])
     expect(getSubjectsForGrade('g7s2').map((s) => s.id)).toEqual(['junior-math-2'])
   })
 
@@ -116,6 +120,8 @@ describe('registry', () => {
     expect(getLesson('biology', 'b1', 'cell-unit')?.title).toBe('细胞是生命活动的基本单位')
     expect(getChapter('biology-2', 'h1')?.title).toContain('遗传因子的发现')
     expect(getLesson('biology-2', 'h1', 'mendel-one')?.title).toContain('孟德尔的豌豆杂交实验')
+    expect(getChapter('junior-biology', 'jb1')?.title).toBe('第一章 认识生物')
+    expect(getLesson('junior-biology', 'jb2', 'jb-microscope')?.title).toContain('显微镜')
     expect(getLesson('junior-math', 'jm5', 'jm-solve-merge')?.title).toContain('移项')
     expect(getLesson('math', 'm1', 'missing')).toBeUndefined()
     expect(getLesson('math', 'missing', 'sets')).toBeUndefined()

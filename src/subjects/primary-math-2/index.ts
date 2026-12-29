@@ -20,6 +20,7 @@ const CylinderConeLab = defineAsyncComponent(() => import('./anim/CylinderConeLa
 const ProportionLab = defineAsyncComponent(() => import('./anim/ProportionLab.vue'))
 const ScaleDrawing = defineAsyncComponent(() => import('./anim/ScaleDrawing.vue'))
 const GearMath = defineAsyncComponent(() => import('./anim/GearMath.vue'))
+const ReviewLab = defineAsyncComponent(() => import('./anim/ReviewLab.vue'))
 const PrimaryCoach = defineAsyncComponent(() => import('./anim/PrimaryCoach.vue'))
 
 const COACH_LESSONS = [
@@ -74,8 +75,8 @@ const lessonAnims: Record<string, string[]> = {
   'pm2-cone-volume': ['cone-volume'],
   'pm2-cylinder-review': ['cylinder-know'],
   'pm2-ratio-meaning': ['proportion-meaning'],
-  'pm2-ratio-property': ['proportion-meaning'],
-  'pm2-ratio-solve': ['proportion-meaning'],
+  'pm2-ratio-property': ['proportion-property'],
+  'pm2-ratio-solve': ['proportion-solve'],
   'pm2-direct': ['proportion-direct'],
   'pm2-inverse': ['proportion-inverse'],
   'pm2-scale': ['scale'],
@@ -84,12 +85,12 @@ const lessonAnims: Record<string, string[]> = {
   'pm2-bike': ['gear'],
   'pm2-pigeon-1': ['pigeonhole'],
   'pm2-pigeon-2': ['pigeonhole'],
-  'pm2-review-number': ['proportion-meaning'],
-  'pm2-review-geometry': ['cylinder-know'],
-  'pm2-review-stats': [],
-  'pm2-review-thinking': [],
-  'pm2-review-practice': [],
-  'pm2-review-apply': ['percent-discount']
+  'pm2-review-number': ['negative-numbers', 'proportion-meaning'],
+  'pm2-review-geometry': ['cylinder-know', 'cone-know'],
+  'pm2-review-stats': ['review-stats'],
+  'pm2-review-thinking': ['review-thinking'],
+  'pm2-review-practice': ['review-practice'],
+  'pm2-review-apply': ['percent-discount', 'proportion-meaning', 'cylinder-volume']
 }
 
 function withMeta(list: Exercise[], fallback: 1 | 2 | 3, tags: string[]): Exercise[] {
@@ -174,12 +175,17 @@ export const primaryMath2: Subject = {
     'cone-know': { component: CylinderConeLab, props: { initialTab: 'cone-know' } },
     'cone-volume': { component: CylinderConeLab, props: { initialTab: 'cone-volume' } },
     'proportion-meaning': { component: ProportionLab, props: { initialTab: 'meaning' } },
+    'proportion-property': { component: ProportionLab, props: { initialTab: 'property' } },
+    'proportion-solve': { component: ProportionLab, props: { initialTab: 'solve' } },
     'proportion-direct': { component: ProportionLab, props: { initialTab: 'direct' } },
     'proportion-inverse': { component: ProportionLab, props: { initialTab: 'inverse' } },
     scale: { component: ScaleDrawing, props: { initialTab: 'scale' } },
     zoom: { component: ScaleDrawing, props: { initialTab: 'zoom' } },
     gear: { component: GearMath },
     pigeonhole: { component: Pigeonhole },
+    'review-stats': { component: ReviewLab, props: { initialTab: 'stats', only: ['stats'], title: '统计与概率' } },
+    'review-thinking': { component: ReviewLab, props: { initialTab: 'thinking', only: ['thinking'], title: '数学思考' } },
+    'review-practice': { component: ReviewLab, props: { initialTab: 'practice', only: ['practice'], title: '综合与实践' } },
     ...Object.fromEntries(
       COACH_LESSONS.map((lessonId) => [
         `${lessonId}-coach`,

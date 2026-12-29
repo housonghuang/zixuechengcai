@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-type Tab = 'meaning' | 'direct' | 'inverse'
+type Tab = 'meaning' | 'property' | 'solve' | 'direct' | 'inverse'
 const props = defineProps<{ initialTab?: Tab }>()
 const tab = ref<Tab>(props.initialTab ?? 'meaning')
 
@@ -9,6 +9,7 @@ const a = ref(3)
 const b = ref(4)
 const c = ref(9)
 const d = ref(12)
+const solveX = computed(() => (a.value ? (b.value * c.value) / a.value : 0))
 const k = ref(2)
 const x = ref(3)
 const invK = ref(12)
@@ -37,11 +38,13 @@ const inversePoints = computed(() =>
 
     <div class="tabs">
       <button :class="{ on: tab === 'meaning' }" @click="tab = 'meaning'">比例的意义</button>
+      <button :class="{ on: tab === 'property' }" @click="tab = 'property'">比例的基本性质</button>
+      <button :class="{ on: tab === 'solve' }" @click="tab = 'solve'">解比例</button>
       <button :class="{ on: tab === 'direct' }" @click="tab = 'direct'">正比例</button>
       <button :class="{ on: tab === 'inverse' }" @click="tab = 'inverse'">反比例</button>
     </div>
 
-    <svg v-if="tab === 'meaning'" viewBox="0 0 640 280" role="img" aria-label="比例">
+    <svg v-if="tab === 'meaning' || tab === 'property'" viewBox="0 0 640 280" role="img" aria-label="比例">
       <text x="320" y="60" text-anchor="middle" font-size="26" fill="#93c5fd">{{ a }} : {{ b }} = {{ c }} : {{ d }}</text>
       <text x="320" y="115" text-anchor="middle" font-size="15" fill="#fbbf24">
         {{ a }} × {{ d }} = {{ a * d }}　　{{ b }} × {{ c }} = {{ b * c }}
@@ -55,6 +58,20 @@ const inversePoints = computed(() =>
       <text x="320" y="245" text-anchor="middle" font-size="14" fill="#93c5fd">
         {{ a }}/{{ b }} = {{ left.toFixed(2) }}，{{ c }}/{{ d }} = {{ right.toFixed(2) }}
       </text>
+      <text v-if="tab === 'property'" x="320" y="275" text-anchor="middle" font-size="13" fill="#22c55e">
+        比例的基本性质：外项积 {{ a }} × {{ d }} = {{ a * d }}，内项积 {{ b }} × {{ c }} = {{ b * c }}
+      </text>
+    </svg>
+
+    <svg v-else-if="tab === 'solve'" viewBox="0 0 640 280" role="img" aria-label="解比例">
+      <text x="320" y="54" text-anchor="middle" font-size="22" fill="#93c5fd">{{ a }} : {{ b }} = {{ c }} : x</text>
+      <rect x="150" y="86" width="340" height="54" rx="12" fill="#0f172a" stroke="#334155" />
+      <text x="320" y="119" text-anchor="middle" font-size="16" fill="#fbbf24">
+        交叉相乘：{{ a }}x = {{ b }} × {{ c }} = {{ b * c }}
+      </text>
+      <text x="320" y="178" text-anchor="middle" font-size="17" fill="#22c55e">x = {{ b * c }} ÷ {{ a }} = {{ Number.isInteger(solveX) ? solveX : solveX.toFixed(2) }}</text>
+      <text x="320" y="224" text-anchor="middle" font-size="13" fill="#94a3b8">检验：{{ a }} : {{ b }} 与 {{ c }} : {{ Number.isInteger(solveX) ? solveX : solveX.toFixed(2) }} 的比值相等</text>
+      <circle :cx="320" :cy="252" :r="4 + 3 * Math.abs(Math.sin(a + b + c))" fill="#fbbf24" opacity="0.7" />
     </svg>
 
     <svg v-else-if="tab === 'direct'" viewBox="0 0 640 320" role="img" aria-label="正比例">
@@ -95,16 +112,23 @@ const inversePoints = computed(() =>
 
     <div class="formula">
       <template v-if="tab === 'meaning'">{{ a }} : {{ b }} 与 {{ c }} : {{ d }} {{ isProportion ? '能' : '不能' }}组成比例</template>
+      <template v-else-if="tab === 'property'">外项积 {{ a }} × {{ d }} = {{ a * d }}，内项积 {{ b }} × {{ c }} = {{ b * c }}</template>
+      <template v-else-if="tab === 'solve'">{{ a }} : {{ b }} = {{ c }} : x ⇒ {{ a }}x = {{ b * c }} ⇒ x = {{ Number.isInteger(solveX) ? solveX : solveX.toFixed(2) }}</template>
       <template v-else-if="tab === 'direct'">x = {{ x }}，y = {{ directY }}，y ÷ x = {{ k }}</template>
       <template v-else>x = {{ x }}，y = {{ inverseY.toFixed(2) }}，x × y = {{ invK }}</template>
     </div>
 
     <div class="sliders">
-      <template v-if="tab === 'meaning'">
+      <template v-if="tab === 'meaning' || tab === 'property'">
         <label><span>a = {{ a }}</span><input v-model.number="a" type="range" min="1" max="12" step="1" /></label>
         <label><span>b = {{ b }}</span><input v-model.number="b" type="range" min="1" max="12" step="1" /></label>
         <label><span>c = {{ c }}</span><input v-model.number="c" type="range" min="1" max="24" step="1" /></label>
         <label><span>d = {{ d }}</span><input v-model.number="d" type="range" min="1" max="24" step="1" /></label>
+      </template>
+      <template v-else-if="tab === 'solve'">
+        <label><span>a = {{ a }}</span><input v-model.number="a" type="range" min="1" max="12" step="1" /></label>
+        <label><span>b = {{ b }}</span><input v-model.number="b" type="range" min="1" max="12" step="1" /></label>
+        <label><span>c = {{ c }}</span><input v-model.number="c" type="range" min="1" max="24" step="1" /></label>
       </template>
       <template v-else-if="tab === 'direct'">
         <label><span>比值 k = {{ k }}</span><input v-model.number="k" type="range" min="1" max="5" step="1" /></label>

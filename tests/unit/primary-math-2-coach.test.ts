@@ -196,12 +196,13 @@ describe('小学六年级下册通用例题精讲数据', () => {
     expect(practice.length + unit.length).toBe(519)
     expect(practice.filter((e) => e.tags?.includes('重点题型'))).toHaveLength(143)
 
-    expect(Object.keys(primaryMath2.anims ?? {})).toHaveLength(49)
+    expect(Object.keys(primaryMath2.anims ?? {})).toHaveLength(54)
     const referenced = new Set<string>()
     for (const c of primaryMath2.chapters) {
       for (const l of c.lessons) {
         const anims = l.anims ?? []
         expect(new Set(anims).size, l.id).toBe(anims.length)
+        expect(anims.some((a) => !a.endsWith('-coach')), `${l.id} 应有专属交互动画`).toBe(true)
         for (const a of anims) referenced.add(a)
       }
     }
@@ -214,6 +215,8 @@ describe('PrimaryCoach 通用例题精讲组件', () => {
     const { el, unmount } = await mountApp(PrimaryCoach, { lessonId: 'pm2-negative-meaning' })
     expect(el.querySelectorAll('.tabs button')).toHaveLength(4)
     expect(speedTexts(el)).toEqual(['0.2×', '0.5×', '1×', '2×'])
+    expect(el.querySelector('.coach-figure')).toBeTruthy()
+    expect(el.querySelector('.coach-figure svg')).toBeTruthy()
 
     const first = coachTabs['pm2-negative-meaning'][0]
     const wrongKey = first.options.find((o) => o.key !== first.answer)!.key
@@ -231,6 +234,7 @@ describe('PrimaryCoach 通用例题精讲组件', () => {
     expect(el.querySelector('.verdict')?.classList.contains('ok')).toBe(true)
     expect(el.querySelector('.verdict')?.textContent).toContain(`回答正确：${first.answer}`)
 
+    const figBefore = el.querySelector('.cf-head b')?.textContent ?? ''
     const tabs = [...el.querySelectorAll('.tabs button')] as HTMLButtonElement[]
     tabs[1].click()
     await nextTick()
@@ -238,6 +242,7 @@ describe('PrimaryCoach 通用例题精讲组件', () => {
     expect(el.querySelectorAll('.picks.opts button.on')).toHaveLength(0)
     const steps = coachTabs['pm2-negative-meaning'][1].steps
     expect(el.querySelector('.step.active')?.textContent).toContain(steps[0].slice(0, 8))
+    expect(el.querySelector('.cf-head b')?.textContent).not.toBe(figBefore)
     await unmount()
   })
 
@@ -350,5 +355,16 @@ describe('浅色主题覆盖', () => {
     expect(css).toContain('.player.primary-coach .lc-progress')
     expect(css).toContain('.player.primary-coach .cc-case-detail')
     expect(css).toContain('.player.primary-coach .lc-step-readout')
+    expect(css).toContain('.player.primary-coach .coach-figure')
+    expect(css).toContain('.player.primary-coach .coach-figure svg')
+  })
+
+  it('31 个小节的例题精讲都渲染内嵌动态示意图', async () => {
+    for (const id of allLessonIds) {
+      const { el, unmount } = await mountApp(PrimaryCoach, { lessonId: id })
+      expect(el.querySelector('.coach-figure svg'), id).toBeTruthy()
+      expect(el.querySelector('.cf-head')?.textContent, id).toBeTruthy()
+      await unmount()
+    }
   })
 })

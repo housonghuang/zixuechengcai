@@ -405,7 +405,7 @@ src/
 - 浅色主题：
   - 通过 `html.theme-light` + `.app-root.theme-light` 启用；
   - 公共样式（页面背景、侧栏、卡片、输入框、练习标签/选项、错题本、搜索、帮助页、思维导图、通用播放器/精讲面板类）在 `src/theme-light.css`；
-  - 各学期学科动画/组件专属覆盖在各自目录的 css 文件：`math/anim/math.css`、`math-2/anim/math2.css`、`physics/anim/physics.css`、`physics-2/anim/physics2.css`、`chemistry/anim/chemistry.css`、`chemistry-2/anim/chemistry2.css`、`biology/anim/biology.css`、`biology-2/anim/biology2.css`、`primary-math/anim/primary-math.css`、`primary-math-2/anim/primary-math2.css`、`junior-math/anim/junior-math.css`，由 `src/main.ts` 在公共样式之后导入；
+  - 各学期学科动画/组件专属覆盖在各自目录的 css 文件：`math/anim/math.css`、`math-2/anim/math2.css`、`physics/anim/physics.css`、`physics-2/anim/physics2.css`、`chemistry/anim/chemistry.css`、`chemistry-2/anim/chemistry2.css`、`biology/anim/biology.css`、`biology-2/anim/biology2.css`、`primary-math/anim/primary-math.css`、`primary-math-2/anim/primary-math2.css`、`junior-math/anim/junior-math.css`、`junior-math-2/anim/junior-math2.css`，由 `src/main.ts` 在公共样式之后导入；
   - 覆盖各学科动画中的播放器、面板、物体、轨道、标签和 SVG 底色；学科专属覆盖规则见对应学科 `AGENTS.md` 和该学科自己的 css 文件。
 - 主题选择：
   - 首页与侧栏均可选择深色 / 浅色 / 跟随系统；
@@ -486,6 +486,7 @@ src/
 - 生物（高一下，必修第二册《遗传与进化》）：6 章 18 节，366 题（练习 306 + 单元过关 60，含 18 道多问综合题、78 道重点题型），17 个专用动画组件（18 个动画 key）+ 18 个通用例题精讲（72 页），6 张章节导图 + 18 张小节导图；内部 id `biology-2`，入口 `src/subject-entries/g1s2-biology.ts`。
 - 初中数学（七年级上，人教版 2024）：6 章 34 节，452 题，8 个专属交互动画组件（`NumberLineLab`、`RationalBasicsLab`、`RationalOpsLab`、`AlgebraLab`、`PolyLab`、`EquationLab`、`GeometryLab`、`SolidMotionLab`，共 29 个动画 key，原有 4 个实验台已补齐 SVG 动态图解）+ 34 个通用例题精讲（每页内嵌 CoachFigure 动态示意图，共 136 页），合计 63 个动画入口；每个小节至少 1 个专属交互动画；内部 id `junior-math`，入口 `src/subject-entries/g7s1-math.ts`。
 - 初中数学（七年级下，人教版 2024）：6 章 32 节，437 题（练习 377 + 单元过关 60，含 25 道多问综合题、128 道重点题型），6 个专属交互动画实验台（LinesLab / RealLab / CoordinateLab / SystemLab / InequalityLab / DataLab，共 32 个专题动画 key）+ 32 个通用例题精讲（每页内嵌 CoachFigure 动态示意图，共 128 页），合计 64 个动画入口；6 张章节导图 + 32 张小节导图；内部 id `junior-math-2`，入口 `src/subject-entries/g7s2-math.ts`。
+- 小学数学（六年级下，人教版 2024 审定）：6 个单元 31 节，519 题，15 个动画组件（23 个专属动画 key，其中 `ReviewLab` 覆盖统计与概率、数学思考、综合与实践 3 节；`ProportionLab` 增加比例基本性质与解比例；`CylinderConeLab` 7 标签页）+ 31 个通用例题精讲（每页内嵌 CoachFigure 动态示意图，共 138 页），合计 54 个动画入口；每个小节至少 1 个专属交互动画；6 张章节导图 + 31 张小节导图；内部 id `primary-math-2`，入口 `src/subject-entries/g6s2-math.ts`。
 - 年级：支持 **六年级上册（g6s1）、六年级下册（g6s2）、七年级上册（g7s1）、七年级下册（g7s2）** 和高中各学期；默认 **高一上（g1s1）**，界面只显示有内容的年级；自动记住上次年级与科目。
 - 小节结构：思维导图 + 正文（含易错/高考考点）+ 练习；多数小节配动画；化学附录 3 节为纯查阅资料。
 - 错题本：答错自动收录，支持筛选、标记掌握、去重做、导出/导入备份。

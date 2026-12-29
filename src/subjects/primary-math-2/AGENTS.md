@@ -26,8 +26,12 @@ src/subjects/primary-math-2/
 ├─ exercisesCh3Extra.ts         # 第三单元教材同步补充重点题（19 题）
 ├─ unitExercises.ts             # 6 个单元各 10 题
 ├─ mindmaps.ts / lessonMindmaps.ts / tags.ts
-└─ anim/                        # 13 个专用动画组件 + 通用例题精讲 PrimaryCoach
-   ├─ PrimaryCoach.vue          # 通用例题精讲（自测作答 / 分步解析 / 方法提炼 / 倍速播放）
+└─ anim/                        # 15 个专用动画组件 + 通用例题精讲 PrimaryCoach（每页内嵌 CoachFigure）
+   ├─ PrimaryCoach.vue          # 通用例题精讲（自测作答 / 动态示意图 / 分步解析 / 方法提炼 / 倍速播放）
+   ├─ CoachFigure.vue           # 例题精讲页内嵌动态 SVG 示意图（31 小节分类映射，随步骤/播放变化，支持滑块）
+   ├─ coachVisuals.ts           # 138 页精讲动态示意图配置（负数/百分数/圆柱圆锥/比例/鸽巢/统计/数学思考/综合实践）
+   ├─ useLabLoop.ts             # 六下交互动画统一 rAF 循环（倍速缩放、暂停/重置/卸载清理）
+   ├─ ReviewLab.vue             # 整理与复习实验室（统计与概率、数学思考、综合与实践；3 个动画 key）
    ├─ CylinderConeLab.vue       # 圆柱与圆锥统一动态演示外壳（7 个标签页，按小节传入 initialTab）
    ├─ CylinderNet.vue           # 圆柱侧面展开图（沿高 / 斜着 / 不规则剪开，rAF + 倍速）
    ├─ CylinderSurface.vue       # 圆柱表面积展开推导（侧面长方形+两个底面圆、三种情境，rAF + 倍速）
@@ -56,7 +60,8 @@ src/subjects/primary-math-2/
 
 ## 通用例题精讲与标准对齐
 
-- 通用例题精讲 `PrimaryCoach.vue`：`primary-math-2/index.ts` 为 31 个小节分别注册 `<lessonId>-coach`（`props: { lessonId, title: '例题精讲' }`，不配语音）。数据按单元拆在 `coachDataP1.ts` ~ `coachDataP6.ts`，每节 4~7 个标签页共 138 页（第三单元在原有 4 页基础上新增 14 页：圆柱认识 1、圆柱表面积 3、圆柱体积 3、圆锥认识 2、圆锥体积 2、圆柱圆锥复习 3）；每页含单选自测（错误提示）、4 步分步解析、4 行 SVG 示意图、答案解析与方法提炼；自动分步播放支持 `0.2× / 0.5× / 1× / 2×` 倍速（`PlaybackSpeedControl.vue` + `scalePlaybackDelta()`），可点步骤/上一步/下一步/重置，暂停/切换标签/切换小节/卸载清理 rAF。
+- 通用例题精讲 `PrimaryCoach.vue`：`primary-math-2/index.ts` 为 31 个小节分别注册 `<lessonId>-coach`（`props: { lessonId, title: '例题精讲' }`，不配语音）。数据按单元拆在 `coachDataP1.ts` ~ `coachDataP6.ts`，每节 4~7 个标签页共 138 页（第三单元在原有 4 页基础上新增 14 页：圆柱认识 1、圆柱表面积 3、圆柱体积 3、圆锥认识 2、圆锥体积 2、圆柱圆锥复习 3）；每页含单选自测（错误提示）、**内嵌 `CoachFigure.vue` 动态 SVG 示意图**（由 `coachVisuals.ts` 配置驱动，覆盖 31 个小节 138 页，随步骤/播放进度变化并支持滑块调节）、4 步分步解析、4 行 SVG 示意图、答案解析与方法提炼；自动分步播放支持 `0.2× / 0.5× / 1× / 2×` 倍速（`PlaybackSpeedControl.vue` + `scalePlaybackDelta()`），可点步骤/上一步/下一步/重置，暂停/切换标签/切换小节/卸载清理 rAF。
+- **动画对齐要求（与七上/七下数学一致）**：每个小节至少 1 个专属交互动画；能用动画理解的内容必须提供可操作演示；新增或修改内容时不得退回为只有静态步骤卡。`ReviewLab.vue` 覆盖整理与复习 3 节（`review-stats` 统计与概率：条形/折线/扇形统计图、极端值对平均数的影响；`review-thinking` 数学思考：找规律 n²、周期问题摩天轮、观察物体；`review-practice` 综合与实践：绿色出行、五日游预算、邮票邮集、杠杆平衡），支持播放/暂停/重置与四档倍速；`ProportionLab.vue` 新增「比例的基本性质」「解比例」标签并注册 `proportion-property`、`proportion-solve`；复习课 `review-number` / `review-geometry` / `review-apply` 增挂多角度动画。
 - 31 个小节正文均已扩写（`contentCh1.ts` ~ `contentCh6.ts`，后由 `content.ts` 汇总导出 `chapters`）：补充知识梳理、合并去重后的 `### 典型题型与典型例题`、易错与名校统考常考及 `> 📌 例题精讲` 指引，正文均超过 1200 字；原 `典型题型与方法` 中的 `示例：` 与 `典型例题` 重复内容已全部合并去重。第三单元的教材新素材不再重复堆进正文，而是作为真实交互页加入本单元 `例题精讲` 标签页（`coachDataP3.ts`）与补充练习（`exercisesCh3Extra.ts`）。
 - 配套重点题型：`exercisesCoachP1.ts` ~ `exercisesCoachP6.ts` 为 31 个小节各新增 4 题（`<lessonId>-c1` 单选、`-c2` 多选、`-c3` 填空、`-c4` 开放解答，共 124 题，全部带 `重点题型` 标签；`-c4` 不设 `autoGradable`），由 `exercisesCoach.ts` 聚合并合并进学科题库。
 - 题目来源全部标注为改编类，主要包括 `深圳南山区期末检测改编`、`广州天河区期末检测改编`、`名校期末改编/名校期末检测改编`、`小升初常考/小升初统考改编`、`期末统考改编`（部分带年份，如 `广州天河区 2019 六下期末检测改编`、`深圳南山区 2025-2026 学年六下期末检测改编`）；已实际参考的真题情境包括：南山区 2025-2026 六下期末圆柱三视图与圆锥纸杯倒水、机器人半马缩短 1/6、摩天轮高度图像、立体图形补搭；天河区 2019 六下期末圆锥沙堆铺路、比例尺正方形面积、按比例分荔枝、照片页数反比例、成活率、方程解原价、旋转平移与阴影面积等。
@@ -75,8 +80,8 @@ src/subjects/primary-math-2/
 
 ## 状态 / 题库 / 整卷 / 单元过关
 
-- 小学数学（人教版 2024 审定六年级下册）：**6 个单元，31 节**，519 道题（练习 459 + 单元过关 60，含 143 道重点题型、37 道综合应用/多问解答，另含 93 道提高题与 19 道第三单元同步补充题），14 个动画组件（7 个原有动画 + `PrimaryCoach` + `CylinderNet` + 4 个公式推导动画 + 统一组件 `CylinderConeLab`；共 49 个动画入口），6 张章节导图 + 31 张小节导图；内部 id 为 `primary-math-2`。
-- 动画：14 个组件（负数、百分数二、圆柱圆锥、比例、比例尺/缩放、自行车、鸽巢、通用例题精讲、圆柱与圆锥统一动态演示 `CylinderConeLab`，其 7 个标签页由 `CylinderCone`、`CylinderNet`、`CylinderSurface`、`CylinderVolume`、`ConeSurface`、`ConeVolume` 承载）。
+- 小学数学（人教版 2024 审定六年级下册）：**6 个单元，31 节**，519 道题（练习 459 + 单元过关 60，含 143 道重点题型、37 道综合应用/多问解答，另含 93 道提高题与 19 道第三单元同步补充题），**15 个动画组件**（负数、百分数二、圆柱圆锥统一组件 `CylinderConeLab`、比例 `ProportionLab`（5 标签）、比例尺/缩放、自行车、鸽巢、整理与复习 `ReviewLab`、通用例题精讲 `PrimaryCoach`、圆柱侧面展开 `CylinderNet`、4 个公式推导动画、`CoachFigure`），**23 个专属动画 key + 31 个精讲入口 = 54 个动画入口**；每个小节至少 1 个专属交互动画；6 张章节导图 + 31 张小节导图；内部 id 为 `primary-math-2`。
+- 动画：8 个原有基础/应用实验台（负数、百分数二、圆柱圆锥、比例、比例尺/缩放、自行车、鸽巢、`ReviewLab`）+ `CylinderConeLab` 7 个标签页（`CylinderCone`、`CylinderNet`、`CylinderSurface`、`CylinderVolume`、`ConeSurface`、`ConeVolume`）+ 4 个公式推导组件 + `PrimaryCoach`（内嵌 `CoachFigure` 动态图）；`tests/unit/primary-math-2-review-anim.test.ts`、`primary-math-2-anim.test.ts`、`primary-math-2-coach.test.ts` 覆盖注册、交互、倍速/rAF 清理与 138 页精讲动态图。
 - 单元过关：小学数学全部使用 10 题短测（不升级章节整卷），按 80% 通过，成绩按百分制记录。
 - 整卷限时训练：小学数学 **24 题 / 60 分钟**，满分 100：填空 8×2 + 选择 6×3 + 计算 6×6 + 解决问题 4 题共 30 分；整卷按 60% 达标；多选漏选给一半分，综合大题交卷后自评并计入总分。
 - 思维导图：小学数学下册章节 6 张 + 小节 31 张。

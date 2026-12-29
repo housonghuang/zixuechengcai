@@ -3,12 +3,14 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
 import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 import { coachTabs } from './coachData'
+import CoachFigure from './CoachFigure.vue'
 
 const props = defineProps<{ lessonId: string; title?: string }>()
 
 const tabs = computed(() => coachTabs[props.lessonId] ?? [])
 const activeKey = ref('')
 const active = computed(() => tabs.value.find((t) => t.key === activeKey.value) ?? tabs.value[0])
+const tabIndex = computed(() => Math.max(0, tabs.value.findIndex((t) => t.key === activeKey.value)))
 
 /* ---------- 答题状态 ---------- */
 const sel = ref<string[]>([])
@@ -229,6 +231,14 @@ onBeforeUnmount(stopPlayback)
           </svg>
         </div>
       </div>
+
+      <CoachFigure
+        :lesson-id="lessonId"
+        :tab-index="tabIndex"
+        :step="step"
+        :progress="stepProgress"
+        :playing="playing"
+      />
 
       <div class="steps">
         <div

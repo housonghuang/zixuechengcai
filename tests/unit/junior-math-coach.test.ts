@@ -205,6 +205,8 @@ describe('JuniorCoach 通用例题精讲组件', () => {
     const { el, unmount } = await mountApp(JuniorCoach, { lessonId: 'jm-positive-negative' })
     expect(el.querySelectorAll('.tabs button')).toHaveLength(4)
     expect(speedTexts(el)).toEqual(['0.2×', '0.5×', '1×', '2×'])
+    expect(el.querySelector('.coach-figure')).toBeTruthy()
+    expect(el.querySelector('.coach-figure svg')).toBeTruthy()
 
     const first = coachTabs['jm-positive-negative'][0]
     const wrongKey = first.options.find((o) => o.key !== first.answer)!.key
@@ -222,6 +224,7 @@ describe('JuniorCoach 通用例题精讲组件', () => {
     expect(el.querySelector('.verdict')?.classList.contains('ok')).toBe(true)
     expect(el.querySelector('.verdict')?.textContent).toContain(`回答正确：${first.answer}`)
 
+    const figBefore = el.querySelector('.cf-head b')?.textContent ?? ''
     const tabs = [...el.querySelectorAll('.tabs button')] as HTMLButtonElement[]
     tabs[1].click()
     await nextTick()
@@ -229,6 +232,7 @@ describe('JuniorCoach 通用例题精讲组件', () => {
     expect(el.querySelectorAll('.picks.opts button.on')).toHaveLength(0)
     const steps = coachTabs['jm-positive-negative'][1].steps
     expect(el.querySelector('.step.active')?.textContent).toContain(steps[0].slice(0, 8))
+    expect(el.querySelector('.cf-head b')?.textContent).not.toBe(figBefore)
     await unmount()
   })
 
@@ -341,5 +345,16 @@ describe('浅色主题覆盖', () => {
     expect(css).toContain('.player.junior-coach .lc-progress')
     expect(css).toContain('.player.junior-coach .cc-case-detail')
     expect(css).toContain('.player.junior-coach .lc-step-readout')
+    expect(css).toContain('.player.junior-coach .coach-figure')
+    expect(css).toContain('.player.junior-coach .coach-figure svg')
+  })
+
+  it('七上 34 个小节的例题精讲都渲染内嵌动态示意图', async () => {
+    for (const id of allLessonIds) {
+      const { el, unmount } = await mountApp(JuniorCoach, { lessonId: id })
+      expect(el.querySelector('.coach-figure svg'), id).toBeTruthy()
+      expect(el.querySelector('.cf-head')?.textContent, id).toBeTruthy()
+      await unmount()
+    }
   })
 })

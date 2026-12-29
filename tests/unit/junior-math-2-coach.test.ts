@@ -187,12 +187,13 @@ describe('初中数学七年级下册通用例题精讲数据', () => {
     expect(unit).toHaveLength(60)
     expect(practice.length + unit.length).toBe(437)
 
-    expect(Object.keys(juniorMath2.anims ?? {})).toHaveLength(32)
+    expect(Object.keys(juniorMath2.anims ?? {})).toHaveLength(64)
     const referenced = new Set<string>()
     for (const c of juniorMath2.chapters) {
       for (const l of c.lessons) {
         const anims = l.anims ?? []
         expect(new Set(anims).size, l.id).toBe(anims.length)
+        expect(anims.length, `${l.id} 至少应有专属交互动画与例题精讲`).toBeGreaterThanOrEqual(2)
         for (const a of anims) referenced.add(a)
       }
     }
@@ -205,6 +206,8 @@ describe('JuniorCoach 通用例题精讲组件', () => {
     const { el, unmount } = await mountApp(JuniorCoach, { lessonId: 'j2-lines-intersect' })
     expect(el.querySelectorAll('.tabs button')).toHaveLength(4)
     expect(speedTexts(el)).toEqual(['0.2×', '0.5×', '1×', '2×'])
+    expect(el.querySelector('.coach-figure')).toBeTruthy()
+    expect(el.querySelector('.coach-figure svg')).toBeTruthy()
 
     const first = coachTabs['j2-lines-intersect'][0]
     const wrongKey = first.options.find((o) => o.key !== first.answer)!.key
@@ -222,6 +225,7 @@ describe('JuniorCoach 通用例题精讲组件', () => {
     expect(el.querySelector('.verdict')?.classList.contains('ok')).toBe(true)
     expect(el.querySelector('.verdict')?.textContent).toContain(`回答正确：${first.answer}`)
 
+    const figBefore = el.querySelector('.cf-head b')?.textContent ?? ''
     const tabs = [...el.querySelectorAll('.tabs button')] as HTMLButtonElement[]
     tabs[1].click()
     await nextTick()
@@ -229,6 +233,7 @@ describe('JuniorCoach 通用例题精讲组件', () => {
     expect(el.querySelectorAll('.picks.opts button.on')).toHaveLength(0)
     const steps = coachTabs['j2-lines-intersect'][1].steps
     expect(el.querySelector('.step.active')?.textContent).toContain(steps[0].slice(0, 8))
+    expect(el.querySelector('.cf-head b')?.textContent).not.toBe(figBefore)
     await unmount()
   })
 
@@ -344,5 +349,7 @@ describe('浅色主题覆盖', () => {
     expect(css).toContain('.player.junior-coach .lc-progress')
     expect(css).toContain('.player.junior-coach .cc-case-detail')
     expect(css).toContain('.player.junior-coach .lc-step-readout')
+    expect(css).toContain('.player.junior-coach .coach-figure')
+    expect(css).toContain('.player.junior-coach .coach-figure svg')
   })
 })

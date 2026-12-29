@@ -26,7 +26,8 @@ src/subjects/junior-math/
 ├─ unitExercises.ts             # 6 章各 10 题单元过关
 ├─ tags.ts / mindmaps.ts / lessonMindmaps.ts
 └─ anim/                        # 6 个交互组件 + 通用例题精讲 JuniorCoach + 数据/精讲文件
-   ├─ JuniorCoach.vue           # 通用例题精讲（自测作答 / 分步解析 / 方法提炼 / 倍速播放）
+   ├─ JuniorCoach.vue           # 通用例题精讲（自测作答 / 动态示意图 / 分步解析 / 方法提炼 / 倍速播放）
+   ├─ CoachFigure.vue           # 例题精讲内嵌动态 SVG 示意图（34 小节分类映射，随步骤/播放变化，支持参数滑块）
    ├─ coachKit.ts               # 精讲数据类型与选项工具
    ├─ coachData.ts              # 精讲数据聚合（coachTabs / coachLessonIds）
    ├─ coachDataJ1.ts ~ coachDataJ6.ts # 6 章 34 小节精讲数据（每节 4 页，共 136 页）
@@ -63,11 +64,12 @@ src/subjects/junior-math/
 
 ## 通用例题精讲与标准对齐
 
-- 通用例题精讲 `JuniorCoach.vue`：`junior-math/index.ts` 为 34 个小节分别注册 `<lessonId>-coach`（`props: { lessonId, title: '例题精讲' }`，不配语音）。数据按章拆在 `coachDataJ1.ts` ~ `coachDataJ6.ts`，每节 4 个标签页，共 136 页；每页含单选自测（错误提示）、4 步分步解析、4 行 SVG 步骤卡、答案解析与方法提炼；自动分步播放支持 `0.2× / 0.5× / 1× / 2×` 倍速（`PlaybackSpeedControl.vue` + `scalePlaybackDelta()`），可点步骤/上一步/下一步/重置，暂停/切换标签/切换小节/卸载清理 rAF。
+- 通用例题精讲 `JuniorCoach.vue`：`junior-math/index.ts` 为 34 个小节分别注册 `<lessonId>-coach`（`props: { lessonId, title: '例题精讲' }`，不配语音）。数据按章拆在 `coachDataJ1.ts` ~ `coachDataJ6.ts`，每节 4 个标签页，共 136 页；每页含单选自测（错误提示）、**内嵌 `CoachFigure.vue` 动态 SVG 示意图**（按小节映射到数轴/运算/代数式/方程天平/几何图形等动态图解，随步骤/播放进度更新并支持滑块调节）、4 步分步解析、4 行 SVG 步骤卡、答案解析与方法提炼；自动分步播放支持 `0.2× / 0.5× / 1× / 2×` 倍速（`PlaybackSpeedControl.vue` + `scalePlaybackDelta()`），可点步骤/上一步/下一步/重置，暂停/切换标签/切换小节/卸载清理 rAF。
+- 动画对齐要求：七上已有 6 个专属交互动画实验台（25 个动画 key）覆盖各章，例题精讲每页均内嵌 `CoachFigure.vue` 动态示意图；后续修改七上内容时不得退回为只有静态步骤卡的精讲。
 - 34 个小节正文均已扩写（`contentCh1.ts` ~ `contentCh6.ts`，由 `content.ts` 汇总导出 `chapters`）：补充知识梳理、合并去重后的 `### 典型题型与典型例题`、易错提醒、广东中考与名校常考及 `> 📌 例题精讲` 指引，正文均超过 1200 字。
 - 配套重点题型：`exercisesCoachJ1.ts` ~ `exercisesCoachJ6.ts` 为 34 个小节各新增 4 题（`<lessonId>-c1` 单选、`-c2` 多选、`-c3` 填空、`-c4` 开放解答，共 136 题，全部带 `重点题型` 标签；`-c4` 不设 `autoGradable`），由 `exercisesCoach.ts` 聚合并合并进学科题库。
 - 题目来源全部标注为改编类，主要包括 `广东中考改编`、`广州中考改编`、`深圳中考改编`、`广州模拟改编`、`深圳模拟改编`、`名校期中改编`、`名校期末改编`、`期末统考改编` 等；不出现具体学校名称，不编造具体年份真题。
-- 浅色主题专属覆盖：公共 `.player.lesson-coach` 在 `theme-light.css`；初中数学专属覆盖在 `anim/junior-math.css`，已补充 `.player.junior-coach` 的 `.lc-diagram-body`、`.lc-panel-on`、`.lc-progress`、`.lc-step-readout`、`.cc-case-detail` 等规则。
+- 浅色主题专属覆盖：公共 `.player.lesson-coach` 在 `theme-light.css`；初中数学专属覆盖在 `anim/junior-math.css`，已补充 `.player.junior-coach` 的 `.lc-diagram-body`、`.lc-panel-on`、`.lc-progress`、`.lc-step-readout`、`.cc-case-detail`，以及 `.player.junior-coach .coach-figure` 的 CSS 变量、浅色变量、SVG 底色与滑块/读数样式。
 
 ---
 

@@ -110,6 +110,25 @@ describe('junior math grade 7 volume 1', () => {
     expect(animIds.size).toBeGreaterThanOrEqual(10)
   })
 
+  it('第一章数轴类动画每节最多一个入口且标题不重复', () => {
+    const ch1 = juniorMath.chapters.find((c) => c.id === 'jm1')!
+    const lineComponent = juniorMath.anims?.['number-line']?.component
+    const titles = new Set<string>()
+    for (const l of ch1.lessons) {
+      const lineAnims = (l.anims ?? []).filter(
+        (a) => juniorMath.anims?.[a]?.component === lineComponent
+      )
+      expect(lineAnims.length, l.id).toBeLessThanOrEqual(1)
+      for (const a of lineAnims) {
+        const title = juniorMath.anims?.[a]?.props?.title
+        expect(typeof title, a).toBe('string')
+        expect(titles.has(title as string), `重复数轴动画标题 ${title}`).toBe(false)
+        titles.add(title as string)
+      }
+    }
+    expect(titles.size).toBe(4)
+  })
+
   it('章节会注入年级、单元题、导图和小节动画', () => {
     expect(juniorMath.chapters).toHaveLength(6)
     for (const c of juniorMath.chapters) {

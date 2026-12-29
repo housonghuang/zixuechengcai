@@ -59,12 +59,12 @@ const COACH_LESSONS = [
 const GRADE = 'g7s1'
 
 const lessonAnims: Record<string, string[]> = {
-  'jm-positive-negative': ['number-line'],
-  'jm-rational': ['number-line', 'compare-number'],
+  'jm-positive-negative': [],
+  'jm-rational': [],
   'jm-number-line': ['number-line'],
-  'jm-opposite-absolute': ['opposite-absolute', 'absolute-value'],
+  'jm-opposite-absolute': ['opposite-absolute'],
   'jm-compare': ['compare-number'],
-  'jm-topic-number-line': ['move-point', 'compare-number'],
+  'jm-topic-number-line': ['move-point'],
   'jm-add-sub': ['rational-add'],
   'jm-mul-div': ['rational-mul'],
   'jm-power': ['rational-power'],
@@ -153,11 +153,26 @@ export const juniorMath: Subject = {
   description: '人教版七年级上册（初一上册）：有理数、有理数的运算、代数式、整式的加减、一元一次方程、几何图形初步',
   chapters: chaptersWithExtras,
   anims: {
-    'number-line': { component: NumberLineLab, props: { initialTab: 'line' } },
-    'opposite-absolute': { component: NumberLineLab, props: { initialTab: 'opposite' } },
-    'absolute-value': { component: NumberLineLab, props: { initialTab: 'absolute' } },
-    'compare-number': { component: NumberLineLab, props: { initialTab: 'compare' } },
-    'move-point': { component: NumberLineLab, props: { initialTab: 'move' } },
+    'number-line': {
+      component: NumberLineLab,
+      props: { initialTab: 'line', title: '数轴：数轴上的点与距离', only: ['line'] }
+    },
+    'opposite-absolute': {
+      component: NumberLineLab,
+      props: { initialTab: 'opposite', title: '相反数与绝对值', only: ['opposite', 'absolute'] }
+    },
+    'absolute-value': {
+      component: NumberLineLab,
+      props: { initialTab: 'absolute', title: '绝对值', only: ['absolute'] }
+    },
+    'compare-number': {
+      component: NumberLineLab,
+      props: { initialTab: 'compare', title: '有理数的大小比较', only: ['compare'] }
+    },
+    'move-point': {
+      component: NumberLineLab,
+      props: { initialTab: 'move', title: '数轴上的动点', only: ['move'] }
+    },
     'rational-add': { component: RationalOpsLab, props: { initialTab: 'add' } },
     'rational-mul': { component: RationalOpsLab, props: { initialTab: 'mul' } },
     'rational-power': { component: RationalOpsLab, props: { initialTab: 'power' } },

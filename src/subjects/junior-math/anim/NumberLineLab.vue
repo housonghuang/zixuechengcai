@@ -2,8 +2,25 @@
 import { computed, ref } from 'vue'
 
 type Tab = 'line' | 'opposite' | 'absolute' | 'compare' | 'move'
-const props = defineProps<{ initialTab?: Tab }>()
-const tab = ref<Tab>(props.initialTab ?? 'line')
+
+const ALL_TABS: { value: Tab; label: string }[] = [
+  { value: 'line', label: '数轴与距离' },
+  { value: 'opposite', label: '相反数' },
+  { value: 'absolute', label: '绝对值' },
+  { value: 'compare', label: '比较大小' },
+  { value: 'move', label: '动点移动' }
+]
+
+const props = defineProps<{ initialTab?: Tab; title?: string; only?: Tab[] }>()
+const allowedTabs = computed(() =>
+  props.only?.length ? ALL_TABS.filter((t) => props.only!.includes(t.value)) : ALL_TABS
+)
+const initial =
+  props.initialTab && (!props.only?.length || props.only.includes(props.initialTab))
+    ? props.initialTab
+    : (allowedTabs.value[0]?.value ?? 'line')
+const tab = ref<Tab>(initial)
+const displayTitle = computed(() => props.title || '数轴实验室')
 
 const a = ref(-3)
 const b = ref(2)
@@ -74,19 +91,22 @@ const points = computed(() => {
 <template>
   <div class="player">
     <div class="head">
-      <span class="title">数轴实验室</span>
+      <span class="title">{{ displayTitle }}</span>
       <span class="sub">原点、正方向、单位长度；右边的数总比左边的大</span>
     </div>
 
-    <div class="tabs">
-      <button :class="{ on: tab === 'line' }" @click="tab = 'line'">数轴与距离</button>
-      <button :class="{ on: tab === 'opposite' }" @click="tab = 'opposite'">相反数</button>
-      <button :class="{ on: tab === 'absolute' }" @click="tab = 'absolute'">绝对值</button>
-      <button :class="{ on: tab === 'compare' }" @click="tab = 'compare'">比较大小</button>
-      <button :class="{ on: tab === 'move' }" @click="tab = 'move'">动点移动</button>
+    <div v-if="allowedTabs.length > 1" class="tabs">
+      <button
+        v-for="t in allowedTabs"
+        :key="t.value"
+        :class="{ on: tab === t.value }"
+        @click="tab = t.value"
+      >
+        {{ t.label }}
+      </button>
     </div>
 
-    <svg viewBox="0 0 640 260" role="img" aria-label="数轴实验室">
+    <svg viewBox="0 0 640 260" role="img" :aria-label="displayTitle">
       <line :x1="X0 - 20" :y1="Y" :x2="X1 + 24" :y2="Y" stroke="#64748b" stroke-width="2" />
       <polygon :points="`${X1 + 24},${Y} ${X1 + 12},${Y - 6} ${X1 + 12},${Y + 6}`" fill="#64748b" />
       <g v-for="v in 17" :key="'tick' + v">

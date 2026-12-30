@@ -1,0 +1,194 @@
+/* 七年级下生物专属动画与浅色主题样式（公共样式见 src/theme-light.css） */
+
+/* 深色默认变量：所有 jb2 动画组件统一使用 var(--jb2-*)，浅色主题自动适配 */
+.player.jb2-player {
+  --jb2-bg: #0f172a;
+  --jb2-panel: #1e293b;
+  --jb2-panel-alt: #172554;
+  --jb2-border: #334155;
+  --jb2-text: #e2e8f0;
+  --jb2-muted: #94a3b8;
+  --jb2-title: #93c5fd;
+  --jb2-accent: #38bdf8;
+  --jb2-accent-strong: #3b82f6;
+  --jb2-green: #4ade80;
+  --jb2-green-deep: #15803d;
+  --jb2-amber: #fbbf24;
+  --jb2-amber-deep: #b45309;
+  --jb2-rose: #fb7185;
+  --jb2-rose-deep: #be123c;
+  --jb2-purple: #c084fc;
+  --jb2-cyan: #67e8f9;
+  --jb2-blue: #60a5fa;
+  --jb2-soil: #b45309;
+  --jb2-water: #38bdf8;
+  --jb2-oxygen: #60a5fa;
+  --jb2-co2: #fbbf24;
+  --jb2-organ: #fda4af;
+  --jb2-organ-2: #f9a8d4;
+  --jb2-organ-stroke: #be123c;
+  --jb2-ink: #1e293b;
+  --jb2-white: #ffffff;
+  --jb2-on: #172554;
+  --jb2-on-text: #bfdbfe;
+}
+
+.app-root.theme-light .player.jb2-player {
+  --jb2-bg: #f8fafc;
+  --jb2-panel: #ffffff;
+  --jb2-panel-alt: #eff6ff;
+  --jb2-border: #cbd5e1;
+  --jb2-text: #1e293b;
+  --jb2-muted: #475569;
+  --jb2-title: #1d4ed8;
+  --jb2-accent: #0284c7;
+  --jb2-accent-strong: #2563eb;
+  --jb2-green: #16a34a;
+  --jb2-green-deep: #166534;
+  --jb2-amber: #d97706;
+  --jb2-amber-deep: #b45309;
+  --jb2-rose: #e11d48;
+  --jb2-rose-deep: #9f1239;
+  --jb2-purple: #9333ea;
+  --jb2-cyan: #0891b2;
+  --jb2-blue: #2563eb;
+  --jb2-soil: #a16207;
+  --jb2-water: #0284c7;
+  --jb2-oxygen: #2563eb;
+  --jb2-co2: #d97706;
+  --jb2-organ: #fda4af;
+  --jb2-organ-2: #fbcfe8;
+  --jb2-organ-stroke: #be123c;
+  --jb2-ink: #1e293b;
+  --jb2-white: #ffffff;
+  --jb2-on: #dbeafe;
+  --jb2-on-text: #1e40af;
+}
+
+.player.jb2-player {
+  background: var(--jb2-panel);
+  border: 1px solid var(--jb2-border);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 20px 0;
+  color: var(--jb2-text);
+}
+.player.jb2-player .head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.player.jb2-player .title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--jb2-title);
+}
+.player.jb2-player .sub,
+.player.jb2-player .readout,
+.player.jb2-player .note {
+  font-size: 12px;
+  color: var(--jb2-muted);
+}
+.player.jb2-player .picks {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 8px 0;
+}
+.player.jb2-player .picks button {
+  background: var(--jb2-bg);
+  border: 1px solid var(--jb2-border);
+  color: var(--jb2-muted);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.player.jb2-player .picks button:hover,
+.player.jb2-player .picks button.on {
+  background: var(--jb2-on);
+  border-color: var(--jb2-accent-strong);
+  color: var(--jb2-on-text);
+  font-weight: 700;
+}
+.player.jb2-player .picks button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.player.jb2-player .row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: var(--jb2-bg);
+  border: 1px solid var(--jb2-border);
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--jb2-text);
+}
+.player.jb2-player .row b {
+  color: var(--jb2-title);
+}
+.player.jb2-player svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.player.jb2-player .lc-progress {
+  background: var(--jb2-bg);
+  border-color: var(--jb2-border);
+}
+.player.jb2-player .lc-progress i {
+  background: var(--jb2-accent-strong);
+}
+
+/* ============ 通用例题精讲（.player.jb2-coach）浅色覆盖 ============ */
+.app-root.theme-light .player.jb2-coach .lc-diagram-body {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jb2-coach .lc-diagram-body svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.jb2-coach .lc-progress {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jb2-coach .lc-progress i {
+  background: #2563eb !important;
+}
+.app-root.theme-light .player.jb2-coach .lc-bg,
+.app-root.theme-light .player.jb2-coach .lc-white {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.jb2-coach .lc-panel {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jb2-coach .lc-panel-on {
+  fill: #dbeafe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.jb2-coach .lc-text,
+.app-root.theme-light .player.jb2-coach .lc-step-readout {
+  fill: #334155 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.jb2-coach .lc-blue {
+  fill: #2563eb !important;
+}
+.app-root.theme-light .player.jb2-coach .cc-case-detail {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.jb2-coach .cc-case-detail b {
+  color: #1d4ed8 !important;
+}

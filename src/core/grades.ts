@@ -12,6 +12,7 @@ export const grades: Grade[] = [
   { id: 'g7s1', name: '七年级上学期', short: '七年级上' },
   { id: 'g7s2', name: '七年级下学期', short: '七年级下' },
   { id: 'g8s1', name: '八年级上学期', short: '八年级上' },
+  { id: 'g8s2', name: '八年级下学期', short: '八年级下' },
   { id: 'g1s1', name: '高一上学期', short: '高一上' },
   { id: 'g1s2', name: '高一下学期', short: '高一下' },
   { id: 'g2s1', name: '高二上学期', short: '高二上' },

@@ -70,7 +70,8 @@ const isMath = computed(
     subjectId.value === 'math-2' ||
     subjectId.value === 'junior-math' ||
     subjectId.value === 'junior-math-2' ||
-    subjectId.value === 'junior-math-3'
+    subjectId.value === 'junior-math-3' ||
+    subjectId.value === 'junior-math-4'
 )
 const hasSymbolPad = computed(() =>
   [
@@ -82,7 +83,8 @@ const hasSymbolPad = computed(() =>
     'math-2',
     'junior-math',
     'junior-math-2',
-    'junior-math-3'
+    'junior-math-3',
+    'junior-math-4'
   ].includes(subjectId.value)
 )
 const fillPlaceholder = computed(() => {

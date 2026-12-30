@@ -29,11 +29,23 @@ const x = computed(() => {
 const y = computed(() => (tab.value === 'graph' ? x.value * x.value - 4 : 2 * x.value + 1))
 const mapX = (v: number) => 320 + v * 46
 const mapY = (v: number) => 118 - v * 15
-const curve = computed(() => Array.from({ length: 61 }, (_, i) => {
-  const xv = -4 + (8 * i) / 60
-  const yv = tab.value === 'graph' ? xv * xv - 4 : 2 * xv + 1
-  return `${mapX(xv)},${mapY(Math.max(-7, Math.min(7, yv)))}`
-}).join(' '))
+const curve = computed(() => {
+  // 只保留落在坐标系可视范围内的点，超出部分直接截断，避免在顶部出现多余的水平线
+  const segments: string[] = []
+  let current: string[] = []
+  for (let i = 0; i <= 120; i++) {
+    const xv = -4 + (8 * i) / 120
+    const yv = tab.value === 'graph' ? xv * xv - 4 : 2 * xv + 1
+    if (yv >= -7 && yv <= 7) {
+      current.push(`${mapX(xv)},${mapY(yv)}`)
+    } else if (current.length) {
+      if (current.length > 1) segments.push(current.join(' '))
+      current = []
+    }
+  }
+  if (current.length > 1) segments.push(current.join(' '))
+  return segments
+})
 const table = computed(() => [-4, -2, 0, 2, 4].map((v) => ({ x: v, y: tab.value === 'graph' ? v * v - 4 : 2 * v + 1 })))
 const formula = computed(() => {
   if (tab.value === 'graph') return '函数 y = x² − 4 的图象：列表 → 描点 → 连线，x 每取一个值只有唯一 y 对应'
@@ -69,7 +81,7 @@ const notes = computed(() => {
         <line :x1="mapX(g)" y1="24" :x2="mapX(g)" y2="212" stroke="var(--j4-border)" stroke-width="0.5" opacity="0.45" />
         <text :x="mapX(g)" y="226" text-anchor="middle" font-size="10" class="lab-faint">{{ g }}</text>
       </g>
-      <polyline :points="curve" fill="none" stroke="var(--j4-purple)" stroke-width="2.5" />
+      <polyline v-for="(seg, i) in curve" :key="'curve' + i" :points="seg" fill="none" stroke="var(--j4-purple)" stroke-width="2.5" />
       <line :x1="mapX(x)" y1="118" :x2="mapX(x)" :y2="mapY(Math.max(-7, Math.min(7, y)))" stroke="var(--j4-amber)" stroke-dasharray="4 4" />
       <circle :cx="mapX(x)" :cy="mapY(Math.max(-7, Math.min(7, y)))" r="6" fill="var(--j4-amber)" />
       <rect x="44" y="36" width="150" height="64" rx="10" class="lab-area-amber" />

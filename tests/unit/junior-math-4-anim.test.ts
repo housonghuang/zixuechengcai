@@ -227,6 +227,21 @@ describe('六个互动实验台均可运行并清理 rAF', () => {
     await unmount()
   })
 
+  it('FunctionLab 抛物线超出坐标系的部分被截断，不在顶部形成多余水平线', async () => {
+    const { el, unmount } = await mountApp(FunctionLab, { initialTab: 'graph', only: ['graph'], title: '函数图象' })
+    const polylines = [...el.querySelectorAll('svg.lab-svg polyline')]
+    expect(polylines.length).toBeGreaterThanOrEqual(1)
+    const points = polylines
+      .flatMap((line) => (line.getAttribute('points') ?? '').trim().split(/\s+/))
+      .filter(Boolean)
+      .map((pair) => pair.split(',').map(Number))
+    expect(points.some(([x]) => x < 320)).toBe(true)
+    expect(points.some(([x]) => x > 320)).toBe(true)
+    // 坐标系顶部对应 y = 7，映射为屏幕坐标 13；截断后任何曲线点都不应被压到顶边
+    expect(points.every(([, y]) => y > 13)).toBe(true)
+    await unmount()
+  })
+
   it('LinearLab 改变斜率 k 时直线增减性随之变化', async () => {
     const { el, unmount } = await mountApp(LinearLab, { initialTab: 'graph', only: ['graph'], title: '一次函数图象' })
     expect(el.querySelector('.formula')?.textContent).toContain('k = 2')

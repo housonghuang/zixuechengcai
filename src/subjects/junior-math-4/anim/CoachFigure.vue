@@ -99,12 +99,20 @@ const func = computed(() => {
   const y = visual.value.mode === 'graph' ? x * x - 4 : 2 * x - 1
   const mapX = (v: number) => 320 + v * 46
   const mapY = (v: number) => 118 - v * 16
-  const curve = Array.from({ length: 41 }, (_, i) => {
-    const xv = -4 + (8 * i) / 40
+  const segments: string[] = []
+  let current: string[] = []
+  for (let i = 0; i <= 100; i++) {
+    const xv = -4 + (8 * i) / 100
     const yv = visual.value.mode === 'graph' ? xv * xv - 4 : 2 * xv - 1
-    return `${mapX(xv)},${mapY(clamp(yv, -7, 7))}`
-  }).join(' ')
-  return { x, y, px: mapX(x), py: mapY(clamp(y, -7, 7)), curve }
+    if (yv >= -7 && yv <= 7) {
+      current.push(`${mapX(xv)},${mapY(yv)}`)
+    } else if (current.length) {
+      if (current.length > 1) segments.push(current.join(' '))
+      current = []
+    }
+  }
+  if (current.length > 1) segments.push(current.join(' '))
+  return { x, y, px: mapX(x), py: mapY(clamp(y, -7, 7)), curve: segments }
 })
 
 /* ================= 一次函数 ================= */
@@ -218,7 +226,14 @@ const stats = computed(() => {
         <line x1="100" y1="118" x2="540" y2="118" stroke="var(--cf-muted)" stroke-width="1" />
         <text x="544" y="114" font-size="11" fill="var(--cf-muted)">x</text>
         <text x="326" y="22" font-size="11" fill="var(--cf-muted)">y</text>
-        <polyline :points="func.curve" fill="none" stroke="var(--cf-purple)" stroke-width="2" />
+        <polyline
+          v-for="(seg, i) in func.curve"
+          :key="'func-curve-' + i"
+          :points="seg"
+          fill="none"
+          stroke="var(--cf-purple)"
+          stroke-width="2"
+        />
         <line :x1="func.px" y1="118" :x2="func.px" :y2="func.py" stroke="var(--cf-amber)" stroke-dasharray="4 4" />
         <circle :cx="func.px" :cy="func.py" :r="pulseR" class="cf-dot-amber" />
         <text x="560" y="70" font-size="15" fill="var(--cf-blue)">x = {{ func.x }}</text>

@@ -16,7 +16,7 @@ const isPrimary = computed(
   () => subjectId.value === 'primary-math' || subjectId.value === 'primary-math-2'
 )
 const isJunior = computed(
-  () => subjectId.value === 'junior-math' || subjectId.value === 'junior-math-2'
+  () => subjectId.value === 'junior-math' || subjectId.value === 'junior-math-2' || subjectId.value === 'junior-math-3'
 )
 const subject = computed(() => getSubject(subjectId.value))
 const spec = computed(() => getPaperSpec(subjectId.value))
@@ -86,7 +86,7 @@ function sectionPoints(s: { exercises: unknown[]; points?: number[]; pointsPer: 
 const minutes = computed(() => Math.round(spec.value.durationSec / 60))
 const patternNote = computed(() => {
   if (subjectId.value === 'math' || subjectId.value === 'math-2') return '数学为“单选 → 多选 → 填空 → 解答”'
-  if (subjectId.value === 'junior-math' || subjectId.value === 'junior-math-2') return '初中数学为“单选 → 填空 → 解答”'
+  if (subjectId.value === 'junior-math' || subjectId.value === 'junior-math-2' || subjectId.value === 'junior-math-3') return '初中数学为“单选 → 填空 → 解答”'
   if (subjectId.value === 'physics') return '物理为“单选 → 多选 → 实验 → 计算”'
   if (subjectId.value === 'chemistry' || subjectId.value === 'chemistry-2') return '化学为“选择 → 非选择”'
   if (subjectId.value === 'biology' || subjectId.value === 'biology-2' || subjectId.value === 'junior-biology') return '生物为“单选 → 非选择”'

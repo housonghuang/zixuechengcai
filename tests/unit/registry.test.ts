@@ -20,7 +20,7 @@ describe('registry', () => {
     await loadAllSubjects()
   })
 
-  it('注册了高中数学（高一上、高一下）、物理（高一上、高一下）、化学（高一上、高一下）、生物（高一上、高一下）、小学六年级数学、初一上下册数学、初一上下册生物、初二上下册数学、初三上下册数学与初三上册化学', () => {
+  it('注册了高中数学（高一上、高一下）、物理（高一上、高一下）、化学（高一上、高一下）、生物（高一上、高一下）、小学六年级数学、初一上下册数学、初一上下册生物、初二上下册数学、初三上下册数学与初三上下册化学', () => {
     expect(subjects.map((s) => s.id)).toEqual([
       'math',
       'physics',
@@ -44,7 +44,8 @@ describe('registry', () => {
       'junior-biology-4',
       'junior-math-5',
       'junior-math-6',
-      'junior-chemistry'
+      'junior-chemistry',
+      'junior-chemistry-2'
     ])
     expect(getSubject('math')?.name).toBe('数学')
     expect(getSubject('biology')?.name).toBe('生物')
@@ -103,6 +104,9 @@ describe('registry', () => {
     expect(getSubject('junior-chemistry')?.name).toBe('化学')
     expect(getSubject('junior-chemistry')?.chapters.every((c) => c.gradeId === 'g9s1')).toBe(true)
     expect(getSubject('junior-chemistry')?.chapters).toHaveLength(8)
+    expect(getSubject('junior-chemistry-2')?.name).toBe('化学')
+    expect(getSubject('junior-chemistry-2')?.chapters.every((c) => c.gradeId === 'g9s2')).toBe(true)
+    expect(getSubject('junior-chemistry-2')?.chapters).toHaveLength(4)
   })
 
   it('gradeOf 缺省使用默认年级', () => {
@@ -131,7 +135,7 @@ describe('registry', () => {
       'junior-biology-4'
     ])
     expect(getSubjectsForGrade('g9s1').map((s) => s.id)).toEqual(['junior-math-5', 'junior-chemistry'])
-    expect(getSubjectsForGrade('g9s2').map((s) => s.id)).toEqual(['junior-math-6'])
+    expect(getSubjectsForGrade('g9s2').map((s) => s.id)).toEqual(['junior-math-6', 'junior-chemistry-2'])
   })
 
   it('只返回有内容的年级', () => {
@@ -193,6 +197,10 @@ describe('registry', () => {
     expect(getChapter('junior-chemistry', 'jc9-6')?.title).toBe('第六单元 碳和碳的氧化物')
     expect(getChaptersForGrade('junior-chemistry', 'g9s1')).toHaveLength(8)
     expect(getLesson('junior-chemistry', 'jc9-6', 'jc9-carbon-oxide')?.title).toBe('碳的氧化物')
+    expect(getChapter('junior-chemistry-2', 'jc9d-2')?.title).toBe('第十单元 常见的酸、碱、盐')
+    expect(getChaptersForGrade('junior-chemistry-2', 'g9s2')).toHaveLength(4)
+    expect(getLesson('junior-chemistry-2', 'jc9d-2', 'jc9d-acid-base')?.title).toBe('常见的酸和碱')
+    expect(getLesson('junior-chemistry-2', 'jc9d-2', 'jc9d-salt')?.title).toBe('常见的盐')
     expect(getLesson('math', 'm1', 'sets')?.title).toBe('集合的概念与表示')
     expect(getLesson('biology', 'b1', 'cell-unit')?.title).toBe('细胞是生命活动的基本单位')
     expect(getChapter('biology-2', 'h1')?.title).toContain('遗传因子的发现')

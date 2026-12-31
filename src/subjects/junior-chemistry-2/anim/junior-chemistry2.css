@@ -1,0 +1,516 @@
+/* 九年级下化学（人教版 2024）专属动画与双主题样式（公共样式见 src/theme-light.css） */
+
+/* ============ 深色默认变量 ============ */
+.player.jc9d-lab {
+  --jc9d-bg: #0f172a;
+  --jc9d-panel: #1e293b;
+  --jc9d-text: #e2e8f0;
+  --jc9d-muted: #94a3b8;
+  --jc9d-accent: #38bdf8;
+  --jc9d-border: #334155;
+  --jc9d-good: #34d399;
+  --jc9d-warn: #fbbf24;
+  --jc9d-bad: #f87171;
+  --jc9d-panel-alt: #172554;
+  --jc9d-title: #93c5fd;
+  --jc9d-on-bg: #172554;
+  --jc9d-on-text: #bfdbfe;
+  --jc9d-water: #38bdf8;
+  --jc9d-oxygen: #60a5fa;
+  --jc9d-carbon: #94a3b8;
+  --jc9d-fire: #fb923c;
+  --jc9d-purple: #c084fc;
+  --jc9d-glass: #67e8f9;
+
+  background: var(--jc9d-panel);
+  border: 1px solid var(--jc9d-border);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 20px 0;
+  color: var(--jc9d-text);
+}
+
+/* 例题精讲根元素复用同一套主题变量，保证深浅主题一致 */
+.player.jc9d-coach {
+  --jc9d-bg: #0f172a;
+  --jc9d-panel: #1e293b;
+  --jc9d-text: #e2e8f0;
+  --jc9d-muted: #94a3b8;
+  --jc9d-accent: #93c5fd;
+  --jc9d-border: #334155;
+  --jc9d-good: #34d399;
+  --jc9d-warn: #fbbf24;
+  --jc9d-bad: #f87171;
+  --jc9d-panel-alt: #172554;
+  --jc9d-panel-on: #172554;
+  --jc9d-on-accent: #3b82f6;
+  --jc9d-on-text: #bfdbfe;
+  --jc9d-blue: #3b82f6;
+  --jc9d-amber: #f59e0b;
+  --jc9d-green: #86efac;
+  --jc9d-red: #fca5a5;
+  --jc9d-amber-text: #fde68a;
+  --jc9d-green-text: #bbf7d0;
+  --jc9d-red-text: #fecaca;
+}
+
+/* ============ 通用布局 ============ */
+.player.jc9d-lab .head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.player.jc9d-lab .title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--jc9d-title);
+}
+.player.jc9d-lab .sub {
+  font-size: 12px;
+  color: var(--jc9d-muted);
+}
+.player.jc9d-lab .picks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.player.jc9d-lab .picks button {
+  background: var(--jc9d-bg);
+  border: 1px solid var(--jc9d-border);
+  color: var(--jc9d-muted);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.player.jc9d-lab .picks button:hover,
+.player.jc9d-lab .picks button.on {
+  background: var(--jc9d-on-bg);
+  border-color: var(--jc9d-accent);
+  color: var(--jc9d-on-text);
+  font-weight: 700;
+}
+.player.jc9d-lab .picks button.good.on {
+  border-color: var(--jc9d-good);
+  color: var(--jc9d-good);
+}
+.player.jc9d-lab .picks button.bad.on {
+  border-color: var(--jc9d-bad);
+  color: var(--jc9d-bad);
+}
+.player.jc9d-lab .picks button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.player.jc9d-lab .picks.controls {
+  margin-top: 10px;
+}
+.player.jc9d-lab .sliders {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+.player.jc9d-lab .sliders label {
+  display: grid;
+  grid-template-columns: 210px 1fr 90px;
+  gap: 10px;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--jc9d-text);
+}
+.player.jc9d-lab .sliders input[type='range'] {
+  width: 100%;
+  accent-color: var(--jc9d-accent);
+}
+.player.jc9d-lab .sliders .val {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+  color: var(--jc9d-accent);
+}
+.player.jc9d-lab .readout {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--jc9d-muted);
+}
+.player.jc9d-lab .stage,
+.player.jc9d-lab .callout,
+.player.jc9d-lab .row {
+  margin-top: 10px;
+  padding: 8px 11px;
+  border: 1px solid var(--jc9d-border);
+  border-radius: 10px;
+  background: var(--jc9d-bg);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--jc9d-text);
+}
+.player.jc9d-lab .row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.player.jc9d-lab .row b,
+.player.jc9d-lab .stage b,
+.player.jc9d-lab .callout b {
+  color: var(--jc9d-accent);
+}
+.player.jc9d-lab .row.ok,
+.player.jc9d-lab .callout.ok {
+  border-color: var(--jc9d-good);
+}
+.player.jc9d-lab .row.bad,
+.player.jc9d-lab .callout.bad {
+  border-color: var(--jc9d-bad);
+}
+.player.jc9d-lab .row.warn,
+.player.jc9d-lab .callout.warn {
+  border-color: var(--jc9d-warn);
+}
+.player.jc9d-lab .note {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--jc9d-muted);
+}
+.player.jc9d-lab .lc-progress {
+  height: 5px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: var(--jc9d-bg);
+  border: 1px solid var(--jc9d-border);
+  overflow: hidden;
+}
+.player.jc9d-lab .lc-progress i {
+  display: block;
+  height: 100%;
+  background: var(--jc9d-accent);
+  border-radius: 999px;
+}
+
+/* ============ SVG 通用样式（全部走主题变量） ============ */
+.player.jc9d-lab svg.lab-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 10px;
+  background: var(--jc9d-bg);
+  border: 1px solid var(--jc9d-border);
+  border-radius: 12px;
+}
+.player.jc9d-lab .lab-svg text {
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  fill: var(--jc9d-text);
+}
+.player.jc9d-lab .lab-svg .jc-panel {
+  fill: var(--jc9d-panel);
+  stroke: var(--jc9d-border);
+  stroke-width: 1.2;
+}
+.player.jc9d-lab .lab-svg .jc-panel-alt {
+  fill: var(--jc9d-panel-alt);
+  stroke: var(--jc9d-border);
+  stroke-width: 1.2;
+}
+.player.jc9d-lab .lab-svg .jc-stage {
+  fill: var(--jc9d-bg);
+  stroke: var(--jc9d-border);
+  stroke-width: 1.2;
+}
+.player.jc9d-lab .lab-svg .jc-callout {
+  fill: var(--jc9d-panel-alt);
+  stroke: var(--jc9d-accent);
+  stroke-width: 1.1;
+}
+.player.jc9d-lab .lab-svg .jc-txt { fill: var(--jc9d-text); }
+.player.jc9d-lab .lab-svg .jc-muted { fill: var(--jc9d-muted); }
+.player.jc9d-lab .lab-svg .jc-title { fill: var(--jc9d-title); }
+.player.jc9d-lab .lab-svg .jc-accent { fill: var(--jc9d-accent); }
+.player.jc9d-lab .lab-svg .jc-good { fill: var(--jc9d-good); }
+.player.jc9d-lab .lab-svg .jc-warn { fill: var(--jc9d-warn); }
+.player.jc9d-lab .lab-svg .jc-bad { fill: var(--jc9d-bad); }
+.player.jc9d-lab .lab-svg .jc-water { fill: var(--jc9d-water); fill-opacity: 0.28; stroke: var(--jc9d-water); stroke-width: 1.4; }
+.player.jc9d-lab .lab-svg .jc-oxygen { fill: var(--jc9d-oxygen); fill-opacity: 0.28; stroke: var(--jc9d-oxygen); stroke-width: 1.4; }
+.player.jc9d-lab .lab-svg .jc-fire { fill: var(--jc9d-fire); fill-opacity: 0.5; stroke: var(--jc9d-fire); stroke-width: 1.4; }
+.player.jc9d-lab .lab-svg .jc-purple { fill: var(--jc9d-purple); fill-opacity: 0.28; stroke: var(--jc9d-purple); stroke-width: 1.4; }
+.player.jc9d-lab .lab-svg .jc-glass { fill: var(--jc9d-glass); fill-opacity: 0.12; stroke: var(--jc9d-glass); stroke-width: 1.8; }
+.player.jc9d-lab .lab-svg .jc-fill-accent { fill: var(--jc9d-accent); fill-opacity: 0.22; stroke: var(--jc9d-accent); stroke-width: 1.4; }
+.player.jc9d-lab .lab-svg .jc-fill-good { fill: var(--jc9d-good); fill-opacity: 0.22; stroke: var(--jc9d-good); stroke-width: 1.4; }
+.player.jc9d-lab .lab-svg .jc-fill-warn { fill: var(--jc9d-warn); fill-opacity: 0.25; stroke: var(--jc9d-warn); stroke-width: 1.4; }
+.player.jc9d-lab .lab-svg .jc-fill-bad { fill: var(--jc9d-bad); fill-opacity: 0.22; stroke: var(--jc9d-bad); stroke-width: 1.4; }
+.player.jc9d-lab .lab-svg .jc-line { fill: none; stroke: var(--jc9d-border); stroke-width: 1.6; }
+.player.jc9d-lab .lab-svg .jc-line-accent { fill: none; stroke: var(--jc9d-accent); stroke-width: 2; }
+.player.jc9d-lab .lab-svg .jc-line-good { fill: none; stroke: var(--jc9d-good); stroke-width: 2; }
+.player.jc9d-lab .lab-svg .jc-line-warn { fill: none; stroke: var(--jc9d-warn); stroke-width: 2; }
+.player.jc9d-lab .lab-svg .jc-line-bad { fill: none; stroke: var(--jc9d-bad); stroke-width: 2; }
+.player.jc9d-lab .lab-svg .jc-line-muted { fill: none; stroke: var(--jc9d-muted); stroke-width: 1.4; }
+.player.jc9d-lab .lab-svg .jc-dash { fill: none; stroke: var(--jc9d-muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.player.jc9d-lab .lab-svg .jc-chip { fill: var(--jc9d-bg); stroke: var(--jc9d-border); stroke-width: 1; }
+.player.jc9d-lab .lab-svg .jc-chip.on { fill: var(--jc9d-on-bg); stroke: var(--jc9d-accent); stroke-width: 1.6; }
+.player.jc9d-lab .lab-svg .jc-click { cursor: pointer; }
+.player.jc9d-lab .lab-svg .jc-dot-accent { fill: var(--jc9d-accent); }
+.player.jc9d-lab .lab-svg .jc-dot-good { fill: var(--jc9d-good); }
+.player.jc9d-lab .lab-svg .jc-dot-warn { fill: var(--jc9d-warn); }
+.player.jc9d-lab .lab-svg .jc-dot-bad { fill: var(--jc9d-bad); }
+.player.jc9d-lab .lab-svg .jc-arrow {
+  fill: var(--jc9d-accent);
+  stroke: var(--jc9d-accent);
+  stroke-width: 1;
+}
+.player.jc9d-lab .lab-svg .jc-arrow-good {
+  fill: var(--jc9d-good);
+  stroke: var(--jc9d-good);
+  stroke-width: 1;
+}
+.player.jc9d-lab .lab-svg .jc-arrow-warn {
+  fill: var(--jc9d-warn);
+  stroke: var(--jc9d-warn);
+  stroke-width: 1;
+}
+
+/* ============ 浅色主题覆盖 ============ */
+.app-root.theme-light .player.jc9d-lab {
+  --jc9d-bg: #f8fafc !important;
+  --jc9d-panel: #ffffff !important;
+  --jc9d-text: #0f172a !important;
+  --jc9d-muted: #475569 !important;
+  --jc9d-accent: #0284c7 !important;
+  --jc9d-border: #cbd5e1 !important;
+  --jc9d-good: #059669 !important;
+  --jc9d-warn: #d97706 !important;
+  --jc9d-bad: #dc2626 !important;
+  --jc9d-panel-alt: #eff6ff !important;
+  --jc9d-title: #1d4ed8 !important;
+  --jc9d-on-bg: #dbeafe !important;
+  --jc9d-on-text: #1e40af !important;
+  --jc9d-water: #0284c7 !important;
+  --jc9d-oxygen: #2563eb !important;
+  --jc9d-carbon: #334155 !important;
+  --jc9d-fire: #ea580c !important;
+  --jc9d-purple: #9333ea !important;
+  --jc9d-glass: #0891b2 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jc9d-coach {
+  --jc9d-bg: #f8fafc !important;
+  --jc9d-panel: #ffffff !important;
+  --jc9d-text: #0f172a !important;
+  --jc9d-muted: #475569 !important;
+  --jc9d-accent: #0284c7 !important;
+  --jc9d-border: #cbd5e1 !important;
+  --jc9d-good: #059669 !important;
+  --jc9d-warn: #d97706 !important;
+  --jc9d-bad: #dc2626 !important;
+  --jc9d-panel-alt: #eff6ff !important;
+  --jc9d-panel-on: #dbeafe !important;
+  --jc9d-on-accent: #0284c7 !important;
+  --jc9d-on-text: #1e40af !important;
+  --jc9d-blue: #0284c7 !important;
+  --jc9d-amber: #d97706 !important;
+  --jc9d-green: #059669 !important;
+  --jc9d-red: #dc2626 !important;
+  --jc9d-amber-text: #92400e !important;
+  --jc9d-green-text: #065f46 !important;
+  --jc9d-red-text: #991b1b !important;
+}
+.app-root.theme-light .player.jc9d-lab .title {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.jc9d-lab .sub,
+.app-root.theme-light .player.jc9d-lab .note,
+.app-root.theme-light .player.jc9d-lab .readout {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.jc9d-lab .picks button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.jc9d-lab .picks button.on,
+.app-root.theme-light .player.jc9d-lab .picks button:hover {
+  background: #dbeafe !important;
+  border-color: #0284c7 !important;
+  color: #1e40af !important;
+}
+.app-root.theme-light .player.jc9d-lab .sliders label {
+  color: #0f172a !important;
+}
+.app-root.theme-light .player.jc9d-lab .sliders .val {
+  color: #0284c7 !important;
+}
+.app-root.theme-light .player.jc9d-lab .sliders input[type='range'] {
+  accent-color: #0284c7 !important;
+}
+.app-root.theme-light .player.jc9d-lab .stage,
+.app-root.theme-light .player.jc9d-lab .callout,
+.app-root.theme-light .player.jc9d-lab .row {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+.app-root.theme-light .player.jc9d-lab .stage b,
+.app-root.theme-light .player.jc9d-lab .callout b,
+.app-root.theme-light .player.jc9d-lab .row b {
+  color: #0284c7 !important;
+}
+.app-root.theme-light .player.jc9d-lab svg.lab-svg {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-panel {
+  fill: #ffffff !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-panel-alt {
+  fill: #eff6ff !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-stage,
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-chip {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-chip.on {
+  fill: #dbeafe !important;
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-callout {
+  fill: #eff6ff !important;
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg text,
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-txt {
+  fill: #0f172a !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-muted {
+  fill: #475569 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-title,
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-accent,
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-dot-accent {
+  fill: #0284c7 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-good,
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-dot-good {
+  fill: #059669 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-warn,
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-dot-warn {
+  fill: #d97706 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-bad,
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-dot-bad {
+  fill: #dc2626 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-line-accent {
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-line-good {
+  stroke: #059669 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-line-warn {
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-line-bad {
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-line,
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-dash,
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-line-muted {
+  stroke: #94a3b8 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-fill-accent {
+  fill: #dbeafe !important;
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-fill-good {
+  fill: #d1fae5 !important;
+  stroke: #059669 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-fill-warn {
+  fill: #fef3c7 !important;
+  stroke: #d97706 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lab-svg .jc-fill-bad {
+  fill: #fee2e2 !important;
+  stroke: #dc2626 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lc-progress {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jc9d-lab .lc-progress i {
+  background: #0284c7 !important;
+}
+
+/* ============ 例题精讲（.player.jc9d-coach）浅色覆盖 ============ */
+.app-root.theme-light .player.jc9d-coach .lc-diagram-body {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jc9d-coach .lc-diagram-body svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.jc9d-coach .coach-figure {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jc9d-coach .coach-figure svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.jc9d-coach .lc-progress {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jc9d-coach .lc-progress i {
+  background: #0284c7 !important;
+}
+.app-root.theme-light .player.jc9d-coach .lc-bg,
+.app-root.theme-light .player.jc9d-coach .lc-white {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.jc9d-coach .lc-panel {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jc9d-coach .lc-panel-on {
+  fill: #dbeafe !important;
+  stroke: #0284c7 !important;
+}
+.app-root.theme-light .player.jc9d-coach .lc-text,
+.app-root.theme-light .player.jc9d-coach .lc-step-readout {
+  fill: #334155 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.jc9d-coach .lc-blue,
+.app-root.theme-light .player.jc9d-coach .lc-accent {
+  fill: #0284c7 !important;
+}
+.app-root.theme-light .player.jc9d-coach .lc-green {
+  fill: #059669 !important;
+}
+.app-root.theme-light .player.jc9d-coach .lc-amber {
+  fill: #d97706 !important;
+}
+.app-root.theme-light .player.jc9d-coach .lc-red {
+  fill: #dc2626 !important;
+}
+.app-root.theme-light .player.jc9d-coach .cc-case-detail {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #0f172a !important;
+}
+.app-root.theme-light .player.jc9d-coach .cc-case-detail b {
+  color: #1d4ed8 !important;
+}

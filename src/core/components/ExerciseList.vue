@@ -80,6 +80,7 @@ const hasSymbolPad = computed(() =>
     'chemistry',
     'chemistry-2',
     'junior-chemistry',
+    'junior-chemistry-2',
     'physics',
     'physics-2',
     'junior-physics-3',
@@ -95,13 +96,13 @@ const hasSymbolPad = computed(() =>
   ].includes(subjectId.value)
 )
 const fillPlaceholder = computed(() => {
-  if (subjectId.value === 'chemistry' || subjectId.value === 'chemistry-2' || subjectId.value === 'junior-chemistry') return '输入答案（可用简写）'
+  if (subjectId.value === 'chemistry' || subjectId.value === 'chemistry-2' || subjectId.value === 'junior-chemistry' || subjectId.value === 'junior-chemistry-2') return '输入答案（可用简写）'
   if (isMath.value) return '输入数值、区间或表达式'
   if (subjectId.value === 'physics' || subjectId.value === 'physics-2' || subjectId.value === 'junior-physics-3' || subjectId.value === 'junior-physics-4') return '输入数值和单位'
   return '输入答案'
 })
 const fillHint = computed(() => {
-  if (subjectId.value === 'chemistry' || subjectId.value === 'chemistry-2' || subjectId.value === 'junior-chemistry') {
+  if (subjectId.value === 'chemistry' || subjectId.value === 'chemistry-2' || subjectId.value === 'junior-chemistry' || subjectId.value === 'junior-chemistry-2') {
     return '可直接输入简写：H2O、Fe3+、SO42-、CO2，系统会自动识别；也可以点上面的符号栏。'
   }
   if (isMath.value) {
@@ -115,7 +116,7 @@ const fillHint = computed(() => {
 const shortHint = computed(() => {
   if (isMath.value) return '可输入表达式或结论，如 x>2、−1<x<3。'
   if (subjectId.value === 'physics' || subjectId.value === 'physics-2' || subjectId.value === 'junior-physics-3' || subjectId.value === 'junior-physics-4') return '可输入数值、单位和方向，如 20 m/s、2.7 g/cm³。'
-  if (subjectId.value === 'chemistry' || subjectId.value === 'chemistry-2' || subjectId.value === 'junior-chemistry') return '可输入化学式、方程式或结论。'
+  if (subjectId.value === 'chemistry' || subjectId.value === 'chemistry-2' || subjectId.value === 'junior-chemistry' || subjectId.value === 'junior-chemistry-2') return '可输入化学式、方程式或结论。'
   return '输入答案或结论。'
 })
 

@@ -8,7 +8,7 @@ import {
   type SubjectManifest
 } from './updateManifest'
 
-/** 23 个“年级/学期 + 学科”数据模块的固定加载顺序（与 vite.config.ts SUBJECT_UNITS 对应） */
+/** 24 个“年级/学期 + 学科”数据模块的固定加载顺序（与 vite.config.ts SUBJECT_UNITS 对应） */
 export const SUBJECT_UNIT_KEYS = [
   'g1s1/math',
   'g1s1/physics',
@@ -32,7 +32,8 @@ export const SUBJECT_UNIT_KEYS = [
   'g8s2/biology',
   'g9s1/math',
   'g9s2/math',
-  'g9s1/chemistry'
+  'g9s1/chemistry',
+  'g9s2/chemistry'
 ] as const
 
 const SUBJECT_MANIFEST_TIMEOUT_MS = 6000
@@ -112,7 +113,7 @@ export async function loadProductionSubjects(deps: ProductionLoaderDeps = {}): P
 
 /** 开发/测试环境直接从源码导入，避免依赖构建产物 subjects.json */
 async function loadDevSubjects(): Promise<Subject[]> {
-  const [math, math2, physics, physics2, chemistry, chemistry2, biology, biology2, primaryMath, primaryMath2, juniorMath, juniorBiology, juniorMath2, juniorBiology2, juniorMath3, juniorPhysics3, juniorBiology3, juniorMath4, juniorPhysics4, juniorBiology4, juniorMath5, juniorMath6, juniorChemistry] =
+  const [math, math2, physics, physics2, chemistry, chemistry2, biology, biology2, primaryMath, primaryMath2, juniorMath, juniorBiology, juniorMath2, juniorBiology2, juniorMath3, juniorPhysics3, juniorBiology3, juniorMath4, juniorPhysics4, juniorBiology4, juniorMath5, juniorMath6, juniorChemistry, juniorChemistry2] =
     await Promise.all([
       import('../subjects/math'),
       import('../subjects/math-2'),
@@ -136,7 +137,8 @@ async function loadDevSubjects(): Promise<Subject[]> {
       import('../subjects/junior-biology-4'),
       import('../subjects/junior-math-5'),
       import('../subjects/junior-math-6'),
-      import('../subjects/junior-chemistry')
+      import('../subjects/junior-chemistry'),
+      import('../subjects/junior-chemistry-2')
     ])
   return [
     math.math,
@@ -161,7 +163,8 @@ async function loadDevSubjects(): Promise<Subject[]> {
     juniorBiology4.juniorBiology4,
     juniorMath5.juniorMath5,
     juniorMath6.juniorMath6,
-    juniorChemistry.juniorChemistry
+    juniorChemistry.juniorChemistry,
+    juniorChemistry2.juniorChemistry2
   ]
 }
 

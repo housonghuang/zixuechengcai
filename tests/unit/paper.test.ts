@@ -93,6 +93,9 @@ describe('paper specs', () => {
     expect(getPaperSpec('junior-chemistry')).toEqual(PAPER_SPECS['junior-chemistry'])
     expect(getPaperSpec('junior-chemistry').total).toBe(22)
     expect(getPaperSpec('junior-chemistry').durationSec).toBe(60 * 60)
+    expect(getPaperSpec('junior-chemistry-2')).toEqual(PAPER_SPECS['junior-chemistry'])
+    expect(getPaperSpec('junior-chemistry-2').total).toBe(22)
+    expect(getPaperSpec('junior-chemistry-2').durationSec).toBe(60 * 60)
     expect(getPaperSpec('history')).toEqual(DEFAULT_PAPER_SPEC)
   })
 })
@@ -167,6 +170,18 @@ describe('buildFullPaper', () => {
       0
     )
     expect(total).toBe(100)
+
+    const paper2 = buildFullPaper(subject('junior-chemistry-2', exercises))
+    expect(paper2.sections.map((s) => s.id)).toEqual(['single', 'fill', 'short'])
+    expect(paper2.sections[0].exercises).toHaveLength(15)
+    expect(paper2.sections[1].exercises).toHaveLength(4)
+    expect(paper2.sections[2].exercises).toHaveLength(3)
+    expect(paper2.durationSec).toBe(60 * 60)
+    const total2 = paper2.sections.reduce(
+      (sum, s) => sum + s.exercises.reduce((n, _e, i) => n + (s.points?.[i] ?? s.pointsPer), 0),
+      0
+    )
+    expect(total2).toBe(100)
   })
 
   it('数学整卷包含选择/多选/填空/解答，解答题使用逐题分值', () => {

@@ -39,6 +39,7 @@ describe('registry', () => {
       'junior-math-3',
       'junior-physics-3',
       'junior-math-4',
+      'junior-physics-4',
       'junior-math-5',
       'junior-math-6'
     ])
@@ -81,6 +82,9 @@ describe('registry', () => {
     expect(getSubject('junior-math-4')?.name).toBe('数学')
     expect(getSubject('junior-math-4')?.chapters.every((c) => c.gradeId === 'g8s2')).toBe(true)
     expect(getSubject('junior-math-4')?.chapters).toHaveLength(6)
+    expect(getSubject('junior-physics-4')?.name).toBe('物理')
+    expect(getSubject('junior-physics-4')?.chapters.every((c) => c.gradeId === 'g8s2')).toBe(true)
+    expect(getSubject('junior-physics-4')?.chapters).toHaveLength(6)
     expect(getSubject('junior-math-5')?.name).toBe('数学')
     expect(getSubject('junior-math-5')?.chapters.every((c) => c.gradeId === 'g9s1')).toBe(true)
     expect(getSubject('junior-math-5')?.chapters).toHaveLength(6)
@@ -105,7 +109,7 @@ describe('registry', () => {
     expect(getSubjectsForGrade('g7s1').map((s) => s.id)).toEqual(['junior-math', 'junior-biology'])
     expect(getSubjectsForGrade('g7s2').map((s) => s.id)).toEqual(['junior-math-2', 'junior-biology-2'])
     expect(getSubjectsForGrade('g8s1').map((s) => s.id)).toEqual(['junior-math-3', 'junior-physics-3'])
-    expect(getSubjectsForGrade('g8s2').map((s) => s.id)).toEqual(['junior-math-4'])
+    expect(getSubjectsForGrade('g8s2').map((s) => s.id)).toEqual(['junior-math-4', 'junior-physics-4'])
     expect(getSubjectsForGrade('g9s1').map((s) => s.id)).toEqual(['junior-math-5'])
     expect(getSubjectsForGrade('g9s2').map((s) => s.id)).toEqual(['junior-math-6'])
   })
@@ -153,6 +157,9 @@ describe('registry', () => {
     expect(getChapter('junior-math-4', 'jm19')?.title).toBe('第十九章 二次根式')
     expect(getChaptersForGrade('junior-math-4', 'g8s2')).toHaveLength(6)
     expect(getLesson('junior-math-4', 'jm20', 'j4-pythagoras-theorem')?.title).toBe('勾股定理')
+    expect(getChapter('junior-physics-4', 'p8c7')?.title).toBe('第七章 力')
+    expect(getChaptersForGrade('junior-physics-4', 'g8s2')).toHaveLength(6)
+    expect(getLesson('junior-physics-4', 'p8c10', 'p8-archimedes')?.title).toContain('阿基米德原理')
     expect(getChapter('junior-math-5', 'jm25')?.title).toBe('第二十五章 一元二次方程')
     expect(getChaptersForGrade('junior-math-5', 'g9s1')).toHaveLength(6)
     expect(getLesson('junior-math-5', 'jm27', 'j5-inverse-concept')?.title).toBe('反比例函数的概念')

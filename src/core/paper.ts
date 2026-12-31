@@ -56,6 +56,7 @@ export const PAPER_SPECS: Record<string, PaperSpec> = {
   math: { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
   'math-2': { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
   'math-3': { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
+  'math-4': { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
   'primary-math': { total: 24, basic: 12, medium: 8, hard: 4, shorts: 4, durationSec: 60 * 60 },
   'primary-math-2': { total: 24, basic: 12, medium: 8, hard: 4, shorts: 4, durationSec: 60 * 60 },
   'junior-biology': { total: 16, basic: 4, medium: 8, hard: 4, shorts: 4, durationSec: 75 * 60 },
@@ -641,6 +642,7 @@ export function buildFullPaper(subject: Subject): FullPaper {
   if (subject.id === 'math') return buildMathPaper(all)
   if (subject.id === 'math-2') return buildMathPaper(all, 'math-2')
   if (subject.id === 'math-3') return buildMathPaper(all, 'math-3')
+  if (subject.id === 'math-4') return buildMathPaper(all, 'math-4')
   if (subject.id === 'junior-math') return buildJuniorMathPaper(all)
   if (subject.id === 'junior-math-2') return buildJuniorMathPaper(all, 'junior-math-2')
   if (subject.id === 'junior-math-3') return buildJuniorMathPaper(all, 'junior-math-3')
@@ -814,7 +816,7 @@ export function buildUnitPaper(subject: Subject, chapter: Chapter): Paper | null
     return { sections, durationSec: 45 * 60 }
   }
 
-  if (subject.id === 'math' || subject.id === 'math-2' || subject.id === 'math-3') {
+  if (subject.id === 'math' || subject.id === 'math-2' || subject.id === 'math-3' || subject.id === 'math-4') {
     const used = new Set<string>()
     const single = [
       ...pick(all, used, (t) => isSingle(t) && byDiff(t, 1), 2),

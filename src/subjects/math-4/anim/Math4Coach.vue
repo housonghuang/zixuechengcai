@@ -1,0 +1,217 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
+import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
+import { coachTabs } from './coachData'
+import CoachFigure from './CoachFigure.vue'
+
+const props = defineProps<{ lessonId: string }>()
+
+const tabs = computed(() => coachTabs[props.lessonId] ?? [])
+const activeKey = ref('')
+const active = computed(() => tabs.value.find((t) => t.key === activeKey.value) ?? tabs.value[0])
+const tabIndex = computed(() => Math.max(0, tabs.value.findIndex((t) => t.key === activeKey.value)))
+
+/* ---------- 自测作答 ---------- */
+const sel = ref('')
+const checked = ref(false)
+const ok = computed(() => sel.value === (active.value?.answer ?? ''))
+
+function pick(key: string) {
+  sel.value = key
+  checked.value = false
+}
+
+/* ---------- 分步播放（rAF + 统一倍速） ---------- */
+const { speed: playbackSpeed } = usePlaybackSpeed()
+const playing = ref(false)
+const step = ref(0)
+const stepProgress = ref(0)
+const STEP_MS = 2400
+let raf = 0
+let last = 0
+
+const steps = computed(() => active.value?.steps ?? [])
+const stepLabel = computed(() => `步骤 ${step.value + 1} / ${Math.max(1, steps.value.length)}`)
+const progressPct = computed(() => Math.max(0, Math.min(100, stepProgress.value * 100)))
+
+function stopPlayback() {
+  playing.value = false
+  if (raf) cancelAnimationFrame(raf)
+  raf = 0
+  last = 0
+}
+
+function tick(now: number) {
+  if (!playing.value) return
+  if (!last) last = now
+  const dt = Math.min(0.05, (now - last) / 1000)
+  last = now
+  const sd = scalePlaybackDelta(dt, playbackSpeed.value)
+  stepProgress.value += (sd * 1000) / STEP_MS
+  const total = steps.value.length
+  if (stepProgress.value >= 1) {
+    if (step.value < total - 1) {
+      step.value += 1
+      stepProgress.value = 0
+    } else {
+      stepProgress.value = 1
+      stopPlayback()
+      return
+    }
+  }
+  raf = requestAnimationFrame(tick)
+}
+
+function togglePlay() {
+  const total = steps.value.length
+  if (!total) return
+  if (playing.value) {
+    stopPlayback()
+    return
+  }
+  if (step.value >= total - 1 && stepProgress.value >= 1 - 1e-6) {
+    step.value = 0
+    stepProgress.value = 0
+  }
+  playing.value = true
+  last = 0
+  raf = requestAnimationFrame(tick)
+}
+
+function setStep(i: number) {
+  stopPlayback()
+  step.value = Math.max(0, Math.min(Math.max(0, steps.value.length - 1), i))
+  stepProgress.value = 0
+}
+
+function resetAll() {
+  stopPlayback()
+  sel.value = ''
+  checked.value = false
+  step.value = 0
+  stepProgress.value = 0
+}
+
+function setTab(key: string) {
+  activeKey.value = key
+}
+
+function initTab() {
+  const list = tabs.value
+  if (!list.length) {
+    activeKey.value = ''
+    return
+  }
+  if (!list.some((t) => t.key === activeKey.value)) activeKey.value = list[0].key
+}
+
+watch(
+  () => [props.lessonId, tabs.value.length],
+  () => {
+    initTab()
+    resetAll()
+  },
+  { immediate: true }
+)
+
+watch(activeKey, () => {
+  resetAll()
+})
+
+onBeforeUnmount(stopPlayback)
+</script>
+
+<template>
+  <div v-if="tabs.length" class="player coach m4-coach">
+    <div class="m4-head">
+      <span class="m4-title">例题精讲 · 选择性必修第二、三册常考题型</span>
+      <span class="m4-sub">自测作答 → 动态图示与分步解析 → 方法提炼</span>
+    </div>
+
+    <div class="tabs m4-tabs">
+      <button
+        v-for="t in tabs"
+        :key="t.key"
+        type="button"
+        :class="{ on: t.key === activeKey }"
+        @click="setTab(t.key)"
+      >
+        {{ t.label }}
+      </button>
+    </div>
+
+    <template v-if="active">
+      <div class="m4-qbox">
+        <div class="m4-qtitle"><b>{{ active.title }}</b> {{ active.quizTitle }}</div>
+        <div class="picks m4-opts">
+          <button
+            v-for="o in active.options"
+            :key="o.key"
+            type="button"
+            :class="{ on: sel === o.key }"
+            @click="pick(o.key)"
+          >
+            <b>{{ o.key }}.</b> {{ o.text }}
+          </button>
+        </div>
+        <div class="picks m4-submit">
+          <button type="button" :disabled="!sel" @click="checked = true">提交答案</button>
+          <span v-if="checked" class="m4-verdict" :class="ok ? 'ok' : 'bad'">
+            {{
+              ok
+                ? '回答正确：' + active.answer
+                : '再想一想：' + (active.wrongTip || '对照题意与公式再分析一次')
+            }}
+          </span>
+        </div>
+      </div>
+
+      <div v-if="active.formula" class="m4-formula">{{ active.formula }}</div>
+
+      <CoachFigure :visual="active.visual" :step="step" :playing="playing" />
+
+      <div class="steps m4-steps">
+        <div
+          v-for="(s, i) in steps"
+          :key="i"
+          class="step"
+          :class="{ active: i === step, done: i < step }"
+          @click="setStep(i)"
+        >
+          {{ s }}
+        </div>
+      </div>
+
+      <div class="picks m4-controls">
+        <button type="button" :class="{ on: playing }" @click="togglePlay">
+          {{ playing ? '⏸ 暂停' : '▶ 播放' }}
+        </button>
+        <button type="button" @click="resetAll">↺ 重置</button>
+        <button type="button" :disabled="step === 0" @click="setStep(step - 1)">上一步</button>
+        <button type="button" :disabled="step >= steps.length - 1" @click="setStep(step + 1)">
+          下一步
+        </button>
+        <PlaybackSpeedControl v-model="playbackSpeed" />
+        <span class="m4-step-readout">
+          {{ playing ? '播放中' : '已暂停' }} · {{ stepLabel }} · {{ progressPct.toFixed(0) }}%
+        </span>
+      </div>
+      <div class="m4-progress" aria-hidden="true"><i :style="{ width: progressPct + '%' }"></i></div>
+
+      <div class="m4-analysis-head">答案解析</div>
+      <div class="m4-row" :class="checked ? (ok ? 'ok' : 'bad') : ''">
+        <b>答案</b>
+        <span>{{ active.answerText }}</span>
+      </div>
+      <div class="m4-row">
+        <b>解析</b>
+        <span>{{ active.analysis }}</span>
+      </div>
+      <div class="m4-row method">
+        <b>方法提炼</b>
+        <span>{{ active.method }}</span>
+      </div>
+    </template>
+  </div>
+</template>

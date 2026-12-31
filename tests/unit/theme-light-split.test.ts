@@ -13,6 +13,8 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
     'src/subjects/physics-2/anim/physics2.css',
     'src/subjects/chemistry/anim/chemistry.css',
     'src/subjects/chemistry-2/anim/chemistry2.css',
+    'src/subjects/chemistry-3/anim/chemistry3.css',
+    'src/subjects/chemistry-4/anim/chemistry4.css',
     'src/subjects/biology/anim/biology.css',
     'src/subjects/biology-2/anim/biology2.css',
     'src/subjects/math-3/anim/math3.css',
@@ -38,7 +40,7 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
     'src/subjects/junior-chemistry-2/anim/junior-chemistry2.css'
   ]
 
-  it('main.ts 在公共浅色样式之后导入全部 29 个学期学科的 css', () => {
+  it('main.ts 在公共浅色样式之后导入全部 31 个学期学科的 css', () => {
     const main = read('src/main.ts')
     const themeIndex = main.indexOf("import './theme-light.css'")
     expect(themeIndex).toBeGreaterThan(-1)
@@ -93,6 +95,8 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
       ['src/subjects/physics-4/anim/physics4.css', ['.p4-player', '.p4-tabs button', '.p4-diagram-body', '.app-root.theme-light .p4-player', '.app-root.theme-light .p4-player svg .p4-bg']],
       ['src/subjects/chemistry/anim/chemistry.css', ['.player .eqbox', '.player.chem-coach', '.player.mole-coach', '.player.iron-coach', '.player.iron-ab', 'svg.beaker', '.player .grid tbody tr.valence-p3 th']],
       ['src/subjects/chemistry-2/anim/chemistry2.css', ['.player.lab2 .stage', '.player.lab2 .lab-panel', '.player.lab2 .progress i']],
+      ['src/subjects/chemistry-3/anim/chemistry3.css', ['.player.chem3-lab', '.player.chem3-lab .stage', '.player.chem3-lab .c3-bg', '.app-root.theme-light .player.chem3-lab', '.app-root.theme-light .player.chem3-lab .c3-bg']],
+      ['src/subjects/chemistry-4/anim/chemistry4.css', ['.player.chem4-lab', '.player.chem4-lab .stage', '.player.chem4-lab .c4-bg', '.app-root.theme-light .player.chem4-lab', '.app-root.theme-light .player.chem4-lab .c4-bg']],
       ['src/subjects/biology/anim/biology.css', ['.player.bio-player svg', '.player.bio-coach .lc-diagram-body']],
       ['src/subjects/biology-2/anim/biology2.css', ['.player.bio2-player svg', '.player.bio2-coach .lc-diagram-body']],
       ['src/subjects/primary-math/anim/primary-math.css', ['.player .dirs button', '.player .dirs button.on']],

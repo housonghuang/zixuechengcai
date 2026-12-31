@@ -20,6 +20,8 @@
 | 物理 | 高二下（g2s2） | `physics-4` | `src/subjects/physics-4/` | `src/subjects/physics-4/AGENTS.md` |
 | 化学 | 高一上（g1s1） | `chemistry` | `src/subjects/chemistry/` | `src/subjects/chemistry/AGENTS.md` |
 | 化学 | 高一下（g1s2） | `chemistry-2` | `src/subjects/chemistry-2/` | `src/subjects/chemistry-2/AGENTS.md` |
+| 化学 | 高二上（g2s1） | `chemistry-3` | `src/subjects/chemistry-3/` | `src/subjects/chemistry-3/AGENTS.md` |
+| 化学 | 高二下（g2s2） | `chemistry-4` | `src/subjects/chemistry-4/` | `src/subjects/chemistry-4/AGENTS.md` |
 | 生物 | 高一上（g1s1） | `biology` | `src/subjects/biology/` | `src/subjects/biology/AGENTS.md` |
 | 生物 | 高一下（g1s2） | `biology-2` | `src/subjects/biology-2/` | `src/subjects/biology-2/AGENTS.md` |
 | 小学数学 | 六年级上（g6s1） | `primary-math` | `src/subjects/primary-math/` | `src/subjects/primary-math/AGENTS.md` |
@@ -519,6 +521,8 @@ src/
 - 化学（九年级下，人教版 2024）：第八单元至第十一单元共 4 章 11 节（金属和金属材料、溶液、常见的酸、碱、盐、化学与社会），252 题（练习 212 + 单元过关 40，含 12 道多问综合题、72 道重点题型），11 个专属交互动画实验台 + 11 个小节例题精讲（50 页，含「常见的酸和碱」「常见的盐」两个 7 页旗舰精讲，对标高一上化学「铁三角」「铁的化合物与酸碱盐」），共 22 个动画 key；4 张章节导图 + 11 张小节导图；常考题型参考广东中考及广州、深圳中考与各地市模拟/名校期中期末；内部 id `junior-chemistry-2`，入口 `src/subject-entries/g9s2-chemistry.ts`。
 - 高中数学（高二上，选择性必修第一册）：3 章 13 节，153 题（练习 117 + 章末综合 6 + 单元过关 30，含 39 道重点题型），13 个通用例题精讲（每节 4 页，共 52 页，内嵌 `CoachFigure` 动态示意图），共 13 个动画 key；3 张章节导图 + 13 张小节导图；内部 id `math-3`，入口 `src/subject-entries/g2s1-math.ts`。
 - 高中数学（高二下，选择性必修第二、三册）：5 章 18 节，222 题（练习 162 + 章末综合 10 + 单元过关 50，含 72 道重点题型），18 个通用例题精讲（每节 4 页，共 72 页，内嵌 `CoachFigure` 动态示意图），共 18 个动画 key；5 张章节导图 + 18 张小节导图；内部 id `math-4`，入口 `src/subject-entries/g2s2-math.ts`。
+- 化学（高二上，选择性必修第一册）：4 章 14 节，194 题（练习 154 + 单元过关 32 + 综合 8，全部精讲配套与拔高带重点题型），14 个专属交互实验台（Chem3Lab，14 个动画 key）+ 14 个通用例题精讲（ChemCoach，56 页），4 张章节导图 + 14 张小节导图；内部 id `chemistry-3`，入口 `src/subject-entries/g2s1-chemistry.ts`。
+- 化学（高二下，选择性必修第二、三册）：8 章 19 节，289 题（练习 209 + 单元过关 64 + 综合 16），19 个专属交互实验台（Chem4Lab，19 个动画 key）+ 19 个通用例题精讲（ChemCoach，76 页），8 张章节导图 + 19 张小节导图；内部 id `chemistry-4`，入口 `src/subject-entries/g2s2-chemistry.ts`。
 - 化学（高一下，必修第二册）：4 章 12 节（硫和氮、无机非金属材料、化学反应与能量、有机化合物、可持续发展），208 题（练习 176 + 单元过关 32，含 8 道多问综合题、56 道重点题型），5 个专用动画组件（8 个动画 key）+ 12 个通用例题精讲（48 页），4 张章节导图 + 12 张小节导图；内部 id `chemistry-2`，入口 `src/subject-entries/g1s2-chemistry.ts`。
 - 物理（高一下，人教版必修第二、三册）：9 章 44 节（必修二 4 章 22 节 + 必修三 5 章 22 节），559 题（练习 469 + 单元过关 90，含 155 道重点题型），88 个动画 key（含 `EmLab` / `EmCoach` / `EmFigure`），9 张章节导图 + 44 张小节导图；内部 id `physics-2`，入口 `src/subject-entries/g1s2-physics.ts`。
 - 物理（高二下，人教版选择性必修第二、三册）：10 章 41 节，531 题（练习 431 + 单元过关 100，含 164 道重点题型），41 个互动演示台 + 41 个例题精讲（共 123 页精讲、82 个动画 key），10 张章节导图 + 41 张小节导图；内部 id `physics-4`，入口 `src/subject-entries/g2s2-physics.ts`。

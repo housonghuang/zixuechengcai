@@ -23,10 +23,11 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
     'src/subjects/junior-math-2/anim/junior-math2.css',
     'src/subjects/junior-math-3/anim/junior-math3.css',
     'src/subjects/junior-math-4/anim/junior-math4.css',
-    'src/subjects/junior-math-5/anim/junior-math5.css'
+    'src/subjects/junior-math-5/anim/junior-math5.css',
+    'src/subjects/junior-math-6/anim/junior-math6.css'
   ]
 
-  it('main.ts 在公共浅色样式之后导入全部 17 个学期学科的 css', () => {
+  it('main.ts 在公共浅色样式之后导入全部 18 个学期学科的 css', () => {
     const main = read('src/main.ts')
     const themeIndex = main.indexOf("import './theme-light.css'")
     expect(themeIndex).toBeGreaterThan(-1)
@@ -87,7 +88,8 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
       ['src/subjects/junior-math-2/anim/junior-math2.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress', '.player.junior-coach .coach-figure', '.player.jm2-lab', '.jm2-lab svg.lab-svg']],
       ['src/subjects/junior-math-3/anim/junior-math3.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress', '.player.junior-coach .coach-figure', '.player.jm3-lab', '.jm3-lab svg.lab-svg', '.app-root.theme-light .player.jm3-lab', '.app-root.theme-light .player.junior-coach .coach-figure', '--j3-bg: #ffffff']],
       ['src/subjects/junior-math-4/anim/junior-math4.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress', '.player.junior-coach .coach-figure', '.player.jm4-lab', '.jm4-lab svg.lab-svg', '.app-root.theme-light .player.jm4-lab', '.app-root.theme-light .player.junior-coach .coach-figure', '--j4-bg: #ffffff']],
-      ['src/subjects/junior-math-5/anim/junior-math5.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress', '.player.junior-coach .coach-figure', '.player.jm5-lab', '.jm5-lab svg.lab-svg', '.app-root.theme-light .player.jm5-lab', '.app-root.theme-light .player.junior-coach .coach-figure', '--j5-bg: #ffffff']]
+      ['src/subjects/junior-math-5/anim/junior-math5.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress', '.player.junior-coach .coach-figure', '.player.jm5-lab', '.jm5-lab svg.lab-svg', '.app-root.theme-light .player.jm5-lab', '.app-root.theme-light .player.junior-coach .coach-figure', '--j5-bg: #ffffff']],
+      ['src/subjects/junior-math-6/anim/junior-math6.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress', '.player.junior-coach .coach-figure', '.player.jm6-lab', '.jm6-lab svg.lab-svg', '.app-root.theme-light .player.jm6-lab', '.app-root.theme-light .player.junior-coach .coach-figure', '--j6-bg: #ffffff']]
     ]
     for (const [rel, selectors] of expectations) {
       const css = read(rel)

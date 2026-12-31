@@ -87,6 +87,9 @@ describe('paper specs', () => {
     expect(getPaperSpec('junior-math-5')).toEqual(PAPER_SPECS['junior-math-2'])
     expect(getPaperSpec('junior-math-5').total).toBe(22)
     expect(getPaperSpec('junior-math-5').durationSec).toBe(120 * 60)
+    expect(getPaperSpec('junior-math-6')).toEqual(PAPER_SPECS['junior-math-2'])
+    expect(getPaperSpec('junior-math-6').total).toBe(22)
+    expect(getPaperSpec('junior-math-6').durationSec).toBe(120 * 60)
     expect(getPaperSpec('history')).toEqual(DEFAULT_PAPER_SPEC)
   })
 })
@@ -223,6 +226,11 @@ describe('buildFullPaper', () => {
     expect(paper5.sections.map((s) => s.exercises.length)).toEqual([10, 6, 6])
     expect(paper5.durationSec).toBe(120 * 60)
     expect(paper5.spec).toEqual(PAPER_SPECS['junior-math-5'])
+    const paper6 = buildFullPaper(subject('junior-math-6', exercises))
+    expect(paper6.sections.map((s) => s.id)).toEqual(['single', 'fill', 'short'])
+    expect(paper6.sections.map((s) => s.exercises.length)).toEqual([10, 6, 6])
+    expect(paper6.durationSec).toBe(120 * 60)
+    expect(paper6.spec).toEqual(PAPER_SPECS['junior-math-6'])
   })
 
   it('初中数学题量不足时按现有题目组卷', () => {
@@ -328,6 +336,12 @@ describe('buildUnitPaper', () => {
     expect(paper5.sections.map((x) => x.exercises.length)).toEqual([6, 4, 2])
     expect(paper5.durationSec).toBe(45 * 60)
     expect(paper5.sections.reduce((sum, sec) => sum + sec.exercises.length * sec.pointsPer, 0)).toBe(60)
+    const s6 = subject('junior-math-6', exercises, [chapter('ch', ['l1'])])
+    const paper6 = buildUnitPaper(s6, s6.chapters[0])!
+    expect(paper6.sections.map((x) => x.id)).toEqual(['single', 'fill', 'short'])
+    expect(paper6.sections.map((x) => x.exercises.length)).toEqual([6, 4, 2])
+    expect(paper6.durationSec).toBe(45 * 60)
+    expect(paper6.sections.reduce((sum, sec) => sum + sec.exercises.length * sec.pointsPer, 0)).toBe(60)
   })
 
   it('初中数学高难题不足时用其他综合题补足', () => {

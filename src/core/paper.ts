@@ -61,7 +61,8 @@ export const PAPER_SPECS: Record<string, PaperSpec> = {
   'junior-math-2': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 },
   'junior-math-3': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 },
   'junior-math-4': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 },
-  'junior-math-5': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 }
+  'junior-math-5': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 },
+  'junior-math-6': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 }
 }
 
 export const DEFAULT_PAPER_SPEC: PaperSpec = {
@@ -437,6 +438,7 @@ export function buildFullPaper(subject: Subject): FullPaper {
   if (subject.id === 'junior-math-3') return buildJuniorMathPaper(all, 'junior-math-3')
   if (subject.id === 'junior-math-4') return buildJuniorMathPaper(all, 'junior-math-4')
   if (subject.id === 'junior-math-5') return buildJuniorMathPaper(all, 'junior-math-5')
+  if (subject.id === 'junior-math-6') return buildJuniorMathPaper(all, 'junior-math-6')
   if (subject.id === 'primary-math') return buildPrimaryPaper(all, 'primary-math')
   if (subject.id === 'primary-math-2') return buildPrimaryPaper(all, 'primary-math-2')
   return buildGenericPaper(all, subject.id)
@@ -557,7 +559,8 @@ export function buildUnitPaper(subject: Subject, chapter: Chapter): Paper | null
     subject.id === 'junior-math-2' ||
     subject.id === 'junior-math-3' ||
     subject.id === 'junior-math-4' ||
-    subject.id === 'junior-math-5'
+    subject.id === 'junior-math-5' ||
+    subject.id === 'junior-math-6'
   ) {
     const used = new Set<string>()
     const single = [

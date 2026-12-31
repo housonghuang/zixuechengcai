@@ -1,0 +1,664 @@
+/* 初中数学（九年级下）：动画与例题精讲浅色主题专属覆盖 */
+
+/* 通用播放器步骤与按钮 */
+.app-root.theme-light .player .step {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player .step.active {
+  background: #fffbeb !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+}
+.app-root.theme-light .player .picks button:disabled {
+  opacity: 0.5 !important;
+}
+
+/* 通用例题精讲（JuniorCoach） */
+.app-root.theme-light .player.junior-coach .lc-diagram-body {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.junior-coach .lc-diagram-body svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.junior-coach .lc-panel-on {
+  fill: #dbeafe !important;
+  stroke: #2563eb !important;
+}
+.app-root.theme-light .player.junior-coach .lc-progress {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.junior-coach .lc-progress i {
+  background: #2563eb !important;
+}
+.app-root.theme-light .player.junior-coach .lc-step-readout {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.junior-coach .lc-white {
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.junior-coach .cc-case-detail {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.junior-coach .cc-case-detail b {
+  color: #1d4ed8 !important;
+}
+
+/* ============ 九上专属交互动画实验台 ============ */
+.player.jm6-lab {
+  --j6-bg: #0b1220;
+  --j6-panel: #1e293b;
+  --j6-panel2: #0b1220;
+  --j6-border: #334155;
+  --j6-text: #e2e8f0;
+  --j6-muted: #94a3b8;
+  --j6-blue: #60a5fa;
+  --j6-amber: #fbbf24;
+  --j6-green: #34d399;
+  --j6-red: #f87171;
+  --j6-purple: #c084fc;
+  --j6-pink: #f472b6;
+  background: var(--j6-panel);
+  border: 1px solid var(--j6-border);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 20px 0;
+  color: var(--j6-text);
+}
+.jm6-lab .head {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.jm6-lab .title {
+  color: var(--j6-blue);
+  font-weight: 700;
+  font-size: 15px;
+}
+.jm6-lab .sub {
+  color: var(--j6-muted);
+  font-size: 12px;
+}
+.jm6-lab .tabs,
+.jm6-lab .picks {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+}
+.jm6-lab .tabs button,
+.jm6-lab .picks button {
+  background: var(--j6-panel2);
+  border: 1px solid var(--j6-border);
+  color: var(--j6-muted);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.jm6-lab .tabs button.on,
+.jm6-lab .picks button.on,
+.jm6-lab .picks button:hover {
+  background: #172554;
+  border-color: var(--j6-blue);
+  color: #bfdbfe;
+  font-weight: 700;
+}
+.jm6-lab .tabs button:disabled,
+.jm6-lab .picks button:disabled,
+.jm6-lab .zoom-bar button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.jm6-lab .formula {
+  margin-top: 10px;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 14px;
+  color: var(--j6-amber);
+  line-height: 1.65;
+  white-space: pre-line;
+}
+.jm6-lab .row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: var(--j6-panel2);
+  border: 1px solid var(--j6-border);
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: var(--j6-text);
+  line-height: 1.65;
+}
+.jm6-lab .row b {
+  color: var(--j6-blue);
+  flex-shrink: 0;
+}
+.jm6-lab .row.ok {
+  border-color: var(--j6-green);
+  background: #052e1f;
+}
+.jm6-lab .readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.jm6-lab .readout span {
+  background: var(--j6-panel2);
+  border: 1px solid var(--j6-border);
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 12px;
+  color: var(--j6-text);
+  font-family: Consolas, 'Courier New', monospace;
+}
+.jm6-lab .sliders {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.jm6-lab .sliders label {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 10px;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--j6-text);
+  font-family: Consolas, 'Courier New', monospace;
+}
+.jm6-lab .sliders input[type='range'] {
+  accent-color: var(--j6-blue);
+  width: 100%;
+}
+.jm6-lab .note {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--j6-muted);
+  line-height: 1.7;
+}
+.jm6-lab svg.lab-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 10px;
+  background: var(--j6-bg);
+  border: 1px solid var(--j6-border);
+  border-radius: 12px;
+  touch-action: none;
+  cursor: grab;
+}
+.jm6-lab svg.lab-svg:active {
+  cursor: grabbing;
+}
+.jm6-lab .lab-svg text {
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  fill: var(--j6-text);
+}
+.jm6-lab .lab-svg .lab-panel {
+  fill: var(--j6-panel);
+  stroke: var(--j6-border);
+}
+.jm6-lab .lab-svg .lab-plot {
+  fill: var(--j6-panel2);
+  stroke: var(--j6-border);
+  stroke-width: 1;
+}
+.jm6-lab .lab-svg .lab-axis {
+  stroke: var(--j6-muted);
+  stroke-width: 1.5;
+}
+.jm6-lab .lab-svg .lab-grid {
+  stroke: var(--j6-border);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.jm6-lab .lab-svg .lab-faint {
+  fill: var(--j6-muted);
+}
+.jm6-lab .lab-svg .lab-guide {
+  stroke: var(--j6-muted);
+  stroke-width: 1.3;
+  fill: none;
+}
+.jm6-lab .lab-svg .lab-curve {
+  stroke: var(--j6-purple);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.jm6-lab .lab-svg .lab-curve-blue {
+  stroke: var(--j6-blue);
+  stroke-width: 2.6;
+  fill: none;
+}
+.jm6-lab .lab-svg .lab-circle {
+  fill: none;
+  stroke: var(--j6-blue);
+  stroke-width: 2.4;
+}
+.jm6-lab .lab-svg .lab-shape-blue {
+  fill: var(--j6-blue);
+  fill-opacity: 0.16;
+  stroke: var(--j6-blue);
+  stroke-width: 2.2;
+}
+.jm6-lab .lab-svg .lab-shape-amber {
+  fill: var(--j6-amber);
+  fill-opacity: 0.16;
+  stroke: var(--j6-amber);
+  stroke-width: 2.2;
+}
+.jm6-lab .lab-svg .lab-point {
+  fill: var(--j6-amber);
+}
+.jm6-lab .lab-svg .lab-point-amber {
+  fill: var(--j6-amber);
+}
+.jm6-lab .lab-svg .lab-point-green {
+  fill: var(--j6-green);
+}
+.jm6-lab .lab-svg .lab-amber-text {
+  fill: var(--j6-amber);
+}
+.jm6-lab .lab-svg .lab-green-text {
+  fill: var(--j6-green);
+}
+.jm6-lab .lab-svg .lab-area-blue,
+.jm6-lab .lab-svg .lab-area-amber,
+.jm6-lab .lab-svg .lab-area-green,
+.jm6-lab .lab-svg .lab-area-red {
+  opacity: 0.2;
+}
+.jm6-lab .lab-svg .lab-area-blue {
+  fill: var(--j6-blue);
+}
+.jm6-lab .lab-svg .lab-area-amber {
+  fill: var(--j6-amber);
+}
+.jm6-lab .lab-svg .lab-area-green {
+  fill: var(--j6-green);
+}
+.jm6-lab .lab-svg .lab-area-red {
+  fill: var(--j6-red);
+}
+.jm6-lab .zoom-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.jm6-lab .zoom-bar button {
+  background: var(--j6-panel2);
+  border: 1px solid var(--j6-border);
+  color: var(--j6-text);
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.jm6-lab .zoom-bar button:hover {
+  border-color: var(--j6-blue);
+  color: #bfdbfe;
+}
+.jm6-lab .zoom-bar .hint,
+.jm6-lab .zoom-bar .tip,
+.jm6-lab .zoom-bar .value {
+  font-size: 11.5px;
+  color: var(--j6-muted);
+}
+.jm6-lab .speed-control .speed-label {
+  color: var(--j6-muted);
+}
+.jm6-lab .speed-control .speed-buttons button {
+  background: var(--j6-panel2);
+  border-color: var(--j6-border);
+  color: var(--j6-muted);
+}
+.jm6-lab .speed-control .speed-buttons button.on {
+  background: #172554;
+  border-color: var(--j6-blue);
+  color: #bfdbfe;
+}
+
+/* 例题精讲内嵌动态示意图（CoachFigure） */
+.player.junior-coach .coach-figure {
+  --cf-bg: #0b1220;
+  --cf-panel: #1e293b;
+  --cf-border: #334155;
+  --cf-text: #e2e8f0;
+  --cf-muted: #94a3b8;
+  --cf-blue: #60a5fa;
+  --cf-amber: #fbbf24;
+  --cf-green: #34d399;
+  --cf-red: #f87171;
+  --cf-purple: #c084fc;
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--cf-bg);
+  border: 1px solid var(--cf-border);
+  border-radius: 12px;
+}
+.player.junior-coach .coach-figure .cf-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--cf-muted);
+}
+.player.junior-coach .coach-figure .cf-caption {
+  color: var(--cf-blue);
+  font-size: 13px;
+  font-weight: 600;
+}
+.player.junior-coach .coach-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+  background: var(--cf-bg);
+  border-radius: 8px;
+}
+.player.junior-coach .coach-figure svg text {
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  fill: var(--cf-text);
+}
+.player.junior-coach .coach-figure .cf-bg {
+  fill: var(--cf-bg);
+  stroke: var(--cf-border);
+}
+.player.junior-coach .coach-figure .cf-axis {
+  stroke: var(--cf-muted);
+  stroke-width: 1.4;
+}
+.player.junior-coach .coach-figure .cf-grid {
+  stroke: var(--cf-border);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.player.junior-coach .coach-figure .cf-faint {
+  fill: var(--cf-muted);
+}
+.player.junior-coach .coach-figure .cf-guide {
+  stroke: var(--cf-muted);
+  fill: none;
+  stroke-width: 1.3;
+}
+.player.junior-coach .coach-figure .cf-curve {
+  stroke: var(--cf-purple);
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.player.junior-coach .coach-figure .cf-circle {
+  fill: none;
+  stroke: var(--cf-blue);
+  stroke-width: 2.4;
+}
+.player.junior-coach .coach-figure .cf-shape-blue {
+  fill: var(--cf-blue);
+  fill-opacity: 0.16;
+  stroke: var(--cf-blue);
+  stroke-width: 2;
+}
+.player.junior-coach .coach-figure .cf-shape-amber {
+  fill: var(--cf-amber);
+  fill-opacity: 0.16;
+  stroke: var(--cf-amber);
+  stroke-width: 2;
+}
+.player.junior-coach .coach-figure .cf-area {
+  fill: var(--cf-amber);
+  opacity: 0.16;
+}
+.player.junior-coach .coach-figure .cf-area-fill {
+  fill: var(--cf-amber);
+  opacity: 0.2;
+}
+.player.junior-coach .coach-figure .cf-point {
+  fill: var(--cf-amber);
+}
+.player.junior-coach .coach-figure .cf-point-green {
+  fill: var(--cf-green);
+}
+.player.junior-coach .coach-figure .cf-sliders {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.player.junior-coach .coach-figure .cf-sliders label {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--cf-muted);
+  font-family: Consolas, 'Courier New', monospace;
+}
+.player.junior-coach .coach-figure .cf-sliders input[type='range'] {
+  accent-color: var(--cf-blue);
+  width: 100%;
+}
+.player.junior-coach .coach-figure .cf-readout {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--cf-text);
+  font-family: Consolas, 'Courier New', monospace;
+}
+
+/* 浅色主题：变量切换 + 自定义类覆盖 */
+.app-root.theme-light .player.jm6-lab {
+  --j6-bg: #ffffff;
+  --j6-panel: #ffffff;
+  --j6-panel2: #f8fafc;
+  --j6-border: #cbd5e1;
+  --j6-text: #1e293b;
+  --j6-muted: #475569;
+  --j6-blue: #2563eb;
+  --j6-amber: #b45309;
+  --j6-green: #047857;
+  --j6-red: #b91c1c;
+  --j6-purple: #7e22ce;
+  --j6-pink: #be185d;
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.jm6-lab .tabs button,
+.app-root.theme-light .player.jm6-lab .picks button,
+.app-root.theme-light .player.jm6-lab .zoom-bar button {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.jm6-lab .tabs button.on,
+.app-root.theme-light .player.jm6-lab .picks button.on {
+  background: #dbeafe !important;
+  border-color: #2563eb !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.jm6-lab .row,
+.app-root.theme-light .player.jm6-lab .readout span {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.jm6-lab .row.ok {
+  background: #ecfdf5 !important;
+  border-color: #6ee7b7 !important;
+}
+.app-root.theme-light .player.jm6-lab svg.lab-svg {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jm6-lab .lab-svg .lab-panel {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jm6-lab .lab-svg .lab-plot {
+  fill: #ffffff !important;
+  stroke: #e2e8f0 !important;
+}
+.app-root.theme-light .player.jm6-lab .lab-svg .lab-area-blue {
+  fill: #3b82f6 !important;
+  opacity: 0.16 !important;
+}
+.app-root.theme-light .player.jm6-lab .lab-svg .lab-area-amber {
+  fill: #f59e0b !important;
+  opacity: 0.22 !important;
+}
+.app-root.theme-light .player.jm6-lab .lab-svg .lab-area-green {
+  fill: #10b981 !important;
+  opacity: 0.18 !important;
+}
+.app-root.theme-light .player.jm6-lab .lab-svg .lab-area-red {
+  fill: #ef4444 !important;
+  opacity: 0.16 !important;
+}
+.app-root.theme-light .player.jm6-lab .sliders label {
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.jm6-lab .note {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.jm6-lab .zoom-bar .hint,
+.app-root.theme-light .player.jm6-lab .zoom-bar .tip,
+.app-root.theme-light .player.jm6-lab .zoom-bar .value {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.junior-coach .coach-figure {
+  --cf-bg: #ffffff;
+  --cf-panel: #f8fafc;
+  --cf-border: #cbd5e1;
+  --cf-text: #1e293b;
+  --cf-muted: #475569;
+  --cf-blue: #2563eb;
+  --cf-amber: #b45309;
+  --cf-green: #047857;
+  --cf-red: #b91c1c;
+  --cf-purple: #7e22ce;
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.junior-coach .coach-figure svg {
+  background: #ffffff !important;
+}
+.app-root.theme-light .player.junior-coach .coach-figure .cf-sliders label {
+  color: #475569 !important;
+}
+
+@media (max-width: 560px) {
+  .jm6-lab .sliders label,
+  .player.junior-coach .coach-figure .cf-sliders label {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+/* 九下新增自定义类 */
+.jm6-lab .lab-svg .lab-shape-green {
+  fill: var(--j6-green);
+  fill-opacity: 0.16;
+  stroke: var(--j6-green);
+  stroke-width: 2.2;
+}
+.jm6-lab .lab-svg .lab-bag {
+  fill: var(--j6-panel2);
+  stroke: var(--j6-border);
+  stroke-width: 2;
+}
+.jm6-lab .lab-svg .lab-ball-red {
+  fill: #ef4444;
+  stroke: #fca5a5;
+  stroke-width: 1.5;
+}
+.jm6-lab .lab-svg .lab-ball-white {
+  fill: #f8fafc;
+  stroke: #94a3b8;
+  stroke-width: 1.5;
+}
+.jm6-lab .lab-svg .lab-ball-red-sector {
+  fill: #ef4444;
+  fill-opacity: 0.75;
+  stroke: var(--j6-border);
+  stroke-width: 1;
+}
+.jm6-lab .lab-svg .lab-sector-blue {
+  fill: var(--j6-blue);
+  fill-opacity: 0.3;
+  stroke: var(--j6-border);
+  stroke-width: 1;
+}
+.jm6-lab .lab-svg .lab-text {
+  fill: var(--j6-text);
+}
+.player.junior-coach .coach-figure .cf-shape-green {
+  fill: var(--cf-green);
+  fill-opacity: 0.16;
+  stroke: var(--cf-green);
+  stroke-width: 2;
+}
+.player.junior-coach .coach-figure .cf-bag {
+  fill: var(--cf-panel);
+  stroke: var(--cf-border);
+  stroke-width: 2;
+}
+.player.junior-coach .coach-figure .cf-ball-red {
+  fill: #ef4444;
+  stroke: #fca5a5;
+  stroke-width: 1.2;
+}
+.player.junior-coach .coach-figure .cf-ball-white {
+  fill: #f8fafc;
+  stroke: #94a3b8;
+  stroke-width: 1.2;
+}
+.player.junior-coach .coach-figure .cf-area-blue {
+  fill: var(--cf-blue);
+  opacity: 0.16;
+}
+.player.junior-coach .coach-figure .cf-area-amber {
+  fill: var(--cf-amber);
+  opacity: 0.2;
+}
+.player.junior-coach .coach-figure .cf-sector-red {
+  fill: #ef4444;
+  fill-opacity: 0.75;
+  stroke: var(--cf-border);
+  stroke-width: 1;
+}
+.player.junior-coach .coach-figure .cf-text {
+  fill: var(--cf-text);
+}
+.app-root.theme-light .player.jm6-lab .lab-svg .lab-bag {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jm6-lab .lab-svg .lab-shape-green {
+  fill: #10b981 !important;
+  stroke: #047857 !important;
+  fill-opacity: 0.18 !important;
+}
+.app-root.theme-light .player.junior-coach .coach-figure .cf-shape-green {
+  fill: #10b981 !important;
+  stroke: #047857 !important;
+  fill-opacity: 0.18 !important;
+}
+.app-root.theme-light .player.junior-coach .coach-figure .cf-bag {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}

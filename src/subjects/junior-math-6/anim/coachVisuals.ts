@@ -1,0 +1,27 @@
+export interface CoachVisual {
+  kind: 'similar' | 'trig' | 'view' | 'prob'
+  mode: string
+  caption: string
+  param?: number
+}
+
+/** 68 页例题精讲内嵌动态示意图配置 */
+export const coachVisuals: Record<string, CoachVisual[]> = {
+  "j6-similar-concept": [{"kind":"similar","mode":"concept","caption":"图形的相似：识条件与核心概念","param":2},{"kind":"similar","mode":"concept","caption":"图形的相似：套用性质与公式","param":2},{"kind":"similar","mode":"concept","caption":"图形的相似：分步推理与计算","param":2},{"kind":"similar","mode":"concept","caption":"图形的相似：易错辨析与迁移","param":2}],
+  "j6-similar-parallel": [{"kind":"similar","mode":"parallel","caption":"平行线分线段成比例：识条件与核心概念","param":2},{"kind":"similar","mode":"parallel","caption":"平行线分线段成比例：套用性质与公式","param":2},{"kind":"similar","mode":"parallel","caption":"平行线分线段成比例：分步推理与计算","param":2},{"kind":"similar","mode":"parallel","caption":"平行线分线段成比例：易错辨析与迁移","param":2}],
+  "j6-similar-judge": [{"kind":"similar","mode":"judge","caption":"相似三角形的判定：识条件与核心概念","param":2},{"kind":"similar","mode":"judge","caption":"相似三角形的判定：套用性质与公式","param":2},{"kind":"similar","mode":"judge","caption":"相似三角形的判定：分步推理与计算","param":2},{"kind":"similar","mode":"judge","caption":"相似三角形的判定：易错辨析与迁移","param":2}],
+  "j6-similar-property": [{"kind":"similar","mode":"property","caption":"相似三角形的性质：识条件与核心概念","param":2},{"kind":"similar","mode":"property","caption":"相似三角形的性质：套用性质与公式","param":2},{"kind":"similar","mode":"property","caption":"相似三角形的性质：分步推理与计算","param":2},{"kind":"similar","mode":"property","caption":"相似三角形的性质：易错辨析与迁移","param":2}],
+  "j6-similar-apply": [{"kind":"similar","mode":"apply","caption":"相似三角形的应用：识条件与核心概念","param":2},{"kind":"similar","mode":"apply","caption":"相似三角形的应用：套用性质与公式","param":2},{"kind":"similar","mode":"apply","caption":"相似三角形的应用：分步推理与计算","param":2},{"kind":"similar","mode":"apply","caption":"相似三角形的应用：易错辨析与迁移","param":2}],
+  "j6-similar-homothetic": [{"kind":"similar","mode":"homothetic","caption":"位似：识条件与核心概念","param":2},{"kind":"similar","mode":"homothetic","caption":"位似：套用性质与公式","param":2},{"kind":"similar","mode":"homothetic","caption":"位似：分步推理与计算","param":2},{"kind":"similar","mode":"homothetic","caption":"位似：易错辨析与迁移","param":2}],
+  "j6-trig-concept": [{"kind":"trig","mode":"concept","caption":"锐角三角函数：识条件与核心概念","param":35},{"kind":"trig","mode":"concept","caption":"锐角三角函数：套用性质与公式","param":35},{"kind":"trig","mode":"concept","caption":"锐角三角函数：分步推理与计算","param":35},{"kind":"trig","mode":"concept","caption":"锐角三角函数：易错辨析与迁移","param":35}],
+  "j6-trig-special": [{"kind":"trig","mode":"special","caption":"特殊角的三角函数值：识条件与核心概念","param":45},{"kind":"trig","mode":"special","caption":"特殊角的三角函数值：套用性质与公式","param":45},{"kind":"trig","mode":"special","caption":"特殊角的三角函数值：分步推理与计算","param":45},{"kind":"trig","mode":"special","caption":"特殊角的三角函数值：易错辨析与迁移","param":45}],
+  "j6-trig-solve": [{"kind":"trig","mode":"solve","caption":"解直角三角形：识条件与核心概念","param":30},{"kind":"trig","mode":"solve","caption":"解直角三角形：套用性质与公式","param":30},{"kind":"trig","mode":"solve","caption":"解直角三角形：分步推理与计算","param":30},{"kind":"trig","mode":"solve","caption":"解直角三角形：易错辨析与迁移","param":30}],
+  "j6-trig-apply": [{"kind":"trig","mode":"apply","caption":"解直角三角形的应用：识条件与核心概念","param":30},{"kind":"trig","mode":"apply","caption":"解直角三角形的应用：套用性质与公式","param":30},{"kind":"trig","mode":"apply","caption":"解直角三角形的应用：分步推理与计算","param":30},{"kind":"trig","mode":"apply","caption":"解直角三角形的应用：易错辨析与迁移","param":30}],
+  "j6-projection": [{"kind":"view","mode":"projection","caption":"投影：识条件与核心概念","param":5},{"kind":"view","mode":"projection","caption":"投影：套用性质与公式","param":5},{"kind":"view","mode":"projection","caption":"投影：分步推理与计算","param":5},{"kind":"view","mode":"projection","caption":"投影：易错辨析与迁移","param":5}],
+  "j6-view-draw": [{"kind":"view","mode":"draw","caption":"三视图的画法：识条件与核心概念","param":5},{"kind":"view","mode":"draw","caption":"三视图的画法：套用性质与公式","param":5},{"kind":"view","mode":"draw","caption":"三视图的画法：分步推理与计算","param":5},{"kind":"view","mode":"draw","caption":"三视图的画法：易错辨析与迁移","param":5}],
+  "j6-view-restore": [{"kind":"view","mode":"restore","caption":"由三视图想象几何体：识条件与核心概念","param":4},{"kind":"view","mode":"restore","caption":"由三视图想象几何体：套用性质与公式","param":4},{"kind":"view","mode":"restore","caption":"由三视图想象几何体：分步推理与计算","param":4},{"kind":"view","mode":"restore","caption":"由三视图想象几何体：易错辨析与迁移","param":4}],
+  "j6-prob-event": [{"kind":"prob","mode":"event","caption":"随机事件：识条件与核心概念","param":3},{"kind":"prob","mode":"event","caption":"随机事件：套用性质与公式","param":3},{"kind":"prob","mode":"event","caption":"随机事件：分步推理与计算","param":3},{"kind":"prob","mode":"event","caption":"随机事件：易错辨析与迁移","param":3}],
+  "j6-prob-concept": [{"kind":"prob","mode":"concept","caption":"概率：识条件与核心概念","param":5},{"kind":"prob","mode":"concept","caption":"概率：套用性质与公式","param":5},{"kind":"prob","mode":"concept","caption":"概率：分步推理与计算","param":5},{"kind":"prob","mode":"concept","caption":"概率：易错辨析与迁移","param":5}],
+  "j6-prob-list": [{"kind":"prob","mode":"list","caption":"用列举法求概率：识条件与核心概念","param":2},{"kind":"prob","mode":"list","caption":"用列举法求概率：套用性质与公式","param":2},{"kind":"prob","mode":"list","caption":"用列举法求概率：分步推理与计算","param":2},{"kind":"prob","mode":"list","caption":"用列举法求概率：易错辨析与迁移","param":2}],
+  "j6-prob-frequency": [{"kind":"prob","mode":"frequency","caption":"用频率估计概率：识条件与核心概念","param":8},{"kind":"prob","mode":"frequency","caption":"用频率估计概率：套用性质与公式","param":8},{"kind":"prob","mode":"frequency","caption":"用频率估计概率：分步推理与计算","param":8},{"kind":"prob","mode":"frequency","caption":"用频率估计概率：易错辨析与迁移","param":8}]
+}

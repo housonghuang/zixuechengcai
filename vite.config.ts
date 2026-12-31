@@ -30,7 +30,8 @@ const SUBJECT_UNITS = [
   { key: 'g7s2/biology', entry: 'g7s2-biology' },
   { key: 'g8s1/math', entry: 'g8s1-math' },
   { key: 'g8s2/math', entry: 'g8s2-math' },
-  { key: 'g9s1/math', entry: 'g9s1-math' }
+  { key: 'g9s1/math', entry: 'g9s1-math' },
+  { key: 'g9s2/math', entry: 'g9s2-math' }
 ] as const
 
 const UPDATE_MANIFEST_EXCLUDES = [

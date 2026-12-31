@@ -35,7 +35,8 @@ const isMath = computed(
     props.subject === 'junior-math-2' ||
     props.subject === 'junior-math-3' ||
     props.subject === 'junior-math-4' ||
-    props.subject === 'junior-math-5'
+    props.subject === 'junior-math-5' ||
+    props.subject === 'junior-math-6'
 )
 
 const groups = computed(() => {

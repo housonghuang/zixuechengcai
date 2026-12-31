@@ -41,6 +41,7 @@ describe('registry', () => {
       'junior-biology-3',
       'junior-math-4',
       'junior-physics-4',
+      'junior-biology-4',
       'junior-math-5',
       'junior-math-6'
     ])
@@ -89,6 +90,9 @@ describe('registry', () => {
     expect(getSubject('junior-physics-4')?.name).toBe('物理')
     expect(getSubject('junior-physics-4')?.chapters.every((c) => c.gradeId === 'g8s2')).toBe(true)
     expect(getSubject('junior-physics-4')?.chapters).toHaveLength(6)
+    expect(getSubject('junior-biology-4')?.name).toBe('生物')
+    expect(getSubject('junior-biology-4')?.chapters.every((c) => c.gradeId === 'g8s2')).toBe(true)
+    expect(getSubject('junior-biology-4')?.chapters).toHaveLength(4)
     expect(getSubject('junior-math-5')?.name).toBe('数学')
     expect(getSubject('junior-math-5')?.chapters.every((c) => c.gradeId === 'g9s1')).toBe(true)
     expect(getSubject('junior-math-5')?.chapters).toHaveLength(6)
@@ -117,7 +121,11 @@ describe('registry', () => {
       'junior-physics-3',
       'junior-biology-3'
     ])
-    expect(getSubjectsForGrade('g8s2').map((s) => s.id)).toEqual(['junior-math-4', 'junior-physics-4'])
+    expect(getSubjectsForGrade('g8s2').map((s) => s.id)).toEqual([
+      'junior-math-4',
+      'junior-physics-4',
+      'junior-biology-4'
+    ])
     expect(getSubjectsForGrade('g9s1').map((s) => s.id)).toEqual(['junior-math-5'])
     expect(getSubjectsForGrade('g9s2').map((s) => s.id)).toEqual(['junior-math-6'])
   })
@@ -170,6 +178,8 @@ describe('registry', () => {
     expect(getChapter('junior-physics-4', 'p8c7')?.title).toBe('第七章 力')
     expect(getChaptersForGrade('junior-physics-4', 'g8s2')).toHaveLength(6)
     expect(getLesson('junior-physics-4', 'p8c10', 'p8-archimedes')?.title).toContain('阿基米德原理')
+    expect(getChapter('junior-biology-4', 'jb4-4')?.title).toBe('第四章 生物多样性及其保护')
+    expect(getLesson('junior-biology-4', 'jb4-3', 'jb4-natural-selection')?.title).toContain('生物进化的原因')
     expect(getChapter('junior-math-5', 'jm25')?.title).toBe('第二十五章 一元二次方程')
     expect(getChaptersForGrade('junior-math-5', 'g9s1')).toHaveLength(6)
     expect(getLesson('junior-math-5', 'jm27', 'j5-inverse-concept')?.title).toBe('反比例函数的概念')

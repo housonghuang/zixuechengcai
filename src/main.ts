@@ -26,6 +26,7 @@ import './subjects/junior-math-6/anim/junior-math6.css'
 import './subjects/junior-physics-3/anim/junior-physics3.css'
 import './subjects/junior-physics-4/anim/junior-physics4.css'
 import './subjects/junior-biology-3/anim/junior-biology-3.css'
+import './subjects/junior-biology-4/anim/junior-biology-4.css'
 import { applyThemeToDocument } from './core/storage/theme'
 import { loadAllSubjects } from './core/subjectLoader'
 

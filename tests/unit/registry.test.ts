@@ -38,6 +38,7 @@ describe('registry', () => {
       'junior-biology-2',
       'junior-math-3',
       'junior-physics-3',
+      'junior-biology-3',
       'junior-math-4',
       'junior-physics-4',
       'junior-math-5',
@@ -79,6 +80,9 @@ describe('registry', () => {
     expect(getSubject('junior-physics-3')?.name).toBe('物理')
     expect(getSubject('junior-physics-3')?.chapters.every((c) => c.gradeId === 'g8s1')).toBe(true)
     expect(getSubject('junior-physics-3')?.chapters).toHaveLength(6)
+    expect(getSubject('junior-biology-3')?.name).toBe('生物')
+    expect(getSubject('junior-biology-3')?.chapters.every((c) => c.gradeId === 'g8s1')).toBe(true)
+    expect(getSubject('junior-biology-3')?.chapters).toHaveLength(4)
     expect(getSubject('junior-math-4')?.name).toBe('数学')
     expect(getSubject('junior-math-4')?.chapters.every((c) => c.gradeId === 'g8s2')).toBe(true)
     expect(getSubject('junior-math-4')?.chapters).toHaveLength(6)
@@ -108,7 +112,11 @@ describe('registry', () => {
     expect(getSubjectsForGrade('g9s9')).toEqual([])
     expect(getSubjectsForGrade('g7s1').map((s) => s.id)).toEqual(['junior-math', 'junior-biology'])
     expect(getSubjectsForGrade('g7s2').map((s) => s.id)).toEqual(['junior-math-2', 'junior-biology-2'])
-    expect(getSubjectsForGrade('g8s1').map((s) => s.id)).toEqual(['junior-math-3', 'junior-physics-3'])
+    expect(getSubjectsForGrade('g8s1').map((s) => s.id)).toEqual([
+      'junior-math-3',
+      'junior-physics-3',
+      'junior-biology-3'
+    ])
     expect(getSubjectsForGrade('g8s2').map((s) => s.id)).toEqual(['junior-math-4', 'junior-physics-4'])
     expect(getSubjectsForGrade('g9s1').map((s) => s.id)).toEqual(['junior-math-5'])
     expect(getSubjectsForGrade('g9s2').map((s) => s.id)).toEqual(['junior-math-6'])
@@ -154,6 +162,8 @@ describe('registry', () => {
     expect(getChapter('junior-physics-3', 'p8c1')?.title).toBe('第一章 机械运动')
     expect(getChaptersForGrade('junior-physics-3', 'g8s1')).toHaveLength(6)
     expect(getLesson('junior-physics-3', 'p8c5', 'p8-convex-rules')?.title).toContain('凸透镜成像')
+    expect(getChapter('junior-biology-3', 'jb3-1')?.title).toBe('第六章 人体生命活动的调节')
+    expect(getLesson('junior-biology-3', 'jb3-4', 'jb3-eco-security')?.title).toContain('维护生态安全')
     expect(getChapter('junior-math-4', 'jm19')?.title).toBe('第十九章 二次根式')
     expect(getChaptersForGrade('junior-math-4', 'g8s2')).toHaveLength(6)
     expect(getLesson('junior-math-4', 'jm20', 'j4-pythagoras-theorem')?.title).toBe('勾股定理')

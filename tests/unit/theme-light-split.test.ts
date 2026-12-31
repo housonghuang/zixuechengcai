@@ -25,11 +25,12 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
     'src/subjects/junior-math-4/anim/junior-math4.css',
     'src/subjects/junior-math-5/anim/junior-math5.css',
     'src/subjects/junior-math-6/anim/junior-math6.css',
+    'src/subjects/junior-biology-3/anim/junior-biology-3.css',
     'src/subjects/junior-physics-3/anim/junior-physics3.css',
     'src/subjects/junior-physics-4/anim/junior-physics4.css'
   ]
 
-  it('main.ts 在公共浅色样式之后导入全部 20 个学期学科的 css', () => {
+  it('main.ts 在公共浅色样式之后导入全部 21 个学期学科的 css', () => {
     const main = read('src/main.ts')
     const themeIndex = main.indexOf("import './theme-light.css'")
     expect(themeIndex).toBeGreaterThan(-1)
@@ -86,6 +87,7 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
       ['src/subjects/primary-math-2/anim/primary-math2.css', ['.player.primary-coach .lc-diagram-body', '.player.primary-coach .coach-figure', '.player.pm2-lab', '.player.cylinder-net .cn-text', '.player.cylinder-net .progress i', '.player.cylinder-surface .cys-text', '.player.cylinder-volume .cyv-text', '.player.cone-surface .cns-text', '.player.cone-volume .cnv-text', '.player.cylinder-cone-lab .lab-tabs button']],
       ['src/subjects/junior-biology/anim/junior-biology.css', ['.player.jb-player svg', '.player.jb-coach .lc-diagram-body']],
       ['src/subjects/junior-biology-2/anim/junior-biology-2.css', ['.player.jb2-player svg', '.player.jb2-coach .lc-diagram-body', '--jb2-bg: #f8fafc', '--jb2-bg: #0f172a']],
+      ['src/subjects/junior-biology-3/anim/junior-biology-3.css', ['.player.jb3-player svg', '.player.jb3-coach .lc-diagram-body', '--jb3-bg: #f8fafc', '--jb3-bg: #0f172a']],
       ['src/subjects/junior-math/anim/junior-math.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress', '.player.junior-coach .coach-figure', '.player.jm1-lab', '.jm1-lab svg.lab-svg']],
       ['src/subjects/junior-math-2/anim/junior-math2.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress', '.player.junior-coach .coach-figure', '.player.jm2-lab', '.jm2-lab svg.lab-svg']],
       ['src/subjects/junior-math-3/anim/junior-math3.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress', '.player.junior-coach .coach-figure', '.player.jm3-lab', '.jm3-lab svg.lab-svg', '.app-root.theme-light .player.jm3-lab', '.app-root.theme-light .player.junior-coach .coach-figure', '--j3-bg: #ffffff']],

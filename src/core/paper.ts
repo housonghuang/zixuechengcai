@@ -57,6 +57,7 @@ export const PAPER_SPECS: Record<string, PaperSpec> = {
   'primary-math-2': { total: 24, basic: 12, medium: 8, hard: 4, shorts: 4, durationSec: 60 * 60 },
   'junior-biology': { total: 16, basic: 4, medium: 8, hard: 4, shorts: 4, durationSec: 75 * 60 },
   'junior-biology-2': { total: 16, basic: 4, medium: 8, hard: 4, shorts: 4, durationSec: 75 * 60 },
+  'junior-biology-3': { total: 16, basic: 4, medium: 8, hard: 4, shorts: 4, durationSec: 75 * 60 },
   'junior-math': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 },
   'junior-math-2': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 },
   'junior-math-3': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 },
@@ -552,6 +553,7 @@ export function buildFullPaper(subject: Subject): FullPaper {
   if (subject.id === 'biology-2') return buildBiologyPaper(all, 'biology-2')
   if (subject.id === 'junior-biology') return buildBiologyPaper(all, 'junior-biology')
   if (subject.id === 'junior-biology-2') return buildBiologyPaper(all, 'junior-biology-2')
+  if (subject.id === 'junior-biology-3') return buildBiologyPaper(all, 'junior-biology-3')
   if (subject.id === 'math') return buildMathPaper(all)
   if (subject.id === 'math-2') return buildMathPaper(all, 'math-2')
   if (subject.id === 'junior-math') return buildJuniorMathPaper(all)
@@ -800,7 +802,8 @@ export function buildUnitPaper(subject: Subject, chapter: Chapter): Paper | null
     subject.id === 'biology' ||
     subject.id === 'biology-2' ||
     subject.id === 'junior-biology' ||
-    subject.id === 'junior-biology-2'
+    subject.id === 'junior-biology-2' ||
+    subject.id === 'junior-biology-3'
   ) {
     let fill = pick(all, used, (t) => isFill(t) && byDiff(t, 2), 2)
     if (fill.length < 2) fill = [...fill, ...pick(all, used, isFill, 2 - fill.length)]

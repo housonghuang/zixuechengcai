@@ -8,7 +8,7 @@ import {
   type SubjectManifest
 } from './updateManifest'
 
-/** 31 个“年级/学期 + 学科”数据模块的固定加载顺序（与 vite.config.ts SUBJECT_UNITS 对应） */
+/** 33 个“年级/学期 + 学科”数据模块的固定加载顺序（与 vite.config.ts SUBJECT_UNITS 对应） */
 export const SUBJECT_UNIT_KEYS = [
   'g1s1/math',
   'g1s1/physics',
@@ -21,9 +21,11 @@ export const SUBJECT_UNIT_KEYS = [
   'g2s1/math',
   'g2s1/physics',
   'g2s1/chemistry',
+  'g2s1/biology',
   'g2s2/math',
   'g2s2/physics',
   'g2s2/chemistry',
+  'g2s2/biology',
   'g6s1/math',
   'g6s2/math',
   'g7s1/math',
@@ -120,7 +122,7 @@ export async function loadProductionSubjects(deps: ProductionLoaderDeps = {}): P
 
 /** 开发/测试环境直接从源码导入，避免依赖构建产物 subjects.json */
 async function loadDevSubjects(): Promise<Subject[]> {
-  const [math, math2, math3, math4, physics, physics2, physics3, physics4, chemistry, chemistry2, chemistry3, chemistry4, biology, biology2, primaryMath, primaryMath2, juniorMath, juniorBiology, juniorMath2, juniorBiology2, juniorMath3, juniorPhysics3, juniorBiology3, juniorMath4, juniorPhysics4, juniorBiology4, juniorMath5, juniorMath6, juniorPhysics5, juniorChemistry, juniorChemistry2] =
+  const [math, math2, math3, math4, physics, physics2, physics3, physics4, chemistry, chemistry2, chemistry3, chemistry4, biology, biology2, biology3, biology4, primaryMath, primaryMath2, juniorMath, juniorBiology, juniorMath2, juniorBiology2, juniorMath3, juniorPhysics3, juniorBiology3, juniorMath4, juniorPhysics4, juniorBiology4, juniorMath5, juniorMath6, juniorPhysics5, juniorChemistry, juniorChemistry2] =
     await Promise.all([
       import('../subjects/math'),
       import('../subjects/math-2'),
@@ -136,6 +138,8 @@ async function loadDevSubjects(): Promise<Subject[]> {
       import('../subjects/chemistry-4'),
       import('../subjects/biology'),
       import('../subjects/biology-2'),
+      import('../subjects/biology-3'),
+      import('../subjects/biology-4'),
       import('../subjects/primary-math'),
       import('../subjects/primary-math-2'),
       import('../subjects/junior-math'),
@@ -169,6 +173,8 @@ async function loadDevSubjects(): Promise<Subject[]> {
     physics4.physics4,
     chemistry3.chemistry3,
     chemistry4.chemistry4,
+    biology3.biology3,
+    biology4.biology4,
     primaryMath.primaryMath,
     primaryMath2.primaryMath2,
     juniorMath.juniorMath,

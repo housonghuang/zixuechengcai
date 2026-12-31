@@ -57,6 +57,8 @@ export const PAPER_SPECS: Record<string, PaperSpec> = {
   'junior-chemistry-2': { total: 22, basic: 8, medium: 11, hard: 3, shorts: 3, durationSec: 60 * 60 },
   biology: { total: 16, basic: 4, medium: 8, hard: 4, shorts: 4, durationSec: 75 * 60 },
   'biology-2': { total: 16, basic: 4, medium: 8, hard: 4, shorts: 4, durationSec: 75 * 60 },
+  'biology-3': { total: 16, basic: 4, medium: 8, hard: 4, shorts: 4, durationSec: 75 * 60 },
+  'biology-4': { total: 16, basic: 4, medium: 8, hard: 4, shorts: 4, durationSec: 75 * 60 },
   math: { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
   'math-2': { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
   'math-3': { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
@@ -649,6 +651,8 @@ export function buildFullPaper(subject: Subject): FullPaper {
   if (subject.id === 'junior-chemistry-2') return buildJuniorChemistryPaper(all, 'junior-chemistry-2')
   if (subject.id === 'biology') return buildBiologyPaper(all)
   if (subject.id === 'biology-2') return buildBiologyPaper(all, 'biology-2')
+  if (subject.id === 'biology-3') return buildBiologyPaper(all, 'biology-3')
+  if (subject.id === 'biology-4') return buildBiologyPaper(all, 'biology-4')
   if (subject.id === 'junior-biology') return buildBiologyPaper(all, 'junior-biology')
   if (subject.id === 'junior-biology-2') return buildBiologyPaper(all, 'junior-biology-2')
   if (subject.id === 'junior-biology-3') return buildBiologyPaper(all, 'junior-biology-3')
@@ -906,6 +910,8 @@ export function buildUnitPaper(subject: Subject, chapter: Chapter): Paper | null
     subject.id === 'junior-chemistry-2' ||
     subject.id === 'biology' ||
     subject.id === 'biology-2' ||
+    subject.id === 'biology-3' ||
+    subject.id === 'biology-4' ||
     subject.id === 'junior-biology' ||
     subject.id === 'junior-biology-2' ||
     subject.id === 'junior-biology-3' ||

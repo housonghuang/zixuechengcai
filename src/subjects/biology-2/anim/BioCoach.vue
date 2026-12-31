@@ -4,9 +4,9 @@ import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.
 import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 import { coachTabs } from './coachData'
 
-const props = defineProps<{ lessonId: string; title?: string }>()
+const props = defineProps<{ lessonId: string; title?: string; tabs?: import('./coachKit').CoachTab[]; variant?: string }>()
 
-const tabs = computed(() => coachTabs[props.lessonId] ?? [])
+const tabs = computed(() => props.tabs ?? coachTabs[props.lessonId] ?? [])
 const activeKey = ref('')
 const active = computed(() => tabs.value.find((t) => t.key === activeKey.value) ?? tabs.value[0])
 
@@ -140,7 +140,7 @@ onBeforeUnmount(stopPlayback)
 </script>
 
 <template>
-  <div class="player coach lesson-coach bio2-coach">
+  <div class="player coach lesson-coach" :class="props.variant || 'bio2-coach'">
     <div class="head">
       <span class="title">{{ title || '例题精讲' }} · 高考常考题型精讲</span>
       <span class="sub">自测作答 → 分步解析 → 方法提炼</span>

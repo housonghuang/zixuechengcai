@@ -20,7 +20,7 @@ describe('registry', () => {
     await loadAllSubjects()
   })
 
-  it('注册了高中数学（高一上、高一下）、物理（高一上、高一下）、化学（高一上、高一下、高二上下）、生物（高一上、高一下）、小学六年级数学、初一上下册数学、初一上下册生物、初二上下册数学、初三上下册数学与初三上下册化学', () => {
+  it('注册了高中数学（高一上、高一下）、物理（高一上、高一下）、化学（高一上、高一下、高二上下）、生物（高一上、高一下、高二上下）、小学六年级数学、初一上下册数学、初一上下册生物、初二上下册数学、初三上下册数学与初三上下册化学', () => {
     expect(subjects.map((s) => s.id)).toEqual([
       'math',
       'physics',
@@ -36,6 +36,8 @@ describe('registry', () => {
       'physics-4',
       'chemistry-3',
       'chemistry-4',
+      'biology-3',
+      'biology-4',
       'primary-math',
       'primary-math-2',
       'junior-math',
@@ -87,6 +89,12 @@ describe('registry', () => {
     expect(getSubject('chemistry-4')?.name).toBe('化学')
     expect(getSubject('chemistry-4')?.chapters.every((c) => c.gradeId === 'g2s2')).toBe(true)
     expect(getSubject('chemistry-4')?.chapters).toHaveLength(8)
+    expect(getSubject('biology-3')?.name).toBe('生物')
+    expect(getSubject('biology-3')?.chapters.every((c) => c.gradeId === 'g2s1')).toBe(true)
+    expect(getSubject('biology-3')?.chapters).toHaveLength(5)
+    expect(getSubject('biology-4')?.name).toBe('生物')
+    expect(getSubject('biology-4')?.chapters.every((c) => c.gradeId === 'g2s2')).toBe(true)
+    expect(getSubject('biology-4')?.chapters).toHaveLength(8)
     expect(getSubject('primary-math')?.name).toBe('数学')
     expect(getSubject('primary-math')?.chapters.every((c) => c.gradeId === 'g6s1')).toBe(true)
     expect(getSubject('primary-math-2')?.chapters.every((c) => c.gradeId === 'g6s2')).toBe(true)
@@ -164,8 +172,8 @@ describe('registry', () => {
     ])
     expect(getSubjectsForGrade('g9s1').map((s) => s.id)).toEqual(['junior-math-5', 'junior-physics-5', 'junior-chemistry'])
     expect(getSubjectsForGrade('g9s2').map((s) => s.id)).toEqual(['junior-math-6', 'junior-physics-5', 'junior-chemistry-2'])
-    expect(getSubjectsForGrade('g2s1').map((s) => s.id)).toEqual(['math-3', 'physics-3', 'chemistry-3'])
-    expect(getSubjectsForGrade('g2s2').map((s) => s.id)).toEqual(['math-4', 'physics-4', 'chemistry-4'])
+    expect(getSubjectsForGrade('g2s1').map((s) => s.id)).toEqual(['math-3', 'physics-3', 'chemistry-3', 'biology-3'])
+    expect(getSubjectsForGrade('g2s2').map((s) => s.id)).toEqual(['math-4', 'physics-4', 'chemistry-4', 'biology-4'])
   })
 
   it('只返回有内容的年级', () => {

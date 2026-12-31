@@ -24,6 +24,8 @@
 | 化学 | 高二下（g2s2） | `chemistry-4` | `src/subjects/chemistry-4/` | `src/subjects/chemistry-4/AGENTS.md` |
 | 生物 | 高一上（g1s1） | `biology` | `src/subjects/biology/` | `src/subjects/biology/AGENTS.md` |
 | 生物 | 高一下（g1s2） | `biology-2` | `src/subjects/biology-2/` | `src/subjects/biology-2/AGENTS.md` |
+| 生物 | 高二上（g2s1） | `biology-3` | `src/subjects/biology-3/` | `src/subjects/biology-3/AGENTS.md` |
+| 生物 | 高二下（g2s2） | `biology-4` | `src/subjects/biology-4/` | `src/subjects/biology-4/AGENTS.md` |
 | 小学数学 | 六年级上（g6s1） | `primary-math` | `src/subjects/primary-math/` | `src/subjects/primary-math/AGENTS.md` |
 | 小学数学 | 六年级下（g6s2） | `primary-math-2` | `src/subjects/primary-math-2/` | `src/subjects/primary-math-2/AGENTS.md` |
 | 初中数学 | 七年级上（g7s1） | `junior-math` | `src/subjects/junior-math/` | `src/subjects/junior-math/AGENTS.md` |
@@ -214,6 +216,8 @@ src/
 │  ├─ chemistry-2/              # 化学（高一下 g1s2）
 │  ├─ biology/                  # 生物（高一上 g1s1）
 │  ├─ biology-2/                # 生物（高一下 g1s2）
+│  ├─ biology-3/                # 生物（高二上 g2s1，选择性必修第一册）
+│  ├─ biology-4/                # 生物（高二下 g2s2，选择性必修第二、三册）
 │  ├─ primary-math/             # 小学数学六上（g6s1）
 │  ├─ primary-math-2/           # 小学数学六下（g6s2）
 │  ├─ junior-math/              # 初中七年级上册数学（g7s1）
@@ -528,6 +532,8 @@ src/
 - 物理（高二下，人教版选择性必修第二、三册）：10 章 41 节，531 题（练习 431 + 单元过关 100，含 164 道重点题型），41 个互动演示台 + 41 个例题精讲（共 123 页精讲、82 个动画 key），10 张章节导图 + 41 张小节导图；内部 id `physics-4`，入口 `src/subject-entries/g2s2-physics.ts`。
 - 物理（高二上，人教版选择性必修第一册）：4 章 27 节，321 题（练习 281 + 单元过关 40，含 17 道拔高多问综合题、81 道重点题型），27 个互动演示台 + 27 个例题精讲（共 81 页精讲、54 个动画 key），4 张章节导图 + 27 张小节导图；内部 id `physics-3`，入口 `src/subject-entries/g2s1-physics.ts`。
 - 生物（高一下，必修第二册《遗传与进化》）：6 章 18 节，366 题（练习 306 + 单元过关 60，含 18 道多问综合题、78 道重点题型），17 个专用动画组件（18 个动画 key）+ 18 个通用例题精讲（72 页），6 张章节导图 + 18 张小节导图；内部 id `biology-2`，入口 `src/subject-entries/g1s2-biology.ts`。
+- 生物（高二上，选择性必修第一册）：5 章 18 节，248 题（练习 198 + 单元过关 40 + 综合 10，含 90 道重点题型），18 个专属交互实验台（Bio3Lab，18 个动画 key）+ 18 个通用例题精讲（BioCoach，72 页），5 张章节导图 + 18 张小节导图；内部 id `biology-3`，入口 `src/subject-entries/g2s1-biology.ts`。
+- 生物（高二下，选择性必修第二、三册）：8 章 27 节，377 题（练习 297 + 单元过关 64 + 综合 16，含 135 道重点题型），27 个专属交互实验台（Bio4Lab，27 个动画 key）+ 27 个通用例题精讲（BioCoach，108 页），8 张章节导图 + 27 张小节导图；内部 id `biology-4`，入口 `src/subject-entries/g2s2-biology.ts`。
 - 生物（七年级上，人教版 2024）：7 章 20 节，411 题（练习 341 + 单元过关 70，含 21 道多问综合题、87 道重点题型），20 个专用交互动画组件 + `JuniorBioCoach`（20 节 × 4 页 = 80 页精讲），共 40 个动画 key；7 张章节导图 + 20 张小节导图；内部 id `junior-biology`，入口 `src/subject-entries/g7s1-biology.ts`。
 - 生物（七年级下，人教版 2024）：7 章 18 节（第五章整章不分节），379 题（练习 309 + 单元过关 70，含 21 道多问综合题、79 道重点题型），18 个专用交互动画组件 + `JuniorBio2Coach`（18 节 × 4 页 = 72 页精讲），共 36 个动画 key；7 张章节导图 + 18 张小节导图；内部 id `junior-biology-2`，入口 `src/subject-entries/g7s2-biology.ts`。
 - 生物（八年级上，人教版 2024）：4 章 13 节，260 题（练习 220 + 单元过关 40，含 12 道多问综合题、56 道重点题型），13 个专用交互动画组件 + `JuniorBio3Coach`（13 节 × 4 页 = 52 页精讲），共 26 个动画 key；4 张章节导图 + 13 张小节导图；内部 id `junior-biology-3`，入口 `src/subject-entries/g8s1-biology.ts`。

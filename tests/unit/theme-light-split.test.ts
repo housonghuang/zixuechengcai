@@ -17,6 +17,8 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
     'src/subjects/chemistry-4/anim/chemistry4.css',
     'src/subjects/biology/anim/biology.css',
     'src/subjects/biology-2/anim/biology2.css',
+    'src/subjects/biology-3/anim/biology3.css',
+    'src/subjects/biology-4/anim/biology4.css',
     'src/subjects/math-3/anim/math3.css',
     'src/subjects/math-4/anim/math4.css',
     'src/subjects/physics-3/anim/physics3.css',
@@ -40,7 +42,7 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
     'src/subjects/junior-chemistry-2/anim/junior-chemistry2.css'
   ]
 
-  it('main.ts 在公共浅色样式之后导入全部 31 个学期学科的 css', () => {
+  it('main.ts 在公共浅色样式之后导入全部 33 个学期学科的 css', () => {
     const main = read('src/main.ts')
     const themeIndex = main.indexOf("import './theme-light.css'")
     expect(themeIndex).toBeGreaterThan(-1)
@@ -99,6 +101,8 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
       ['src/subjects/chemistry-4/anim/chemistry4.css', ['.player.chem4-lab', '.player.chem4-lab .stage', '.player.chem4-lab .c4-bg', '.app-root.theme-light .player.chem4-lab', '.app-root.theme-light .player.chem4-lab .c4-bg']],
       ['src/subjects/biology/anim/biology.css', ['.player.bio-player svg', '.player.bio-coach .lc-diagram-body']],
       ['src/subjects/biology-2/anim/biology2.css', ['.player.bio2-player svg', '.player.bio2-coach .lc-diagram-body']],
+      ['src/subjects/biology-3/anim/biology3.css', ['.player.bio3-lab', '.player.bio3-lab .stage', '.player.bio3-lab .b3-bg', '.app-root.theme-light .player.bio3-lab', '.app-root.theme-light .player.bio3-coach .lc-diagram-body']],
+      ['src/subjects/biology-4/anim/biology4.css', ['.player.bio4-lab', '.player.bio4-lab .stage', '.player.bio4-lab .b4-bg', '.app-root.theme-light .player.bio4-lab', '.app-root.theme-light .player.bio4-coach .lc-diagram-body']],
       ['src/subjects/primary-math/anim/primary-math.css', ['.player .dirs button', '.player .dirs button.on']],
       ['src/subjects/primary-math-2/anim/primary-math2.css', ['.player.primary-coach .lc-diagram-body', '.player.primary-coach .coach-figure', '.player.pm2-lab', '.player.cylinder-net .cn-text', '.player.cylinder-net .progress i', '.player.cylinder-surface .cys-text', '.player.cylinder-volume .cyv-text', '.player.cone-surface .cns-text', '.player.cone-volume .cnv-text', '.player.cylinder-cone-lab .lab-tabs button']],
       ['src/subjects/junior-biology/anim/junior-biology.css', ['.player.jb-player svg', '.player.jb-coach .lc-diagram-body']],

@@ -30,6 +30,30 @@
   color: var(--jc9-text);
 }
 
+/* 例题精讲根元素复用同一套主题变量，保证深浅主题一致 */
+.player.jc9-coach {
+  --jc9-bg: #0f172a;
+  --jc9-panel: #1e293b;
+  --jc9-text: #e2e8f0;
+  --jc9-muted: #94a3b8;
+  --jc9-accent: #93c5fd;
+  --jc9-border: #334155;
+  --jc9-good: #34d399;
+  --jc9-warn: #fbbf24;
+  --jc9-bad: #f87171;
+  --jc9-panel-alt: #172554;
+  --jc9-panel-on: #172554;
+  --jc9-on-accent: #3b82f6;
+  --jc9-on-text: #bfdbfe;
+  --jc9-blue: #3b82f6;
+  --jc9-amber: #f59e0b;
+  --jc9-green: #86efac;
+  --jc9-red: #fca5a5;
+  --jc9-amber-text: #fde68a;
+  --jc9-green-text: #bbf7d0;
+  --jc9-red-text: #fecaca;
+}
+
 /* ============ 通用布局 ============ */
 .player.jc9-lab .head {
   display: flex;
@@ -277,6 +301,28 @@
   background: #ffffff !important;
   color: #0f172a !important;
   border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.jc9-coach {
+  --jc9-bg: #f8fafc !important;
+  --jc9-panel: #ffffff !important;
+  --jc9-text: #0f172a !important;
+  --jc9-muted: #475569 !important;
+  --jc9-accent: #0284c7 !important;
+  --jc9-border: #cbd5e1 !important;
+  --jc9-good: #059669 !important;
+  --jc9-warn: #d97706 !important;
+  --jc9-bad: #dc2626 !important;
+  --jc9-panel-alt: #eff6ff !important;
+  --jc9-panel-on: #dbeafe !important;
+  --jc9-on-accent: #0284c7 !important;
+  --jc9-on-text: #1e40af !important;
+  --jc9-blue: #0284c7 !important;
+  --jc9-amber: #d97706 !important;
+  --jc9-green: #059669 !important;
+  --jc9-red: #dc2626 !important;
+  --jc9-amber-text: #92400e !important;
+  --jc9-green-text: #065f46 !important;
+  --jc9-red-text: #991b1b !important;
 }
 .app-root.theme-light .player.jc9-lab .title {
   color: #1d4ed8 !important;

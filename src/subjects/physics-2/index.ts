@@ -1,5 +1,5 @@
 import { defineAsyncComponent } from 'vue'
-import type { Exercise, Subject } from '../../core/types'
+import type { AnimDef, Exercise, Subject } from '../../core/types'
 import { chapters } from './content'
 import { mindmaps } from './mindmaps'
 import { lessonMindmaps } from './lessonMindmaps'
@@ -11,6 +11,12 @@ import { exercisesCoachMore } from './exercisesCoachMore'
 import { exercisesExtra } from './exercisesExtra'
 import { unitExercises } from './unitExercises'
 import { lessonTags, chapterTags } from './tags'
+import { chaptersEm } from './contentEm'
+import { emExercises } from './emExercises'
+import { emUnitExercises } from './emUnitExercises'
+import { emMindmaps } from './emMindmaps'
+import { emLessonMindmaps } from './emLessonMindmaps'
+import { emLessonTags, emChapterTags } from './emTags'
 
 const ProjectileLab = defineAsyncComponent(() => import('./anim/ProjectileLab.vue'))
 const CircularLab = defineAsyncComponent(() => import('./anim/CircularLab.vue'))
@@ -20,6 +26,8 @@ const ProjectileCoach = defineAsyncComponent(() => import('./anim/ProjectileCoac
 const CircularCoach = defineAsyncComponent(() => import('./anim/CircularCoach.vue'))
 const GravitationCoach = defineAsyncComponent(() => import('./anim/GravitationCoach.vue'))
 const EnergyCoach = defineAsyncComponent(() => import('./anim/EnergyCoach.vue'))
+const EmLab = defineAsyncComponent(() => import('./anim/EmLab.vue'))
+const EmCoach = defineAsyncComponent(() => import('./anim/EmCoach.vue'))
 
 const GRADE = 'g1s2'
 
@@ -27,36 +35,35 @@ function withTags(e: Exercise, fallback: string[]): Exercise {
   return { ...e, tags: [...new Set([...(e.tags ?? []), ...(fallback ?? [])])] }
 }
 
-const chaptersWithExtras = chapters.map((c) => ({
+const allChapters = chapters
+const allMindmaps = { ...mindmaps, ...emMindmaps }
+const allLessonMindmaps = { ...lessonMindmaps, ...emLessonMindmaps }
+const allUnitExercises = { ...unitExercises, ...emUnitExercises }
+const allLessonTags = { ...lessonTags, ...emLessonTags }
+const allChapterTags = { ...chapterTags, ...emChapterTags }
+
+const chaptersWithExtras = allChapters.map((c) => ({
   ...c,
   gradeId: GRADE,
-  mindmap: mindmaps[c.id],
-  exercises: unitExercises[c.id]?.map((e) => withTags(e, chapterTags[c.id] ?? [])),
+  mindmap: allMindmaps[c.id],
+  exercises: allUnitExercises[c.id]?.map((e) => withTags(e, allChapterTags[c.id] ?? [])),
   lessons: c.lessons.map((l) => ({
     ...l,
-    mindmap: lessonMindmaps[l.id]
+    mindmap: allLessonMindmaps[l.id]
   }))
 }))
 
 const allExercises: Record<string, Exercise[]> = {}
-for (const source of [exercises, exercisesMore, exercisesHard, exercisesCoach, exercisesCoachMore, exercisesExtra]) {
+for (const source of [exercises, exercisesMore, exercisesHard, exercisesCoach, exercisesCoachMore, exercisesExtra, emExercises]) {
   for (const [key, list] of Object.entries(source)) {
     allExercises[key] = [...(allExercises[key] ?? []), ...list]
   }
 }
 for (const [lessonId, list] of Object.entries(allExercises)) {
-  allExercises[lessonId] = list.map((e) => withTags(e, lessonTags[lessonId] ?? []))
+  allExercises[lessonId] = list.map((e) => withTags(e, allLessonTags[lessonId] ?? []))
 }
 
-export const physics2: Subject = {
-  id: 'physics-2',
-  name: '物理',
-  short: '物',
-  icon: '🧲',
-  color: '#10b981',
-  description: '必修第二册：抛体运动、圆周运动、万有引力与宇宙航行、机械能守恒定律',
-  chapters: chaptersWithExtras,
-  anims: {
+const anims: Record<string, AnimDef> = {
     'curve-motion-demo': { component: ProjectileLab, props: { initialMode: 'curve' } },
     'motion-composition-demo': { component: ProjectileLab, props: { initialMode: 'compose' } },
     'projectile-experiment-demo': { component: ProjectileLab, props: { initialMode: 'experiment' } },
@@ -167,6 +174,23 @@ export const physics2: Subject = {
       component: EnergyCoach,
       props: { initialTab: 'relation', only: ['relation', 'relation-2', 'relation-3'] }
     }
-  },
+}
+
+for (const chapter of chaptersEm) {
+  for (const lesson of chapter.lessons) {
+    anims[`${lesson.id}-demo`] = { component: EmLab, props: { lessonId: lesson.id } }
+    anims[`${lesson.id}-coach`] = { component: EmCoach, props: { lessonId: lesson.id } }
+  }
+}
+
+export const physics2: Subject = {
+  id: 'physics-2',
+  name: '物理',
+  short: '物',
+  icon: '🧲',
+  color: '#10b981',
+  description: '必修第二册、第三册：抛体运动、圆周运动、万有引力与宇宙航行、机械能守恒定律、静电场、电路、电磁感应初步',
+  chapters: chaptersWithExtras,
+  anims,
   exercises: allExercises
 }

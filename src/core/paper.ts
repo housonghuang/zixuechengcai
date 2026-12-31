@@ -48,6 +48,7 @@ export const PAPER_SPECS: Record<string, PaperSpec> = {
   physics: { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 90 * 60 },
   'physics-2': { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 90 * 60 },
   'physics-3': { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 90 * 60 },
+  'physics-4': { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 90 * 60 },
   chemistry: { total: 15, basic: 5, medium: 7, hard: 3, shorts: 3, durationSec: 75 * 60 },
   'chemistry-2': { total: 15, basic: 5, medium: 7, hard: 3, shorts: 3, durationSec: 75 * 60 },
   'junior-chemistry': { total: 22, basic: 8, medium: 11, hard: 3, shorts: 3, durationSec: 60 * 60 },
@@ -147,7 +148,10 @@ const PHYSICS_EXPERIMENT_LESSONS = new Set([
   'mechanical-energy-experiment',
   'momentum-experiment',
   'pendulum-experiment',
-  'double-slit-experiment'
+  'double-slit-experiment',
+  'resistance-measurement',
+  'battery-experiment',
+  'oil-film-experiment'
 ])
 
 function buildPhysicsPaper(all: Tagged[], subjectId = 'physics'): FullPaper {
@@ -631,6 +635,7 @@ export function buildFullPaper(subject: Subject): FullPaper {
   if (subject.id === 'physics') return buildPhysicsPaper(all)
   if (subject.id === 'physics-2') return buildPhysicsPaper(all, 'physics-2')
   if (subject.id === 'physics-3') return buildPhysicsPaper(all, 'physics-3')
+  if (subject.id === 'physics-4') return buildPhysicsPaper(all, 'physics-4')
   if (subject.id === 'junior-physics-3') return buildJuniorPhysicsPaper(all)
   if (subject.id === 'junior-physics-4') return buildJuniorPhysicsPaper(all, 'junior-physics-4')
   if (subject.id === 'junior-physics-5') return buildJuniorPhysicsPaper(all, 'junior-physics-5')

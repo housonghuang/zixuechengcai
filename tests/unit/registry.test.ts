@@ -33,6 +33,7 @@ describe('registry', () => {
       'math-3',
       'math-4',
       'physics-3',
+      'physics-4',
       'primary-math',
       'primary-math-2',
       'junior-math',
@@ -59,7 +60,7 @@ describe('registry', () => {
     expect(getSubject('math-2')?.chapters).toHaveLength(5)
     expect(getSubject('physics-2')?.name).toBe('物理')
     expect(getSubject('physics-2')?.chapters.every((c) => c.gradeId === 'g1s2')).toBe(true)
-    expect(getSubject('physics-2')?.chapters).toHaveLength(4)
+    expect(getSubject('physics-2')?.chapters).toHaveLength(9)
     expect(getSubject('chemistry-2')?.name).toBe('化学')
     expect(getSubject('chemistry-2')?.chapters.every((c) => c.gradeId === 'g1s2')).toBe(true)
     expect(getSubject('chemistry-2')?.chapters).toHaveLength(4)
@@ -75,6 +76,9 @@ describe('registry', () => {
     expect(getSubject('physics-3')?.name).toBe('物理')
     expect(getSubject('physics-3')?.chapters.every((c) => c.gradeId === 'g2s1')).toBe(true)
     expect(getSubject('physics-3')?.chapters).toHaveLength(4)
+    expect(getSubject('physics-4')?.name).toBe('物理')
+    expect(getSubject('physics-4')?.chapters.every((c) => c.gradeId === 'g2s2')).toBe(true)
+    expect(getSubject('physics-4')?.chapters).toHaveLength(10)
     expect(getSubject('primary-math')?.name).toBe('数学')
     expect(getSubject('primary-math')?.chapters.every((c) => c.gradeId === 'g6s1')).toBe(true)
     expect(getSubject('primary-math-2')?.chapters.every((c) => c.gradeId === 'g6s2')).toBe(true)
@@ -153,7 +157,7 @@ describe('registry', () => {
     expect(getSubjectsForGrade('g9s1').map((s) => s.id)).toEqual(['junior-math-5', 'junior-physics-5', 'junior-chemistry'])
     expect(getSubjectsForGrade('g9s2').map((s) => s.id)).toEqual(['junior-math-6', 'junior-physics-5', 'junior-chemistry-2'])
     expect(getSubjectsForGrade('g2s1').map((s) => s.id)).toEqual(['math-3', 'physics-3'])
-    expect(getSubjectsForGrade('g2s2').map((s) => s.id)).toEqual(['math-4'])
+    expect(getSubjectsForGrade('g2s2').map((s) => s.id)).toEqual(['math-4', 'physics-4'])
   })
 
   it('只返回有内容的年级', () => {

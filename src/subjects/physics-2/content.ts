@@ -1,6 +1,7 @@
 import type { Chapter } from '../../core/types'
+import { chaptersEm } from './contentEm'
 
-export const chapters: Chapter[] = [
+const chaptersBase: Chapter[] = [
   {
     id: 'p5',
     title: '第五章 抛体运动',
@@ -975,3 +976,5 @@ export const chapters: Chapter[] = [
     ]
   }
 ]
+
+export const chapters: Chapter[] = [...chaptersBase, ...chaptersEm]

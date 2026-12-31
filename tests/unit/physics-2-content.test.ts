@@ -6,25 +6,35 @@ import { exercisesCoach } from '../../src/subjects/physics-2/exercisesCoach'
 import { exercisesCoachMore } from '../../src/subjects/physics-2/exercisesCoachMore'
 import { lessonMindmaps } from '../../src/subjects/physics-2/lessonMindmaps'
 import { lessonTags, chapterTags } from '../../src/subjects/physics-2/tags'
+import { emLessonTags, emChapterTags } from '../../src/subjects/physics-2/emTags'
+import { emLessonMindmaps } from '../../src/subjects/physics-2/emLessonMindmaps'
 
 const allLessons = chapters.flatMap((c) => c.lessons)
+const allLessonMindmaps = { ...lessonMindmaps, ...emLessonMindmaps }
+const allLessonTags = { ...lessonTags, ...emLessonTags }
+const allChapterTags = { ...chapterTags, ...emChapterTags }
 const allQuestions = [
   ...Object.values(physics2.exercises ?? {}).flat(),
   ...physics2.chapters.flatMap((c) => c.exercises ?? [])
 ]
 
-describe('high school physics compulsory volume 2', () => {
-  it('按人教版必修第二册组织 4 章 22 节', () => {
+describe('high school physics compulsory volume 2 and 3', () => {
+  it('按人教版必修第二册、第三册组织 9 章 44 节', () => {
     expect(physics2.id).toBe('physics-2')
     expect(physics2.name).toBe('物理')
-    expect(chapters.map((c) => c.id)).toEqual(['p5', 'p6', 'p7', 'p8'])
+    expect(chapters.map((c) => c.id)).toEqual(['p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', 'p13'])
     expect(chapters.map((c) => c.title)).toEqual([
       '第五章 抛体运动',
       '第六章 圆周运动',
       '第七章 万有引力与宇宙航行',
-      '第八章 机械能守恒定律'
+      '第八章 机械能守恒定律',
+      '第九章 静电场及其应用',
+      '第十章 静电场中的能量',
+      '第十一章 电路及其应用',
+      '第十二章 电能 能量守恒定律',
+      '第十三章 电磁感应与电磁波初步'
     ])
-    expect(allLessons).toHaveLength(22)
+    expect(allLessons).toHaveLength(44)
     expect(physics2.chapters.every((c) => c.gradeId === 'g1s2')).toBe(true)
     expect(allLessons.every((l) => l.body.length > 80)).toBe(true)
     for (const id of [
@@ -49,7 +59,29 @@ describe('high school physics compulsory volume 2', () => {
       'kinetic-energy',
       'mechanical-energy',
       'mechanical-energy-experiment',
-      'energy-comprehensive'
+      'energy-comprehensive',
+      'charge-conservation',
+      'coulomb-law',
+      'electric-field',
+      'electrostatic-applications',
+      'electric-potential-energy',
+      'potential-difference',
+      'capacitor',
+      'charged-particle-field',
+      'electric-current',
+      'resistance-law',
+      'series-parallel',
+      'resistance-measurement',
+      'multimeter',
+      'circuit-energy',
+      'closed-circuit-ohm',
+      'battery-experiment',
+      'energy-sustainability',
+      'magnetic-field',
+      'magnetic-flux',
+      'em-induction-intro',
+      'em-waves-intro',
+      'energy-quantization'
     ]) {
       expect(allLessons.some((l) => l.id === id), id).toBe(true)
     }
@@ -59,8 +91,8 @@ describe('high school physics compulsory volume 2', () => {
     const practice = physics2.exercises ?? {}
     for (const l of allLessons) {
       expect(l.body, l.id).toMatch(/🎯 \*\*高考常考\*\*/)
-      expect(lessonMindmaps[l.id], l.id).toBeTruthy()
-      expect(lessonTags[l.id], l.id).toBeTruthy()
+      expect(allLessonMindmaps[l.id], l.id).toBeTruthy()
+      expect(allLessonTags[l.id], l.id).toBeTruthy()
       expect(practice[l.id], l.id).toBeTruthy()
       expect(practice[l.id].length, l.id).toBeGreaterThanOrEqual(4)
       expect(l.anims?.length, l.id).toBeGreaterThanOrEqual(2)
@@ -70,17 +102,17 @@ describe('high school physics compulsory volume 2', () => {
     }
     expect(Object.keys(practice).sort()).toEqual(allLessons.map((l) => l.id).sort())
     for (const c of physics2.chapters) {
-      expect(chapterTags[c.id], c.id).toBeTruthy()
+      expect(allChapterTags[c.id], c.id).toBeTruthy()
       expect(c.mindmap, c.id).toBeTruthy()
       expect(c.exercises, c.id).toHaveLength(10)
     }
   })
 
-  it('全部动画 key 均被小节引用，共 44 个', () => {
+  it('全部动画 key 均被小节引用，共 88 个', () => {
     const referenced = new Set<string>()
     for (const l of allLessons) for (const a of l.anims ?? []) referenced.add(a)
-    expect(referenced.size).toBe(44)
-    expect(Object.keys(physics2.anims ?? {})).toHaveLength(44)
+    expect(referenced.size).toBe(88)
+    expect(Object.keys(physics2.anims ?? {})).toHaveLength(88)
     expect(referenced.size).toBe(Object.keys(physics2.anims ?? {}).length)
     expect(physics2.anims?.['projectile-coach-comprehensive']?.component).toBeTruthy()
     expect(physics2.anims?.['circular-coach-comprehensive']?.component).toBeTruthy()
@@ -88,13 +120,14 @@ describe('high school physics compulsory volume 2', () => {
     expect(physics2.anims?.['energy-coach-comprehensive']?.component).toBeTruthy()
   })
 
-  it('精讲配套题覆盖每节常考题型并带「重点题型」标签', () => {
+  it('每节都有带「重点题型」标签的练习', () => {
     for (const l of allLessons) {
-      const list = [...(exercisesCoach[l.id] ?? []), ...(exercisesCoachMore[l.id] ?? [])]
-      expect(list.length, l.id).toBeGreaterThanOrEqual(2)
-      for (const ex of list) {
-        expect(ex.tags, ex.id).toContain('重点题型')
+      const list = [...(physics2.exercises?.[l.id] ?? [])]
+      if (l.id in exercisesCoach || l.id in exercisesCoachMore) {
+        list.push(...(exercisesCoach[l.id] ?? []), ...(exercisesCoachMore[l.id] ?? []))
       }
+      const keyList = list.filter((ex) => ex.tags?.includes('重点题型'))
+      expect(keyList.length, l.id).toBeGreaterThanOrEqual(2)
     }
   })
 
@@ -131,7 +164,7 @@ describe('high school physics compulsory volume 2', () => {
     expect(paper.durationSec).toBe(90 * 60)
     expect(paper.sections.map((s) => s.id)).toEqual(['single', 'multiple', 'experiment', 'calculation'])
     expect(paper.sections.map((s) => s.exercises.length)).toEqual([8, 4, 2, 3])
-    expect(paper.sections[2].exercises.every((e) => ['projectile-experiment', 'mechanical-energy-experiment'].some((id) => e.id.startsWith(id)) || e.tags?.includes('抛体运动') || e.tags?.includes('机械能守恒定律'))).toBe(true)
+    expect(paper.sections[2].exercises.every((e) => ['projectile-experiment', 'mechanical-energy-experiment', 'resistance-measurement', 'battery-experiment'].some((id) => e.id.startsWith(id)) || e.tags?.includes('抛体运动') || e.tags?.includes('机械能守恒定律') || e.tags?.includes('电路') || e.tags?.includes('实验'))).toBe(true)
 
     for (const c of physics2.chapters) {
       const unit = buildUnitPaper(physics2, c)

@@ -17,6 +17,7 @@
 | 物理 | 高一上（g1s1） | `physics` | `src/subjects/physics/` | `src/subjects/physics/AGENTS.md` |
 | 物理 | 高一下（g1s2） | `physics-2` | `src/subjects/physics-2/` | `src/subjects/physics-2/AGENTS.md` |
 | 物理 | 高二上（g2s1） | `physics-3` | `src/subjects/physics-3/` | `src/subjects/physics-3/AGENTS.md` |
+| 物理 | 高二下（g2s2） | `physics-4` | `src/subjects/physics-4/` | `src/subjects/physics-4/AGENTS.md` |
 | 化学 | 高一上（g1s1） | `chemistry` | `src/subjects/chemistry/` | `src/subjects/chemistry/AGENTS.md` |
 | 化学 | 高一下（g1s2） | `chemistry-2` | `src/subjects/chemistry-2/` | `src/subjects/chemistry-2/AGENTS.md` |
 | 生物 | 高一上（g1s1） | `biology` | `src/subjects/biology/` | `src/subjects/biology/AGENTS.md` |
@@ -204,7 +205,9 @@ src/
 │  ├─ math/                     # 高中数学（高一上 g1s1）
 │  ├─ math-2/                   # 高中数学（高一下 g1s2）
 │  ├─ physics/                  # 物理（高一上 g1s1）
-│  ├─ physics-2/                # 物理（高一下 g1s2）
+│  ├─ physics-2/                # 物理（高一下 g1s2，必修第二册 + 必修第三册）
+│  ├─ physics-3/                # 物理（高二上 g2s1，选择性必修第一册）
+│  ├─ physics-4/                # 物理（高二下 g2s2，选择性必修第二册、第三册）
 │  ├─ chemistry/                # 化学（高一上 g1s1）
 │  ├─ chemistry-2/              # 化学（高一下 g1s2）
 │  ├─ biology/                  # 生物（高一上 g1s1）
@@ -260,7 +263,7 @@ src/
 
 ### 6.1 内容定位
 
-- 教材：**人教版高中数学必修第一册、物理必修第一册、化学必修第一册、化学必修第二册、生物必修第一册《分子与细胞》、生物必修第二册《遗传与进化》；人教版（2024 审定）小学数学六年级上册、下册；人教版（2024）初中数学七年级上册、下册、八年级上册；人教版（2024）初中生物七年级上册、下册、八年级上册、下册；人教版（2024）初中化学九年级上册、下册**。
+- 教材：**人教版高中数学必修第一册、物理必修第一至三册、物理选择性必修第一至三册、化学必修第一册、化学必修第二册、生物必修第一册《分子与细胞》、生物必修第二册《遗传与进化》；人教版（2024 审定）小学数学六年级上册、下册；人教版（2024）初中数学七年级上册、下册、八年级上册；人教版（2024）初中生物七年级上册、下册、八年级上册、下册；人教版（2024）初中化学九年级上册、下册**。
 - **高考命题卷别**：广东省高考数学使用全国卷（新课标Ⅰ卷），物理、化学、生物使用广东卷；编写、改编高考题型与“高考常考”时，数学优先参考全国卷，物理、化学、生物优先参考广东卷，并确保素材来源标注准确。
 - **中考命题口径**：初中内容以广东省中考及广州、深圳中考题型为主，兼顾广东各地市模拟与广州、深圳名校期中期末；编写、改编时使用「中考常考」「广东中考题型改编」等标注，不虚构具体年份、学校或原题，不使用「高考」字样。
 - 每节结构统一为：
@@ -435,7 +438,7 @@ src/
 - 浅色主题：
   - 通过 `html.theme-light` + `.app-root.theme-light` 启用；
   - 公共样式（页面背景、侧栏、卡片、输入框、练习标签/选项、错题本、搜索、帮助页、思维导图、通用播放器/精讲面板类）在 `src/theme-light.css`；
-  - 各学期学科动画/组件专属覆盖在各自目录的 css 文件：`math/anim/math.css`、`math-2/anim/math2.css`、`math-3/anim/math3.css`、`math-4/anim/math4.css`、`physics/anim/physics.css`、`physics-2/anim/physics2.css`、`chemistry/anim/chemistry.css`、`chemistry-2/anim/chemistry2.css`、`biology/anim/biology.css`、`biology-2/anim/biology2.css`、`primary-math/anim/primary-math.css`、`primary-math-2/anim/primary-math2.css`、`junior-math/anim/junior-math.css`、`junior-biology/anim/junior-biology.css`、`junior-math-2/anim/junior-math2.css`、`junior-biology-2/anim/junior-biology-2.css`、`junior-math-3/anim/junior-math3.css`、`junior-physics-3/anim/junior-physics3.css`、`junior-biology-3/anim/junior-biology-3.css`、`junior-math-4/anim/junior-math4.css`、`junior-physics-4/anim/junior-physics4.css`、`junior-physics-5/anim/junior-physics5.css`、`junior-biology-4/anim/junior-biology-4.css`、`junior-math-5/anim/junior-math5.css`、`junior-math-6/anim/junior-math6.css`、`junior-chemistry/anim/junior-chemistry.css`、`junior-chemistry-2/anim/junior-chemistry2.css`，由 `src/main.ts` 在公共样式之后导入；
+  - 各学期学科动画/组件专属覆盖在各自目录的 css 文件：`math/anim/math.css`、`math-2/anim/math2.css`、`math-3/anim/math3.css`、`math-4/anim/math4.css`、`physics/anim/physics.css`、`physics-2/anim/physics2.css`、`physics-3/anim/physics3.css`、`physics-4/anim/physics4.css`、`chemistry/anim/chemistry.css`、`chemistry-2/anim/chemistry2.css`、`biology/anim/biology.css`、`biology-2/anim/biology2.css`、`primary-math/anim/primary-math.css`、`primary-math-2/anim/primary-math2.css`、`junior-math/anim/junior-math.css`、`junior-biology/anim/junior-biology.css`、`junior-math-2/anim/junior-math2.css`、`junior-biology-2/anim/junior-biology-2.css`、`junior-math-3/anim/junior-math3.css`、`junior-physics-3/anim/junior-physics3.css`、`junior-biology-3/anim/junior-biology-3.css`、`junior-math-4/anim/junior-math4.css`、`junior-physics-4/anim/junior-physics4.css`、`junior-physics-5/anim/junior-physics5.css`、`junior-biology-4/anim/junior-biology-4.css`、`junior-math-5/anim/junior-math5.css`、`junior-math-6/anim/junior-math6.css`、`junior-chemistry/anim/junior-chemistry.css`、`junior-chemistry-2/anim/junior-chemistry2.css`，由 `src/main.ts` 在公共样式之后导入；
   - 覆盖各学科动画中的播放器、面板、物体、轨道、标签和 SVG 底色；学科专属覆盖规则见对应学科 `AGENTS.md` 和该学科自己的 css 文件。
 - 主题选择：
   - 首页与侧栏均可选择深色 / 浅色 / 跟随系统；
@@ -517,6 +520,8 @@ src/
 - 高中数学（高二上，选择性必修第一册）：3 章 13 节，153 题（练习 117 + 章末综合 6 + 单元过关 30，含 39 道重点题型），13 个通用例题精讲（每节 4 页，共 52 页，内嵌 `CoachFigure` 动态示意图），共 13 个动画 key；3 张章节导图 + 13 张小节导图；内部 id `math-3`，入口 `src/subject-entries/g2s1-math.ts`。
 - 高中数学（高二下，选择性必修第二、三册）：5 章 18 节，222 题（练习 162 + 章末综合 10 + 单元过关 50，含 72 道重点题型），18 个通用例题精讲（每节 4 页，共 72 页，内嵌 `CoachFigure` 动态示意图），共 18 个动画 key；5 张章节导图 + 18 张小节导图；内部 id `math-4`，入口 `src/subject-entries/g2s2-math.ts`。
 - 化学（高一下，必修第二册）：4 章 12 节（硫和氮、无机非金属材料、化学反应与能量、有机化合物、可持续发展），208 题（练习 176 + 单元过关 32，含 8 道多问综合题、56 道重点题型），5 个专用动画组件（8 个动画 key）+ 12 个通用例题精讲（48 页），4 张章节导图 + 12 张小节导图；内部 id `chemistry-2`，入口 `src/subject-entries/g1s2-chemistry.ts`。
+- 物理（高一下，人教版必修第二、三册）：9 章 44 节（必修二 4 章 22 节 + 必修三 5 章 22 节），559 题（练习 469 + 单元过关 90，含 155 道重点题型），88 个动画 key（含 `EmLab` / `EmCoach` / `EmFigure`），9 张章节导图 + 44 张小节导图；内部 id `physics-2`，入口 `src/subject-entries/g1s2-physics.ts`。
+- 物理（高二下，人教版选择性必修第二、三册）：10 章 41 节，531 题（练习 431 + 单元过关 100，含 164 道重点题型），41 个互动演示台 + 41 个例题精讲（共 123 页精讲、82 个动画 key），10 张章节导图 + 41 张小节导图；内部 id `physics-4`，入口 `src/subject-entries/g2s2-physics.ts`。
 - 物理（高二上，人教版选择性必修第一册）：4 章 27 节，321 题（练习 281 + 单元过关 40，含 17 道拔高多问综合题、81 道重点题型），27 个互动演示台 + 27 个例题精讲（共 81 页精讲、54 个动画 key），4 张章节导图 + 27 张小节导图；内部 id `physics-3`，入口 `src/subject-entries/g2s1-physics.ts`。
 - 生物（高一下，必修第二册《遗传与进化》）：6 章 18 节，366 题（练习 306 + 单元过关 60，含 18 道多问综合题、78 道重点题型），17 个专用动画组件（18 个动画 key）+ 18 个通用例题精讲（72 页），6 张章节导图 + 18 张小节导图；内部 id `biology-2`，入口 `src/subject-entries/g1s2-biology.ts`。
 - 生物（七年级上，人教版 2024）：7 章 20 节，411 题（练习 341 + 单元过关 70，含 21 道多问综合题、87 道重点题型），20 个专用交互动画组件 + `JuniorBioCoach`（20 节 × 4 页 = 80 页精讲），共 40 个动画 key；7 张章节导图 + 20 张小节导图；内部 id `junior-biology`，入口 `src/subject-entries/g7s1-biology.ts`。

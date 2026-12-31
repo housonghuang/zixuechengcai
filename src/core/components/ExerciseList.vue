@@ -68,6 +68,7 @@ const isMath = computed(
   () =>
     subjectId.value === 'math' ||
     subjectId.value === 'math-2' ||
+    subjectId.value === 'math-3' ||
     subjectId.value === 'junior-math' ||
     subjectId.value === 'junior-math-2' ||
     subjectId.value === 'junior-math-3' ||
@@ -88,6 +89,7 @@ const hasSymbolPad = computed(() =>
     'junior-physics-5',
     'math',
     'math-2',
+    'math-3',
     'junior-math',
     'junior-math-2',
     'junior-math-3',

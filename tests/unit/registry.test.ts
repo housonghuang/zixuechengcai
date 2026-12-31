@@ -30,6 +30,7 @@ describe('registry', () => {
       'physics-2',
       'chemistry-2',
       'biology-2',
+      'math-3',
       'primary-math',
       'primary-math-2',
       'junior-math',
@@ -63,6 +64,9 @@ describe('registry', () => {
     expect(getSubject('biology-2')?.name).toBe('生物')
     expect(getSubject('biology-2')?.chapters.every((c) => c.gradeId === 'g1s2')).toBe(true)
     expect(getSubject('biology-2')?.chapters).toHaveLength(6)
+    expect(getSubject('math-3')?.name).toBe('数学')
+    expect(getSubject('math-3')?.chapters.every((c) => c.gradeId === 'g2s1')).toBe(true)
+    expect(getSubject('math-3')?.chapters).toHaveLength(3)
     expect(getSubject('primary-math')?.name).toBe('数学')
     expect(getSubject('primary-math')?.chapters.every((c) => c.gradeId === 'g6s1')).toBe(true)
     expect(getSubject('primary-math-2')?.chapters.every((c) => c.gradeId === 'g6s2')).toBe(true)
@@ -140,12 +144,13 @@ describe('registry', () => {
     ])
     expect(getSubjectsForGrade('g9s1').map((s) => s.id)).toEqual(['junior-math-5', 'junior-physics-5', 'junior-chemistry'])
     expect(getSubjectsForGrade('g9s2').map((s) => s.id)).toEqual(['junior-math-6', 'junior-physics-5', 'junior-chemistry-2'])
+    expect(getSubjectsForGrade('g2s1').map((s) => s.id)).toEqual(['math-3'])
   })
 
   it('只返回有内容的年级', () => {
     const available = getAvailableGrades()
     expect(available.length).toBeGreaterThan(0)
-    expect(available.map((g) => g.id)).toEqual(expect.arrayContaining(['g1s1', 'g1s2', 'g6s1', 'g7s1', 'g7s2', 'g8s1', 'g8s2', 'g9s1', 'g9s2']))
+    expect(available.map((g) => g.id)).toEqual(expect.arrayContaining(['g1s1', 'g1s2', 'g2s1', 'g6s1', 'g7s1', 'g7s2', 'g8s1', 'g8s2', 'g9s1', 'g9s2']))
   })
 
   it('按学科和年级取章节', () => {
@@ -167,6 +172,10 @@ describe('registry', () => {
   })
 
   it('取章节与小节', () => {
+    expect(getChapter('math-3', 's1')?.title).toBe('第一章 空间向量与立体几何')
+    expect(getChaptersForGrade('math-3', 'g2s1')).toHaveLength(3)
+    expect(getLesson('math-3', 's1', 'space-vector-ops')?.title).toBe('空间向量及其运算')
+    expect(getLesson('math-3', 's3', 'ellipse')?.title).toContain('椭圆')
     expect(getChapter('math', 'm1')?.title).toContain('集合')
     expect(getChapter('math', 'missing')).toBeUndefined()
     expect(getChapter('biology', 'b1')?.title).toContain('走近细胞')

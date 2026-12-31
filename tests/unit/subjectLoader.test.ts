@@ -52,7 +52,7 @@ describe('subjectLoader', () => {
     expect(selectSubjectManifest(null, null, 'v1')).toBeNull()
   })
 
-  it('importSubjectsFromManifest 按固定顺序导入 16 个模块', async () => {
+  it('importSubjectsFromManifest 按固定顺序导入 17 个模块', async () => {
     const m = manifest('v2')
     const called: string[] = []
     const list = await importSubjectsFromManifest(m, async (key, url) => {
@@ -60,7 +60,7 @@ describe('subjectLoader', () => {
       return { default: fakeSubject(key) }
     })
     expect(list.map((s) => s.id)).toEqual([...SUBJECT_UNIT_KEYS])
-    expect(called).toHaveLength(16)
+    expect(called).toHaveLength(17)
     expect(called[0]).toBe(`g1s1/math:${m.units['g1s1/math'].url}`)
     expect(called[4]).toBe(`g1s2/math:${m.units['g1s2/math'].url}`)
     expect(called[5]).toBe(`g1s2/physics:${m.units['g1s2/physics'].url}`)
@@ -71,6 +71,7 @@ describe('subjectLoader', () => {
     expect(called[13]).toBe(`g7s2/biology:${m.units['g7s2/biology'].url}`)
     expect(called[14]).toBe(`g8s1/math:${m.units['g8s1/math'].url}`)
     expect(called[15]).toBe(`g8s2/math:${m.units['g8s2/math'].url}`)
+    expect(called[16]).toBe(`g9s1/math:${m.units['g9s1/math'].url}`)
   })
 
   it('importSubjectsFromManifest 默认导入器按清单 URL 动态导入模块', async () => {
@@ -80,7 +81,7 @@ describe('subjectLoader', () => {
     const m = manifest('v2')
     for (const key of SUBJECT_UNIT_KEYS) m.units[key] = unit(dataUrl)
     const list = await importSubjectsFromManifest(m)
-    expect(list).toHaveLength(16)
+    expect(list).toHaveLength(17)
     expect(list[0].id).toBe('dynamic')
   })
 
@@ -127,8 +128,8 @@ describe('subjectLoader', () => {
       version: 'v2'
     })
     expect(save).toHaveBeenCalledWith(remote)
-    expect(importer).toHaveBeenCalledTimes(16)
-    expect(list).toHaveLength(16)
+    expect(importer).toHaveBeenCalledTimes(17)
+    expect(list).toHaveLength(17)
   })
 
   it('loadProductionSubjects 远端版本不同且本机缓存匹配时使用本机缓存', async () => {

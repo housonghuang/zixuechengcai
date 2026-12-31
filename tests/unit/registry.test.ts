@@ -20,7 +20,7 @@ describe('registry', () => {
     await loadAllSubjects()
   })
 
-  it('注册了高中数学（高一上、高一下）、物理（高一上、高一下）、化学（高一上、高一下）、生物（高一上、高一下）、小学六年级数学、初一上下册数学、初一上下册生物和初二上下册数学', () => {
+  it('注册了高中数学（高一上、高一下）、物理（高一上、高一下）、化学（高一上、高一下）、生物（高一上、高一下）、小学六年级数学、初一上下册数学、初一上下册生物、初二上下册数学和初三上册数学', () => {
     expect(subjects.map((s) => s.id)).toEqual([
       'math',
       'physics',
@@ -37,7 +37,8 @@ describe('registry', () => {
       'junior-math-2',
       'junior-biology-2',
       'junior-math-3',
-      'junior-math-4'
+      'junior-math-4',
+      'junior-math-5'
     ])
     expect(getSubject('math')?.name).toBe('数学')
     expect(getSubject('biology')?.name).toBe('生物')
@@ -75,6 +76,9 @@ describe('registry', () => {
     expect(getSubject('junior-math-4')?.name).toBe('数学')
     expect(getSubject('junior-math-4')?.chapters.every((c) => c.gradeId === 'g8s2')).toBe(true)
     expect(getSubject('junior-math-4')?.chapters).toHaveLength(6)
+    expect(getSubject('junior-math-5')?.name).toBe('数学')
+    expect(getSubject('junior-math-5')?.chapters.every((c) => c.gradeId === 'g9s1')).toBe(true)
+    expect(getSubject('junior-math-5')?.chapters).toHaveLength(6)
   })
 
   it('gradeOf 缺省使用默认年级', () => {
@@ -94,12 +98,13 @@ describe('registry', () => {
     expect(getSubjectsForGrade('g7s2').map((s) => s.id)).toEqual(['junior-math-2', 'junior-biology-2'])
     expect(getSubjectsForGrade('g8s1').map((s) => s.id)).toEqual(['junior-math-3'])
     expect(getSubjectsForGrade('g8s2').map((s) => s.id)).toEqual(['junior-math-4'])
+    expect(getSubjectsForGrade('g9s1').map((s) => s.id)).toEqual(['junior-math-5'])
   })
 
   it('只返回有内容的年级', () => {
     const available = getAvailableGrades()
     expect(available.length).toBeGreaterThan(0)
-    expect(available.map((g) => g.id)).toEqual(expect.arrayContaining(['g1s1', 'g1s2', 'g6s1', 'g7s1', 'g7s2', 'g8s1', 'g8s2']))
+    expect(available.map((g) => g.id)).toEqual(expect.arrayContaining(['g1s1', 'g1s2', 'g6s1', 'g7s1', 'g7s2', 'g8s1', 'g8s2', 'g9s1']))
   })
 
   it('按学科和年级取章节', () => {
@@ -136,6 +141,9 @@ describe('registry', () => {
     expect(getChapter('junior-math-4', 'jm19')?.title).toBe('第十九章 二次根式')
     expect(getChaptersForGrade('junior-math-4', 'g8s2')).toHaveLength(6)
     expect(getLesson('junior-math-4', 'jm20', 'j4-pythagoras-theorem')?.title).toBe('勾股定理')
+    expect(getChapter('junior-math-5', 'jm25')?.title).toBe('第二十五章 一元二次方程')
+    expect(getChaptersForGrade('junior-math-5', 'g9s1')).toHaveLength(6)
+    expect(getLesson('junior-math-5', 'jm27', 'j5-inverse-concept')?.title).toBe('反比例函数的概念')
     expect(getLesson('math', 'm1', 'sets')?.title).toBe('集合的概念与表示')
     expect(getLesson('biology', 'b1', 'cell-unit')?.title).toBe('细胞是生命活动的基本单位')
     expect(getChapter('biology-2', 'h1')?.title).toContain('遗传因子的发现')

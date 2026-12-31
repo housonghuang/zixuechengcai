@@ -17,21 +17,31 @@ export function gradeOf(chapter: Chapter): string {
   return chapter.gradeId ?? DEFAULT_GRADE
 }
 
+/** 章节所属的全部年级/学期：优先 gradeIds，否则取 gradeId */
+export function chapterGrades(chapter: Chapter): string[] {
+  return chapter.gradeIds?.length ? chapter.gradeIds : [gradeOf(chapter)]
+}
+
+/** 章节是否出现在指定年级/学期（支持跨年级的全一册） */
+export function chapterInGrade(chapter: Chapter, gradeId: string): boolean {
+  return chapterGrades(chapter).includes(gradeId)
+}
+
 /** 某个年级/学期下有内容的学科 */
 export function getSubjectsForGrade(gradeId: string): Subject[] {
-  return subjects.filter((s) => s.chapters.some((c) => gradeOf(c) === gradeId))
+  return subjects.filter((s) => s.chapters.some((c) => chapterInGrade(c, gradeId)))
 }
 
 /** 只返回有内容的年级/学期 */
 export function getAvailableGrades(): Grade[] {
   return grades.filter((g) =>
-    subjects.some((s) => s.chapters.some((c) => gradeOf(c) === g.id))
+    subjects.some((s) => s.chapters.some((c) => chapterInGrade(c, g.id)))
   )
 }
 
 /** 某个学科在指定年级/学期下的章节 */
 export function getChaptersForGrade(subjectId: string, gradeId: string): Chapter[] {
-  return getSubject(subjectId)?.chapters.filter((c) => gradeOf(c) === gradeId) ?? []
+  return getSubject(subjectId)?.chapters.filter((c) => chapterInGrade(c, gradeId)) ?? []
 }
 
 export function getChapter(subjectId: string, chapterId: string) {

@@ -1,0 +1,384 @@
+/* 初中物理（九年级全一册）：动画、交互实验台与例题精讲专属覆盖 */
+
+.player.p9-lab,
+.player.p9-coach,
+.p9-topic-coach .p9-topic-figure {
+  --p9-bg: #0f172a;
+  --p9-panel: #1e293b;
+  --p9-panel2: #0b1220;
+  --p9-border: #334155;
+  --p9-text: #e2e8f0;
+  --p9-muted: #94a3b8;
+  --p9-blue: #60a5fa;
+  --p9-amber: #fbbf24;
+  --p9-green: #34d399;
+  --p9-red: #f87171;
+  --p9-purple: #c084fc;
+  --p9-white: #f8fafc;
+}
+
+.player.p9-lab {
+  background: var(--p9-panel);
+  border: 1px solid var(--p9-border);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 20px 0;
+  color: var(--p9-text);
+}
+
+.p9-lab .head {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.p9-lab .title {
+  color: var(--p9-blue);
+  font-weight: 700;
+  font-size: 15px;
+}
+.p9-lab .sub {
+  color: var(--p9-muted);
+  font-size: 12px;
+}
+.p9-lab .picks,
+.p9-topic-figure .picks {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+}
+.p9-lab .picks button,
+.p9-topic-figure .picks button {
+  background: var(--p9-panel2);
+  border: 1px solid var(--p9-border);
+  color: var(--p9-muted);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.p9-lab .picks button.on,
+.p9-lab .picks button:hover,
+.p9-topic-figure .picks button.on,
+.p9-topic-figure .picks button:hover {
+  background: #172554;
+  border-color: var(--p9-blue);
+  color: #bfdbfe;
+  font-weight: 700;
+}
+.p9-lab .picks button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.p9-lab .lab-stage {
+  margin-top: 10px;
+}
+.p9-lab .lab-stage svg,
+.p9-topic-figure .lab-stage svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.lab-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.p9-lab .lab-bg,
+.p9-topic-figure .lab-bg {
+  fill: var(--p9-bg);
+  stroke: var(--p9-border);
+}
+.p9-lab .lab-panel-fill,
+.p9-topic-figure .lab-panel-fill {
+  fill: var(--p9-panel);
+  stroke: var(--p9-border);
+}
+.p9-lab .lab-panel-stroke,
+.p9-topic-figure .lab-panel-stroke {
+  stroke: var(--p9-border);
+  fill: none;
+}
+.p9-lab .lab-axis,
+.p9-topic-figure .lab-axis {
+  fill: none;
+  stroke: var(--p9-muted);
+}
+.p9-lab .lab-text,
+.p9-topic-figure .lab-text {
+  fill: var(--p9-text);
+}
+.p9-lab .lab-text-stroke,
+.p9-topic-figure .lab-text-stroke {
+  stroke: var(--p9-text);
+  fill: none;
+}
+.p9-lab .lab-muted,
+.p9-topic-figure .lab-muted {
+  fill: var(--p9-muted);
+}
+.p9-lab .lab-muted-fill,
+.p9-topic-figure .lab-muted-fill {
+  fill: var(--p9-muted);
+}
+.p9-lab .lab-blue,
+.p9-topic-figure .lab-blue {
+  fill: var(--p9-blue);
+}
+.p9-lab .lab-blue-fill,
+.p9-topic-figure .lab-blue-fill {
+  fill: var(--p9-blue);
+}
+.p9-lab .lab-blue-stroke,
+.p9-topic-figure .lab-blue-stroke {
+  fill: none;
+  stroke: var(--p9-blue);
+}
+.p9-lab .lab-amber,
+.p9-topic-figure .lab-amber {
+  fill: var(--p9-amber);
+}
+.p9-lab .lab-amber-fill,
+.p9-topic-figure .lab-amber-fill {
+  fill: var(--p9-amber);
+}
+.p9-lab .lab-amber-stroke,
+.p9-topic-figure .lab-amber-stroke {
+  fill: none;
+  stroke: var(--p9-amber);
+}
+.p9-lab .lab-green,
+.p9-topic-figure .lab-green {
+  fill: var(--p9-green);
+}
+.p9-lab .lab-green-fill,
+.p9-topic-figure .lab-green-fill {
+  fill: var(--p9-green);
+}
+.p9-lab .lab-green-stroke,
+.p9-topic-figure .lab-green-stroke {
+  fill: none;
+  stroke: var(--p9-green);
+}
+.p9-lab .lab-red,
+.p9-topic-figure .lab-red {
+  fill: var(--p9-red);
+}
+.p9-lab .lab-red-fill,
+.p9-topic-figure .lab-red-fill {
+  fill: var(--p9-red);
+}
+.p9-lab .lab-red-stroke,
+.p9-topic-figure .lab-red-stroke {
+  fill: none;
+  stroke: var(--p9-red);
+}
+.p9-lab .lab-purple,
+.p9-topic-figure .lab-purple {
+  fill: var(--p9-purple);
+}
+.p9-lab .lab-purple-fill,
+.p9-topic-figure .lab-purple-fill {
+  fill: var(--p9-purple);
+}
+.p9-lab .lab-purple-stroke,
+.p9-topic-figure .lab-purple-stroke {
+  fill: none;
+  stroke: var(--p9-purple);
+}
+.p9-lab .readout,
+.p9-topic-figure .readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.p9-lab .readout span,
+.p9-topic-figure .readout span {
+  background: var(--p9-panel2);
+  border: 1px solid var(--p9-border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  color: var(--p9-text);
+  font-family: Consolas, 'Courier New', monospace;
+  line-height: 1.6;
+}
+.p9-lab .sliders,
+.p9-topic-figure .sliders {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.p9-lab .sliders label,
+.p9-topic-figure .sliders label {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 10px;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--p9-text);
+  font-family: Consolas, 'Courier New', monospace;
+}
+.p9-lab .sliders input[type='range'],
+.p9-topic-figure .sliders input[type='range'] {
+  accent-color: var(--p9-blue);
+  width: 100%;
+}
+.p9-topic-figure .topic-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--p9-muted);
+}
+
+/* 专题精讲内的交互图 */
+.p9-topic-coach .topic-diagram {
+  border: 1px solid var(--p9-border);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--p9-panel2);
+}
+.p9-topic-coach .p9-topic-figure {
+  color: var(--p9-text);
+}
+.p9-topic-coach .p9-topic-figure .lab-stage {
+  margin-top: 8px;
+}
+.p9-topic-coach .p9-topic-figure .readout span {
+  font-size: 12px;
+}
+
+/* 浅色主题：统一变量 + 关键组件兜底 */
+.app-root.theme-light .player.p9-lab,
+.app-root.theme-light .player.p9-coach,
+.app-root.theme-light .p9-topic-coach .p9-topic-figure {
+  --p9-bg: #ffffff;
+  --p9-panel: #f8fafc;
+  --p9-panel2: #f1f5f9;
+  --p9-border: #cbd5e1;
+  --p9-text: #1e293b;
+  --p9-muted: #64748b;
+  --p9-blue: #2563eb;
+  --p9-amber: #b45309;
+  --p9-green: #047857;
+  --p9-red: #b91c1c;
+  --p9-purple: #7e22ce;
+  --p9-white: #ffffff;
+}
+.app-root.theme-light .player.p9-lab {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.p9-lab .title {
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.p9-lab .sub,
+.app-root.theme-light .p9-topic-figure .topic-hint {
+  color: #64748b !important;
+}
+.app-root.theme-light .player.p9-lab .picks button,
+.app-root.theme-light .p9-topic-coach .p9-topic-figure .picks button {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+.app-root.theme-light .player.p9-lab .picks button.on,
+.app-root.theme-light .p9-topic-coach .p9-topic-figure .picks button.on {
+  background: #dbeafe !important;
+  border-color: #2563eb !important;
+  color: #1d4ed8 !important;
+}
+.app-root.theme-light .player.p9-lab .readout span,
+.app-root.theme-light .p9-topic-coach .p9-topic-figure .readout span {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.p9-lab .sliders label,
+.app-root.theme-light .p9-topic-coach .p9-topic-figure .sliders label {
+  color: #1e293b !important;
+}
+.app-root.theme-light .p9-topic-coach .topic-diagram {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.p9-lab svg text,
+.app-root.theme-light .p9-topic-coach .p9-topic-figure svg text {
+  /* 具体 fill 由 .lab-* class 控制，此处只保证默认文字可见 */
+}
+
+/* 通用例题精讲（LessonCoach / TopicCoach）浅色兜底 */
+.app-root.theme-light .player.p9-coach .lc-diagram-body {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+.app-root.theme-light .player.p9-coach .lc-diagram-body svg,
+.app-root.theme-light .player.p9-coach .lc-diagram-body .lc-bg {
+  background: #ffffff !important;
+  fill: #ffffff !important;
+}
+.app-root.theme-light .player.p9-coach .lc-diagram-body .lc-panel {
+  fill: #f8fafc !important;
+  stroke: #cbd5e1 !important;
+}
+.app-root.theme-light .player.p9-coach .lc-diagram-body .lc-text {
+  fill: #1e293b !important;
+}
+.app-root.theme-light .player.p9-coach .lc-diagram-body .lc-muted {
+  fill: #64748b !important;
+}
+.app-root.theme-light .player.p9-coach .lc-diagram-body .lc-axis {
+  stroke: #64748b !important;
+}
+.app-root.theme-light .player.p9-coach .lc-progress {
+  background: #e2e8f0 !important;
+}
+.app-root.theme-light .player.p9-coach .lc-progress i {
+  background: #2563eb !important;
+}
+.app-root.theme-light .player.p9-coach .lc-step-readout {
+  color: #475569 !important;
+}
+.app-root.theme-light .player.p9-coach .formula {
+  background: #eff6ff !important;
+  color: #1e3a8a !important;
+  border-left-color: #2563eb !important;
+}
+.app-root.theme-light .player.p9-coach .row {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+.app-root.theme-light .player.p9-coach .row b {
+  color: #b45309 !important;
+}
+.app-root.theme-light .player.p9-coach .row.ok {
+  border-color: #059669 !important;
+  background: #ecfdf5 !important;
+}
+.app-root.theme-light .player.p9-coach .row.bad {
+  border-color: #dc2626 !important;
+  background: #fef2f2 !important;
+}
+.app-root.theme-light .player.p9-coach .row.method {
+  border-color: #2563eb !important;
+  background: #eff6ff !important;
+}
+.app-root.theme-light .player.p9-coach .step {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #475569 !important;
+}
+
+@media (max-width: 640px) {
+  .player.p9-lab .sliders label,
+  .p9-topic-figure .sliders label {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

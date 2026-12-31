@@ -27,6 +27,8 @@ export interface Chapter {
   lessons: Lesson[]
   /** 所属年级/学期，如 g1s1；缺省视为高一上 */
   gradeId?: string
+  /** 同时出现在多个年级/学期（如九年级全一册物理），优先于 gradeId 用于筛选 */
+  gradeIds?: string[]
   /** 章节思维导图（Markdown 大纲） */
   mindmap?: string
   /** 单元过关练习 */

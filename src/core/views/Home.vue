@@ -141,7 +141,7 @@ function selectSubject(id: string) {
         </div>
         <p class="desc">{{ s.description }}</p>
         <div class="meta">
-          {{ s.chapters.filter((c) => (c.gradeId ?? DEFAULT_GRADE) === selectedGrade).length }} 章 →
+          {{ s.chapters.filter((c) => (c.gradeIds?.length ? c.gradeIds.includes(selectedGrade) : (c.gradeId ?? DEFAULT_GRADE) === selectedGrade)).length }} 章 →
         </div>
       </RouterLink>
     </div>

@@ -68,7 +68,8 @@ export const PAPER_SPECS: Record<string, PaperSpec> = {
   'junior-math-5': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 },
   'junior-math-6': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 },
   'junior-physics-3': { total: 21, basic: 8, medium: 9, hard: 4, shorts: 3, durationSec: 80 * 60 },
-  'junior-physics-4': { total: 21, basic: 8, medium: 9, hard: 4, shorts: 3, durationSec: 80 * 60 }
+  'junior-physics-4': { total: 21, basic: 8, medium: 9, hard: 4, shorts: 3, durationSec: 80 * 60 },
+  'junior-physics-5': { total: 21, basic: 8, medium: 9, hard: 4, shorts: 3, durationSec: 80 * 60 }
 }
 
 export const DEFAULT_PAPER_SPEC: PaperSpec = {
@@ -233,7 +234,37 @@ const JUNIOR_PHYSICS_EXPERIMENT_LESSONS = new Set([
   'p8-lever',
   'p8-pulley',
   'p8-mechanical-efficiency',
-  'p8-simple-machine-topic'
+  'p8-simple-machine-topic',
+  'p9-molecular-heat',
+  'p9-specific-heat',
+  'p9-internal-topic',
+  'p9-heat-engine',
+  'p9-energy-conservation',
+  'p9-heat-use-topic',
+  'p9-charge-current',
+  'p9-series-parallel',
+  'p9-circuit-topic',
+  'p9-voltage',
+  'p9-resistance-rheostat',
+  'p9-voltage-resistance-topic',
+  'p9-ohm-law',
+  'p9-measure-resistance',
+  'p9-ohm-topic',
+  'p9-electric-power',
+  'p9-joule-law',
+  'p9-power-topic',
+  'p9-home-circuit',
+  'p9-safety-electric',
+  'p9-life-electric-topic',
+  'p9-magnetism',
+  'p9-electromagnetic',
+  'p9-magnet-topic',
+  'p9-phone-wave',
+  'p9-broadcast-info',
+  'p9-info-topic',
+  'p9-energy',
+  'p9-solar-sustain',
+  'p9-energy-topic'
 ])
 
 /** 初中物理八上/八下（广东中考口径）：单选 10×3 + 填空 6×4 + 实验 2×12 + 计算 3×（8/7/7），共 100 分 / 80 分钟 */
@@ -595,6 +626,7 @@ export function buildFullPaper(subject: Subject): FullPaper {
   if (subject.id === 'physics-2') return buildPhysicsPaper(all, 'physics-2')
   if (subject.id === 'junior-physics-3') return buildJuniorPhysicsPaper(all)
   if (subject.id === 'junior-physics-4') return buildJuniorPhysicsPaper(all, 'junior-physics-4')
+  if (subject.id === 'junior-physics-5') return buildJuniorPhysicsPaper(all, 'junior-physics-5')
   if (subject.id === 'chemistry') return buildChemistryPaper(all)
   if (subject.id === 'chemistry-2') return buildChemistryPaper(all, 'chemistry-2')
   if (subject.id === 'junior-chemistry') return buildJuniorChemistryPaper(all)

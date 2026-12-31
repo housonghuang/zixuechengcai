@@ -18,7 +18,7 @@ const isPrimary = computed(
 const isJunior = computed(
   () => subjectId.value === 'junior-math' || subjectId.value === 'junior-math-2' || subjectId.value === 'junior-math-3' || subjectId.value === 'junior-math-4' || subjectId.value === 'junior-math-5' || subjectId.value === 'junior-math-6'
 )
-const isJuniorPhysics = computed(() => subjectId.value === 'junior-physics-3' || subjectId.value === 'junior-physics-4')
+const isJuniorPhysics = computed(() => subjectId.value === 'junior-physics-3' || subjectId.value === 'junior-physics-4' || subjectId.value === 'junior-physics-5')
 const subject = computed(() => getSubject(subjectId.value))
 const spec = computed(() => getPaperSpec(subjectId.value))
 

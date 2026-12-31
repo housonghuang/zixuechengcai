@@ -44,6 +44,7 @@ describe('registry', () => {
       'junior-biology-4',
       'junior-math-5',
       'junior-math-6',
+      'junior-physics-5',
       'junior-chemistry',
       'junior-chemistry-2'
     ])
@@ -101,6 +102,9 @@ describe('registry', () => {
     expect(getSubject('junior-math-6')?.name).toBe('数学')
     expect(getSubject('junior-math-6')?.chapters.every((c) => c.gradeId === 'g9s2')).toBe(true)
     expect(getSubject('junior-math-6')?.chapters).toHaveLength(4)
+    expect(getSubject('junior-physics-5')?.name).toBe('物理')
+    expect(getSubject('junior-physics-5')?.chapters).toHaveLength(10)
+    expect(getSubject('junior-physics-5')?.chapters.every((c) => c.gradeIds?.includes('g9s1') && c.gradeIds?.includes('g9s2'))).toBe(true)
     expect(getSubject('junior-chemistry')?.name).toBe('化学')
     expect(getSubject('junior-chemistry')?.chapters.every((c) => c.gradeId === 'g9s1')).toBe(true)
     expect(getSubject('junior-chemistry')?.chapters).toHaveLength(8)
@@ -134,8 +138,8 @@ describe('registry', () => {
       'junior-physics-4',
       'junior-biology-4'
     ])
-    expect(getSubjectsForGrade('g9s1').map((s) => s.id)).toEqual(['junior-math-5', 'junior-chemistry'])
-    expect(getSubjectsForGrade('g9s2').map((s) => s.id)).toEqual(['junior-math-6', 'junior-chemistry-2'])
+    expect(getSubjectsForGrade('g9s1').map((s) => s.id)).toEqual(['junior-math-5', 'junior-physics-5', 'junior-chemistry'])
+    expect(getSubjectsForGrade('g9s2').map((s) => s.id)).toEqual(['junior-math-6', 'junior-physics-5', 'junior-chemistry-2'])
   })
 
   it('只返回有内容的年级', () => {
@@ -194,6 +198,10 @@ describe('registry', () => {
     expect(getChapter('junior-math-6', 'jm31')?.title).toBe('第三十一章 相似')
     expect(getChaptersForGrade('junior-math-6', 'g9s2')).toHaveLength(4)
     expect(getLesson('junior-math-6', 'jm31', 'j6-similar-judge')?.title).toBe('相似三角形的判定')
+    expect(getChapter('junior-physics-5', 'p9c1')?.title).toBe('第十三章 内能')
+    expect(getChaptersForGrade('junior-physics-5', 'g9s1')).toHaveLength(10)
+    expect(getChaptersForGrade('junior-physics-5', 'g9s2')).toHaveLength(10)
+    expect(getLesson('junior-physics-5', 'p9c5', 'p9-ohm-law')?.title).toContain('欧姆定律')
     expect(getChapter('junior-chemistry', 'jc9-6')?.title).toBe('第六单元 碳和碳的氧化物')
     expect(getChaptersForGrade('junior-chemistry', 'g9s1')).toHaveLength(8)
     expect(getLesson('junior-chemistry', 'jc9-6', 'jc9-carbon-oxide')?.title).toBe('碳的氧化物')

@@ -49,6 +49,7 @@ export const PAPER_SPECS: Record<string, PaperSpec> = {
   'physics-2': { total: 17, basic: 5, medium: 8, hard: 4, shorts: 3, durationSec: 90 * 60 },
   chemistry: { total: 15, basic: 5, medium: 7, hard: 3, shorts: 3, durationSec: 75 * 60 },
   'chemistry-2': { total: 15, basic: 5, medium: 7, hard: 3, shorts: 3, durationSec: 75 * 60 },
+  'junior-chemistry': { total: 22, basic: 8, medium: 11, hard: 3, shorts: 3, durationSec: 60 * 60 },
   biology: { total: 16, basic: 4, medium: 8, hard: 4, shorts: 4, durationSec: 75 * 60 },
   'biology-2': { total: 16, basic: 4, medium: 8, hard: 4, shorts: 4, durationSec: 75 * 60 },
   math: { total: 19, basic: 5, medium: 8, hard: 6, shorts: 5, durationSec: 120 * 60 },
@@ -348,6 +349,51 @@ function buildChemistryPaper(all: Tagged[], subjectId = 'chemistry'): FullPaper 
   return { sections, spec: getPaperSpec(subjectId), durationSec: getPaperSpec(subjectId).durationSec }
 }
 
+/** 初中化学（广东中考口径）：单选 15×3 + 填空 4×4 + 非选择综合 3×13 = 100 分 / 60 分钟 */
+function buildJuniorChemistryPaper(all: Tagged[], subjectId = 'junior-chemistry'): FullPaper {
+  const used = new Set<string>()
+  const singleBasic = pick(all, used, (t) => isSingle(t) && byDiff(t, 1), 7)
+  let singleMedium = pick(all, used, (t) => isSingle(t) && byDiff(t, 2), 8)
+  if (singleMedium.length < 8) {
+    singleMedium = [...singleMedium, ...pick(all, used, isSingle, 8 - singleMedium.length)]
+  }
+  let fill = [
+    ...pick(all, used, (t) => isFill(t) && byDiff(t, 2), 2),
+    ...pick(all, used, (t) => isFill(t) && byDiff(t, 1), 2)
+  ]
+  if (fill.length < 4) fill = [...fill, ...pick(all, used, isFill, 4 - fill.length)]
+  let short = pick(all, used, (t) => isMultiPartShort(t) && byDiff(t, 3), 3)
+  if (short.length < 3) short = [...short, ...pick(all, used, isMultiPartShort, 3 - short.length)]
+  if (short.length < 3) short = [...short, ...pick(all, used, (t) => t.ex.type === 'short', 3 - short.length)]
+
+  const single = [...singleBasic, ...singleMedium]
+  const sections: PaperSection[] = [
+    {
+      id: 'single',
+      title: '一、单项选择题',
+      instruction: `共 ${single.length} 题，每题 3 分，共 ${single.length * 3} 分`,
+      pointsPer: 3,
+      exercises: single
+    },
+    {
+      id: 'fill',
+      title: '二、填空题',
+      instruction: `共 ${fill.length} 题，每题 4 分，共 ${fill.length * 4} 分`,
+      pointsPer: 4,
+      exercises: fill
+    },
+    {
+      id: 'short',
+      title: '三、实验探究与计算题',
+      instruction: `共 ${short.length} 题，每题 13 分，共 ${short.length * 13} 分`,
+      pointsPer: 13,
+      exercises: short
+    }
+  ]
+
+  return { sections, spec: getPaperSpec(subjectId), durationSec: getPaperSpec(subjectId).durationSec }
+}
+
 function buildBiologyPaper(all: Tagged[], subjectId = 'biology'): FullPaper {
   const used = new Set<string>()
 
@@ -550,6 +596,7 @@ export function buildFullPaper(subject: Subject): FullPaper {
   if (subject.id === 'junior-physics-4') return buildJuniorPhysicsPaper(all, 'junior-physics-4')
   if (subject.id === 'chemistry') return buildChemistryPaper(all)
   if (subject.id === 'chemistry-2') return buildChemistryPaper(all, 'chemistry-2')
+  if (subject.id === 'junior-chemistry') return buildJuniorChemistryPaper(all)
   if (subject.id === 'biology') return buildBiologyPaper(all)
   if (subject.id === 'biology-2') return buildBiologyPaper(all, 'biology-2')
   if (subject.id === 'junior-biology') return buildBiologyPaper(all, 'junior-biology')
@@ -801,6 +848,7 @@ export function buildUnitPaper(subject: Subject, chapter: Chapter): Paper | null
   if (
     subject.id === 'chemistry' ||
     subject.id === 'chemistry-2' ||
+    subject.id === 'junior-chemistry' ||
     subject.id === 'biology' ||
     subject.id === 'biology-2' ||
     subject.id === 'junior-biology' ||

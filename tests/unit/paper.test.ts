@@ -90,6 +90,9 @@ describe('paper specs', () => {
     expect(getPaperSpec('junior-math-6')).toEqual(PAPER_SPECS['junior-math-2'])
     expect(getPaperSpec('junior-math-6').total).toBe(22)
     expect(getPaperSpec('junior-math-6').durationSec).toBe(120 * 60)
+    expect(getPaperSpec('junior-chemistry')).toEqual(PAPER_SPECS['junior-chemistry'])
+    expect(getPaperSpec('junior-chemistry').total).toBe(22)
+    expect(getPaperSpec('junior-chemistry').durationSec).toBe(60 * 60)
     expect(getPaperSpec('history')).toEqual(DEFAULT_PAPER_SPEC)
   })
 })
@@ -142,6 +145,28 @@ describe('buildFullPaper', () => {
     expect(paper.sections[0].exercises).toHaveLength(10)
     expect(paper.sections[1].exercises).toHaveLength(5)
     expect(paper.durationSec).toBe(75 * 60)
+  })
+
+  it('初三化学整卷按广东中考口径分单选/填空/实验与计算三部分，满分 100 分', () => {
+    const exercises: Record<string, Exercise[]> = {
+      l1: [
+        ...Array.from({ length: 8 }, (_, i) => ex(`s1-${i}`, 'single', 1)),
+        ...Array.from({ length: 9 }, (_, i) => ex(`s2-${i}`, 'single', 2)),
+        ...Array.from({ length: 5 }, (_, i) => ex(`f-${i}`, 'fill', 2)),
+        ...Array.from({ length: 4 }, (_, i) => short(`c-${i}`, 3))
+      ]
+    }
+    const paper = buildFullPaper(subject('junior-chemistry', exercises))
+    expect(paper.sections.map((s) => s.id)).toEqual(['single', 'fill', 'short'])
+    expect(paper.sections[0].exercises).toHaveLength(15)
+    expect(paper.sections[1].exercises).toHaveLength(4)
+    expect(paper.sections[2].exercises).toHaveLength(3)
+    expect(paper.durationSec).toBe(60 * 60)
+    const total = paper.sections.reduce(
+      (sum, s) => sum + s.exercises.reduce((n, _e, i) => n + (s.points?.[i] ?? s.pointsPer), 0),
+      0
+    )
+    expect(total).toBe(100)
   })
 
   it('数学整卷包含选择/多选/填空/解答，解答题使用逐题分值', () => {

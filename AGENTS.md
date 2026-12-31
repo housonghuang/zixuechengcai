@@ -30,6 +30,7 @@
 | 生物 | 八年级下（g8s2） | `junior-biology-4` | `src/subjects/junior-biology-4/` | `src/subjects/junior-biology-4/AGENTS.md` |
 | 初中数学 | 八年级下（g8s2） | `junior-math-4` | `src/subjects/junior-math-4/` | `src/subjects/junior-math-4/AGENTS.md` |
 | 初中物理 | 八年级下（g8s2） | `junior-physics-4` | `src/subjects/junior-physics-4/` | `src/subjects/junior-physics-4/AGENTS.md` |
+| 化学 | 九年级上（g9s1） | `junior-chemistry` | `src/subjects/junior-chemistry/` | `src/subjects/junior-chemistry/AGENTS.md` |
 | 初中数学 | 九年级上（g9s1） | `junior-math-5` | `src/subjects/junior-math-5/` | `src/subjects/junior-math-5/AGENTS.md` |
 | 初中数学 | 九年级下（g9s2） | `junior-math-6` | `src/subjects/junior-math-6/` | `src/subjects/junior-math-6/AGENTS.md` |
 
@@ -44,7 +45,7 @@
 **自学成才**（仓库名 `zixuechengcai`）是一个面向小学、初中到高中的**多学科可视化学习资料站**。
 
 - 使用者：家长在 PC 上制作内容，孩子在 **iPad** 上阅读、做题。
-- 当前内容：**高中数学（高一上、高一下）、高中物理（高一上、高一下）、高中化学（高一上、高一下）、高中生物（高一上、高一下）、小学六年级数学、初中七年级上下册（初一）数学、八年级上下册（初二）数学、九年级上下册（初三）数学、七年级上下册生物、八年级上下册生物、八年级上下册物理**。
+- 当前内容：**高中数学（高一上、高一下）、高中物理（高一上、高一下）、高中化学（高一上、高一下）、高中生物（高一上、高一下）、小学六年级数学、初中七年级上下册（初一）数学、八年级上下册（初二）数学、九年级上下册（初三）数学、九年级上册化学、七年级上下册生物、八年级上下册生物、八年级上下册物理**。
 - 形态：静态站点 + PWA，可“添加到主屏幕”当 App 用。
 - 长期计划：错题间隔复习、更多真题/流程题、学习统计，可能引入后端同步（目前练习与记录均为本地）。
 - 各学科章节/题量/动画数量/当前状态见各学科目录的 `AGENTS.md`。
@@ -216,7 +217,8 @@ src/
 │  ├─ junior-math-4/            # 初中八年级下册数学（g8s2）
 │  ├─ junior-physics-4/         # 初中八年级下册物理（g8s2）
 │  ├─ junior-math-5/            # 初中九年级上册数学（g9s1）
-│  └─ junior-math-6/            # 初中九年级下册数学（g9s2）
+│  ├─ junior-math-6/            # 初中九年级下册数学（g9s2）
+│  └─ junior-chemistry/         # 初中九年级上册化学（g9s1）
 ├─ router/index.ts
 ├─ App.vue                      # 侧边栏 + 主内容
 ├─ main.ts
@@ -251,8 +253,9 @@ src/
 
 ### 6.1 内容定位
 
-- 教材：**人教版高中数学必修第一册、物理必修第一册、化学必修第一册、化学必修第二册、生物必修第一册《分子与细胞》、生物必修第二册《遗传与进化》；人教版（2024 审定）小学数学六年级上册、下册；人教版（2024）初中数学七年级上册、下册、八年级上册；人教版（2024）初中生物七年级上册、下册、八年级上册、下册**。
+- 教材：**人教版高中数学必修第一册、物理必修第一册、化学必修第一册、化学必修第二册、生物必修第一册《分子与细胞》、生物必修第二册《遗传与进化》；人教版（2024 审定）小学数学六年级上册、下册；人教版（2024）初中数学七年级上册、下册、八年级上册；人教版（2024）初中生物七年级上册、下册、八年级上册、下册；人教版（2024）初中化学九年级上册**。
 - **高考命题卷别**：广东省高考数学使用全国卷（新课标Ⅰ卷），物理、化学、生物使用广东卷；编写、改编高考题型与“高考常考”时，数学优先参考全国卷，物理、化学、生物优先参考广东卷，并确保素材来源标注准确。
+- **中考命题口径**：初中内容以广东省中考及广州、深圳中考题型为主，兼顾广东各地市模拟与广州、深圳名校期中期末；编写、改编时使用「中考常考」「广东中考题型改编」等标注，不虚构具体年份、学校或原题，不使用「高考」字样。
 - 每节结构统一为：
 
 ```md
@@ -409,7 +412,7 @@ src/
 - 可访问性：全局样式已包含 `prefers-reduced-motion` 处理，新增动画应尽量兼容。
 - **双主题是硬性要求**：所有新增或改动的动画、图像、说明文字都必须同时检查深色与浅色主题。深色主题使用组件内的深色硬编码，浅色主题必须补充 `.app-root.theme-light` 覆盖（`!important`），为所有深色面板、公式列表、步骤条、读数、滑块标签、参数标签和 SVG 底色兜底，确保浅色下不残留深色块、文字对比度足够。**样式按“公共 + 学期学科”拆分**：
   - 公共外壳、通用 `.player` 面板、通用精讲/推导面板类（`.qbox`、`.qtitle`、`.formulas`、`.f-line`、`.step.active`、`.readout span`、`.sliders label`、`.picks button`、`.row` 等）、`.speed-control` 等放在 `src/theme-light.css`，新增组件复用这些类时无需重复编写；
-  - 学科专属的浅色/动画覆盖只写到该学期学科自己的 css：`src/subjects/<学科>/anim/<文件名>.css`（当前 22 个学期学科各一个，统一在 `src/main.ts` 中紧跟 `theme-light.css` 之后导入），**不要再往 `src/theme-light.css` 追加学科专属规则**；新增自定义类名必须补到对应学科 css。
+  - 学科专属的浅色/动画覆盖只写到该学期学科自己的 css：`src/subjects/<学科>/anim/<文件名>.css`（当前 23 个学期学科各一个，统一在 `src/main.ts` 中紧跟 `theme-light.css` 之后导入），**不要再往 `src/theme-light.css` 追加学科专属规则**；新增自定义类名必须补到对应学科 css。
 - 学科专属的动画/图像规范（数学函数图像、化学准确性、物理实验等）见对应学科 `AGENTS.md`。
 
 ---
@@ -425,7 +428,7 @@ src/
 - 浅色主题：
   - 通过 `html.theme-light` + `.app-root.theme-light` 启用；
   - 公共样式（页面背景、侧栏、卡片、输入框、练习标签/选项、错题本、搜索、帮助页、思维导图、通用播放器/精讲面板类）在 `src/theme-light.css`；
-  - 各学期学科动画/组件专属覆盖在各自目录的 css 文件：`math/anim/math.css`、`math-2/anim/math2.css`、`physics/anim/physics.css`、`physics-2/anim/physics2.css`、`chemistry/anim/chemistry.css`、`chemistry-2/anim/chemistry2.css`、`biology/anim/biology.css`、`biology-2/anim/biology2.css`、`primary-math/anim/primary-math.css`、`primary-math-2/anim/primary-math2.css`、`junior-math/anim/junior-math.css`、`junior-biology/anim/junior-biology.css`、`junior-math-2/anim/junior-math2.css`、`junior-biology-2/anim/junior-biology-2.css`、`junior-math-3/anim/junior-math3.css`、`junior-physics-3/anim/junior-physics3.css`、`junior-biology-3/anim/junior-biology-3.css`、`junior-math-4/anim/junior-math4.css`、`junior-physics-4/anim/junior-physics4.css`、`junior-biology-4/anim/junior-biology-4.css`、`junior-math-5/anim/junior-math5.css`、`junior-math-6/anim/junior-math6.css`，由 `src/main.ts` 在公共样式之后导入；
+  - 各学期学科动画/组件专属覆盖在各自目录的 css 文件：`math/anim/math.css`、`math-2/anim/math2.css`、`physics/anim/physics.css`、`physics-2/anim/physics2.css`、`chemistry/anim/chemistry.css`、`chemistry-2/anim/chemistry2.css`、`biology/anim/biology.css`、`biology-2/anim/biology2.css`、`primary-math/anim/primary-math.css`、`primary-math-2/anim/primary-math2.css`、`junior-math/anim/junior-math.css`、`junior-biology/anim/junior-biology.css`、`junior-math-2/anim/junior-math2.css`、`junior-biology-2/anim/junior-biology-2.css`、`junior-math-3/anim/junior-math3.css`、`junior-physics-3/anim/junior-physics3.css`、`junior-biology-3/anim/junior-biology-3.css`、`junior-math-4/anim/junior-math4.css`、`junior-physics-4/anim/junior-physics4.css`、`junior-biology-4/anim/junior-biology-4.css`、`junior-math-5/anim/junior-math5.css`、`junior-math-6/anim/junior-math6.css`、`junior-chemistry/anim/junior-chemistry.css`，由 `src/main.ts` 在公共样式之后导入；
   - 覆盖各学科动画中的播放器、面板、物体、轨道、标签和 SVG 底色；学科专属覆盖规则见对应学科 `AGENTS.md` 和该学科自己的 css 文件。
 - 主题选择：
   - 首页与侧栏均可选择深色 / 浅色 / 跟随系统；
@@ -502,6 +505,7 @@ src/
 ## 11. 当前状态（通用）
 
 - 各学科章节/题量/动画/导图/题库/整卷细节见对应学科 `AGENTS.md` 的「当前状态」。
+- 化学（九年级上，人教版 2024）：绪论 + 7 单元共 8 章 19 节，427 题（练习 352 + 单元过关 75，含 24 道多问综合题、108 道重点题型），19 个专属交互动画实验台 + 19 个小节例题精讲（82 页，含「物质组成的表示」「碳的氧化物」两个 7 页旗舰精讲，对标高一上化学「铁三角」「铁的化合物与酸碱盐」），共 38 个动画 key；8 张章节导图 + 19 张小节导图；常考题型参考广东中考及广州、深圳中考与各地市模拟/名校期中期末；内部 id `junior-chemistry`，入口 `src/subject-entries/g9s1-chemistry.ts`。
 - 化学（高一下，必修第二册）：4 章 12 节（硫和氮、无机非金属材料、化学反应与能量、有机化合物、可持续发展），208 题（练习 176 + 单元过关 32，含 8 道多问综合题、56 道重点题型），5 个专用动画组件（8 个动画 key）+ 12 个通用例题精讲（48 页），4 张章节导图 + 12 张小节导图；内部 id `chemistry-2`，入口 `src/subject-entries/g1s2-chemistry.ts`。
 - 生物（高一下，必修第二册《遗传与进化》）：6 章 18 节，366 题（练习 306 + 单元过关 60，含 18 道多问综合题、78 道重点题型），17 个专用动画组件（18 个动画 key）+ 18 个通用例题精讲（72 页），6 张章节导图 + 18 张小节导图；内部 id `biology-2`，入口 `src/subject-entries/g1s2-biology.ts`。
 - 生物（七年级上，人教版 2024）：7 章 20 节，411 题（练习 341 + 单元过关 70，含 21 道多问综合题、87 道重点题型），20 个专用交互动画组件 + `JuniorBioCoach`（20 节 × 4 页 = 80 页精讲），共 40 个动画 key；7 张章节导图 + 20 张小节导图；内部 id `junior-biology`，入口 `src/subject-entries/g7s1-biology.ts`。
@@ -528,8 +532,8 @@ src/
 - 使用说明：首页与侧边栏入口；说明本机存储、数据丢失场景、错题本导出、iPad/安卓/桌面安装到主屏幕、学习流程与常见问题。
 - 学习体验：搜索、本节目录、字号调节、最近学习、回到顶部；窄屏首页“最近学习”只显示最近 1 条，点“更多”展开，避免占用过多纵向空间。
 - 主题：首页与侧边栏均可选深色 / 浅色 / 跟随系统；**默认跟随系统**，选择写入 `zixue:v1:theme`，下次进入自动恢复；首屏在 `index.html` 内联脚本中提前应用主题，避免闪白/闪黑；浅色主题通过 `html.theme-light` + 公共 `theme-light.css` 覆盖页面、侧栏、练习、导图、使用说明，各学期学科动画专属覆盖分文件放在各自 `anim/*.css`。
-- 版本更新：构建时生成 `version.json`（内容为 UTC 构建时间）、`subjects.json`（22 个“年级/学期 + 学科”数据模块 URL）和轻量 `files.json`（带哈希资源以 URL 为版本，稳定文件附带 8 位 rev，不再计算逐文件 SHA-256 或记录时间戳），构建时间同时写入 `index.html` 的 `<meta name="app-version">`，不进入 JS 包；侧边栏“检查更新”下方与帮助页显示当前版本（本地时间 `YYYY-MM-DD HH:mm`）。更新时 Service Worker 一次读取缓存键集合做内存比对，只下载新增或变更的学科数据模块、动画 chunk 等，其余全部复用缓存；修改高一上数学通常只下载该学科数据模块与 `index.html`。点“检查更新”先请求很小的 `version.json` 对比版本：一致立即提示“已是最新版本”，不下载 `sw.js`；不同再对比本地与远端文件清单，提示需更新文件数与预计下载大小。音频仅在点击播放时下载并运行时缓存。Service Worker 下载中显示“正在下载”，完成后自动刷新；超时才转后台检查与顶部横幅提示。手动检查与“回到前台/每小时”自动检查复用同一个 update 请求，避免 iPad 上重复请求排队。顶部“发现新版本”横幅仍保留。
-- 学科顺序：高中数学 → 物理 → 化学 → 生物 → 小学六上数学 → 小学六下数学 → 初中七上数学 → 初中七上生物 → 初中七下数学 → 初中七下生物 → 初中八上数学 → 初中八上物理 → 初中八下数学 → 初中八下物理 → 初中九上数学 → 初中九下数学；高一下显示数学、物理、化学、生物（`biology-2`）；六年级上册只显示小学数学上册，六年级下册只显示小学数学下册，七年级上册显示 `junior-math` 与 `junior-biology`，七年级下册显示 `junior-math-2` 与 `junior-biology-2`，八年级上册显示 `junior-math-3`、`junior-physics-3` 与 `junior-biology-3`，八年级下册显示 `junior-math-4`、`junior-physics-4` 与 `junior-biology-4`，九年级上册只显示 `junior-math-5`，九年级下册只显示 `junior-math-6`（数学学科名为“数学”，物理、生物学科名分别为“物理”“生物”）。
+- 版本更新：构建时生成 `version.json`（内容为 UTC 构建时间）、`subjects.json`（23 个“年级/学期 + 学科”数据模块 URL）和轻量 `files.json`（带哈希资源以 URL 为版本，稳定文件附带 8 位 rev，不再计算逐文件 SHA-256 或记录时间戳），构建时间同时写入 `index.html` 的 `<meta name="app-version">`，不进入 JS 包；侧边栏“检查更新”下方与帮助页显示当前版本（本地时间 `YYYY-MM-DD HH:mm`）。更新时 Service Worker 一次读取缓存键集合做内存比对，只下载新增或变更的学科数据模块、动画 chunk 等，其余全部复用缓存；修改高一上数学通常只下载该学科数据模块与 `index.html`。点“检查更新”先请求很小的 `version.json` 对比版本：一致立即提示“已是最新版本”，不下载 `sw.js`；不同再对比本地与远端文件清单，提示需更新文件数与预计下载大小。音频仅在点击播放时下载并运行时缓存。Service Worker 下载中显示“正在下载”，完成后自动刷新；超时才转后台检查与顶部横幅提示。手动检查与“回到前台/每小时”自动检查复用同一个 update 请求，避免 iPad 上重复请求排队。顶部“发现新版本”横幅仍保留。
+- 学科顺序：高中数学 → 物理 → 化学 → 生物 → 小学六上数学 → 小学六下数学 → 初中七上数学 → 初中七上生物 → 初中七下数学 → 初中七下生物 → 初中八上数学 → 初中八上物理 → 初中八下数学 → 初中八下物理 → 初中九上数学 → 初中九下数学；高一下显示数学、物理、化学、生物（`biology-2`）；六年级上册只显示小学数学上册，六年级下册只显示小学数学下册，七年级上册显示 `junior-math` 与 `junior-biology`，七年级下册显示 `junior-math-2` 与 `junior-biology-2`，八年级上册显示 `junior-math-3`、`junior-physics-3` 与 `junior-biology-3`，八年级下册显示 `junior-math-4`、`junior-physics-4` 与 `junior-biology-4`，九年级上册显示 `junior-math-5` 与 `junior-chemistry`，九年级下册只显示 `junior-math-6`（数学学科名为“数学”，物理、生物、化学学科名分别为“物理”“生物”“化学”）。
 - 部署：GitHub Pages 自动部署正常。
 
 ---

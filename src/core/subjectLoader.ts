@@ -8,7 +8,7 @@ import {
   type SubjectManifest
 } from './updateManifest'
 
-/** 22 个“年级/学期 + 学科”数据模块的固定加载顺序（与 vite.config.ts SUBJECT_UNITS 对应） */
+/** 23 个“年级/学期 + 学科”数据模块的固定加载顺序（与 vite.config.ts SUBJECT_UNITS 对应） */
 export const SUBJECT_UNIT_KEYS = [
   'g1s1/math',
   'g1s1/physics',
@@ -31,7 +31,8 @@ export const SUBJECT_UNIT_KEYS = [
   'g8s2/physics',
   'g8s2/biology',
   'g9s1/math',
-  'g9s2/math'
+  'g9s2/math',
+  'g9s1/chemistry'
 ] as const
 
 const SUBJECT_MANIFEST_TIMEOUT_MS = 6000
@@ -111,7 +112,7 @@ export async function loadProductionSubjects(deps: ProductionLoaderDeps = {}): P
 
 /** 开发/测试环境直接从源码导入，避免依赖构建产物 subjects.json */
 async function loadDevSubjects(): Promise<Subject[]> {
-  const [math, math2, physics, physics2, chemistry, chemistry2, biology, biology2, primaryMath, primaryMath2, juniorMath, juniorBiology, juniorMath2, juniorBiology2, juniorMath3, juniorPhysics3, juniorBiology3, juniorMath4, juniorPhysics4, juniorBiology4, juniorMath5, juniorMath6] =
+  const [math, math2, physics, physics2, chemistry, chemistry2, biology, biology2, primaryMath, primaryMath2, juniorMath, juniorBiology, juniorMath2, juniorBiology2, juniorMath3, juniorPhysics3, juniorBiology3, juniorMath4, juniorPhysics4, juniorBiology4, juniorMath5, juniorMath6, juniorChemistry] =
     await Promise.all([
       import('../subjects/math'),
       import('../subjects/math-2'),
@@ -134,7 +135,8 @@ async function loadDevSubjects(): Promise<Subject[]> {
       import('../subjects/junior-physics-4'),
       import('../subjects/junior-biology-4'),
       import('../subjects/junior-math-5'),
-      import('../subjects/junior-math-6')
+      import('../subjects/junior-math-6'),
+      import('../subjects/junior-chemistry')
     ])
   return [
     math.math,
@@ -158,7 +160,8 @@ async function loadDevSubjects(): Promise<Subject[]> {
     juniorPhysics4.juniorPhysics4,
     juniorBiology4.juniorBiology4,
     juniorMath5.juniorMath5,
-    juniorMath6.juniorMath6
+    juniorMath6.juniorMath6,
+    juniorChemistry.juniorChemistry
   ]
 }
 

@@ -28,10 +28,11 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
     'src/subjects/junior-biology-3/anim/junior-biology-3.css',
     'src/subjects/junior-biology-4/anim/junior-biology-4.css',
     'src/subjects/junior-physics-3/anim/junior-physics3.css',
-    'src/subjects/junior-physics-4/anim/junior-physics4.css'
+    'src/subjects/junior-physics-4/anim/junior-physics4.css',
+    'src/subjects/junior-chemistry/anim/junior-chemistry.css'
   ]
 
-  it('main.ts 在公共浅色样式之后导入全部 22 个学期学科的 css', () => {
+  it('main.ts 在公共浅色样式之后导入全部 23 个学期学科的 css', () => {
     const main = read('src/main.ts')
     const themeIndex = main.indexOf("import './theme-light.css'")
     expect(themeIndex).toBeGreaterThan(-1)
@@ -97,7 +98,8 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
       ['src/subjects/junior-math-5/anim/junior-math5.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress', '.player.junior-coach .coach-figure', '.player.jm5-lab', '.jm5-lab svg.lab-svg', '.app-root.theme-light .player.jm5-lab', '.app-root.theme-light .player.junior-coach .coach-figure', '--j5-bg: #ffffff']],
       ['src/subjects/junior-math-6/anim/junior-math6.css', ['.player .step.active', '.player .picks button:disabled', '.player.junior-coach .lc-diagram-body', '.player.junior-coach .lc-progress', '.player.junior-coach .coach-figure', '.player.jm6-lab', '.jm6-lab svg.lab-svg', '.app-root.theme-light .player.jm6-lab', '.app-root.theme-light .player.junior-coach .coach-figure', '--j6-bg: #ffffff']],
       ['src/subjects/junior-physics-3/anim/junior-physics3.css', ['.player.p8-lab', '.p8-topic-coach .topic-diagram', '.p8-lab .lab-bg', '.app-root.theme-light .player.p8-lab', '--p8-bg: #ffffff', '.app-root.theme-light .player.p8-coach .lc-diagram-body']],
-      ['src/subjects/junior-physics-4/anim/junior-physics4.css', ['.player.p8b-lab', '.p8b-topic-coach .topic-diagram', '.p8b-lab .lab-bg', '.app-root.theme-light .player.p8b-lab', '--p8b-bg: #ffffff', '.app-root.theme-light .player.p8b-coach .lc-diagram-body']]
+      ['src/subjects/junior-physics-4/anim/junior-physics4.css', ['.player.p8b-lab', '.p8b-topic-coach .topic-diagram', '.p8b-lab .lab-bg', '.app-root.theme-light .player.p8b-lab', '--p8b-bg: #ffffff', '.app-root.theme-light .player.p8b-coach .lc-diagram-body']],
+      ['src/subjects/junior-chemistry/anim/junior-chemistry.css', ['.player.jc9-lab svg.lab-svg', '.player.jc9-coach .lc-diagram-body', '.player.jc9-coach .coach-figure', '--jc9-bg: #f8fafc', '--jc9-bg: #0f172a']]
     ]
     for (const [rel, selectors] of expectations) {
       const css = read(rel)

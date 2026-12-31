@@ -18,6 +18,7 @@ const isPrimary = computed(
 const isJunior = computed(
   () => subjectId.value === 'junior-math' || subjectId.value === 'junior-math-2' || subjectId.value === 'junior-math-3' || subjectId.value === 'junior-math-4' || subjectId.value === 'junior-math-5' || subjectId.value === 'junior-math-6'
 )
+const isJuniorPhysics = computed(() => subjectId.value === 'junior-physics-3')
 const subject = computed(() => getSubject(subjectId.value))
 const spec = computed(() => getPaperSpec(subjectId.value))
 
@@ -88,6 +89,7 @@ const patternNote = computed(() => {
   if (subjectId.value === 'math' || subjectId.value === 'math-2') return '数学为“单选 → 多选 → 填空 → 解答”'
   if (subjectId.value === 'junior-math' || subjectId.value === 'junior-math-2' || subjectId.value === 'junior-math-3' || subjectId.value === 'junior-math-4' || subjectId.value === 'junior-math-5' || subjectId.value === 'junior-math-6') return '初中数学为“单选 → 填空 → 解答”'
   if (subjectId.value === 'physics') return '物理为“单选 → 多选 → 实验 → 计算”'
+  if (isJuniorPhysics.value) return '初中物理为“单选 → 填空 → 实验探究 → 计算与综合”'
   if (subjectId.value === 'chemistry' || subjectId.value === 'chemistry-2') return '化学为“选择 → 非选择”'
   if (subjectId.value === 'biology' || subjectId.value === 'biology-2' || subjectId.value === 'junior-biology' || subjectId.value === 'junior-biology-2') return '生物为“单选 → 非选择”'
   if (isPrimary.value) return '小学为“填空 → 选择 → 计算 → 解决问题”'
@@ -125,7 +127,7 @@ const primaryObjectiveCount = computed(() => allExercises.value.length - solveCo
       <span class="bp types">
         {{ isPrimary ? primaryObjectiveCount : objectiveCount }} 客观题 +
         {{ isPrimary ? solveCount : shortCount }}
-        {{ isPrimary || isJunior ? '解答题' : '综合大题' }}
+        {{ isPrimary || isJunior || isJuniorPhysics ? '解答题' : '综合大题' }}
       </span>
     </div>
 
@@ -141,6 +143,9 @@ const primaryObjectiveCount = computed(() => allExercises.value.length - solveCo
       </template>
       <template v-else-if="isJunior">
         按中考题型与顺序组卷：{{ patternNote }}。填空题按标准答案判分；解答题交卷后对照参考答案自评，自评结果计入总分。
+      </template>
+      <template v-else-if="isJuniorPhysics">
+        按广东中考物理题型与顺序组卷：{{ patternNote }}。选择题、填空题、实验探究题按标准答案判分；计算与综合题交卷后对照参考答案自评，自评结果计入总分。
       </template>
       <template v-else>
         按高考题型与顺序组卷：{{ patternNote }}。

@@ -8,7 +8,7 @@ import {
   type SubjectManifest
 } from './updateManifest'
 
-/** 18 个"年级/学期 + 学科"数据模块的固定加载顺序（与 vite.config.ts SUBJECT_UNITS 对应） */
+/** 19 个“年级/学期 + 学科”数据模块的固定加载顺序（与 vite.config.ts SUBJECT_UNITS 对应） */
 export const SUBJECT_UNIT_KEYS = [
   'g1s1/math',
   'g1s1/physics',
@@ -25,6 +25,7 @@ export const SUBJECT_UNIT_KEYS = [
   'g7s2/math',
   'g7s2/biology',
   'g8s1/math',
+  'g8s1/physics',
   'g8s2/math',
   'g9s1/math',
   'g9s2/math'
@@ -107,7 +108,7 @@ export async function loadProductionSubjects(deps: ProductionLoaderDeps = {}): P
 
 /** 开发/测试环境直接从源码导入，避免依赖构建产物 subjects.json */
 async function loadDevSubjects(): Promise<Subject[]> {
-  const [math, math2, physics, physics2, chemistry, chemistry2, biology, biology2, primaryMath, primaryMath2, juniorMath, juniorBiology, juniorMath2, juniorBiology2, juniorMath3, juniorMath4, juniorMath5, juniorMath6] =
+  const [math, math2, physics, physics2, chemistry, chemistry2, biology, biology2, primaryMath, primaryMath2, juniorMath, juniorBiology, juniorMath2, juniorBiology2, juniorMath3, juniorPhysics3, juniorMath4, juniorMath5, juniorMath6] =
     await Promise.all([
       import('../subjects/math'),
       import('../subjects/math-2'),
@@ -124,6 +125,7 @@ async function loadDevSubjects(): Promise<Subject[]> {
       import('../subjects/junior-math-2'),
       import('../subjects/junior-biology-2'),
       import('../subjects/junior-math-3'),
+      import('../subjects/junior-physics-3'),
       import('../subjects/junior-math-4'),
       import('../subjects/junior-math-5'),
       import('../subjects/junior-math-6')
@@ -144,6 +146,7 @@ async function loadDevSubjects(): Promise<Subject[]> {
     juniorMath2.juniorMath2,
     juniorBiology2.juniorBiology2,
     juniorMath3.juniorMath3,
+    juniorPhysics3.juniorPhysics3,
     juniorMath4.juniorMath4,
     juniorMath5.juniorMath5,
     juniorMath6.juniorMath6

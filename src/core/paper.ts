@@ -62,7 +62,8 @@ export const PAPER_SPECS: Record<string, PaperSpec> = {
   'junior-math-3': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 },
   'junior-math-4': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 },
   'junior-math-5': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 },
-  'junior-math-6': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 }
+  'junior-math-6': { total: 22, basic: 9, medium: 7, hard: 6, shorts: 6, durationSec: 120 * 60 },
+  'junior-physics-3': { total: 21, basic: 8, medium: 9, hard: 4, shorts: 3, durationSec: 80 * 60 }
 }
 
 export const DEFAULT_PAPER_SPEC: PaperSpec = {
@@ -197,6 +198,106 @@ function buildPhysicsPaper(all: Tagged[], subjectId = 'physics'): FullPaper {
   ]
 
   return { sections, spec: getPaperSpec(subjectId), durationSec: getPaperSpec(subjectId).durationSec }
+}
+
+const JUNIOR_PHYSICS_EXPERIMENT_LESSONS = new Set([
+  'p8-length-time',
+  'p8-avg-speed',
+  'p8-motion-topic',
+  'p8-sound-topic',
+  'p8-thermal-topic',
+  'p8-plane-mirror',
+  'p8-optics-topic',
+  'p8-convex-rules',
+  'p8-lens-topic',
+  'p8-measure-density',
+  'p8-density-topic'
+])
+
+/** 初中物理八上（广东中考口径）：单选 10×3 + 填空 6×4 + 实验 2×12 + 计算 3×（8/7/7），共 100 分 / 80 分钟 */
+function buildJuniorPhysicsPaper(all: Tagged[]): FullPaper {
+  const used = new Set<string>()
+  const singleBasic = pick(all, used, (t) => isSingle(t) && byDiff(t, 1), 4)
+  const singleMedium = pick(all, used, (t) => isSingle(t) && byDiff(t, 2), 6)
+  let fill = [
+    ...pick(all, used, (t) => isFill(t) && byDiff(t, 1), 3),
+    ...pick(all, used, (t) => isFill(t) && byDiff(t, 2), 3)
+  ]
+  if (fill.length < 6) fill = [...fill, ...pick(all, used, isFill, 6 - fill.length)]
+
+  let experiment = [
+    ...pick(
+      all,
+      used,
+      (t) =>
+        (isFill(t) || (t.ex.type === 'short' && Boolean(t.ex.autoGradable))) &&
+        JUNIOR_PHYSICS_EXPERIMENT_LESSONS.has(t.lessonId) &&
+        byDiff(t, 2),
+      1
+    ),
+    ...pick(
+      all,
+      used,
+      (t) =>
+        (isFill(t) || (t.ex.type === 'short' && Boolean(t.ex.autoGradable))) &&
+        JUNIOR_PHYSICS_EXPERIMENT_LESSONS.has(t.lessonId) &&
+        byDiff(t, 1),
+      1
+    )
+  ]
+  if (experiment.length < 2) {
+    experiment = [
+      ...experiment,
+      ...pick(
+        all,
+        used,
+        (t) => isFill(t) && JUNIOR_PHYSICS_EXPERIMENT_LESSONS.has(t.lessonId),
+        2 - experiment.length
+      )
+    ]
+  }
+  if (experiment.length < 2) experiment = [...experiment, ...pick(all, used, isFill, 2 - experiment.length)]
+
+  let calculation = pick(all, used, (t) => isMultiPartShort(t) && byDiff(t, 3), 3)
+  if (calculation.length < 3) calculation = [...calculation, ...pick(all, used, isMultiPartShort, 3 - calculation.length)]
+  if (calculation.length < 3) calculation = [...calculation, ...pick(all, used, (t) => t.ex.type === 'short', 3 - calculation.length)]
+
+  const calcPoints = [8, 7, 7].slice(0, calculation.length)
+  const calTotal = calcPoints.reduce((a, b) => a + b, 0)
+  const single = [...singleBasic, ...singleMedium]
+  const sections: PaperSection[] = [
+    {
+      id: 'single',
+      title: '一、单项选择题',
+      instruction: `共 ${single.length} 题，每题 3 分，共 ${single.length * 3} 分`,
+      pointsPer: 3,
+      exercises: single
+    },
+    {
+      id: 'fill',
+      title: '二、填空题',
+      instruction: `共 ${fill.length} 题，每题 4 分，共 ${fill.length * 4} 分`,
+      pointsPer: 4,
+      exercises: fill
+    },
+    {
+      id: 'experiment',
+      title: '三、实验探究题',
+      instruction: `共 ${experiment.length} 题，每题 12 分，共 ${experiment.length * 12} 分`,
+      pointsPer: 12,
+      exercises: experiment
+    },
+    {
+      id: 'calculation',
+      title: '四、计算与综合题',
+      instruction: `共 ${calculation.length} 题，共 ${calTotal} 分`,
+      pointsPer: 8,
+      points: calcPoints,
+      exercises: calculation
+    }
+  ]
+
+  return { sections, spec: getPaperSpec('junior-physics-3'), durationSec: getPaperSpec('junior-physics-3').durationSec }
 }
 
 function buildChemistryPaper(all: Tagged[], subjectId = 'chemistry'): FullPaper {
@@ -425,6 +526,7 @@ export function buildFullPaper(subject: Subject): FullPaper {
   const all = tagAll(subject)
   if (subject.id === 'physics') return buildPhysicsPaper(all)
   if (subject.id === 'physics-2') return buildPhysicsPaper(all, 'physics-2')
+  if (subject.id === 'junior-physics-3') return buildJuniorPhysicsPaper(all)
   if (subject.id === 'chemistry') return buildChemistryPaper(all)
   if (subject.id === 'chemistry-2') return buildChemistryPaper(all, 'chemistry-2')
   if (subject.id === 'biology') return buildBiologyPaper(all)

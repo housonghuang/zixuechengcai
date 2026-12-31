@@ -41,14 +41,14 @@ const isMath = computed(
 
 const groups = computed(() => {
   if (props.subject === 'chemistry' || props.subject === 'chemistry-2') return chemistryGroups
-  if (props.subject === 'physics' || props.subject === 'physics-2') return physicsGroups
+  if (props.subject === 'physics' || props.subject === 'physics-2' || props.subject === 'junior-physics-3') return physicsGroups
   if (isMath.value) return mathGroups
   return []
 })
 
 const label = computed(() => {
   if (props.subject === 'chemistry' || props.subject === 'chemistry-2') return '化学符号'
-  if (props.subject === 'physics' || props.subject === 'physics-2') return '物理符号'
+  if (props.subject === 'physics' || props.subject === 'physics-2' || props.subject === 'junior-physics-3') return '物理符号'
   if (isMath.value) return '数学符号'
   return '符号'
 })

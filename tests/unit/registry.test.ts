@@ -32,6 +32,7 @@ describe('registry', () => {
       'biology-2',
       'math-3',
       'math-4',
+      'physics-3',
       'primary-math',
       'primary-math-2',
       'junior-math',
@@ -71,6 +72,9 @@ describe('registry', () => {
     expect(getSubject('math-4')?.name).toBe('数学')
     expect(getSubject('math-4')?.chapters.every((c) => c.gradeId === 'g2s2')).toBe(true)
     expect(getSubject('math-4')?.chapters).toHaveLength(5)
+    expect(getSubject('physics-3')?.name).toBe('物理')
+    expect(getSubject('physics-3')?.chapters.every((c) => c.gradeId === 'g2s1')).toBe(true)
+    expect(getSubject('physics-3')?.chapters).toHaveLength(4)
     expect(getSubject('primary-math')?.name).toBe('数学')
     expect(getSubject('primary-math')?.chapters.every((c) => c.gradeId === 'g6s1')).toBe(true)
     expect(getSubject('primary-math-2')?.chapters.every((c) => c.gradeId === 'g6s2')).toBe(true)
@@ -148,7 +152,7 @@ describe('registry', () => {
     ])
     expect(getSubjectsForGrade('g9s1').map((s) => s.id)).toEqual(['junior-math-5', 'junior-physics-5', 'junior-chemistry'])
     expect(getSubjectsForGrade('g9s2').map((s) => s.id)).toEqual(['junior-math-6', 'junior-physics-5', 'junior-chemistry-2'])
-    expect(getSubjectsForGrade('g2s1').map((s) => s.id)).toEqual(['math-3'])
+    expect(getSubjectsForGrade('g2s1').map((s) => s.id)).toEqual(['math-3', 'physics-3'])
     expect(getSubjectsForGrade('g2s2').map((s) => s.id)).toEqual(['math-4'])
   })
 

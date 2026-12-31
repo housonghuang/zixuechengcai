@@ -17,6 +17,7 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
     'src/subjects/biology-2/anim/biology2.css',
     'src/subjects/math-3/anim/math3.css',
     'src/subjects/math-4/anim/math4.css',
+    'src/subjects/physics-3/anim/physics3.css',
     'src/subjects/primary-math/anim/primary-math.css',
     'src/subjects/primary-math-2/anim/primary-math2.css',
     'src/subjects/junior-biology/anim/junior-biology.css',
@@ -36,7 +37,7 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
     'src/subjects/junior-chemistry-2/anim/junior-chemistry2.css'
   ]
 
-  it('main.ts 在公共浅色样式之后导入全部 27 个学期学科的 css', () => {
+  it('main.ts 在公共浅色样式之后导入全部 28 个学期学科的 css', () => {
     const main = read('src/main.ts')
     const themeIndex = main.indexOf("import './theme-light.css'")
     expect(themeIndex).toBeGreaterThan(-1)
@@ -87,6 +88,7 @@ describe('浅色主题公共样式与各学期学科样式拆分', () => {
       ['src/subjects/math-4/anim/math4.css', ['.player.m4-coach', '.m4-tabs button', '.m4-svg', '.app-root.theme-light .player.m4-coach', '.app-root.theme-light .m4-svg .axis']],
       ['src/subjects/physics/anim/physics.css', ['.player.coach .crit-eq', '.player.coach .wedge-callout', '.player.newton-laws']],
       ['src/subjects/physics-2/anim/physics2.css', ['.p2-player', '.p2-tabs button']],
+      ['src/subjects/physics-3/anim/physics3.css', ['.p3-player', '.p3-tabs button', '.p3-diagram-body', '.app-root.theme-light .p3-player', '.app-root.theme-light .p3-player svg .p3-bg']],
       ['src/subjects/chemistry/anim/chemistry.css', ['.player .eqbox', '.player.chem-coach', '.player.mole-coach', '.player.iron-coach', '.player.iron-ab', 'svg.beaker', '.player .grid tbody tr.valence-p3 th']],
       ['src/subjects/chemistry-2/anim/chemistry2.css', ['.player.lab2 .stage', '.player.lab2 .lab-panel', '.player.lab2 .progress i']],
       ['src/subjects/biology/anim/biology.css', ['.player.bio-player svg', '.player.bio-coach .lc-diagram-body']],

@@ -1,9 +1,21 @@
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 
+/** 测试文件改为使用 vitest globals，避免重复加载 vitest 运行时导致导入 API 失效 */
+const vitestGlobals = {
+  name: 'vitest-test-globals',
+  enforce: 'pre' as const,
+  transform(code: string, id: string) {
+    if (!id.includes('/tests/') && !id.includes('\\tests\\')) return null
+    const next = code.replace(/import\s*\{[^}]*\}\s*from\s*['"]vitest['"];?\s*\n?/g, '')
+    return next === code ? null : { code: next, map: null }
+  }
+}
+
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vitestGlobals, vue()],
   test: {
+    globals: true,
     environment: 'jsdom',
     include: ['tests/**/*.test.ts'],
     restoreMocks: true,

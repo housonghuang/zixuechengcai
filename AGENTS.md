@@ -16,6 +16,7 @@
 | 高中数学 | 高二下（g2s2） | `math-4` | `src/subjects/math-4/` | `src/subjects/math-4/AGENTS.md` |
 | 物理 | 高一上（g1s1） | `physics` | `src/subjects/physics/` | `src/subjects/physics/AGENTS.md` |
 | 物理 | 高一下（g1s2） | `physics-2` | `src/subjects/physics-2/` | `src/subjects/physics-2/AGENTS.md` |
+| 物理 | 高二上（g2s1） | `physics-3` | `src/subjects/physics-3/` | `src/subjects/physics-3/AGENTS.md` |
 | 化学 | 高一上（g1s1） | `chemistry` | `src/subjects/chemistry/` | `src/subjects/chemistry/AGENTS.md` |
 | 化学 | 高一下（g1s2） | `chemistry-2` | `src/subjects/chemistry-2/` | `src/subjects/chemistry-2/AGENTS.md` |
 | 生物 | 高一上（g1s1） | `biology` | `src/subjects/biology/` | `src/subjects/biology/AGENTS.md` |
@@ -516,6 +517,7 @@ src/
 - 高中数学（高二上，选择性必修第一册）：3 章 13 节，153 题（练习 117 + 章末综合 6 + 单元过关 30，含 39 道重点题型），13 个通用例题精讲（每节 4 页，共 52 页，内嵌 `CoachFigure` 动态示意图），共 13 个动画 key；3 张章节导图 + 13 张小节导图；内部 id `math-3`，入口 `src/subject-entries/g2s1-math.ts`。
 - 高中数学（高二下，选择性必修第二、三册）：5 章 18 节，222 题（练习 162 + 章末综合 10 + 单元过关 50，含 72 道重点题型），18 个通用例题精讲（每节 4 页，共 72 页，内嵌 `CoachFigure` 动态示意图），共 18 个动画 key；5 张章节导图 + 18 张小节导图；内部 id `math-4`，入口 `src/subject-entries/g2s2-math.ts`。
 - 化学（高一下，必修第二册）：4 章 12 节（硫和氮、无机非金属材料、化学反应与能量、有机化合物、可持续发展），208 题（练习 176 + 单元过关 32，含 8 道多问综合题、56 道重点题型），5 个专用动画组件（8 个动画 key）+ 12 个通用例题精讲（48 页），4 张章节导图 + 12 张小节导图；内部 id `chemistry-2`，入口 `src/subject-entries/g1s2-chemistry.ts`。
+- 物理（高二上，人教版选择性必修第一册）：4 章 27 节，321 题（练习 281 + 单元过关 40，含 17 道拔高多问综合题、81 道重点题型），27 个互动演示台 + 27 个例题精讲（共 81 页精讲、54 个动画 key），4 张章节导图 + 27 张小节导图；内部 id `physics-3`，入口 `src/subject-entries/g2s1-physics.ts`。
 - 生物（高一下，必修第二册《遗传与进化》）：6 章 18 节，366 题（练习 306 + 单元过关 60，含 18 道多问综合题、78 道重点题型），17 个专用动画组件（18 个动画 key）+ 18 个通用例题精讲（72 页），6 张章节导图 + 18 张小节导图；内部 id `biology-2`，入口 `src/subject-entries/g1s2-biology.ts`。
 - 生物（七年级上，人教版 2024）：7 章 20 节，411 题（练习 341 + 单元过关 70，含 21 道多问综合题、87 道重点题型），20 个专用交互动画组件 + `JuniorBioCoach`（20 节 × 4 页 = 80 页精讲），共 40 个动画 key；7 张章节导图 + 20 张小节导图；内部 id `junior-biology`，入口 `src/subject-entries/g7s1-biology.ts`。
 - 生物（七年级下，人教版 2024）：7 章 18 节（第五章整章不分节），379 题（练习 309 + 单元过关 70，含 21 道多问综合题、79 道重点题型），18 个专用交互动画组件 + `JuniorBio2Coach`（18 节 × 4 页 = 72 页精讲），共 36 个动画 key；7 张章节导图 + 18 张小节导图；内部 id `junior-biology-2`，入口 `src/subject-entries/g7s2-biology.ts`。

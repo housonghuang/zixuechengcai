@@ -354,6 +354,31 @@ describe('牛顿运动定律综合应用 · 例 8 倾斜传送带双向', () => 
   })
 })
 
+describe('牛顿运动定律综合应用 · 例 7 叠放滑块推导顺序', () => {
+  it('先隔离 B 给出加速度上限，再由临界加速度对整体求 F临', async () => {
+    const { el, unmount } = await mountApp(NewtonLawsComprehensiveCoach)
+    const tabBtns = [...el.querySelectorAll('.tabs button')] as HTMLButtonElement[]
+    tabBtns[6].click()
+    await nextTick()
+    const svgText = el.querySelector('svg')?.textContent ?? ''
+    expect(svgText).toContain('a_B,max = 0.5μg')
+    expect(svgText).toContain('F临 − 1.5μmg = 3m×0.5μg')
+    expect(svgText).toContain('F临 = 3μmg')
+    const rows = [...el.querySelectorAll('.row')].map((r) => r.textContent ?? '')
+    const idxCap = rows.findIndex((t) => t.includes('① B 的加速度上限'))
+    const idxCrit = rows.findIndex((t) => t.includes('② 临界力 F临 = 3μmg'))
+    const idxTogether = rows.findIndex((t) => t.includes('③ 静止临界与一起加速'))
+    expect(idxCap).toBeGreaterThanOrEqual(0)
+    expect(idxCrit).toBeGreaterThan(idxCap)
+    expect(idxTogether).toBeGreaterThan(idxCrit)
+    findButton(el, 'F = 3μmg（临界）').click()
+    await nextTick()
+    expect(el.querySelector('.readout')?.textContent).toContain('恰好不相对滑动')
+    expect(el.querySelector('.readout')?.textContent).toContain('a_B = 0.50 μg')
+    await unmount()
+  })
+})
+
 describe('第一至三章旧动画接入统一播放倍速与 rAF 清理', () => {
   it.each([
     ['FreeFall', FreeFall, '释放', '重置', 2],

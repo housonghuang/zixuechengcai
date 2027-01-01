@@ -37,6 +37,8 @@ describe('high school physics compulsory volume 1', () => {
     expect(lesson.body).toContain('连接体模型')
     expect(lesson.body).toContain('等时圆模型')
     expect(lesson.body).toContain('叠放体 A（2m）在 B（m）上')
+    expect(lesson.body).toContain('a_B,max = (2μmg − 1.5μmg)/m = 0.5μg')
+    expect(lesson.body).toContain('F临 = 3μmg')
     expect(lesson.body).toContain('倾斜传送带双向')
     expect(lesson.body).toContain('解题总思路')
     expect(lesson.body).toContain('高考常考')
@@ -117,6 +119,8 @@ describe('high school physics compulsory volume 1', () => {
     expect(newList.find((e) => e.id === 'newton-laws-comprehensive-2')?.tags).toContain('重点题型')
     const stacking = newList.find((e) => e.id === 'newton-laws-comprehensive-21')
     expect(stacking?.answer).toBe('BCD')
+    expect(stacking?.analysis).toContain('a_B,max = 0.5μg')
+    expect(stacking?.analysis).toContain('F临 = 3μmg')
     expect(stacking?.tags).toEqual(
       expect.arrayContaining(['重点题型', '滑块—木板模型', '临界问题', '整体法与隔离法'])
     )

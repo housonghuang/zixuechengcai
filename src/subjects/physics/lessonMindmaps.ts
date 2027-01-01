@@ -318,7 +318,8 @@ export const lessonMindmaps: Record<string, string> = {
 - 反向：x滑 + x板 = L
 - 转折点：共速、滑到端点
 - 叠放体：静止 → 一起加速 → 相对滑动
-- A（2m）在 B（m）上：a_B ≤ 0.5μg
+- A（2m）在 B（m）上：先隔离 B 得 a_B ≤ (2 − 1.5)μg = 0.5μg
+- 临界 a = 0.5μg 对整体求 F临 = 3μmg；静止临界 F = 1.5μmg
 ## 连接体
 - 整体法求 a、隔离法求内力
 - 动力分配：F内 = m₂F/(m₁ + m₂)

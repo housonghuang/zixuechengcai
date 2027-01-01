@@ -736,9 +736,9 @@ const stackStateText = computed(() => {
   if (Math.abs(f - 1.5) <= 0.005)
     return 'F = 1.5μmg：地面静摩擦达到最大，整体刚要滑动（f_AB = 1.5μmg < 2μmg）'
   if (f < 3 - 0.005)
-    return '1.5μmg < F < 3μmg：A、B 一起加速，无相对滑动'
+    return '1.5μmg < F < 3μmg：A、B 一起加速，无相对滑动（a < a_B,max = 0.5μg）'
   if (Math.abs(f - 3) <= 0.005)
-    return 'F = 3μmg：A、B 间静摩擦达到最大 2μmg，恰好不相对滑动（a_A = a_B = 0.5μg）'
+    return 'F = 3μmg：A、B 间静摩擦达到最大 2μmg，B 的加速度达到上限 0.5μg（恰好不相对滑动）'
   return 'F > 3μmg：A 相对 B 向右滑动，B 的加速度保持 0.5μg'
 })
 const stackRegimeLabel = computed(() => {
@@ -1756,7 +1756,7 @@ onBeforeUnmount(() => {
         <div class="picks">
           <button @click="stackC.submit">提交答案</button>
           <span v-if="stackC.checked" class="verdict" :class="stackC.ok ? 'ok' : 'bad'">
-            {{ stackC.ok ? '回答正确：BCD' : '再想一想：先算地面对 B 的最大静摩擦 1.5μmg，再判断 A、B 何时一起滑动' }}
+            {{ stackC.ok ? '回答正确：BCD' : '再想一想：先隔离 B 求加速度上限 0.5μg，再由临界加速度对整体求 F临 = 3μmg' }}
           </span>
         </div>
       </div>
@@ -1814,18 +1814,21 @@ onBeforeUnmount(() => {
 
         <!-- 右侧临界条件与状态面板 -->
         <rect x="500" y="16" width="244" height="290" rx="12" class="nl-stack-panel" />
-        <text x="512" y="42" font-size="11.5" font-weight="700" fill="#93c5fd">叠放体：A（2m）在 B（m）上</text>
-        <text x="512" y="64" font-size="10.5" class="nl-stack-txt">A-B 最大静摩擦：f_AB,max = 2μmg</text>
-        <text x="512" y="84" font-size="10.5" class="nl-stack-txt">B-地最大静摩擦：f地,max = 1.5μmg</text>
-        <text x="512" y="112" font-size="10.5" font-weight="700" class="nl-stack-accent">① F ≤ 1.5μmg：A、B 均静止</text>
-        <text x="512" y="136" font-size="10.5" font-weight="700" class="nl-stack-accent">② 1.5μmg &lt; F ≤ 3μmg：一起加速</text>
-        <text x="520" y="156" font-size="10" class="nl-stack-txt">a = (F − 1.5μmg) / (3m)</text>
-        <text x="520" y="174" font-size="10" class="nl-stack-txt">f_AB = (F + 3μmg) / 3 ≤ 2μmg</text>
-        <text x="512" y="200" font-size="10.5" font-weight="700" class="nl-stack-accent">③ F &gt; 3μmg：A 相对 B 滑动</text>
-        <text x="520" y="220" font-size="10" class="nl-stack-txt">a_A = (F − 2μmg) / (2m)</text>
-        <text x="520" y="238" font-size="10" class="nl-stack-txt">a_B = (2 − 1.5)μmg / m = 0.5μg</text>
-        <text x="512" y="266" font-size="10.5" font-weight="700" class="nl-stack-ok">当前：{{ stackRegimeLabel }}</text>
-        <text x="512" y="286" font-size="10" class="nl-stack-txt">
+        <text x="512" y="38" font-size="11.5" font-weight="700" fill="#93c5fd">叠放体：A（2m）在 B（m）上</text>
+        <text x="512" y="56" font-size="10" class="nl-stack-txt">f_AB,max = 2μmg（向右拉 B）</text>
+        <text x="512" y="72" font-size="10" class="nl-stack-txt">f地,max = 1.5μmg（向左拉 B）</text>
+        <text x="512" y="94" font-size="10.5" font-weight="700" class="nl-stack-accent">① 隔离 B 求 a_B 上限</text>
+        <text x="520" y="110" font-size="10" class="nl-stack-txt">2μmg − 1.5μmg = m·a_B,max</text>
+        <text x="520" y="126" font-size="10" class="nl-stack-txt">→ a_B,max = 0.5μg</text>
+        <text x="512" y="148" font-size="10.5" font-weight="700" class="nl-stack-accent">② 临界：f_AB 达 2μmg，a = 0.5μg</text>
+        <text x="520" y="164" font-size="10" class="nl-stack-txt">整体：F临 − 1.5μmg = 3m×0.5μg</text>
+        <text x="520" y="180" font-size="10" class="nl-stack-txt">→ F临 = 3μmg</text>
+        <text x="512" y="202" font-size="10.5" font-weight="700" class="nl-stack-accent">③ 分段：</text>
+        <text x="520" y="220" font-size="10" class="nl-stack-txt">F ≤ 1.5μmg：A、B 静止</text>
+        <text x="520" y="236" font-size="10" class="nl-stack-txt">1.5μmg &lt; F ≤ 3μmg：一起加速</text>
+        <text x="520" y="252" font-size="10" class="nl-stack-txt">F &gt; 3μmg：A 相对 B 滑动</text>
+        <text x="512" y="274" font-size="10.5" font-weight="700" class="nl-stack-ok">当前：{{ stackRegimeLabel }}</text>
+        <text x="512" y="292" font-size="10" class="nl-stack-txt">
           a_A = {{ stackAA.toFixed(2) }} μg，a_B = {{ stackAB.toFixed(2) }} μg
         </text>
       </svg>
@@ -1843,9 +1846,9 @@ onBeforeUnmount(() => {
 
         <button @click="stackReset">↺ 重置</button>
         <PlaybackSpeedControl v-model="playbackSpeed" />
-        <button :class="{ on: Math.abs(stackF - 1.5) < 0.03 }" @click="stackPreset(1.5)">F = 1.5μmg</button>
+        <button :class="{ on: Math.abs(stackF - 1.5) < 0.03 }" @click="stackPreset(1.5)">F = 1.5μmg（刚滑动）</button>
         <button :class="{ on: Math.abs(stackF - 2.5) < 0.03 }" @click="stackPreset(2.5)">F = 2.5μmg（B 项）</button>
-        <button :class="{ on: Math.abs(stackF - 3) < 0.03 }" @click="stackPreset(3)">F = 3μmg</button>
+        <button :class="{ on: Math.abs(stackF - 3) < 0.03 }" @click="stackPreset(3)">F = 3μmg（临界）</button>
         <button :class="{ on: Math.abs(stackF - 4) < 0.03 }" @click="stackPreset(4)">F = 4μmg</button>
       </div>
       <div class="sliders">
@@ -1860,7 +1863,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="formula">
-        地面对 B 的最大静摩擦 1.5μmg → 整体静止；A-B 最大静摩擦 2μmg → 一起加速到 F = 3μmg；相对滑动后 a_B = 0.5μg
+        先隔离 B：a_B,max = (2μmg − 1.5μmg)/m = 0.5μg → 临界时对整体求 F临 = 3μmg；整体静止临界 F = 1.5μmg；滑动后 a_B 保持 0.5μg
       </div>
 
       <div class="analysis-head">答案解析</div>
@@ -1869,24 +1872,24 @@ onBeforeUnmount(() => {
         <span>BCD。</span>
       </div>
       <div class="row">
-        <b>① 整体静止</b>
-        <span>B 与地面间的最大静摩擦力 f地,max = μ地·(2m + m)g = (1/2 μ)·3mg = 1.5μmg；A、B 间的最大静摩擦力 f_AB,max = μ·2mg = 2μmg。当 F ≤ 1.5μmg 时，地面对 B 的静摩擦就能与 F 平衡，A、B 都相对地面静止（此时 A、B 间静摩擦 f_AB = F ≤ 1.5μmg &lt; 2μmg）。A 项说 F &lt; 2μmg 时都静止，但当 1.5μmg &lt; F &lt; 2μmg 时地面对 B 的静摩擦已不够，A、B 会一起加速，故 A 错误。</span>
+        <b>① B 的加速度上限</b>
+        <span>先算各接触面的最大静摩擦：地面对 B 的最大静摩擦 f地,max = μ地·(2m + m)g = (1/2 μ)·3mg = 1.5μmg（方向向左），A、B 间的最大静摩擦 f_AB,max = μ·2mg = 2μmg（A 对 B 向右）。F 作用在 A 上，B 在水平方向只受这两个摩擦力，所以 B 的加速度最大出现在 f_AB 达到 2μmg、f地 达到 1.5μmg 时：隔离 B，由牛顿第二定律 2μmg − 1.5μmg = m·a_B,max，得 a_B,max = 0.5μg。只要 A、B 间是静摩擦（f_AB ≤ 2μmg）或相对滑动时 f_AB 等于 2μmg，B 的加速度都不会超过 0.5μg，故 D 正确。</span>
       </div>
       <div class="row">
-        <b>② 一起加速</b>
-        <span>当 1.5μmg &lt; F ≤ 3μmg 时，A、B 保持相对静止、一起向右加速，地面对 B 的滑动摩擦力 f地 = 1.5μmg。对整体：F − 1.5μmg = (2m + m)a = 3ma，得 a = (F − 1.5μmg)/(3m)。隔离 B：A 对 B 的摩擦力 f_AB − 1.5μmg = ma，代入 a 得 f_AB = 1.5μmg + (F − 1.5μmg)/3 = (F + 3μmg)/3。要求 A、B 不相对滑动，需 f_AB ≤ 2μmg，即 (F + 3μmg)/3 ≤ 2μmg → F + 3μmg ≤ 6μmg → F ≤ 3μmg。当 F = 5/2 μmg 时在此范围内，a = (2.5μmg − 1.5μmg)/(3m) = (1/3)μg，故 B 正确。</span>
+        <b>② 临界力 F临 = 3μmg</b>
+        <span>当 F 增大到使 A、B 刚要相对滑动时，A、B 间静摩擦恰好达到最大 2μmg，此时 B 的加速度也恰好达到它的上限 a_B,max = 0.5μg；临界瞬间 A、B 仍一起运动，a_A = a_B = 0.5μg。对 A、B 整体（总质量 3m），水平方向受拉力 F临 和地面对 B 向左的最大静摩擦 1.5μmg：F临 − 1.5μmg = 3m·a = 3m×0.5μg = 1.5μmg，解得 F临 = 3μmg。因此 F ≤ 3μmg 时 A、B 能保持相对静止（一起加速），F &gt; 3μmg 时 A 相对 B 向右滑动，故 C 正确。</span>
       </div>
       <div class="row">
-        <b>③ 相对滑动</b>
-        <span>当 F &gt; 3μmg 时，A、B 间静摩擦不足以维持一起加速，A 相对 B 向右滑动，A、B 间变为滑动摩擦力 2μmg。隔离 A：F − 2μmg = 2m a_A，得 a_A = (F − 2μmg)/(2m)；隔离 B：A 对 B 的滑动摩擦力 2μmg 向右、地面对 B 的滑动摩擦力 1.5μmg 向左，故 2μmg − 1.5μmg = m a_B，解得 a_B = 0.5μmg/m = 0.5μg。在临界 F = 3μmg 时 a_A = (3 − 2)μg/2 = 0.5μg = a_B；F &gt; 3μmg 时 a_A − a_B = (F − 3μmg)/(2m) &gt; 0，A 的加速度大于 B，A 相对 B 向右滑动，故 C 正确。</span>
+        <b>③ 静止临界与一起加速</b>
+        <span>整体相对地面静止时，地面对 B 的静摩擦与 F 平衡，受 f地 ≤ 1.5μmg 限制，故 F ≤ 1.5μmg 时 A、B 都静止（此时 f_AB = F ≤ 1.5μmg &lt; 2μmg）。当 1.5μmg &lt; F ≤ 3μmg 时，地面对 B 已是滑动摩擦 1.5μmg，A、B 一起向右加速。对整体：F − 1.5μmg = 3ma，得 a = (F − 1.5μmg)/(3m)；要求 a ≤ a_B,max = 0.5μg，也可直接解出 F ≤ 3μmg。当 F = 5/2 μmg 时，a = (2.5μmg − 1.5μmg)/(3m) = (1/3)μg，故 B 正确；此时隔离 B 可验证 f_AB = 1.5μmg + ma = (F + 3μmg)/3 = 11/6 μmg ≤ 2μmg，与“一起加速”相符。A 项说 F &lt; 2μmg 时都静止，但 1.5μmg &lt; F &lt; 2μmg 时地面对 B 的静摩擦已不够，A、B 会一起加速，故 A 错误。</span>
       </div>
       <div class="row">
-        <b>④ B 的加速度上限</b>
-        <span>F ≤ 1.5μmg 时 a_B = 0；1.5μmg &lt; F ≤ 3μmg 一起加速时 a_B = a = (F − 1.5μmg)/(3m)，随 F 增大而增大，到 F = 3μmg 时达到最大值 (3 − 1.5)μg/3 = 0.5μg；F &gt; 3μmg 相对滑动后 a_B = 0.5μg 保持不变。因此无论 F 为何值，B 的加速度都不会超过 1/2 μg，故 D 正确。</span>
+        <b>④ 相对滑动</b>
+        <span>当 F &gt; 3μmg 时，A、B 间静摩擦不足以维持一起加速，A 相对 B 向右滑动，A、B 间变为滑动摩擦力 2μmg。隔离 A：F − 2μmg = 2m a_A，得 a_A = (F − 2μmg)/(2m)；隔离 B：A 对 B 的滑动摩擦力 2μmg 向右、地面对 B 的滑动摩擦力 1.5μmg 向左，故 2μmg − 1.5μmg = m a_B，得 a_B = 0.5μg，正好是 B 的加速度上限且不再随 F 变化。F &gt; 3μmg 时 a_A = (F − 2μmg)/(2m) &gt; (3 − 2)μg/2 = 0.5μg = a_B，A 的加速度大于 B，A 相对 B 向右滑动，故 C 正确。</span>
       </div>
       <div class="row">
         <b>方法提炼</b>
-        <span>叠放体临界问题按“先整体、再隔离、逐段判断”处理：①先算各接触面的最大静摩擦（地面对 B 为 1.5μmg，A、B 间为 2μmg）；②假设一起运动，对整体求 a，再隔离下方物体求接触面所需静摩擦，令其不超过最大静摩擦，求出一起运动的最大外力；③超过后分别隔离求各自加速度，注意滑动摩擦力方向；④下前方物体的加速度由“上方物体给它的滑动摩擦 − 地面滑动摩擦”决定，常是一个不超过某值的定值，可作为选项判断的突破口。</span>
+        <span>叠放体临界问题按“先找下方物体加速度上限 → 再用上限反推相对滑动临界力 → 最后分段”处理：①先算各接触面最大静摩擦（这里地面对 B 为 1.5μmg，A、B 间为 2μmg）；②隔离下方物体 B，它只受上下两个摩擦力，加速度上限 a_B,max = (f_AB,max − f地,max)/m = (2 − 1.5)μmg/m = 0.5μg；③A、B 刚要相对滑动时，A、B 间静摩擦恰达最大、B 的加速度恰达上限，对整体列 F临 − f地,max = (2m + m)a_B,max，直接得 F临 = 3μmg；④再与整体刚开始滑动的临界 F = f地,max = 1.5μmg 比较，分成静止 / 一起加速 / 相对滑动三段；⑤相对滑动后分别隔离，B 的加速度保持上限 0.5μg，A 的加速度随 F 线性增大。</span>
       </div>
     </template>
 

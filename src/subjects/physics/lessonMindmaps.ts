@@ -308,6 +308,10 @@ export const lessonMindmaps: Record<string, string> = {
 - 倾斜：共速后看 μ 与 tanθ
 - μ ≥ tanθ：随带匀速
 - μ < tanθ：继续滑动，摩擦力反向
+- 双向倾斜带：先看带面方向，再定摩擦力
+- 顺时针（带面向上）：全程 a = g(sinθ − μcosθ)
+- 逆时针（带面向下）：先 a₁ = g(sinθ + μcosθ)，共速后看 μ 与 tanθ
+- v-t 折线面积 = 带长 L
 ## 滑块—木板
 - 分别隔离求加速度
 - 同向：x滑 − x板 = L

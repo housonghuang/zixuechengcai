@@ -6,6 +6,7 @@ import FreeFall from '../../src/subjects/physics/anim/FreeFall.vue'
 import MotionGraph from '../../src/subjects/physics/anim/MotionGraph.vue'
 import Pursuit from '../../src/subjects/physics/anim/Pursuit.vue'
 import PaperTape from '../../src/subjects/physics/anim/PaperTape.vue'
+import NewtonLawsComprehensiveCoach from '../../src/subjects/physics/anim/NewtonLawsComprehensiveCoach.vue'
 import { chapters } from '../../src/subjects/physics/content'
 import { exercisesCoach } from '../../src/subjects/physics/exercisesCoach'
 import { physics } from '../../src/subjects/physics'
@@ -285,6 +286,71 @@ describe('LessonCoach 通用例题精讲组件', () => {
     expect(el.querySelectorAll('.picks.opts button.on')).toHaveLength(0)
     await unmount()
     delete (window as unknown as { __coachHost?: unknown }).__coachHost
+  })
+})
+
+describe('牛顿运动定律综合应用 · 例 8 倾斜传送带双向', () => {
+  it('可切换顺/逆时针、自测作答、播放倍速，并在切换/暂停/卸载时清理 rAF', async () => {
+    const { el, unmount } = await mountApp(NewtonLawsComprehensiveCoach)
+    expect(el.querySelectorAll('.tabs button')).toHaveLength(8)
+    const tabBtns = [...el.querySelectorAll('.tabs button')] as HTMLButtonElement[]
+    expect(tabBtns[7].textContent).toContain('例 8')
+    tabBtns[7].click()
+    await nextTick()
+    expect(el.querySelector('.qtitle')?.textContent).toContain('L = 16 m')
+    expect(el.querySelector('.readout')?.textContent).toContain('全程 t = 4.0 s')
+
+    // 自测：先错后对（多选 AB）
+    findButtonStartingWith(el, 'A.').click()
+    await nextTick()
+    findButton(el, '提交答案').click()
+    await nextTick()
+    expect(el.querySelector('.verdict')?.classList.contains('bad')).toBe(true)
+    findButtonStartingWith(el, 'B.').click()
+    await nextTick()
+    findButton(el, '提交答案').click()
+    await nextTick()
+    expect(el.querySelector('.verdict')?.classList.contains('ok')).toBe(true)
+    expect(el.querySelector('.verdict')?.textContent).toContain('AB')
+
+    // 切换到逆时针：重置时间，全程 2 s，播放中切换方向会清理 rAF
+    findButton(el, '▶ 播放').click()
+    await nextTick()
+    expect(frames.size).toBeGreaterThan(0)
+    findButton(el, '逆时针转动').click()
+    await nextTick()
+    expect(frames.size).toBe(0)
+    expect(el.querySelector('.readout')?.textContent).toContain('全程 t = 2.0 s')
+    expect(el.querySelector('.readout')?.textContent).toContain('a = 10.0 m/s²')
+
+    // 倍速推进与暂停/重置
+    const speed2 = findButton(el, '2×')
+    speed2.click()
+    await nextTick()
+    expect(speed2.classList.contains('on')).toBe(true)
+    findButton(el, '▶ 播放').click()
+    await nextTick()
+    expect(frames.size).toBeGreaterThan(0)
+    let now = 1000
+    for (let i = 0; i < 20; i++) {
+      flushFrame(now)
+      now += 50
+    }
+    await nextTick()
+    expect(el.querySelector('.readout')?.textContent).not.toContain('t = 0.00 s')
+    findButton(el, '⏸ 暂停').click()
+    await nextTick()
+    expect(frames.size).toBe(0)
+    findButton(el, '↺ 重置').click()
+    await nextTick()
+    expect(el.querySelector('.readout')?.textContent).toContain('t = 0.00 s')
+
+    // 播放中卸载清理 rAF
+    findButton(el, '▶ 播放').click()
+    await nextTick()
+    expect(frames.size).toBeGreaterThan(0)
+    await unmount()
+    expect(frames.size).toBe(0)
   })
 })
 

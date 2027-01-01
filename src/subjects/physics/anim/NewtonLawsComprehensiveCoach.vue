@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import PlaybackSpeedControl from '../../../core/components/PlaybackSpeedControl.vue'
 import { scalePlaybackDelta, usePlaybackSpeed } from '../../../core/playback'
 
-type Tab = 'image' | 'belt' | 'board' | 'linked' | 'am' | 'iso' | 'stack'
+type Tab = 'image' | 'belt' | 'board' | 'linked' | 'am' | 'iso' | 'stack' | 'incline'
 const tab = ref<Tab>('image')
 const { speed: playbackSpeed } = usePlaybackSpeed()
 
@@ -802,6 +802,134 @@ watch(stackF, () => {
   stackT.value = 0
 })
 
+/* ================= 例 8：倾斜传送带顺/逆时针双向多过程 ================= */
+const incOptions: OptionItem[] = [
+  { key: 'A', text: '顺时针转动时，物体一直以 2 m/s² 的加速度匀加速下滑，到达底端用时 4 s' },
+  {
+    key: 'B',
+    text: '逆时针转动时，物体先以 10 m/s² 加速到 10 m/s，再以 2 m/s² 继续加速，到达底端用时 2 s'
+  },
+  { key: 'C', text: '逆时针转动时，物体与传送带共速后随传送带一起匀速下滑，到达底端用时 2 s' },
+  { key: 'D', text: '顺时针转动时，物体先加速到与传送带共速 10 m/s，之后随传送带匀速下滑' }
+]
+const incC = makeChoice('AB', true)
+const INC_L = 16
+const INC_V = 10
+const INC_G = 10
+const INC_SIN = 0.6
+const INC_COS = 0.8
+const INC_MU = 0.5
+const INC_A_UPFRIC = INC_G * (INC_SIN - INC_MU * INC_COS) // 2 m/s²
+const INC_A_DOWNFRIC = INC_G * (INC_SIN + INC_MU * INC_COS) // 10 m/s²
+const incDir = ref<'cw' | 'ccw'>('cw')
+const incHasSecond = computed(() => incDir.value === 'ccw')
+const incA1 = computed(() => (incHasSecond.value ? INC_A_DOWNFRIC : INC_A_UPFRIC))
+const incA2 = INC_A_UPFRIC
+const incT1 = computed(() =>
+  incHasSecond.value ? INC_V / incA1.value : Math.sqrt((2 * INC_L) / incA1.value)
+)
+const incX1 = computed(() =>
+  incHasSecond.value ? 0.5 * incA1.value * incT1.value * incT1.value : INC_L
+)
+const incT2 = computed(() => {
+  if (!incHasSecond.value) return 0
+  const dx = INC_L - incX1.value
+  return (-INC_V + Math.sqrt(INC_V * INC_V + 2 * incA2 * dx)) / incA2
+})
+const incTEnd = computed(() => incT1.value + incT2.value)
+function incXAt(t: number) {
+  const tt = Math.max(0, Math.min(t, incTEnd.value))
+  if (!incHasSecond.value) return 0.5 * incA1.value * tt * tt
+  if (tt <= incT1.value) return 0.5 * incA1.value * tt * tt
+  const dt = tt - incT1.value
+  return incX1.value + INC_V * dt + 0.5 * incA2 * dt * dt
+}
+function incVAt(t: number) {
+  const tt = Math.max(0, Math.min(t, incTEnd.value))
+  if (!incHasSecond.value) return incA1.value * tt
+  if (tt <= incT1.value) return incA1.value * tt
+  return INC_V + incA2 * (tt - incT1.value)
+}
+function incAAt(t: number) {
+  if (!incHasSecond.value) return incA1.value
+  return t < incT1.value - 1e-9 ? incA1.value : incA2
+}
+const incT = ref(0)
+const incPlaying = ref(false)
+let incRaf = 0
+let incLast = 0
+const incPosPx = computed(() => 360 - (incXAt(incT.value) / INC_L) * 360)
+const incBeltMarks = computed(() => {
+  const sign = incDir.value === 'cw' ? 1 : -1
+  const raw = sign * incT.value * INC_V * (360 / INC_L)
+  const phase = ((raw % 40) + 40) % 40
+  const list: number[] = []
+  for (let x = phase; x < 356; x += 40) list.push(x)
+  return list
+})
+const incTopX = 70 + 360 * INC_COS
+const incTopY = 290 - 360 * INC_SIN
+const incWedge = `M 70 290 L ${incTopX.toFixed(1)} 290 L ${incTopX.toFixed(1)} ${incTopY.toFixed(1)} Z`
+const incPhaseText = computed(() => {
+  if (!incHasSecond.value) return '顺时针：带面向上 → 物体一直匀加速下滑，a = 2 m/s²'
+  if (incT.value < incT1.value - 1e-9)
+    return '逆时针阶段①：共速前，摩擦力沿斜面向下，a₁ = 10 m/s²'
+  return '逆时针阶段②：共速后 μ < tanθ，摩擦力反向沿斜面向上，a₂ = 2 m/s²'
+})
+const INC_GRAPH_T = 4.5
+const INC_GRAPH_V = 14
+function incGX(t: number) {
+  return 60 + (t / INC_GRAPH_T) * 545
+}
+function incGY(v: number) {
+  return 210 - (v / INC_GRAPH_V) * 176
+}
+function incPt(t: number, v: number) {
+  return `${incGX(t).toFixed(1)},${incGY(v).toFixed(1)}`
+}
+const incCwPoints = `${incPt(0, 0)} ${incPt(4, 8)}`
+const incCcwPoints = `${incPt(0, 0)} ${incPt(1, 10)} ${incPt(2, 12)}`
+function stopInc() {
+  incPlaying.value = false
+  if (incRaf) cancelAnimationFrame(incRaf)
+  incRaf = 0
+  incLast = 0
+}
+function incReset() {
+  stopInc()
+  incT.value = 0
+}
+function incTick(now: number) {
+  if (!incPlaying.value) return
+  if (!incLast) incLast = now
+  const dt = Math.min(0.06, (now - incLast) / 1000)
+  incLast = now
+  incT.value = Math.min(
+    incTEnd.value,
+    incT.value + scalePlaybackDelta(dt * 0.8, playbackSpeed.value)
+  )
+  if (incT.value >= incTEnd.value - 1e-6) {
+    incT.value = incTEnd.value
+    stopInc()
+    return
+  }
+  incRaf = requestAnimationFrame(incTick)
+}
+function incToggle() {
+  if (incPlaying.value) {
+    stopInc()
+    return
+  }
+  if (incT.value >= incTEnd.value - 1e-6) incT.value = 0
+  incPlaying.value = true
+  incLast = 0
+  incRaf = requestAnimationFrame(incTick)
+}
+watch(incDir, () => {
+  stopInc()
+  incT.value = 0
+})
+
 function stopAll() {
   stopImg()
   stopBelt()
@@ -810,6 +938,7 @@ function stopAll() {
   stopAm()
   stopIso()
   stopStack()
+  stopInc()
 }
 watch(tab, () => {
   stopAll()
@@ -823,7 +952,7 @@ onBeforeUnmount(() => {
   <div class="player coach newton-laws">
     <div class="head">
       <span class="title">牛顿运动定律综合应用 · 例题精讲</span>
-      <span class="sub">动力学图像、传送带、滑块—木板、连接体、等时圆与叠放体：动画和分步解析</span>
+      <span class="sub">动力学图像、双向倾斜与水平传送带、滑块—木板、连接体、等时圆与叠放体：动画和分步解析</span>
     </div>
 
     <div class="tabs">
@@ -834,6 +963,7 @@ onBeforeUnmount(() => {
       <button :class="{ on: tab === 'am' }" @click="tab = 'am'">例 5 · 连接体 a-m 图像</button>
       <button :class="{ on: tab === 'iso' }" @click="tab = 'iso'">例 6 · 等时圆</button>
       <button :class="{ on: tab === 'stack' }" @click="tab = 'stack'">例 7 · 叠放滑块 A、B</button>
+      <button :class="{ on: tab === 'incline' }" @click="tab = 'incline'">例 8 · 倾斜传送带双向</button>
     </div>
 
     <!-- ============ 例 1：倾斜传送带图像 ============ -->
@@ -1757,6 +1887,177 @@ onBeforeUnmount(() => {
       <div class="row">
         <b>方法提炼</b>
         <span>叠放体临界问题按“先整体、再隔离、逐段判断”处理：①先算各接触面的最大静摩擦（地面对 B 为 1.5μmg，A、B 间为 2μmg）；②假设一起运动，对整体求 a，再隔离下方物体求接触面所需静摩擦，令其不超过最大静摩擦，求出一起运动的最大外力；③超过后分别隔离求各自加速度，注意滑动摩擦力方向；④下前方物体的加速度由“上方物体给它的滑动摩擦 − 地面滑动摩擦”决定，常是一个不超过某值的定值，可作为选项判断的突破口。</span>
+      </div>
+    </template>
+
+    <!-- ============ 例 8：倾斜传送带双向多过程 ============ -->
+    <template v-if="tab === 'incline'">
+      <div class="qbox">
+        <div class="qtitle">
+          <b>例 8（倾斜传送带双向模型）</b>如图所示，倾角为 37°、长为 L = 16 m 的传送带，转动速度为 v = 10 m/s。在传送带顶端 A 处无初速度地释放一个质量为 m = 0.5 kg 的物体（可视为质点）。已知物体与传送带间的动摩擦因数 μ = 0.5，sin37° = 0.6，cos37° = 0.8，g 取 10 m/s²。求：<br />
+          （1）传送带顺时针转动时，物体从顶端 A 滑到底端 B 的时间；<br />
+          （2）传送带逆时针转动时，物体从顶端 A 滑到底端 B 的时间；<br />
+          拓展：画出（1）（2）问中物体从顶端 A 滑到底端 B 的 v-t 图像。
+        </div>
+        <div class="picks opts">
+          <button
+            v-for="o in incOptions"
+            :key="o.key"
+            :class="{ on: incC.sel.includes(o.key) }"
+            @click="incC.pick(o.key)"
+          >
+            <b>{{ o.key }}.</b> {{ o.text }}
+          </button>
+        </div>
+        <div class="picks">
+          <button @click="incC.submit">提交答案</button>
+          <span v-if="incC.checked" class="verdict" :class="incC.ok ? 'ok' : 'bad'">
+            {{ incC.ok ? '回答正确：AB（（1）4 s；（2）2 s）' : '再想一想：先判断带面运动方向与相对滑动方向，再检查共速后 μ 与 tanθ 的关系' }}
+          </span>
+        </div>
+      </div>
+
+      <svg viewBox="0 0 640 340" role="img" aria-label="倾斜传送带双向转动与物块下滑动画">
+        <line x1="40" y1="290" x2="610" y2="290" class="nl-ground" stroke="#475569" stroke-width="2" />
+        <path :d="incWedge" class="nl-soft" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+        <g :transform="`translate(70 290) rotate(-37)`">
+          <line x1="0" y1="0" x2="360" y2="0" class="nl-belt" stroke="#475569" stroke-width="18" stroke-linecap="round" />
+          <line x1="0" y1="0" x2="360" y2="0" class="nl-belt-top" stroke="#94a3b8" stroke-width="2" />
+          <line
+            v-for="(mx, i) in incBeltMarks"
+            :key="i"
+            :x1="mx"
+            y1="-8"
+            :x2="mx"
+            y2="8"
+            class="nl-belt-mark"
+            stroke="#64748b"
+            stroke-width="2"
+          />
+          <circle cx="0" cy="0" r="13" class="nl-pulley" fill="#334155" stroke="#94a3b8" stroke-width="2" />
+          <circle cx="360" cy="0" r="13" class="nl-pulley" fill="#334155" stroke="#94a3b8" stroke-width="2" />
+          <rect :x="incPosPx - 17" y="-38" width="34" height="26" rx="5" class="nl-block" fill="#3b82f6" stroke="#bfdbfe" stroke-width="1.5" />
+          <text :x="incPosPx" y="-46" font-size="12" fill="#bfdbfe" text-anchor="middle">物块</text>
+        </g>
+        <text x="38" y="280" font-size="12" fill="#94a3b8" text-anchor="end">底端 B</text>
+        <text :x="incTopX + 12" :y="incTopY - 8" font-size="12" fill="#94a3b8">顶端 A</text>
+        <text x="48" y="318" font-size="12" fill="#94a3b8">倾角 θ = 37°；L = 16 m；v = 10 m/s；μ = 0.5；m = 0.5 kg</text>
+        <text x="600" y="36" font-size="12" fill="#94a3b8" text-anchor="end">
+          {{ incDir === 'cw' ? '顺时针转动：带面沿斜面向上' : '逆时针转动：带面沿斜面向下' }}
+        </text>
+      </svg>
+
+      <div class="readout">
+        <span>t = {{ incT.toFixed(2) }} s</span>
+        <span>a = {{ incAAt(incT).toFixed(1) }} m/s²</span>
+        <span>v = {{ incVAt(incT).toFixed(2) }} m/s</span>
+        <span>位移 x = {{ incXAt(incT).toFixed(2) }} m</span>
+        <span>全程 t = {{ incTEnd.toFixed(1) }} s</span>
+      </div>
+      <div class="picks">
+        <button :class="{ on: incDir === 'cw' }" @click="incDir = 'cw'">顺时针转动</button>
+        <button :class="{ on: incDir === 'ccw' }" @click="incDir = 'ccw'">逆时针转动</button>
+        <button @click="incToggle">{{ incPlaying ? '⏸ 暂停' : '▶ 播放' }}</button>
+        <button @click="incReset">↺ 重置</button>
+        <PlaybackSpeedControl v-model="playbackSpeed" />
+      </div>
+      <div class="sliders">
+        <label>
+          <span>时间 t = {{ incT.toFixed(2) }} s（拖动查看 v-t 对应点）</span>
+          <input v-model.number="incT" type="range" min="0" :max="incTEnd" step="0.02" />
+        </label>
+      </div>
+
+      <div class="formula">
+        顺时针：a₁ = g(sinθ − μcosθ) = 2 m/s²，全程匀加速，t = √(2L/a₁) = 4 s；v-t 由 (0,0) 到 (4 s, 8 m/s)<br />
+        逆时针：a₁′ = g(sinθ + μcosθ) = 10 m/s² → 共速 10 m/s（t₁ = 1 s，x₁ = 5 m）→ a₂ = 2 m/s²，余 11 m 再用 t₂ = 1 s
+      </div>
+      <div class="note">{{ incPhaseText }}</div>
+
+      <svg viewBox="0 0 640 250" role="img" aria-label="两种转动方向下物块下滑的 v-t 图像">
+        <line x1="60" y1="210" x2="612" y2="210" class="nl-axis" stroke="#94a3b8" stroke-width="2" />
+        <line x1="60" y1="210" x2="60" y2="24" class="nl-axis" stroke="#94a3b8" stroke-width="2" />
+        <text x="634" y="234" font-size="11" fill="#94a3b8" text-anchor="end">t/s</text>
+        <text x="46" y="32" font-size="11" fill="#94a3b8" text-anchor="end">v/(m/s)</text>
+        <text x="52" y="226" font-size="11" fill="#94a3b8" text-anchor="end">0</text>
+        <text :x="incGX(1)" y="228" font-size="11" fill="#fbbf24" text-anchor="middle">1</text>
+        <text :x="incGX(2)" y="228" font-size="11" fill="#fbbf24" text-anchor="middle">2</text>
+        <text :x="incGX(4)" y="228" font-size="11" fill="#93c5fd" text-anchor="middle">4</text>
+        <text x="52" :y="incGY(10) + 4" font-size="11" fill="#94a3b8" text-anchor="end">10</text>
+        <text x="52" :y="incGY(12) + 4" font-size="11" fill="#94a3b8" text-anchor="end">12</text>
+        <text x="52" :y="incGY(8) + 4" font-size="11" fill="#94a3b8" text-anchor="end">8</text>
+        <line
+          x1="60"
+          :y1="incGY(10)"
+          x2="604"
+          :y2="incGY(10)"
+          class="nl-dash"
+          stroke="#64748b"
+          stroke-width="1.2"
+          stroke-dasharray="4 4"
+        />
+        <text x="600" :y="incGY(10) - 5" font-size="10.5" fill="#94a3b8" text-anchor="end">带速 v = 10 m/s</text>
+        <line
+          :x1="incGX(1)"
+          y1="210"
+          :x2="incGX(1)"
+          :y2="incGY(10)"
+          class="nl-dash"
+          stroke="#64748b"
+          stroke-width="1.2"
+          stroke-dasharray="4 4"
+        />
+        <polyline
+          :points="incCwPoints"
+          fill="none"
+          :stroke="incDir === 'cw' ? '#38bdf8' : '#64748b'"
+          :stroke-width="incDir === 'cw' ? 3 : 2"
+          :stroke-dasharray="incDir === 'cw' ? 'none' : '5 4'"
+          stroke-linejoin="round"
+        />
+        <polyline
+          :points="incCcwPoints"
+          fill="none"
+          :stroke="incDir === 'ccw' ? '#fbbf24' : '#64748b'"
+          :stroke-width="incDir === 'ccw' ? 3 : 2"
+          :stroke-dasharray="incDir === 'ccw' ? 'none' : '5 4'"
+          stroke-linejoin="round"
+        />
+        <text x="82" y="42" font-size="11" fill="#93c5fd">（1）顺时针：0~4 s，a = 2 m/s²，v：0 → 8 m/s</text>
+        <text x="82" y="59" font-size="11" fill="#fbbf24">（2）逆时针：0~1 s a₁ = 10 m/s²；1~2 s a₂ = 2 m/s²，v：10 → 12 m/s</text>
+        <line
+          :x1="incGX(incT)"
+          y1="210"
+          :x2="incGX(incT)"
+          :y2="incGY(incVAt(incT))"
+          class="nl-dash"
+          stroke="#64748b"
+          stroke-width="1"
+          stroke-dasharray="3 3"
+        />
+        <circle :cx="incGX(incT)" :cy="incGY(incVAt(incT))" r="5.5" class="nl-dot" fill="#fbbf24" stroke="#ffffff" stroke-width="1.5" />
+      </svg>
+
+      <div class="analysis-head">答案解析</div>
+      <div class="row" :class="incC.checked ? (incC.ok ? 'ok' : 'bad') : ''">
+        <b>答案</b>
+        <span>AB。（1）4 s；（2）2 s。拓展 v-t 图像见上方两条折线。</span>
+      </div>
+      <div class="row">
+        <b>（1）顺时针</b>
+        <span>带面上表面沿斜面向上运动。物体从顶端由静止释放，相对带面向下运动，滑动摩擦力沿斜面向上。垂直斜面：N = mg cos37° = 0.5×10×0.8 = 4 N，f = μN = 0.5×4 = 2 N（也等于 μmg cos37°）。沿斜面方向：mg sin37° − f = ma₁，即 0.5×10×0.6 − 2 = 0.5a₁，得 a₁ = 2 m/s²，方向沿斜面向下。物体一直沿斜面下滑，与带面运动方向相反，不会与带面共速，全程匀加速：L = ½a₁t₁²，即 16 = ½×2×t₁²，解得 t₁ = 4 s（到达底端速度 v_B = a₁t₁ = 8 m/s，方向沿斜面向下）。（1）的 v-t 图为过原点的直线，从 (0, 0) 到 (4 s, 8 m/s)。</span>
+      </div>
+      <div class="row">
+        <b>（2）逆时针①</b>
+        <span>带面上表面沿斜面向下运动。释放瞬间物体速度为零，相对带面沿斜面向上滑动，滑动摩擦力沿斜面向下。沿斜面方向：mg sin37° + μmg cos37° = ma₁′，得 a₁′ = g(sin37° + μcos37°) = 10×(0.6 + 0.5×0.8) = 10 m/s²。经过 t₁ = v/a₁′ = 10/10 = 1 s 速度达到带速 10 m/s，此阶段位移 x₁ = ½a₁′t₁² = ½×10×1² = 5 m &lt; 16 m。</span>
+      </div>
+      <div class="row">
+        <b>（2）逆时针②</b>
+        <span>共速后比较 μ 与 tan37°：μ = 0.5 &lt; tan37° = 0.75，最大静摩擦力 μmg cos37° = 2 N 小于重力沿斜面向下的分力 mg sin37° = 3 N，物体不能随带匀速，而是相对带面向下滑动，滑动摩擦力反向沿斜面向上。沿斜面方向：mg sin37° − μmg cos37° = ma₂，得 a₂ = g(sin37° − μcos37°) = 2 m/s²。余下位移 x₂ = 16 − 5 = 11 m，由 x₂ = v t₂ + ½a₂t₂² 得 11 = 10t₂ + t₂²，即 t₂² + 10t₂ − 11 = 0，解得 t₂ = 1 s（另一根 −11 s 舍去）。总时间 t = t₁ + t₂ = 1 + 1 = 2 s。到达底端速度 v_B′ = 10 + 2×1 = 12 m/s。（2）的 v-t 图像为折线：0~1 s 由 (0, 0) 到 (1 s, 10 m/s)，1~2 s 由 (1 s, 10 m/s) 到 (2 s, 12 m/s)；两段面积之和 5 m + 11 m = 16 m，与带长一致。</span>
+      </div>
+      <div class="row">
+        <b>方法提炼</b>
+        <span>倾斜传送带“双向”问题先确定带面（上表面）的运动方向，再以物块相对带面的速度方向判断滑动摩擦力方向：顺时针时带面向上，物体下滑始终相对带面向下，摩擦力一直向上，全程 a = g(sinθ − μcosθ)；逆时针时带面向下，先相对带面向上（f 向下，a₁′ = g(sinθ + μcosθ)），共速后用 μ 与 tanθ 判断：μ &lt; tanθ 时继续相对带面向下滑动、f 反向，a₂ = g(sinθ − μcosθ)。共速只是转折点，不是终点；列位移方程时注意用余下长度 L − x₁，最后可用 v-t 图面积等于 L 检验。</span>
       </div>
     </template>
   </div>

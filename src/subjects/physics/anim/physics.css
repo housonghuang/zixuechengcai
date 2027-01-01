@@ -32,6 +32,10 @@
 .app-root.theme-light .player.newton-laws svg polyline[stroke='#38bdf8'] {
   stroke: #0284c7 !important;
 }
+.app-root.theme-light .player.newton-laws svg line[stroke='#fbbf24'],
+.app-root.theme-light .player.newton-laws svg polyline[stroke='#fbbf24'] {
+  stroke: #d97706 !important;
+}
 .app-root.theme-light .player.newton-laws svg circle[stroke='#fbbf24'] {
   stroke: #d97706 !important;
 }

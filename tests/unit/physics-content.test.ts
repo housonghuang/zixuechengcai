@@ -37,11 +37,13 @@ describe('high school physics compulsory volume 1', () => {
     expect(lesson.body).toContain('连接体模型')
     expect(lesson.body).toContain('等时圆模型')
     expect(lesson.body).toContain('叠放体 A（2m）在 B（m）上')
+    expect(lesson.body).toContain('倾斜传送带双向')
     expect(lesson.body).toContain('解题总思路')
     expect(lesson.body).toContain('高考常考')
     expect(lesson.anims).toEqual(['newton-laws-comprehensive-coach'])
     expect(lessonMindmaps['newton-laws-comprehensive']).toContain('# 牛顿运动定律综合应用')
     expect(lessonMindmaps['newton-laws-comprehensive']).toContain('等时圆')
+    expect(lessonMindmaps['newton-laws-comprehensive']).toContain('双向倾斜带')
     expect(lessonTags['newton-laws-comprehensive']).toEqual(
       expect.arrayContaining(['动力学图像', '传送带模型', '滑块—木板模型', '连接体', '等时圆'])
     )
@@ -63,8 +65,8 @@ describe('high school physics compulsory volume 1', () => {
     }
   })
 
-  it('专题综合题库共 21 题，素材题统一带「重点题型」标签，答案与选项完整', () => {
-    expect(comprehensiveList).toHaveLength(21)
+  it('专题综合题库共 22 题，素材题统一带「重点题型」标签，答案与选项完整', () => {
+    expect(comprehensiveList).toHaveLength(22)
     const ids = new Set<string>()
     let keyCount = 0
     for (const ex of comprehensiveList) {
@@ -110,13 +112,21 @@ describe('high school physics compulsory volume 1', () => {
       expect(ex.tags?.length, ex.id).toBeGreaterThan(0)
     }
     const newList = physicalLessonExercises('newton-laws-comprehensive')
-    expect(newList).toHaveLength(21)
+    expect(newList).toHaveLength(22)
     for (const ex of newList) expect(ex.tags).toContain('牛顿运动定律综合应用')
     expect(newList.find((e) => e.id === 'newton-laws-comprehensive-2')?.tags).toContain('重点题型')
     const stacking = newList.find((e) => e.id === 'newton-laws-comprehensive-21')
     expect(stacking?.answer).toBe('BCD')
     expect(stacking?.tags).toEqual(
       expect.arrayContaining(['重点题型', '滑块—木板模型', '临界问题', '整体法与隔离法'])
+    )
+    const inclinedBelt = newList.find((e) => e.id === 'newton-laws-comprehensive-22')
+    expect(inclinedBelt?.answer).toContain('t₁ = 4 s')
+    expect(inclinedBelt?.answer).toContain('t₂ = 2 s')
+    expect(inclinedBelt?.analysis).toContain('t₂ = 1 s')
+    expect(inclinedBelt?.analysis).toContain('12 m/s')
+    expect(inclinedBelt?.tags).toEqual(
+      expect.arrayContaining(['重点题型', '传送带模型', '多过程问题', 'v-t图像'])
     )
   })
 

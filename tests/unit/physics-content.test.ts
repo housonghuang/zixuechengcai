@@ -134,6 +134,35 @@ describe('high school physics compulsory volume 1', () => {
     )
   })
 
+  it('牛顿定律专题题库解析先完整推导，再统一逐项判断选项或给出结论', () => {
+    const apps = physics.exercises?.['newton-second-applications'] ?? []
+    const elevator = apps.find((e) => e.id === 'newton-second-applications-8')?.analysis ?? ''
+    expect(elevator.indexOf('① 0~4 s')).toBeGreaterThanOrEqual(0)
+    expect(elevator.indexOf('21 s 末速度恰好减为 0')).toBeGreaterThan(elevator.indexOf('16~21 s'))
+    expect(elevator.indexOf('逐项判断')).toBeGreaterThan(elevator.indexOf('21 s 末速度恰好减为 0'))
+    expect(elevator).toContain('故选 BC')
+
+    const checkOrder = (id: string, derivation: string, judge = '逐项判断') => {
+      const analysis = comprehensiveList.find((e) => e.id === id)?.analysis ?? ''
+      const derivIdx = analysis.indexOf(derivation)
+      const judgeIdx = analysis.indexOf(judge)
+      expect(derivIdx, id).toBeGreaterThanOrEqual(0)
+      expect(judgeIdx, id).toBeGreaterThan(derivIdx)
+      return analysis
+    }
+    const board = checkOrder('newton-laws-comprehensive-9', '④ t = 4t₀')
+    expect(board).toContain('故选 ABD')
+    checkOrder('newton-laws-comprehensive-12', '④ 讨论间距变化')
+    const am = checkOrder('newton-laws-comprehensive-14', '③ 分析曲线形状与极限')
+    expect(am).toContain('故选 D')
+    const iso = checkOrder('newton-laws-comprehensive-17', '先推导等时圆结论')
+    expect(iso).toContain('故选 C')
+    const stack = checkOrder('newton-laws-comprehensive-21', '④ 最后看相对滑动阶段')
+    expect(stack).toContain('故选 BCD')
+    const belt = comprehensiveList.find((e) => e.id === 'newton-laws-comprehensive-22')?.analysis ?? ''
+    expect(belt.indexOf('（3）由上述推导')).toBeGreaterThan(belt.indexOf('（2）逆时针转动时'))
+  })
+
   it('斜劈与木块例题解析先用符号列方程，再代入求临界加速度与水平推力范围', () => {
     const apps = physics.exercises?.['newton-second-applications'] ?? []
     const wedge = apps.find((e) => e.id === 'newton-second-applications-22')

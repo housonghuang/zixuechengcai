@@ -203,9 +203,9 @@ function withK(base: number, step: number) {
   return `${fmtAngle(base)} + ${fmtKStep(step)}`
 }
 
-function solvePiOffset(offset: number, omega: number, phi: number) {
+function solvePiOffset(offset: number, omega: number, phi: number, step?: number) {
   const w = omega || 1
-  return withK((offset - phi) / w, Math.PI / w)
+  return withK((offset - phi) / w, step ?? Math.PI / w)
 }
 
 /** 三角函数的周期（文本），如 π、2π/3。 */
@@ -216,6 +216,18 @@ export function trigPeriod(kind: TrigKind, omega: number) {
 
 /** 三角函数的零点通解 x（不含 “x =” 前缀），如 −π/6 + kπ/2。 */
 export function trigZeroExpr(kind: TrigKind, omega: number, phi: number) {
+  return solvePiOffset(kind === 'cosine' ? Math.PI / 2 : 0, omega, phi)
+}
+
+/**
+ * 三角函数对称中心横坐标的通解 x（不含 “(” 与 “,0)”）。
+ * 正弦 / 余弦与零点相同；正切满足 ωx+φ=kπ/2，相邻中心间距为 π/(2ω)。
+ */
+export function trigCenterExpr(kind: TrigKind, omega: number, phi: number) {
+  if (kind === 'tangent') {
+    const w = omega || 1
+    return solvePiOffset(0, omega, phi, Math.PI / (2 * w))
+  }
   return solvePiOffset(kind === 'cosine' ? Math.PI / 2 : 0, omega, phi)
 }
 

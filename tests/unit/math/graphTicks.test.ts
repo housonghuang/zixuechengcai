@@ -17,6 +17,7 @@ import {
   quadraticMonotonic,
   trigAsymptoteExpr,
   trigAxisExpr,
+  trigCenterExpr,
   trigMonotonic,
   trigPeriod,
   trigZeroExpr
@@ -146,6 +147,14 @@ describe('函数浏览器性质分析', () => {
     expect(trigZeroExpr('tangent', 2, 0)).toBe('kπ/2')
     expect(trigZeroExpr('sine', 2, Math.PI / 6)).toBe('−π/12 + kπ/2')
     expect(trigZeroExpr('sine', 0, 0)).toBe('kπ')
+
+    expect(trigCenterExpr('sine', 1, 0)).toBe('kπ')
+    expect(trigCenterExpr('cosine', 1, 0)).toBe('π/2 + kπ')
+    expect(trigCenterExpr('tangent', 1, 0)).toBe('kπ/2')
+    expect(trigCenterExpr('tangent', 2, 0)).toBe('kπ/4')
+    expect(trigCenterExpr('tangent', 2, Math.PI / 6)).toBe('−π/12 + kπ/4')
+    expect(trigCenterExpr('tangent', 1, Math.PI / 2)).toBe('−π/2 + kπ/2')
+    expect(trigCenterExpr('sine', 2, Math.PI / 6)).toBe('−π/12 + kπ/2')
 
     expect(trigAxisExpr('sine', 1, 0)).toBe('π/2 + kπ')
     expect(trigAxisExpr('cosine', 1, 0)).toBe('kπ')

@@ -12,6 +12,7 @@ import {
   monotonicBands,
   trigPeriod,
   trigZeroExpr,
+  trigCenterExpr,
   trigAxisExpr,
   trigAsymptoteExpr,
   type FunctionMode,
@@ -442,15 +443,39 @@ const points = computed<Pt[]>(() => {
     const wantCenter = isActive('centers')
     const constantZero = m !== 'tangent' && amp.value === 0
     if ((wantZero || wantCenter) && !constantZero) {
-      const zeroOffset = m === 'cosine' ? Math.PI / 2 : 0
-      const zeros: number[] = []
-      for (let n = -30; n <= 30; n++) {
-        const x = (n * Math.PI + zeroOffset - phi.value) / w
-        if (x >= xMin.value && x <= xMax.value) zeros.push(x)
-      }
-      for (const x of pickBoth(zeros, 6)) {
-        addPoint('zeros', x, 0, '零点')
-        addPoint('centers', x, 0, '对称中心')
+      if (m === 'tangent') {
+        if (wantZero) {
+          const zeros: number[] = []
+          for (let n = -60; n <= 60; n++) {
+            const x = (n * Math.PI - phi.value) / w
+            if (x >= xMin.value && x <= xMax.value) zeros.push(x)
+          }
+          for (const x of pickBoth(zeros, 6)) {
+            addPoint('zeros', x, 0, '零点')
+          }
+        }
+        if (wantCenter) {
+          // 正切对称中心满足 ωx+φ=kπ/2：除零点外，每个渐近线位置也是对称中心
+          const centers: number[] = []
+          for (let n = -60; n <= 60; n++) {
+            const x = ((n * Math.PI) / 2 - phi.value) / w
+            if (x >= xMin.value && x <= xMax.value) centers.push(x)
+          }
+          for (const x of pickBoth(centers, 10)) {
+            addPoint('centers', x, 0, '对称中心')
+          }
+        }
+      } else {
+        const zeroOffset = m === 'cosine' ? Math.PI / 2 : 0
+        const zeros: number[] = []
+        for (let n = -30; n <= 30; n++) {
+          const x = (n * Math.PI + zeroOffset - phi.value) / w
+          if (x >= xMin.value && x <= xMax.value) zeros.push(x)
+        }
+        for (const x of pickBoth(zeros, 6)) {
+          addPoint('zeros', x, 0, '零点')
+          addPoint('centers', x, 0, '对称中心')
+        }
       }
     }
     if (m !== 'tangent' && isActive('extrema') && amp.value !== 0) {
@@ -730,7 +755,7 @@ const propRows = computed<PropRow[]>(() => {
       addRow('对称中心', [
         constFn
           ? '图像为 x 轴，无孤立的对称中心'
-          : `(${trigZeroExpr(kind, omega.value, phi.value)}, 0)（k∈Z）`
+          : `(${trigCenterExpr(kind, omega.value, phi.value)}, 0)（k∈Z）`
       ])
     }
     if (isActive('axes')) {
@@ -756,7 +781,7 @@ const propRows = computed<PropRow[]>(() => {
     }
     if (isActive('centers')) {
       addRow('对称中心', [
-        `(${trigZeroExpr('tangent', omega.value, phi.value)}, 0)（k∈Z）`
+        `(${trigCenterExpr('tangent', omega.value, phi.value)}, 0)（k∈Z）`
       ])
     }
     if (isActive('asymptotes')) {
